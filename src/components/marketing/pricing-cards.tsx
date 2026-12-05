@@ -24,6 +24,7 @@ interface PremiumPlan {
 interface PaymentStatusResponse {
   success?: boolean;
   order_id?: string;
+  merchant_order_id?: string;
   database_status?: string;
   payment_method?: string | null;
   amount?: number;
@@ -47,6 +48,14 @@ export function PricingCards() {
     useState<PaymentStatusResponse | null>(null);
 
   const selectedPlanId = searchParams.get("plan");
+  const returnedOrderId = searchParams.get("order_id");
+
+  useEffect(() => {
+    if (returnedOrderId && /^PREM-[0-9]{10,16}-[a-f0-9]{8}$/.test(returnedOrderId)) {
+      setLastInvoice(returnedOrderId);
+      setMessage("Pembayaran selesai dari halaman Duitku. Periksa status transaksi di bawah.");
+    }
+  }, [returnedOrderId]);
 
   // Memuat paket Premium aktif.
   useEffect(() => {
@@ -135,8 +144,15 @@ export function PricingCards() {
         );
       }
 
-      if (typeof data.order_id === "string") {
-        setLastInvoice(data.order_id);
+      const merchantOrderId =
+        typeof data.merchant_order_id === "string"
+          ? data.merchant_order_id
+          : typeof data.order_id === "string"
+            ? data.order_id
+            : null;
+
+      if (merchantOrderId) {
+        setLastInvoice(merchantOrderId);
       }
 
       // Redirect langsung ke hosted checkout Duitku
