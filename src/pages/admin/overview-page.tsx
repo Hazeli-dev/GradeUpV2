@@ -305,13 +305,16 @@ function isValidDate(date: Date | null): date is Date {
 }
 
 function isPremiumActive(profile: ProfileRow) {
-  if (profile.is_premium) {
-    if (!profile.premium_until) return true;
-
-    return new Date(profile.premium_until).getTime() > Date.now();
+  if (
+    profile.plan?.toLowerCase() !== "premium" ||
+    profile.is_premium !== true ||
+    !profile.premium_until
+  ) {
+    return false;
   }
 
-  return profile.plan?.toLowerCase() === "premium";
+  const expiry = new Date(profile.premium_until).getTime();
+  return Number.isFinite(expiry) && expiry > Date.now();
 }
 
 function getProfileName(profile: ProfileRow) {
