@@ -37,19 +37,8 @@ USING (
 DO $migration$
 DECLARE
   v_definition text;
-  v_old text := $old$
-  IF v_exam.premium IS TRUE
-     AND NOT (
-$old$;
-  v_new text := $new$
-  IF NOT public.is_gradeup_admin()
-     AND v_profile.grade IS DISTINCT FROM v_exam.grade THEN
-    RAISE EXCEPTION 'Paket ujian ini tidak sesuai dengan kelas pada profil Anda.';
-  END IF;
-
-  IF v_exam.premium IS TRUE
-     AND NOT (
-$new$;
+  v_old text := E'  IF v_exam.premium IS TRUE\\r\\n     AND NOT (\\r\\n';
+  v_new text := E'  IF NOT public.is_gradeup_admin()\\r\\n     AND v_profile.grade IS DISTINCT FROM v_exam.grade THEN\\r\\n    RAISE EXCEPTION ''Paket ujian ini tidak sesuai dengan kelas pada profil Anda.'';\\r\\n  END IF;\\r\\n\\r\\n  IF v_exam.premium IS TRUE\\r\\n     AND NOT (\\r\\n';
 BEGIN
   SELECT pg_get_functiondef(
     'public.start_exam_secure(uuid)'::regprocedure
