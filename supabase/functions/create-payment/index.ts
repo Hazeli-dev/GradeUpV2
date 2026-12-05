@@ -672,14 +672,54 @@ serve(async (req) => {
       });
 
       duitkuData = await duitkuRes.json().catch(() => null);
+    } catch (inquiryError) {
+      // Timeout/network errors are ambiguous: Duitku may have created an invoice
+      // even if the response was lost. Keep the reservation pending for reconciliation.
+      console.error("Duitku inquiry request failed; reservation retained:", {
+        merchantOrderId,
+        message:
+          inquiryError instanceof Error
+            ? inquiryError.message
+            : "Unknown error",
+      });
+
+      return jsonResponse(
+        {
+          error:
+            "Respons Duitku belum dapat dipastikan. Transaksi dipertahankan untuk pemeriksaan administrator.",
+          merchant_order_id: merchantOrderId,
+          reservation_status: "pending",
+        },
+        502
+      );
     } finally {
       clearTimeout(inquiryTimeout);
     }
 
-    if (
-      !duitkuRes.ok ||
-      String(duitkuData?.statusCode) !== "00"
-    ) {
+    const explicitDuitkuRejection =
+      typeof duitkuData?.statusCode === "string" &&
+      duitkuData.statusCode !== "00";
+
+    if (!duitkuRes.ok || explicitDuitkuRejection) {
+      // Only a definitive non-success Duitku status proves that no invoice was created.
+      if (explicitDuitkuRejection) {
+        const { error: cancelError } = await supabaseAdmin.rpc(
+          "cancel_duitku_transaction_reservation",
+          {
+            p_user_id: user.id,
+            p_merchant_order_id: merchantOrderId,
+            p_failure_code: duitkuData.statusCode as string,
+          }
+        );
+
+        if (cancelError) {
+          console.error("Failed to cancel rejected Duitku reservation:", {
+            merchantOrderId,
+            message: cancelError.message,
+          });
+        }
+      }
+
       console.error(
         "Duitku inquiry failed:",
         {
