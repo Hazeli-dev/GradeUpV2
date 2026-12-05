@@ -32,7 +32,8 @@ BEGIN
          COALESCE(bool_or(ea.score = 100), false)
   INTO v_total_exams, v_has_perfect_score
   FROM public.exam_attempts ea
-  WHERE ea.user_id = v_user_id;
+  WHERE ea.user_id = v_user_id
+    AND ea.status = 'completed';
 
   INSERT INTO public.student_achievements (user_id, badge_id)
   SELECT v_user_id, eligible.badge_id
