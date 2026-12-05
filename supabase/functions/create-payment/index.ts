@@ -673,23 +673,9 @@ serve(async (req) => {
 
       duitkuData = await duitkuRes.json().catch(() => null);
     } catch (inquiryError) {
-      const { error: cancelError } = await supabaseAdmin.rpc(
-        "cancel_duitku_transaction_reservation",
-        {
-          p_user_id: user.id,
-          p_merchant_order_id: merchantOrderId,
-          p_failure_code: "INQUIRY_NETWORK_ERROR",
-        }
-      );
-
-      if (cancelError) {
-        console.error("Failed to cancel Duitku reservation:", {
-          merchantOrderId,
-          message: cancelError.message,
-        });
-      }
-
-      console.error("Duitku inquiry request failed:", {
+      // Timeout/network errors are ambiguous: Duitku may have created an invoice
+      // even if the response was lost. Keep the reservation pending for reconciliation.
+      console.error("Duitku inquiry request failed; reservation retained:", {
         merchantOrderId,
         message:
           inquiryError instanceof Error
@@ -700,9 +686,9 @@ serve(async (req) => {
       return jsonResponse(
         {
           error:
-            "Tidak dapat menghubungi Duitku. Reservasi dibatalkan jika invoice belum dibuat.",
+            "Respons Duitku belum dapat dipastikan. Transaksi dipertahankan untuk pemeriksaan administrator.",
           merchant_order_id: merchantOrderId,
-          reservation_status: "failed",
+          reservation_status: "pending",
         },
         502
       );
@@ -710,29 +696,28 @@ serve(async (req) => {
       clearTimeout(inquiryTimeout);
     }
 
-    if (
-      !duitkuRes.ok ||
-      String(duitkuData?.statusCode) !== "00"
-    ) {
-      const failureCode =
-        typeof duitkuData?.statusCode === "string"
-          ? duitkuData.statusCode
-          : `HTTP_${duitkuRes.status}`;
+    const explicitDuitkuRejection =
+      typeof duitkuData?.statusCode === "string" &&
+      duitkuData.statusCode !== "00";
 
-      const { error: cancelError } = await supabaseAdmin.rpc(
-        "cancel_duitku_transaction_reservation",
-        {
-          p_user_id: user.id,
-          p_merchant_order_id: merchantOrderId,
-          p_failure_code: failureCode,
+    if (!duitkuRes.ok || explicitDuitkuRejection) {
+      // Only a definitive non-success Duitku status proves that no invoice was created.
+      if (explicitDuitkuRejection) {
+        const { error: cancelError } = await supabaseAdmin.rpc(
+          "cancel_duitku_transaction_reservation",
+          {
+            p_user_id: user.id,
+            p_merchant_order_id: merchantOrderId,
+            p_failure_code: duitkuData.statusCode as string,
+          }
+        );
+
+        if (cancelError) {
+          console.error("Failed to cancel rejected Duitku reservation:", {
+            merchantOrderId,
+            message: cancelError.message,
+          });
         }
-      );
-
-      if (cancelError) {
-        console.error("Failed to cancel rejected Duitku reservation:", {
-          merchantOrderId,
-          message: cancelError.message,
-        });
       }
 
       console.error(
