@@ -1,5 +1,4 @@
--- Secure direct API access to question bank, exam catalog, and achievements.
--- Apply only after the matching frontend branch is deployed.
+-- Add a server-side, authenticated achievement unlock RPC.
 
 -- 3) Server-side badge evaluation. The caller's identity comes only from auth.uid().
 -- The old client referenced student_material_reads, which does not exist in this DB.
@@ -57,4 +56,3 @@ $function$;
 REVOKE ALL ON FUNCTION public.check_and_unlock_achievements() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.check_and_unlock_achievements() TO authenticated;
 
-COMMIT;
