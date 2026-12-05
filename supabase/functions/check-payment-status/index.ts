@@ -113,7 +113,7 @@ Deno.serve(async (req) => {
 
     const { data: profile, error: profileError } = await adminClient
       .from("profiles")
-      .select("is_premium, premium_until")
+      .select("plan, is_premium, premium_until")
       .eq("id", authData.user.id)
       .maybeSingle();
 
@@ -127,6 +127,7 @@ Deno.serve(async (req) => {
 
     const premiumUntil = profile?.premium_until ?? null;
     const premiumActive =
+      profile?.plan === "Premium" &&
       profile?.is_premium === true &&
       premiumUntil !== null &&
       new Date(premiumUntil).getTime() > Date.now();
