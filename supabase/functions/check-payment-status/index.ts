@@ -128,7 +128,8 @@ Deno.serve(async (req) => {
     const premiumUntil = profile?.premium_until ?? null;
     const premiumActive =
       profile?.is_premium === true &&
-      (premiumUntil === null || new Date(premiumUntil).getTime() > Date.now());
+      premiumUntil !== null &&
+      new Date(premiumUntil).getTime() > Date.now();
 
     const message = paid
       ? premiumActive
