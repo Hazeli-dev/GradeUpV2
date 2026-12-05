@@ -52,6 +52,7 @@ interface UserProfile {
   email: string | null;
   full_name: string | null;
   role: string;
+  plan: string | null;
   is_premium: boolean;
   premium_until: string | null;
   created_at: string | null;
@@ -91,7 +92,7 @@ function CardAccent({ via = "via-emerald-400/70" }: { via?: string }) {
 
 function isPremiumActive(user: UserProfile): boolean {
   if (user.role === "admin") return false;
-  if (!user.is_premium || !user.premium_until) return false;
+  if (user.plan !== "Premium" || !user.is_premium || !user.premium_until) return false;
 
   const expiry = new Date(user.premium_until).getTime();
 
@@ -196,7 +197,7 @@ export function AdminUsersPage() {
       const { data, error } = await supabase
         .from("profiles")
         .select(
-          "id, email, full_name, role, is_premium, premium_until, created_at"
+          "id, email, full_name, role, plan, is_premium, premium_until, created_at"
         )
         .order("created_at", { ascending: false });
 
