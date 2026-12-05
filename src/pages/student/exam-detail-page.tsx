@@ -195,7 +195,7 @@ export default function StudentExamDetailPage() {
 
       const { data: profile, error: profileError } = await supabase
         .from("profiles")
-        .select("is_premium, premium_until")
+        .select("plan, is_premium, premium_until")
         .eq("id", user.id)
         .maybeSingle();
 
@@ -206,6 +206,7 @@ export default function StudentExamDetailPage() {
         : 0;
 
       const premiumActive =
+        profile?.plan === "Premium" &&
         profile?.is_premium === true &&
         Number.isFinite(premiumUntil) &&
         premiumUntil > Date.now();
