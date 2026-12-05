@@ -1,0 +1,265 @@
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+const jsonResponse = (
+  body: Record<string, unknown>,
+  status = 200,
+) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      ...corsHeaders,
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store",
+    },
+  });
+
+// Format waktu sesuai zona waktu Jakarta.
+function getJakartaDateTime(): string {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date());
+
+  const values = Object.fromEntries(
+    parts.map((part) => [part.type, part.value]),
+  );
+
+  return `${values.year}-${values.month}-${values.day} ${values.hour}:${values.minute}:${values.second}`;
+}
+
+// HMAC-SHA256 dengan hasil hexadecimal lowercase.
+async function createHmacSha256(
+  message: string,
+  secret: string,
+): Promise<string> {
+  const encoder = new TextEncoder();
+
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(secret),
+    {
+      name: "HMAC",
+      hash: "SHA-256",
+    },
+    false,
+    ["sign"],
+  );
+
+  const signature = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    encoder.encode(message),
+  );
+
+  return Array.from(new Uint8Array(signature))
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+interface DuitkuPaymentMethod {
+  paymentMethod: string;
+  paymentName: string;
+  paymentImage?: string;
+  totalFee?: string | number;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+
+  if (req.method !== "POST") {
+    return jsonResponse(
+      {
+        success: false,
+        error: "Method tidak diizinkan.",
+      },
+      405,
+    );
+  }
+
+  try {
+    // Ambil konfigurasi dari Supabase Secrets.
+    const merchantCode = Deno.env.get("DUITKU_MERCHANT_CODE");
+    const apiKey = Deno.env.get("DUITKU_API_KEY");
+    const environment = (
+      Deno.env.get("DUITKU_ENV") || "sandbox"
+    ).toLowerCase();
+
+    if (!merchantCode || !apiKey) {
+      console.error("Konfigurasi Duitku belum lengkap.");
+
+      return jsonResponse(
+        {
+          success: false,
+          error: "Konfigurasi pembayaran belum tersedia.",
+        },
+        500,
+      );
+    }
+
+    if (!["sandbox", "production"].includes(environment)) {
+      return jsonResponse(
+        {
+          success: false,
+          error: "Konfigurasi environment Duitku tidak valid.",
+        },
+        500,
+      );
+    }
+
+    // Nominal digunakan Duitku untuk menghitung biaya kanal.
+    const body = await req.json().catch(() => null);
+    const amount = Number(body?.amount);
+
+    if (
+      !Number.isSafeInteger(amount) ||
+      amount <= 0 ||
+      amount > 1_000_000_000
+    ) {
+      return jsonResponse(
+        {
+          success: false,
+          error: "Nominal pembayaran tidak valid.",
+        },
+        400,
+      );
+    }
+
+    const datetime = getJakartaDateTime();
+
+    // Format signature sesuai dokumentasi Duitku:
+    // merchantCode + amount + datetime
+    const stringToSign =
+      `${merchantCode}${amount}${datetime}`;
+
+    const signature = await createHmacSha256(
+      stringToSign,
+      apiKey,
+    );
+
+    const endpoint =
+      environment === "production"
+        ? "https://passport.duitku.com/webapi/api/merchant/paymentmethod/getpaymentmethod"
+        : "https://sandbox.duitku.com/webapi/api/merchant/paymentmethod/getpaymentmethod";
+
+    const controller = new AbortController();
+    const timeout = setTimeout(
+      () => controller.abort(),
+      15000,
+    );
+
+    let duitkuResponse: Response;
+
+    try {
+      duitkuResponse = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          merchantcode: merchantCode,
+          amount,
+          datetime,
+          signature,
+        }),
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timeout);
+    }
+
+    const result = await duitkuResponse.json().catch(() => null);
+
+    if (!duitkuResponse.ok) {
+      console.error("Duitku Get Payment Method HTTP error:", {
+        status: duitkuResponse.status,
+        message: result?.Message || result?.message || null,
+      });
+
+      return jsonResponse(
+        {
+          success: false,
+          error: "Gagal mengambil metode pembayaran dari Duitku.",
+        },
+        502,
+      );
+    }
+
+    if (String(result?.responseCode) !== "00") {
+      console.error("Duitku Get Payment Method rejected:", {
+        responseCode: result?.responseCode,
+        responseMessage: result?.responseMessage,
+      });
+
+      return jsonResponse(
+        {
+          success: false,
+          error:
+            result?.responseMessage ||
+            "Duitku belum dapat memberikan daftar metode pembayaran.",
+          response_code: result?.responseCode || null,
+        },
+        502,
+      );
+    }
+
+    const paymentMethods = Array.isArray(result?.paymentFee)
+  ? result.paymentFee
+      .filter(
+        (item: DuitkuPaymentMethod) =>
+          typeof item.paymentMethod === "string" &&
+          typeof item.paymentName === "string",
+      )
+      .map((item: DuitkuPaymentMethod) => ({
+        payment_method: item.paymentMethod,
+        payment_name: item.paymentName,
+        payment_image:
+          typeof item.paymentImage === "string"
+            ? item.paymentImage
+            : null,
+        total_fee:
+          item.totalFee !== undefined
+            ? Number(item.totalFee)
+            : 0,
+      }))
+  : [];
+
+    return jsonResponse({
+      success: true,
+      environment,
+      amount,
+      total: paymentMethods.length,
+      payment_methods: paymentMethods,
+    });
+  } catch (error) {
+    console.error(
+      "Get payment methods error:",
+      error instanceof Error ? error.message : "Unknown error",
+    );
+
+    return jsonResponse(
+      {
+        success: false,
+        error:
+          error instanceof Error && error.name === "AbortError"
+            ? "Permintaan ke Duitku melewati batas waktu."
+            : "Terjadi kesalahan saat mengambil metode pembayaran.",
+      },
+      500,
+    );
+  }
+});
