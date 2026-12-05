@@ -76,6 +76,7 @@ interface CourseDetail {
 }
 
 interface StudentProfile {
+  plan: string | null;
   is_premium: boolean | null;
   premium_until: string | null;
 }
@@ -191,7 +192,7 @@ const fetchCourse = useCallback(async () => {
     const profilePromise = user
       ? supabase
           .from("profiles")
-          .select("is_premium, premium_until")
+          .select("plan, is_premium, premium_until")
           .eq("id", user.id)
           .maybeSingle()
       : Promise.resolve({
@@ -222,23 +223,15 @@ const fetchCourse = useCallback(async () => {
     const studentProfile =
       profileResult.data as StudentProfile | null;
 
-    const hasPremiumFlag =
-      studentProfile?.is_premium === true;
-
-    const hasNoExpiry =
-      !studentProfile?.premium_until;
-
-    const hasValidExpiry =
-      Boolean(
-        studentProfile?.premium_until &&
-        new Date(
-          studentProfile.premium_until
-        ).getTime() > Date.now()
-      );
+    const premiumUntil = studentProfile?.premium_until
+      ? new Date(studentProfile.premium_until).getTime()
+      : 0;
 
     const isPremiumUser =
-      hasPremiumFlag &&
-      (hasNoExpiry || hasValidExpiry);
+      studentProfile?.plan === "Premium" &&
+      studentProfile?.is_premium === true &&
+      Number.isFinite(premiumUntil) &&
+      premiumUntil > Date.now();
 
     // 4. Ambil seluruh modul yang diterbitkan
     const { data: moduleRows, error: moduleError } =
