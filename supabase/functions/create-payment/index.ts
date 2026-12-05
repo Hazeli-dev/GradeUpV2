@@ -672,6 +672,40 @@ serve(async (req) => {
       });
 
       duitkuData = await duitkuRes.json().catch(() => null);
+    } catch (inquiryError) {
+      const { error: cancelError } = await supabaseAdmin.rpc(
+        "cancel_duitku_transaction_reservation",
+        {
+          p_user_id: user.id,
+          p_merchant_order_id: merchantOrderId,
+          p_failure_code: "INQUIRY_NETWORK_ERROR",
+        }
+      );
+
+      if (cancelError) {
+        console.error("Failed to cancel Duitku reservation:", {
+          merchantOrderId,
+          message: cancelError.message,
+        });
+      }
+
+      console.error("Duitku inquiry request failed:", {
+        merchantOrderId,
+        message:
+          inquiryError instanceof Error
+            ? inquiryError.message
+            : "Unknown error",
+      });
+
+      return jsonResponse(
+        {
+          error:
+            "Tidak dapat menghubungi Duitku. Reservasi dibatalkan jika invoice belum dibuat.",
+          merchant_order_id: merchantOrderId,
+          reservation_status: "failed",
+        },
+        502
+      );
     } finally {
       clearTimeout(inquiryTimeout);
     }
@@ -680,6 +714,27 @@ serve(async (req) => {
       !duitkuRes.ok ||
       String(duitkuData?.statusCode) !== "00"
     ) {
+      const failureCode =
+        typeof duitkuData?.statusCode === "string"
+          ? duitkuData.statusCode
+          : `HTTP_${duitkuRes.status}`;
+
+      const { error: cancelError } = await supabaseAdmin.rpc(
+        "cancel_duitku_transaction_reservation",
+        {
+          p_user_id: user.id,
+          p_merchant_order_id: merchantOrderId,
+          p_failure_code: failureCode,
+        }
+      );
+
+      if (cancelError) {
+        console.error("Failed to cancel rejected Duitku reservation:", {
+          merchantOrderId,
+          message: cancelError.message,
+        });
+      }
+
       console.error(
         "Duitku inquiry failed:",
         {
