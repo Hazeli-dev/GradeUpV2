@@ -340,7 +340,7 @@ export default function ResultDetailPage() {
 
       // 6. Pemicu otomatis pencapaian.
       if (attempt.user_id) {
-        checkAndUnlockAchievements(attempt.user_id);
+        checkAndUnlockAchievements();
       }
     } catch (err: any) {
       setError(err.message || "Gagal memuat rincian hasil.");
