@@ -1061,7 +1061,7 @@ export default function StudentExamsPage() {
               </Button>
             </div>
 
-            {!profileLevel && (
+            {(!profileLevel || profileGrade == null) && (
               <div className="flex items-start gap-3 rounded-xl border border-amber-500/20 bg-amber-500/5 p-3">
                 <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
                 <div>
@@ -1069,9 +1069,9 @@ export default function StudentExamsPage() {
                     Profil pendidikan belum dilengkapi
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                    Saat ini semua jenjang ditampilkan. Lengkapi jenjang dan
-                    kelas melalui Pengaturan Profil agar filter otomatis
-                    mengikuti profilmu.
+                    Lengkapi jenjang dan kelas melalui Pengaturan Profil.
+                    GradeUp hanya menampilkan paket ujian yang sesuai dengan
+                    kelas pada profilmu.
                   </p>
                 </div>
               </div>
