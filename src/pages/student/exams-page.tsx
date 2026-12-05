@@ -364,22 +364,18 @@ export default function StudentExamsPage() {
       // 3. Ambil paket ujian
       currentStep = "Mengambil data paket ujian";
 
-      const { data: rawPackages, error: packagesError } = await supabase
+      const { data: packages, error: packagesError } = await supabase
         .from("exam_packages")
         .select("*")
+        .eq("is_active", true)
+        .eq("is_published", true)
+        .eq("status", "Published")
         .order("created_at", { ascending: false });
 
       if (packagesError) {
         logError("Paket ujian gagal dimuat", packagesError);
         throw packagesError;
       }
-
-      // Pertahankan aturan publikasi:
-      // is_published = true ATAU status = Published.
-      const packages = (rawPackages || []).filter(
-        (pkg: any) =>
-          pkg.is_published === true || pkg.status === "Published"
-      );
 
       const now = Date.now();
 
