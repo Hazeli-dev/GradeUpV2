@@ -27,7 +27,6 @@ import {
   Card,
   CardContent,
 } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 
 import {
   EmptyState,
@@ -498,7 +497,7 @@ useEffect(() => {
       <div className="flex items-center justify-between gap-3">
         <Link
           to="/dashboard/courses"
-          className="group inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-sm font-medium text-muted-foreground shadow-sm transition-all hover:border-primary/40 hover:text-primary"
+          className="group inline-flex items-center gap-2 rounded-xl border border-emerald-100 bg-white px-3.5 py-2.5 text-sm font-medium text-muted-foreground shadow-sm transition-all hover:border-emerald-300/80 hover:text-primary dark:border-slate-700/70 dark:bg-slate-900"
         >
           <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
           Kembali ke Materi
@@ -517,16 +516,16 @@ useEffect(() => {
 
       {/* COURSE HERO */}
 
-      <section className="relative overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+      <section className="card-premium">
         <div className="grid lg:grid-cols-[1.05fr_0.95fr]">
           {/* THUMBNAIL */}
 
-          <div className="group relative min-h-[260px] overflow-hidden bg-gradient-to-br from-teal-700 via-emerald-600 to-cyan-700 lg:min-h-[420px]">
+          <div className="group relative min-h-[260px] overflow-hidden bg-brand-deep dark:bg-brand-deep-dark lg:min-h-[420px]">
             {course.thumbnail ? (
               <img
                 src={course.thumbnail}
                 alt={course.title}
-                className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                className="absolute inset-0 h-full w-full object-contain transition-transform duration-700 group-hover:scale-105"
                 onError={(event) => {
                   event.currentTarget.style.display = "none";
                 }}
@@ -619,7 +618,7 @@ useEffect(() => {
               {/* STATISTICS */}
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-2xl border border-border bg-muted/40 p-4 transition-colors hover:bg-muted/70">
+                <div className="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 transition-colors hover:bg-emerald-50 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:hover:bg-emerald-950/60">
                   <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
                     <Layers3 className="h-4 w-4" />
                   </div>
@@ -631,8 +630,8 @@ useEffect(() => {
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-border bg-muted/40 p-4 transition-colors hover:bg-muted/70">
-                  <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
+                <div className="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 transition-colors hover:bg-emerald-50 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:hover:bg-emerald-950/60">
+                  <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400">
                     <BookOpen className="h-4 w-4" />
                   </div>
                   <p className="text-2xl font-extrabold tracking-tight">
@@ -643,8 +642,8 @@ useEffect(() => {
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-border bg-muted/40 p-4 transition-colors hover:bg-muted/70">
-                  <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400">
+                <div className="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 transition-colors hover:bg-emerald-50 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:hover:bg-emerald-950/60">
+                  <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                     <Clock className="h-4 w-4" />
                   </div>
                   <p className="text-lg font-extrabold tracking-tight">
@@ -655,7 +654,7 @@ useEffect(() => {
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-border bg-muted/40 p-4 transition-colors hover:bg-muted/70">
+                <div className="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 transition-colors hover:bg-emerald-50 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:hover:bg-emerald-950/60">
                   <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
                     <GraduationCap className="h-4 w-4" />
                   </div>
@@ -738,7 +737,7 @@ useEffect(() => {
             <div>
               <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary">
                 <BookOpen className="h-4 w-4" />
-                Learning Path
+                Jalur Belajar
               </div>
 
               <h2 className="text-2xl font-extrabold tracking-tight">
@@ -774,15 +773,15 @@ useEffect(() => {
                 return (
                   <Card
                     key={module.id}
-                    className="overflow-hidden rounded-2xl border-border bg-card shadow-sm transition-all hover:border-primary/25"
+                    className="card-premium transition-all hover:border-emerald-300/80"
                   >
                     <button
                       type="button"
                       onClick={() => toggleModule(module.id)}
-                      className="flex w-full items-center gap-4 p-4 text-left transition-colors hover:bg-muted/40 sm:p-5"
+                      className="flex w-full items-center gap-4 p-4 text-left transition-colors hover:bg-emerald-50/60 dark:hover:bg-emerald-950/40 sm:p-5"
                       aria-expanded={isExpanded}
                     >
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-lg font-extrabold text-primary">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 text-lg font-extrabold text-white shadow-md shadow-emerald-600/20">
                         {String(moduleIndex + 1).padStart(2, "0")}
                       </div>
 
@@ -810,7 +809,7 @@ useEffect(() => {
                         )}
                       </div>
 
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50/70 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
                         {isExpanded ? (
                           <ChevronDown className="h-5 w-5" />
                         ) : (
@@ -820,9 +819,9 @@ useEffect(() => {
                     </button>
 
                     {isExpanded && (
-                      <CardContent className="space-y-2 border-t border-border bg-muted/20 p-3 sm:p-4">
+                      <CardContent className="space-y-2 border-t border-emerald-100 bg-emerald-50/40 p-3 dark:border-emerald-900/50 dark:bg-emerald-950/30 sm:p-4">
                         {lessons.length === 0 ? (
-                          <div className="rounded-xl border border-dashed border-border p-6 text-center">
+                          <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-6 text-center dark:border-emerald-900/50 dark:bg-emerald-950/30">
                             <BookOpen className="mx-auto h-7 w-7 text-muted-foreground/50" />
                             <p className="mt-2 text-sm text-muted-foreground">
                               Belum ada sesi yang diterbitkan.
@@ -837,8 +836,8 @@ useEffect(() => {
                               <div
                                 key={lesson.id}
                                 className={cn(
-                                  "group flex flex-col gap-3 rounded-xl border border-border bg-card p-3 transition-all",
-                                  "hover:border-primary/35 hover:shadow-sm sm:flex-row sm:items-center sm:p-4"
+                                  "group flex flex-col gap-3 rounded-xl border border-emerald-100 bg-emerald-50/50 p-3 transition-all dark:border-emerald-900/50 dark:bg-emerald-950/40",
+                                  "hover:border-emerald-300 hover:shadow-sm sm:flex-row sm:items-center sm:p-4"
                                 )}
                               >
                                 <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -916,13 +915,13 @@ useEffect(() => {
         {/* COURSE SIDEBAR */}
 
         <aside className="space-y-4 2xl:sticky 2xl:top-24">
-          <Card className="overflow-hidden rounded-2xl border-border bg-card shadow-sm">
-            <div className="border-b border-border bg-muted/30 p-5">
+          <Card className="card-premium">
+            <div className="border-b border-emerald-100 bg-gradient-to-b from-emerald-50 to-white p-5 dark:border-emerald-900/50 dark:from-emerald-950/50 dark:to-slate-900">
               <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <GraduationCap className="h-5 w-5" />
               </div>
 
-              <h3 className="font-bold">
+              <h3 className="text-base font-extrabold tracking-tight">
                 Ringkasan Kursus
               </h3>
 
@@ -933,7 +932,7 @@ useEffect(() => {
 
             <CardContent className="space-y-4 p-5">
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-xl bg-muted/40 p-3">
+                <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-3 dark:border-emerald-900/50 dark:bg-emerald-950/40">
                   <Layers3 className="mb-2 h-4 w-4 text-primary" />
                   <p className="text-xl font-extrabold">
                     {modules.length}
@@ -943,7 +942,7 @@ useEffect(() => {
                   </p>
                 </div>
 
-                <div className="rounded-xl bg-muted/40 p-3">
+                <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-3 dark:border-emerald-900/50 dark:bg-emerald-950/40">
                   <BookOpen className="mb-2 h-4 w-4 text-primary" />
                   <p className="text-xl font-extrabold">
                     {totalLessons}
@@ -955,23 +954,17 @@ useEffect(() => {
               </div>
 
               <div>
-                <div className="mb-2 flex items-center justify-between text-sm">
+                <div className="flex items-center justify-between text-sm">
                   <span className="font-medium">
                     Ketersediaan materi
                   </span>
                   <span className="font-bold text-primary">
-                    {totalLessons} sesi
+                    {totalLessons} sesi diterbitkan
                   </span>
                 </div>
 
-                <Progress
-                  value={totalLessons > 0 ? 100 : 0}
-                  className="h-2"
-                />
-
                 <p className="mt-2 text-xs leading-5 text-muted-foreground">
                   Jumlah sesi yang telah diterbitkan oleh pengajar.
-                  Ini bukan persentase penyelesaian belajar.
                 </p>
               </div>
 
@@ -1011,14 +1004,14 @@ useEffect(() => {
 
           {/* LEARNING TIP */}
 
-          <Card className="overflow-hidden rounded-2xl border-primary/20 bg-primary/[0.04] shadow-sm">
+          <Card className="card-premium">
             <CardContent className="p-5">
               <div className="mb-3 flex items-center gap-2">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-600/20">
                   <Sparkles className="h-4 w-4" />
                 </div>
 
-                <h3 className="font-bold">
+                <h3 className="text-base font-extrabold tracking-tight">
                   Tips Belajar
                 </h3>
               </div>

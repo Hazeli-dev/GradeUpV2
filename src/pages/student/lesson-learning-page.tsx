@@ -40,6 +40,8 @@ import {
   BookmarkCheck,
   Maximize2,
   Minimize2,
+  List,
+  X,
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase";
@@ -155,13 +157,12 @@ type SubmitAnswerResult = {
 // DESIGN TOKENS (tampilan saja, tidak terkait logika)
 // =====================================================
 
-// Permukaan kaca lembut untuk card dan panel.
-const GLASS =
-  "border border-emerald-900/10 bg-white/75 backdrop-blur-md shadow-[0_10px_35px_-15px_rgba(6,78,59,0.25)] dark:border-emerald-400/10 dark:bg-slate-900/60 dark:shadow-[0_10px_35px_-15px_rgba(0,0,0,0.55)]";
+// Permukaan premium untuk card dan panel (sama seperti halaman siswa lain).
+const GLASS = "card-premium";
 
 // Permukaan kecil di dalam card (baris, pilihan jawaban).
 const INSET =
-  "border border-emerald-900/10 bg-white/70 dark:border-emerald-400/10 dark:bg-slate-950/40";
+  "border border-emerald-100 bg-emerald-50/50 dark:border-emerald-400/10 dark:bg-slate-950/40";
 
 // Tombol utama emerald.
 const BTN_PRIMARY =
@@ -448,6 +449,7 @@ export default function LessonLearningPage() {
 
   const [assessmentError, setAssessmentError] = useState("");
   const [showOutline, setShowOutline] = useState(true);
+  const [navOpen, setNavOpen] = useState(false);
 
   // ===================================================
   // FULLSCREEN MODE
@@ -1361,7 +1363,7 @@ export default function LessonLearningPage() {
 
   if (loading) {
     return (
-      <div className="gu-learning-page relative isolate flex min-h-[60vh] flex-col items-center justify-center gap-4 bg-background text-foreground">
+      <div className="gu-learning-page relative isolate flex min-h-[60vh] flex-col items-center justify-center gap-4 text-foreground">
         <style>{PAGE_STYLES}</style>
         <PageDecor />
 
@@ -1391,12 +1393,12 @@ export default function LessonLearningPage() {
 
   if (error || !lesson) {
     return (
-      <div className="gu-learning-page relative isolate min-h-[60vh] bg-background px-4 py-10 text-foreground">
+      <div className="gu-learning-page relative isolate min-h-[60vh] px-4 py-10 text-foreground">
         <style>{PAGE_STYLES}</style>
         <PageDecor />
 
         <div
-          className={`relative mx-auto max-w-xl overflow-hidden rounded-3xl p-6 md:p-8 ${GLASS}`}
+          className={`relative mx-auto max-w-xl p-6 md:p-8 ${GLASS}`}
         >
           <div
             aria-hidden="true"
@@ -1446,7 +1448,7 @@ export default function LessonLearningPage() {
         : 0;
 
     return (
-      <div className="gu-learning-page relative isolate min-h-screen bg-background px-4 py-6 text-foreground md:py-10">
+      <div className="gu-learning-page relative isolate min-h-screen px-4 py-6 text-foreground md:py-10">
         <style>{PAGE_STYLES}</style>
         <PageDecor />
 
@@ -1460,7 +1462,7 @@ export default function LessonLearningPage() {
             Kembali ke materi
           </button>
 
-          <div className={`overflow-hidden rounded-3xl ${GLASS}`}>
+          <div className={GLASS}>
             <div className="relative overflow-hidden bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 p-6 text-white md:p-9">
               <div
                 aria-hidden="true"
@@ -1739,7 +1741,7 @@ export default function LessonLearningPage() {
   return (
     <div
       ref={learningPageRef}
-      className={`gu-learning-page relative isolate w-full bg-background text-foreground ${
+      className={`gu-learning-page relative isolate w-full text-foreground ${
         isFullscreen ? "h-screen overflow-y-auto" : "min-h-screen"
       }`}
     >
@@ -1749,6 +1751,15 @@ export default function LessonLearningPage() {
       {/* TOP BAR */}
       <header className="sticky top-0 z-30 border-b border-emerald-900/10 bg-background/80 shadow-sm shadow-emerald-900/[0.03] backdrop-blur-xl dark:border-emerald-400/10">
         <div className="flex w-full items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-5 lg:px-8">
+          <button
+            type="button"
+            onClick={() => setNavOpen(true)}
+            aria-label="Buka daftar bagian"
+            className="inline-flex shrink-0 items-center justify-center rounded-xl border border-emerald-900/10 bg-white/60 p-2.5 text-muted-foreground transition hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 motion-reduce:transition-none dark:border-emerald-400/10 dark:bg-slate-950/40 2xl:hidden"
+          >
+            <List className="h-4 w-4" />
+          </button>
+
           <button
             onClick={() => navigate(`/dashboard/courses/${courseId}`)}
             className="inline-flex shrink-0 items-center gap-2 rounded-lg text-xs font-semibold text-muted-foreground transition hover:text-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 motion-reduce:transition-none sm:text-sm"
@@ -1811,35 +1822,57 @@ export default function LessonLearningPage() {
           </span>
         </nav>
 
-        <div className="grid w-full min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)] xl:gap-6">
+        <div className="grid w-full min-w-0 grid-cols-1 items-start gap-4 2xl:grid-cols-[300px_minmax(0,1fr)] 2xl:gap-6">
           {/* SIDEBAR */}
+          {navOpen && (
+            <div
+              aria-hidden="true"
+              onClick={() => setNavOpen(false)}
+              className="fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-[2px] 2xl:hidden"
+            />
+          )}
+
           <aside
-            className={`relative overflow-hidden rounded-2xl lg:sticky lg:top-24 ${GLASS}`}
+            className={`fixed inset-y-0 left-0 z-50 w-[300px] max-w-[85vw] transition-[transform,visibility] duration-300 motion-reduce:transition-none ${
+              navOpen ? "visible translate-x-0" : "invisible -translate-x-full"
+            } 2xl:visible 2xl:sticky 2xl:top-24 2xl:bottom-auto 2xl:z-auto 2xl:h-auto 2xl:w-auto 2xl:max-w-none 2xl:translate-x-0`}
           >
+            <div className="flex h-full flex-col overflow-hidden card-premium 2xl:h-auto">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-emerald-400/15 blur-3xl"
             />
 
-            <button
-              onClick={() => setShowOutline((value) => !value)}
-              className="relative flex w-full items-center justify-between gap-3 bg-gradient-to-r from-emerald-500/[0.08] via-transparent to-transparent p-4 text-left transition hover:bg-emerald-500/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500/50 motion-reduce:transition-none sm:p-5"
-            >
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                  Struktur belajar
-                </p>
-                <h2 className="mt-1 text-base font-bold">
-                  Daftar bagian
-                </h2>
-              </div>
+            <div className="relative flex items-center gap-1">
+              <button
+                onClick={() => setShowOutline((value) => !value)}
+                className="relative flex flex-1 items-center justify-between gap-3 bg-gradient-to-r from-emerald-500/[0.08] via-transparent to-transparent p-4 text-left transition hover:bg-emerald-500/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500/50 motion-reduce:transition-none sm:p-5"
+              >
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                    Struktur belajar
+                  </p>
+                  <h2 className="mt-1 text-base font-bold">
+                    Daftar bagian
+                  </h2>
+                </div>
 
-              <ChevronDown
-                className={`h-5 w-5 text-muted-foreground transition-transform motion-reduce:transition-none ${
-                  showOutline ? "" : "-rotate-90"
-                }`}
-              />
-            </button>
+                <ChevronDown
+                  className={`h-5 w-5 text-muted-foreground transition-transform motion-reduce:transition-none ${
+                    showOutline ? "" : "-rotate-90"
+                  }`}
+                />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setNavOpen(false)}
+                aria-label="Tutup daftar bagian"
+                className="mr-3 shrink-0 rounded-lg p-2 text-muted-foreground transition hover:bg-emerald-500/10 hover:text-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 2xl:hidden"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
 
             {showOutline && (
               <div className="relative max-h-[420px] overflow-y-auto border-t border-emerald-900/10 p-3 dark:border-emerald-400/10 sm:max-h-[calc(100vh-180px)]">
@@ -1860,7 +1893,10 @@ export default function LessonLearningPage() {
                     <button
                       key={section.section_id}
                       disabled={!accessible}
-                      onClick={() => setSelectedSectionIndex(index)}
+                      onClick={() => {
+                        setSelectedSectionIndex(index);
+                        setNavOpen(false);
+                      }}
                       className={`mb-1 flex w-full items-start gap-3 rounded-xl border p-3.5 text-left transition motion-reduce:transition-none ${
                         active
                           ? "border-emerald-500/30 bg-emerald-500/10 shadow-sm"
@@ -1936,11 +1972,12 @@ export default function LessonLearningPage() {
                 </div>
               </div>
             )}
+            </div>
           </aside>
 
           {/* MAIN CONTENT */}
           <main className="min-w-0">
-            <section className={`overflow-hidden rounded-2xl ${GLASS}`}>
+            <section className={GLASS}>
               {/* LESSON HEADER */}
               <div className="relative overflow-hidden border-b border-emerald-900/10 p-5 dark:border-emerald-400/10 sm:p-7 lg:p-9">
                 <div
@@ -2044,13 +2081,15 @@ export default function LessonLearningPage() {
 
                   {/* LESSON CONTENT */}
                   <div className="min-w-0 px-4 py-7 sm:px-7 sm:py-9 lg:px-9 lg:py-10">
-                    <div className="gu-student-content min-w-0 max-w-full overflow-x-auto text-foreground">
-                      <EditorContent editor={editor} />
+                    <div className="rounded-2xl border border-emerald-100/70 bg-white p-5 dark:border-emerald-400/10 dark:bg-slate-900/60 sm:p-7">
+                      <div className="gu-student-content min-w-0 max-w-full overflow-x-auto text-foreground">
+                        <EditorContent editor={editor} />
+                      </div>
                     </div>
                   </div>
 
                   {/* CHECKPOINT AREA */}
-                  <div className="relative border-t border-emerald-900/10 bg-emerald-500/[0.04] p-4 dark:border-emerald-400/10 sm:p-6 lg:px-9 lg:py-8">
+                  <div className="relative border-t border-emerald-100 bg-emerald-50/60 p-4 dark:border-emerald-400/10 dark:bg-emerald-500/[0.06] sm:p-6 lg:px-9 lg:py-8">
                     {(() => {
                       const checkpointList =
                         getCheckpointAssessments(selectedSection);
@@ -2113,7 +2152,7 @@ export default function LessonLearningPage() {
                                     className={`flex min-w-0 flex-col gap-3 rounded-2xl border p-4 transition-colors motion-reduce:transition-none sm:flex-row sm:items-center sm:justify-between sm:gap-4 ${
                                       completed
                                         ? "border-emerald-500/20 bg-emerald-500/5"
-                                        : "border-emerald-900/10 bg-white/70 hover:border-emerald-500/30 dark:border-emerald-400/10 dark:bg-slate-950/40"
+                                        : "border-emerald-100 bg-emerald-50/50 hover:border-emerald-500/30 dark:border-emerald-400/10 dark:bg-slate-950/40"
                                     }`}
                                   >
                                     <div className="flex min-w-0 items-start gap-3">
@@ -2200,7 +2239,7 @@ export default function LessonLearningPage() {
                                     Math.max(0, index - 1)
                                   )
                                 }
-                                className="inline-flex items-center gap-2 rounded-xl border border-emerald-900/10 bg-white/70 px-4 py-2.5 text-sm font-semibold text-muted-foreground transition hover:bg-emerald-500/10 disabled:cursor-not-allowed disabled:opacity-40 dark:border-emerald-400/10 dark:bg-slate-950/40 motion-reduce:transition-none"
+                                className="inline-flex items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50/50 px-4 py-2.5 text-sm font-semibold text-muted-foreground transition hover:bg-emerald-500/10 disabled:cursor-not-allowed disabled:opacity-40 dark:border-emerald-400/10 dark:bg-slate-950/40 motion-reduce:transition-none"
                               >
                                 <ArrowLeft className="h-4 w-4" />
                                 Bagian sebelumnya
