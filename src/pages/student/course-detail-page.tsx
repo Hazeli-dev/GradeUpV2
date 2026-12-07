@@ -730,7 +730,7 @@ useEffect(() => {
 
       {/* LEARNING STRUCTURE */}
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_310px]">
+      <div className="grid items-start gap-6 2xl:grid-cols-[minmax(0,1fr)_310px]">
         {/* MODULE LIST */}
 
         <section className="min-w-0 space-y-5">
@@ -915,7 +915,7 @@ useEffect(() => {
 
         {/* COURSE SIDEBAR */}
 
-        <aside className="space-y-4 xl:sticky xl:top-24">
+        <aside className="space-y-4 2xl:sticky 2xl:top-24">
           <Card className="overflow-hidden rounded-2xl border-border bg-card shadow-sm">
             <div className="border-b border-border bg-muted/30 p-5">
               <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
