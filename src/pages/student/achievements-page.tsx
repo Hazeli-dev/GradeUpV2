@@ -522,7 +522,7 @@ export default function StudentAchievementsPage() {
   ======================================================= */
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-1 pb-12 sm:px-2 sm:space-y-8">
+    <div className="mx-auto w-full max-w-[1600px] space-y-6 px-1 pb-12 sm:px-2 sm:space-y-8">
 
       {/* HEADER */}
 
