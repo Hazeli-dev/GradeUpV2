@@ -50,6 +50,8 @@ interface SidebarShellProps {
   areaLabel?: string;
   storageKey: string;
   topbarRight: ReactNode;
+  /** Konten opsional di atas topbar, ikut menempel saat scroll (mis. banner pemeliharaan siswa). */
+  topBanner?: ReactNode;
   sidebarFooter?: ReactNode;
   actionItem?: {
     label: string;
@@ -112,6 +114,7 @@ export function SidebarShell({
   areaLabel,
   storageKey,
   topbarRight,
+  topBanner,
   sidebarFooter,
   actionItem,
 }: SidebarShellProps) {
@@ -628,7 +631,10 @@ export function SidebarShell({
         )}
       >
         {/* Topbar */}
-        <header className="sticky top-0 z-[50] flex h-16 items-center gap-3 border-b border-emerald-200/60 bg-background/80 px-4 shadow-sm shadow-emerald-900/[0.03] backdrop-blur-xl dark:border-emerald-900/40 sm:px-6">
+        <div className="sticky top-0 z-[50]">
+          {topBanner}
+
+          <header className="flex h-16 items-center gap-3 border-b border-emerald-200/60 bg-background/80 px-4 shadow-sm shadow-emerald-900/[0.03] backdrop-blur-xl dark:border-emerald-900/40 sm:px-6">
           <Button
             variant="ghost"
             size="icon"
@@ -783,7 +789,8 @@ export function SidebarShell({
 
           <ThemeToggle />
           {topbarRight}
-        </header>
+          </header>
+        </div>
 
         {/* Halaman */}
         <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8">

@@ -13,6 +13,7 @@ import {
   Sparkles,
   History,
   Users,
+  Wrench,
   Trash2,
   Clock,
   CheckCircle2,
@@ -76,6 +77,14 @@ interface SeasonConfig {
   reset_at?: string;
   [key: string]: unknown;
 }
+
+interface MaintenanceNotice {
+  enabled: boolean;
+  message: string;
+}
+
+const DEFAULT_MAINTENANCE_MESSAGE =
+  "GradeUp sedang dalam pemeliharaan. Beberapa fitur mungkin tidak tersedia untuk sementara.";
 
 interface SeasonResetLog {
   id: string;
@@ -200,6 +209,14 @@ export default function AdminSettingsPage() {
   const [loadingSeason, setLoadingSeason] = useState(true);
   const [savingSchedule, setSavingSchedule] = useState(false);
 
+  // Pemberitahuan pemeliharaan (banner siswa)
+  const [maintenanceEnabled, setMaintenanceEnabled] = useState(false);
+  const [maintenanceMessage, setMaintenanceMessage] = useState(
+    DEFAULT_MAINTENANCE_MESSAGE,
+  );
+  const [loadingMaintenance, setLoadingMaintenance] = useState(true);
+  const [savingMaintenance, setSavingMaintenance] = useState(false);
+
   // Riwayat Season
   const [seasonLogs, setSeasonLogs] = useState<SeasonResetLog[]>([]);
   const [loadingLogs, setLoadingLogs] = useState(true);
@@ -221,8 +238,12 @@ export default function AdminSettingsPage() {
 
     async function fetchSettings() {
       try {
-        const [seasonResult, contactResult, logsResult] =
-          await Promise.all([
+        const [
+          seasonResult,
+          contactResult,
+          maintenanceResult,
+          logsResult,
+        ] = await Promise.all([
             supabase
               .from("system_settings")
               .select("value")
@@ -233,6 +254,12 @@ export default function AdminSettingsPage() {
               .from("system_settings")
               .select("value")
               .eq("key", "platform_contact")
+              .maybeSingle(),
+
+            supabase
+              .from("system_settings")
+              .select("value")
+              .eq("key", "maintenance_notice")
               .maybeSingle(),
 
             supabase.rpc("admin_get_season_reset_logs"),
@@ -273,6 +300,26 @@ export default function AdminSettingsPage() {
           });
         }
 
+        // Pemberitahuan pemeliharaan
+        if (maintenanceResult.error) {
+          console.error(
+            "Gagal mengambil pemberitahuan pemeliharaan:",
+            maintenanceResult.error,
+          );
+        } else if (maintenanceResult.data?.value) {
+          const value =
+            maintenanceResult.data.value as Partial<MaintenanceNotice>;
+
+          setMaintenanceEnabled(value.enabled === true);
+
+          if (
+            typeof value.message === "string" &&
+            value.message.trim()
+          ) {
+            setMaintenanceMessage(value.message.trim());
+          }
+        }
+
         // Riwayat Season
         if (logsResult.error) {
           console.error(
@@ -289,6 +336,7 @@ export default function AdminSettingsPage() {
           setLoadingInfo(false);
           setLoadingSeason(false);
           setLoadingLogs(false);
+          setLoadingMaintenance(false);
         }
       }
     }
@@ -545,11 +593,62 @@ export default function AdminSettingsPage() {
     }
   };
 
+  // Simpan pemberitahuan pemeliharaan (banner siswa).
+  const handleSaveMaintenance = async () => {
+    if (!maintenanceMessage.trim()) {
+      toast.error("Pesan pemeliharaan tidak boleh kosong.");
+      return;
+    }
+
+    if (maintenanceMessage.trim().length > 500) {
+      toast.error("Pesan pemeliharaan maksimal 500 karakter.");
+      return;
+    }
+
+    setSavingMaintenance(true);
+
+    try {
+      const { error } = await supabase
+        .from("system_settings")
+        .upsert(
+          {
+            key: "maintenance_notice",
+            value: {
+              enabled: maintenanceEnabled,
+              message: maintenanceMessage.trim(),
+            },
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "key" },
+        );
+
+      if (error) throw error;
+
+      toast.success(
+        maintenanceEnabled
+          ? "Mode pemeliharaan diaktifkan. Banner langsung tampil untuk siswa."
+          : "Mode pemeliharaan dinonaktifkan. Banner tidak lagi tampil untuk siswa.",
+      );
+    } catch (error: any) {
+      console.error(
+        "Gagal menyimpan pemberitahuan pemeliharaan:",
+        error,
+      );
+
+      toast.error(
+        "Gagal menyimpan pengaturan pemeliharaan: " +
+          (error.message || "Terjadi kesalahan"),
+      );
+    } finally {
+      setSavingMaintenance(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
         title="Pengaturan Sistem"
-        description="Konfigurasi umum, Season, informasi platform, dan tampilan."
+        description="Konfigurasi umum, Season, informasi platform, tampilan, dan pemeliharaan."
       />
 
       <DemoBanner>
@@ -578,6 +677,10 @@ export default function AdminSettingsPage() {
 
           <TabsTrigger value="notifications" className={tabTrigger}>
             <Bell /> Notifikasi
+          </TabsTrigger>
+
+          <TabsTrigger value="maintenance" className={tabTrigger}>
+            <Wrench /> Pemeliharaan
           </TabsTrigger>
         </TabsList>
 
@@ -1458,6 +1561,68 @@ export default function AdminSettingsPage() {
                   className={primaryBtn}
                 >
                   Simpan
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* TAB PEMELIHARAAN */}
+        <TabsContent value="maintenance">
+          <Card className={cardGlass}>
+            <CardAccent via="via-amber-400/70" />
+
+            <CardHeader>
+              <CardTitle className={headingText}>
+                Pemeliharaan Website
+              </CardTitle>
+              <CardDescription>
+                Tampilkan banner pemberitahuan di bagian atas halaman
+                siswa saat website sedang dalam pemeliharaan.
+              </CardDescription>
+            </CardHeader>
+
+            <CardContent className="max-w-2xl divide-y divide-slate-200/70 dark:divide-slate-800">
+              <SettingRow
+                id="m-enabled"
+                title="Aktifkan mode pemeliharaan"
+                description="Banner langsung muncul di atas halaman siswa tanpa perlu refresh."
+                checked={maintenanceEnabled}
+                onChange={setMaintenanceEnabled}
+              />
+
+              <div className="space-y-2 py-5">
+                <Label htmlFor="m-message">Pesan pemeliharaan</Label>
+                <Textarea
+                  id="m-message"
+                  value={maintenanceMessage}
+                  onChange={(event) =>
+                    setMaintenanceMessage(event.target.value)
+                  }
+                  rows={3}
+                  maxLength={500}
+                  placeholder="Contoh: GradeUp sedang dalam pemeliharaan. Beberapa fitur mungkin tidak tersedia untuk sementara."
+                  className={inputField}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Pesan ini tampil apa adanya di banner siswa.
+                  Banner tidak bisa ditutup siswa dan hanya hilang
+                  bila mode pemeliharaan dimatikan di sini.
+                </p>
+              </div>
+
+              <div className="pt-5">
+                <Button
+                  onClick={handleSaveMaintenance}
+                  disabled={savingMaintenance || loadingMaintenance}
+                  className={`gap-2 ${primaryBtn}`}
+                >
+                  {savingMaintenance ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Save className="h-4 w-4" />
+                  )}
+                  Simpan Pengaturan Pemeliharaan
                 </Button>
               </div>
             </CardContent>

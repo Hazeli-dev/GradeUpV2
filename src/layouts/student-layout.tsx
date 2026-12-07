@@ -2,6 +2,7 @@
 import { UserMenu } from "@/components/shared/user-menu";
 import { GradeUpChatWidget } from "@/components/shared/gradeup-chat-widget";
 import { FloatingPromo } from "@/components/student/floating-promo";
+import { MaintenanceBanner } from "@/components/student/maintenance-banner";
 import { SidebarShell } from "@/layouts/sidebar-shell";
 import { STUDENT_NAV, UPGRADE_NAV } from "@/constants";
 import { studentProfile } from "@/data/results";
@@ -20,6 +21,7 @@ export function StudentLayout() {
         nav={STUDENT_NAV}
         storageKey="gradeup-student-sidebar"
         actionItem={{ ...UPGRADE_NAV, onClick: openUpgrade }}
+        topBanner={<MaintenanceBanner />}
         topbarRight={
           <UserMenu
             name={studentProfile.name}
