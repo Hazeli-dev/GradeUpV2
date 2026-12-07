@@ -984,7 +984,11 @@ export default function StatisticsPage() {
           />
           <StatCard
             label="Ujian Lulus"
-            value={`${examStats.passCount}/${examStats.totalExams}`}
+            value={
+              examStats.scoredExams === 0
+                ? "0"
+                : `${examStats.passCount}/${examStats.scoredExams}`
+            }
             icon={CheckCircle2}
             hint={`${examStats.passRate}% lulus dari ${examStats.scoredExams} ujian yang dijawab`}
           />
