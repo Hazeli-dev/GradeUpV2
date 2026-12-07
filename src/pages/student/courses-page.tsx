@@ -69,8 +69,8 @@ const EDUCATION_LEVELS = ["SD", "SMP", "SMA", "SMK"];
 // TAMPILAN (murni visual, tidak memengaruhi logika)
 // ======================================================
 
-const cardGlass =
-  "relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/85 shadow-[0_12px_36px_-24px_rgba(15,118,110,0.35)] backdrop-blur-sm dark:border-slate-700/70 dark:bg-slate-900/80";
+const statCard =
+  "group card-premium flex items-center gap-3 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-300/80 hover:shadow-[0_20px_44px_-24px_rgba(15,118,110,0.4)] motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 const headingText = "text-slate-950 dark:text-white";
 
@@ -79,23 +79,20 @@ const mutedText = "text-slate-600 dark:text-slate-300";
 const mutedSoft = "text-slate-500 dark:text-slate-400";
 
 const outlineBtn =
-  "rounded-xl border-slate-300 text-slate-700 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:text-slate-200 dark:hover:border-teal-700 dark:hover:bg-slate-800";
+  "rounded-xl border-emerald-200 text-slate-700 transition-colors duration-300 hover:border-emerald-300 hover:bg-emerald-50 dark:border-slate-700 dark:text-slate-200 dark:hover:border-teal-700 dark:hover:bg-slate-800";
 
 const nativeSelect =
-  "h-10 w-full rounded-xl border border-slate-300 bg-white/80 px-3 text-sm text-foreground outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-900/80 dark:focus:border-emerald-500 dark:focus:ring-emerald-500/20";
+  "h-10 w-full rounded-xl border border-emerald-100 bg-emerald-50/50 px-3 text-sm text-foreground outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-900/80 dark:focus:border-emerald-500 dark:focus:ring-emerald-500/20";
 
 const filterChip =
   "rounded-full border border-teal-200/80 bg-teal-50 px-2.5 py-1 text-[10px] font-semibold text-teal-800 dark:border-teal-800/70 dark:bg-teal-950/60 dark:text-teal-200";
-
-const statCard =
-  "group relative flex items-center gap-3 overflow-hidden rounded-2xl border border-slate-200/80 bg-white/85 p-4 shadow-[0_10px_30px_-22px_rgba(15,118,110,0.3)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-300/80 hover:shadow-[0_20px_44px_-24px_rgba(15,118,110,0.4)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-slate-700/70 dark:bg-slate-900/80 dark:hover:border-emerald-700/70";
 
 /** Garis aksen tipis di tepi atas kartu. */
 function CardAccent({ via = "via-emerald-400/70" }: { via?: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent ${via} to-transparent`}
+      className={`pointer-events-none absolute inset-x-6 top-0 h-[3px] rounded-full bg-gradient-to-r from-transparent ${via} to-transparent`}
     />
   );
 }
@@ -586,7 +583,7 @@ export default function StudentCoursesPage() {
           </div>
 
           <div className="hidden shrink-0 sm:flex">
-            <div className="relative flex h-32 w-32 items-center justify-center rounded-[2rem] bg-gradient-to-br from-teal-700 to-emerald-500 text-white shadow-xl shadow-teal-700/25 ring-1 ring-inset ring-white/30 dark:from-emerald-500 dark:to-teal-400 dark:text-slate-950 lg:h-40 lg:w-40">
+            <div className="relative flex h-32 w-32 items-center justify-center rounded-[2rem] bg-brand-gradient text-white shadow-xl shadow-teal-700/25 ring-1 ring-inset ring-white/30 lg:h-40 lg:w-40">
               <div className="absolute inset-3 rounded-[1.5rem] border border-white/25" />
               <GraduationCap className="h-16 w-16 lg:h-20 lg:w-20" />
               <div className="absolute -right-2 -top-2 flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-100 bg-white text-teal-700 shadow-md dark:border-slate-700 dark:bg-slate-900 dark:text-emerald-300">
@@ -617,8 +614,8 @@ export default function StudentCoursesPage() {
         </div>
 
         <div className={statCard}>
-          <CardAccent via="via-blue-400/60" />
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 transition-transform group-hover:scale-105 dark:text-blue-400">
+          <CardAccent via="via-teal-400/70" />
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-500/10 text-teal-600 transition-transform group-hover:scale-105 dark:text-teal-400">
             <Layers3 className="h-5 w-5" />
           </div>
           <div className="min-w-0">
@@ -702,7 +699,7 @@ export default function StudentCoursesPage() {
                 <SlidersHorizontal className="h-4 w-4" />
               </div>
               <h3
-                className={`text-base font-bold tracking-tight ${headingText}`}
+                className={`text-lg font-extrabold tracking-tight ${headingText}`}
               >
                 Temukan Materi
               </h3>
@@ -719,14 +716,14 @@ export default function StudentCoursesPage() {
           )}
         </div>
 
-        <div className={`space-y-4 p-4 sm:p-5 ${cardGlass}`}>
+        <div className="card-premium space-y-4 p-4 sm:p-5">
           <CardAccent via="via-teal-400/70" />
 
           <SearchInput
             value={q}
             onChange={setQ}
             placeholder="Cari judul, deskripsi, atau pengajar..."
-            className="w-full"
+            className="w-full [&_input]:border-emerald-100 [&_input]:bg-emerald-50/50 [&_input]:dark:border-emerald-800/50 [&_input]:dark:bg-emerald-950/30"
           />
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -739,6 +736,7 @@ export default function StudentCoursesPage() {
                 onChange={setCategory}
                 options={categories}
                 allLabel="Semua kategori"
+                className="border-emerald-100 bg-emerald-50/50 dark:border-emerald-800/50 dark:bg-emerald-950/30"
               />
             </div>
 
@@ -909,31 +907,29 @@ export default function StudentCoursesPage() {
         {loading ? (
           <CardGridSkeleton />
         ) : error ? (
-          <div className={`p-4 ${cardGlass}`}>
+          <div className="card-premium p-4">
             <ErrorState message={error} onRetry={loadCourses} />
           </div>
         ) : filtered.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-teal-300/70 bg-white/60 px-4 py-12 backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/60">
-            <EmptyState
-              title={
-                hasActiveFilter
-                  ? "Materi tidak ditemukan"
-                  : "Belum ada materi tersedia"
-              }
-              action={
-                hasActiveFilter ? (
-                  <Button
-                    variant="outline"
-                    onClick={resetToProfile}
-                    className={`gap-2 ${outlineBtn}`}
-                  >
-                    <RotateCcw className="h-4 w-4" />
-                    Kembali ke kelas profil
-                  </Button>
-                ) : undefined
-              }
-            />
-          </div>
+          <EmptyState
+            title={
+              hasActiveFilter
+                ? "Materi tidak ditemukan"
+                : "Belum ada materi tersedia"
+            }
+            action={
+              hasActiveFilter ? (
+                <Button
+                  variant="outline"
+                  onClick={resetToProfile}
+                  className={`gap-2 ${outlineBtn}`}
+                >
+                  <RotateCcw className="h-4 w-4" />
+                  Kembali ke kelas profil
+                </Button>
+              ) : undefined
+            }
+          />
         ) : (
           <>
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -965,13 +961,8 @@ export default function StudentCoursesPage() {
 
       {/* FOOTER INFORMASI */}
       {!loading && !error && courses.length > 0 && (
-        <div className="relative flex items-start gap-3 overflow-hidden rounded-2xl border border-emerald-300/50 bg-gradient-to-r from-emerald-100/70 via-white/80 to-white/80 p-4 backdrop-blur-sm dark:border-emerald-800/50 dark:from-emerald-950/50 dark:via-slate-900/80 dark:to-slate-900/80">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-emerald-300/30 blur-2xl dark:bg-emerald-500/10"
-          />
-
-          <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-teal-700 shadow-sm dark:bg-slate-800 dark:text-emerald-300">
+        <div className="card-premium flex items-start gap-3 p-4 sm:p-5">
+          <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-600/20">
             <GraduationCap className="h-5 w-5" />
           </div>
 

@@ -76,7 +76,7 @@ export function CourseThumbnail({
   return (
     <div
       className={cn(
-        "relative h-44 overflow-hidden bg-gradient-to-br from-teal-700 via-emerald-600 to-cyan-500 sm:h-48",
+        "relative h-44 overflow-hidden bg-brand-deep dark:bg-brand-deep-dark sm:h-48",
         className
       )}
     >
@@ -90,14 +90,19 @@ export function CourseThumbnail({
         />
       ) : (
         <>
-          <div className="absolute inset-0 bg-gradient-to-br from-teal-700 via-emerald-600 to-cyan-500" />
+          <div className="absolute inset-0 bg-brand-deep dark:bg-brand-deep-dark" />
 
           <div className="absolute -right-10 -top-14 h-48 w-48 rounded-full border border-white/15" />
           <div className="absolute -right-2 -top-8 h-36 w-36 rounded-full border border-white/15" />
           <div className="absolute -bottom-20 left-1/4 h-44 w-44 rounded-full bg-white/10 blur-2xl" />
 
-          <div className="absolute inset-0 flex items-center justify-center">
-            <GraduationCap className="h-24 w-24 text-white/20" />
+          <div className="absolute inset-0 opacity-60 [background-image:radial-gradient(rgba(255,255,255,0.22)_1px,transparent_1px)] [background-size:18px_18px] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
+
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 pb-8 pt-2 text-center">
+            <GraduationCap className="h-14 w-14 text-white/35" />
+            <p className="line-clamp-2 text-lg font-extrabold leading-snug tracking-tight text-white">
+              {course.title}
+            </p>
           </div>
         </>
       )}
@@ -149,8 +154,8 @@ export function CourseCard({
   return (
     <article
       className={cn(
-        "group relative flex w-full flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm",
-        "transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10",
+        "group card-premium flex w-full flex-col",
+        "transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300/80 hover:shadow-xl hover:shadow-emerald-600/10",
         className
       )}
     >
@@ -248,7 +253,7 @@ export function CourseCard({
           </div>
 
           <div className="space-y-1.5">
-            <h3 className="line-clamp-2 min-h-[2.75rem] text-base font-extrabold leading-snug tracking-tight text-foreground transition-colors group-hover:text-primary">
+            <h3 className="line-clamp-2 min-h-[2.75rem] break-words text-base font-extrabold leading-snug tracking-tight text-foreground transition-colors group-hover:text-primary">
               {course.title}
             </h3>
 
@@ -273,7 +278,7 @@ export function CourseCard({
 
               {typeof duration === "number" && duration > 0 && (
                 <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400">
                     <Clock className="h-3.5 w-3.5" />
                   </div>
                   <span className="truncate">{formatDuration(duration)}</span>
