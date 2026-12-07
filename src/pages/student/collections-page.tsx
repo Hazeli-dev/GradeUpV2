@@ -359,7 +359,7 @@ export default function StudentCollectionsPage() {
   // ==========================================
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-8 pb-10">
+    <div className="mx-auto w-full max-w-[1600px] space-y-8 pb-10">
       {/* HERO */}
       <section className="relative isolate overflow-hidden rounded-3xl border border-emerald-300/30 bg-gradient-to-br from-[#0f3324] via-[#174b34] to-[#0b2e22] p-6 shadow-[0_30px_80px_-40px_rgba(6,78,59,0.7)] ring-1 ring-inset ring-white/10 sm:p-8 lg:p-9">
         <div
