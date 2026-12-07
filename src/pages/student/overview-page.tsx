@@ -123,13 +123,10 @@ const TIME_ZONE = "Asia/Jakarta";
 // TAMPILAN (murni visual, tidak memengaruhi logika)
 // ======================================================
 
-const cardGlass =
-  "relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/85 shadow-[0_12px_36px_-24px_rgba(15,118,110,0.35)] backdrop-blur-sm dark:border-slate-700/70 dark:bg-slate-900/80";
-
 const headingText = "text-slate-950 dark:text-white";
 
 const listItem =
-  "rounded-2xl border border-slate-200/80 bg-white/70 transition-colors duration-300 hover:border-emerald-300/80 hover:bg-emerald-50/70 dark:border-slate-700/70 dark:bg-slate-900/60 dark:hover:border-emerald-700/70 dark:hover:bg-emerald-950/40";
+  "rounded-2xl border border-emerald-100 bg-emerald-50/50 transition-colors duration-300 hover:border-emerald-300/80 hover:bg-emerald-50 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:hover:border-emerald-700/70 dark:hover:bg-emerald-950/50";
 
 const outlineBtn =
   "rounded-xl border-slate-300 text-slate-700 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:text-slate-200 dark:hover:border-teal-700 dark:hover:bg-slate-800";
@@ -157,7 +154,7 @@ function CardAccent({
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent ${accentTones[tone]} to-transparent`}
+      className={`pointer-events-none absolute inset-x-6 top-0 h-[3px] rounded-full bg-gradient-to-r from-transparent ${accentTones[tone]} to-transparent`}
     />
   );
 }
@@ -282,7 +279,7 @@ function getStatusLabel(status: ExamStatus): string {
 
 function getStatusClass(status: ExamStatus): string {
   if (status === "upcoming") {
-    return "border-blue-500/20 bg-blue-500/10 text-blue-600 dark:text-blue-400";
+    return "border-teal-500/20 bg-teal-500/10 text-teal-700 dark:text-emerald-400";
   }
 
   if (status === "active") {
@@ -414,6 +411,17 @@ export default function StudentOverviewPage() {
     [currentMonth]
   );
 
+  const mostActiveDay = useMemo(() => {
+    if (weeklyData.length === 0) return null;
+
+    const best = weeklyData.reduce(
+      (current, next) => (next.jam > current.jam ? next : current),
+      weeklyData[0]
+    );
+
+    return best.jam > 0 ? best.day : null;
+  }, [weeklyData]);
+
   // ====================================================
   // FETCH ALL EXAM ATTEMPTS
   // ====================================================
@@ -489,6 +497,7 @@ export default function StudentOverviewPage() {
           profileResult,
           examsResult,
           attempts,
+          learningResult,
           coursesResult,
           achievementsResult,
           badgesResult,
@@ -516,6 +525,15 @@ export default function StudentOverviewPage() {
 
           // EXAM ATTEMPTS
           fetchAllAttempts(user.id),
+
+          // LEARNING ACTIVITIES (durasi belajar materi minggu ini)
+          supabase
+            .from("learning_activities")
+            .select("id,created_at,duration_seconds")
+            .eq("user_id", user.id)
+            .eq("status", "completed")
+            .order("created_at", { ascending: false })
+            .limit(1000),
 
           // AVAILABLE COURSES
           supabase
@@ -548,6 +566,10 @@ export default function StudentOverviewPage() {
 
         if (examsResult.error) {
           throw examsResult.error;
+        }
+
+        if (learningResult.error) {
+          throw learningResult.error;
         }
 
         if (coursesResult.error) {
@@ -802,6 +824,35 @@ export default function StudentOverviewPage() {
           }
         });
 
+        // Durasi belajar materi minggu ini (learning_activities).
+        // Pola filter sama seperti attempts di atas: hanya
+        // aktivitas minggu berjalan (WIB) yang dihitung.
+        (
+          (learningResult.data ?? []) as Array<{
+            created_at: string | null;
+            duration_seconds: number | null;
+          }>
+        ).forEach((activity) => {
+          if (!activity.created_at) return;
+
+          const key = getJakartaDateKey(activity.created_at);
+
+          if (key < weekStartKey || key > todayKey) {
+            return;
+          }
+
+          const index = new Date(`${key}T00:00:00Z`).getUTCDay();
+
+          const duration = Math.max(
+            0,
+            Number(activity.duration_seconds ?? 0)
+          );
+
+          secondsByDay[index] += duration;
+
+          durationTotal += duration;
+        });
+
         setCompletedCount(completed);
 
         setInProgressCount(inProgress);
@@ -989,7 +1040,7 @@ export default function StudentOverviewPage() {
   return (
     <div className="space-y-6">
       {/* HEADER */}
-      <div className="relative isolate overflow-hidden rounded-3xl border border-emerald-300/30 bg-gradient-to-br from-[#0f3324] via-[#174b34] to-[#1e6842] p-5 text-white shadow-[0_30px_80px_-40px_rgba(6,78,59,0.7)] ring-1 ring-inset ring-white/10 sm:p-7">
+      <div className="relative isolate overflow-hidden rounded-3xl border border-emerald-300/30 bg-brand-deep p-5 text-white shadow-[0_30px_80px_-40px_rgba(6,78,59,0.7)] ring-1 ring-inset ring-white/10 dark:bg-brand-deep-dark sm:p-7">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_15%_0%,rgba(52,211,153,0.25),transparent_50%),radial-gradient(circle_at_100%_100%,rgba(20,184,166,0.22),transparent_45%)]"
@@ -1038,12 +1089,12 @@ export default function StudentOverviewPage() {
               </p>
 
               <div className="mt-3 flex flex-wrap gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/20 bg-white/10 px-3 py-1 text-[11px] font-bold text-emerald-100">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/20 bg-white/15 px-3 py-1 text-[11px] font-bold text-emerald-100 ring-1 ring-inset ring-white/20 backdrop-blur-sm">
                   <Zap className="h-3 w-3 fill-current text-amber-300" />
                   +{totalXp} XP
                 </span>
 
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/20 bg-white/10 px-3 py-1 text-[11px] font-bold text-emerald-100">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/20 bg-white/15 px-3 py-1 text-[11px] font-bold text-emerald-100 ring-1 ring-inset ring-white/20 backdrop-blur-sm">
                   <CheckCircle2 className="h-3 w-3 text-emerald-300" />
                   {completedCount} / {currentTargetExams} ujian minggu ini
                 </span>
@@ -1052,7 +1103,7 @@ export default function StudentOverviewPage() {
           </div>
 
           {isPremium ? (
-            <Badge className="shrink-0 gap-1 self-start border border-amber-300/40 bg-amber-400/15 px-3 py-1.5 font-bold text-amber-200 sm:self-center">
+            <Badge className="shrink-0 gap-1 self-start border border-amber-300/40 bg-amber-400/15 px-3 py-1.5 font-bold text-amber-200 ring-1 ring-inset ring-amber-300/40 shadow-[0_0_28px_-8px_rgba(251,191,36,0.6)] sm:self-center">
               <Crown className="h-4 w-4 fill-current" />
               Premium
             </Badge>
@@ -1073,10 +1124,10 @@ export default function StudentOverviewPage() {
       {/* NEXT EXAM */}
 
       {nextExam && (
-        <Card className="relative overflow-hidden rounded-3xl border border-emerald-300/60 bg-gradient-to-r from-emerald-100/80 via-white/90 to-white/90 shadow-[0_14px_40px_-26px_rgba(15,118,110,0.45)] backdrop-blur-sm dark:border-emerald-800/50 dark:from-emerald-950/60 dark:via-slate-900/85 dark:to-slate-900/85">
+        <Card className="relative overflow-hidden rounded-3xl border border-emerald-300/60 bg-gradient-to-r from-emerald-100/80 via-white/90 to-white/90 shadow-[0_14px_40px_-26px_rgba(15,118,110,0.45)] backdrop-blur-sm dark:border-emerald-800/50 dark:from-emerald-950/60 dark:via-slate-900/85 dark:to-slate-900/85 gu-fresh-glow">
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-4 left-0 w-1 rounded-r-full bg-gradient-to-b from-teal-600 to-emerald-400"
+            className="pointer-events-none absolute inset-y-4 left-0 w-1.5 rounded-r-full bg-gradient-to-b from-teal-600 to-emerald-400"
           />
           <span
             aria-hidden="true"
@@ -1127,7 +1178,7 @@ export default function StudentOverviewPage() {
                   {formatTime(nextExam.start_time)} WIB
                 </p>
 
-                <p className="mt-2 text-sm font-bold text-teal-700 dark:text-emerald-300">
+                <p className="mt-2 text-base font-extrabold text-teal-700 dark:text-emerald-300">
                   {nextExam.status === "upcoming"
                     ? formatCountdown(
                         nextExam.start_time,
@@ -1159,19 +1210,19 @@ export default function StudentOverviewPage() {
         <div className="space-y-6 lg:col-span-2">
           {/* WEEKLY ACTIVITY */}
 
-          <Card className={cardGlass}>
+          <Card className="card-premium">
             <CardAccent tone="emerald" />
 
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <div>
                 <CardTitle
-                  className={`text-base font-bold ${headingText}`}
+                  className={`text-lg font-extrabold tracking-tight ${headingText}`}
                 >
                   Aktivitas Belajar Saya
                 </CardTitle>
 
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Akumulasi durasi pengerjaan ujian minggu ini
+                  Durasi belajar (ujian + materi) minggu ini
                 </p>
               </div>
 
@@ -1184,7 +1235,7 @@ export default function StudentOverviewPage() {
             </CardHeader>
 
             <CardContent>
-              <div className="rounded-2xl border border-emerald-100/70 bg-emerald-50/40 p-2 dark:border-slate-800 dark:bg-slate-950/30">
+              <div className="rounded-2xl border border-emerald-100 bg-gradient-to-b from-emerald-50 via-white to-teal-50/60 p-2 dark:border-emerald-900/40 dark:from-emerald-950/40 dark:via-slate-900 dark:to-teal-950/30">
                 <div className="h-52 w-full pt-2">
                   <ResponsiveContainer
                     width="100%"
@@ -1260,7 +1311,7 @@ export default function StudentOverviewPage() {
                         }}
                         formatter={(value) => [
                           `${Number(value).toFixed(2)} jam`,
-                          "Durasi Ujian",
+                          "Durasi Belajar",
                         ]}
                       />
 
@@ -1275,17 +1326,29 @@ export default function StudentOverviewPage() {
                   </ResponsiveContainer>
                 </div>
               </div>
+
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300">
+                  <Clock className="h-3.5 w-3.5 text-emerald-500" />
+                  Total minggu ini: {formatDuration(totalDurationSeconds)}
+                </span>
+
+                <span className="inline-flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300">
+                  <CalendarClock className="h-3.5 w-3.5 text-emerald-500" />
+                  Hari teraktif: {mostActiveDay ?? "—"}
+                </span>
+              </div>
             </CardContent>
           </Card>
 
           {/* STATISTICS */}
 
-          <Card className={cardGlass}>
+          <Card className="card-premium">
             <CardAccent tone="teal" />
 
             <CardHeader className="pb-2">
               <CardTitle
-                className={`text-base font-bold ${headingText}`}
+                className={`text-lg font-extrabold tracking-tight ${headingText}`}
               >
                 Statistik Progres
               </CardTitle>
@@ -1298,9 +1361,7 @@ export default function StudentOverviewPage() {
                     Target Mingguan ({completedCount} / {currentTargetExams} Ujian)
                   </p>
 
-                  <p
-                    className={`text-2xl font-black tracking-tight ${headingText}`}
-                  >
+                  <p className="text-gradient text-4xl font-black tracking-tight">
                     {completionPercentage}%
                   </p>
                 </div>
@@ -1313,18 +1374,18 @@ export default function StudentOverviewPage() {
 
               <Progress
                 value={completionPercentage}
-                className="h-2.5 bg-emerald-100 dark:bg-slate-800 [&>div]:bg-gradient-to-r [&>div]:from-teal-600 [&>div]:to-emerald-400"
+                className="h-3 rounded-full bg-emerald-100 dark:bg-slate-800 [&>div]:bg-gradient-to-r [&>div]:from-teal-600 [&>div]:to-emerald-400"
               />
 
               <div className="grid gap-3 pt-2 sm:grid-cols-2">
-                <div className="flex items-center justify-between rounded-2xl border border-blue-500/20 bg-gradient-to-br from-blue-500/10 to-blue-500/[0.03] p-3.5">
+                <div className="flex items-center justify-between rounded-2xl border border-teal-500/20 bg-gradient-to-br from-teal-500/10 to-teal-500/[0.03] p-3.5">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-500 text-white shadow-md shadow-blue-500/25">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-600 text-white shadow-md shadow-teal-600/25">
                       <Clock className="h-5 w-5" />
                     </div>
 
                     <div>
-                      <p className="text-lg font-extrabold text-blue-600 dark:text-blue-400">
+                      <p className="text-lg font-extrabold text-teal-700 dark:text-teal-300">
                         {inProgressCount}
                       </p>
 
@@ -1333,13 +1394,6 @@ export default function StudentOverviewPage() {
                       </p>
                     </div>
                   </div>
-
-                  <Badge
-                    variant="outline"
-                    className="bg-background/70 text-[10px]"
-                  >
-                    In Progress
-                  </Badge>
                 </div>
 
                 <div className="flex items-center justify-between rounded-2xl border border-emerald-500/20 bg-gradient-to-br from-emerald-500/10 to-emerald-500/[0.03] p-3.5">
@@ -1358,13 +1412,6 @@ export default function StudentOverviewPage() {
                       </p>
                     </div>
                   </div>
-
-                  <Badge
-                    variant="outline"
-                    className="bg-background/70 text-[10px]"
-                  >
-                    Completed
-                  </Badge>
                 </div>
               </div>
             </CardContent>
@@ -1372,12 +1419,12 @@ export default function StudentOverviewPage() {
 
           {/* AVAILABLE COURSES */}
 
-          <Card className={cardGlass}>
+          <Card className="card-premium">
             <CardAccent tone="emerald" />
 
             <CardHeader className="flex flex-row items-center justify-between pb-3">
               <CardTitle
-                className={`text-base font-bold ${headingText}`}
+                className={`text-lg font-extrabold tracking-tight ${headingText}`}
               >
                 Materi Tersedia
               </CardTitle>
@@ -1396,10 +1443,21 @@ export default function StudentOverviewPage() {
 
             <CardContent className="space-y-3">
               {courses.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-teal-300/70 bg-white/50 p-4 text-center dark:border-slate-700 dark:bg-slate-900/50">
+                <div className="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-5 text-center dark:border-emerald-900/50 dark:bg-emerald-950/30">
+                  <BookOpen className="mx-auto mb-2 h-8 w-8 text-emerald-500" />
+
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     Belum ada materi yang tersedia.
                   </p>
+
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    asChild
+                    className={`mt-3 ${outlineBtn}`}
+                  >
+                    <Link to="/dashboard/courses">Jelajahi Materi</Link>
+                  </Button>
                 </div>
               ) : (
                 courses.map((course) => (
@@ -1408,7 +1466,7 @@ export default function StudentOverviewPage() {
                     className={`flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between ${listItem}`}
                   >
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-teal-700 dark:bg-emerald-950 dark:text-emerald-300">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-500/25 dark:from-emerald-500 dark:to-teal-400 dark:text-slate-950">
                         <BookOpen className="h-5 w-5" />
                       </div>
 
@@ -1463,7 +1521,7 @@ export default function StudentOverviewPage() {
 
             <CardHeader className="relative flex flex-row items-center justify-between pb-2">
               <CardTitle
-                className={`flex items-center gap-2 text-base font-extrabold ${headingText}`}
+                className={`flex items-center gap-2 text-lg font-extrabold tracking-tight ${headingText}`}
               >
                 <Trophy className="h-5 w-5 text-amber-400" />
                 Badge & Gamifikasi
@@ -1482,7 +1540,7 @@ export default function StudentOverviewPage() {
             </CardHeader>
 
             <CardContent className="relative space-y-4">
-              <div className="flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white/70 p-3.5 dark:border-slate-700/70 dark:bg-slate-900/60">
+              <div className="flex items-center justify-between rounded-2xl border border-amber-200/60 bg-white p-3.5 shadow-[0_12px_32px_-20px_rgba(245,158,11,0.5)] dark:border-amber-900/40 dark:bg-amber-950/25">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-500/20 bg-amber-500/15 text-amber-500">
                     <Zap className="h-5 w-5 fill-current" />
@@ -1518,8 +1576,14 @@ export default function StudentOverviewPage() {
               </div>
 
               {unlockedBadges.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-teal-300/70 bg-white/50 p-4 text-center dark:border-slate-700 dark:bg-slate-900/50">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                <div className="rounded-2xl border border-amber-200/60 bg-gradient-to-br from-amber-50 via-white to-amber-50/40 p-5 text-center dark:border-amber-900/40 dark:from-amber-950/40 dark:via-slate-900 dark:to-amber-950/20">
+                  <Trophy className="mx-auto mb-2 h-8 w-8 text-amber-400" />
+
+                  <p className="text-sm font-bold text-amber-700 dark:text-amber-300">
+                    Badge segera hadir
+                  </p>
+
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                     Belum ada badge yang terbuka.
                     Selesaikan tantangan untuk memperoleh badge!
                   </p>
@@ -1537,7 +1601,7 @@ export default function StudentOverviewPage() {
                             "/dashboard/achievements"
                           )
                         }
-                        className="flex items-center gap-3 rounded-2xl border border-emerald-500/40 bg-white/80 p-3.5 text-left shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-500/80 hover:shadow-lg hover:shadow-emerald-900/10 motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:bg-slate-900/70"
+                        className="flex items-center gap-3 rounded-2xl border border-emerald-500/40 bg-white/80 p-3.5 text-left shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-500/80 hover:shadow-lg hover:shadow-emerald-900/10 motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:bg-slate-900/70 card-hover"
                       >
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/20 text-emerald-500">
                           {getBadgeIcon(
@@ -1575,7 +1639,7 @@ export default function StudentOverviewPage() {
         <div className="space-y-6">
           {/* CALENDAR */}
 
-          <Card className={cardGlass}>
+          <Card className="card-premium">
             <CardAccent tone="teal" />
 
             <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -1624,7 +1688,7 @@ export default function StudentOverviewPage() {
                 ))}
               </div>
 
-              <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold">
+              <div className="grid grid-cols-7 gap-1 rounded-2xl bg-emerald-50/30 p-2 text-center text-xs font-semibold dark:bg-emerald-950/20">
                 {Array.from({
                   length: monthInfo.firstDay,
                 }).map((_, index) => (
@@ -1715,13 +1779,13 @@ export default function StudentOverviewPage() {
 
           {/* EXAM SCHEDULE */}
 
-          <Card className={cardGlass}>
-            <CardAccent tone="blue" />
+          <Card className="card-premium">
+            <CardAccent tone="teal" />
 
             <CardHeader className="flex flex-row items-center justify-between pb-3">
               <div>
                 <CardTitle
-                  className={`text-base font-bold ${headingText}`}
+                  className={`text-lg font-extrabold tracking-tight ${headingText}`}
                 >
                   Jadwal Ujian
                 </CardTitle>
@@ -1753,13 +1817,40 @@ export default function StudentOverviewPage() {
 
             <CardContent className="space-y-3">
               {selectedSchedules.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-teal-300/70 bg-white/50 p-4 text-center dark:border-slate-700 dark:bg-slate-900/50">
-                  <CalendarIcon className="mx-auto mb-2 h-6 w-6 text-slate-400 dark:text-slate-500" />
+                upcomingSchedules[0] ? (
+                  <div className={`space-y-2 p-3.5 ${listItem}`}>
+                    <p className="text-[11px] font-bold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
+                      Ujian berikutnya
+                    </p>
 
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Tidak ada agenda ujian pada tanggal ini.
-                  </p>
-                </div>
+                    <h5
+                      className={`text-sm font-bold leading-snug ${headingText}`}
+                    >
+                      {upcomingSchedules[0].title}
+                    </h5>
+
+                    <p className="text-xs font-bold text-teal-700 dark:text-emerald-300">
+                      {formatCountdown(
+                        upcomingSchedules[0].start_time,
+                        clockNow
+                      )}
+                    </p>
+
+                    <p className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
+                      <Clock className="h-3.5 w-3.5 text-emerald-500" />
+                      {formatDate(upcomingSchedules[0].start_time)} ·{" "}
+                      {formatTime(upcomingSchedules[0].start_time)} WIB
+                    </p>
+                  </div>
+                ) : (
+                  <div className="rounded-2xl border border-dashed border-teal-300/70 bg-white/50 p-4 text-center dark:border-slate-700 dark:bg-slate-900/50">
+                    <CalendarIcon className="mx-auto mb-2 h-6 w-6 text-slate-400 dark:text-slate-500" />
+
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Tidak ada agenda ujian pada tanggal ini.
+                    </p>
+                  </div>
+                )
               ) : (
                 selectedSchedules.map((schedule) => (
                   <div
@@ -1821,20 +1912,20 @@ export default function StudentOverviewPage() {
 
           {/* SCHEDULE COUNTS */}
 
-          <Card className={cardGlass}>
+          <Card className="card-premium">
             <CardAccent tone="slate" />
 
             <CardContent className="grid grid-cols-3 gap-2 p-4 text-center">
-              <div className="rounded-2xl border border-blue-500/15 bg-blue-500/10 px-2 py-3">
-                <CalendarClock className="mx-auto h-4 w-4 text-blue-500" />
+              <div className="rounded-2xl border border-teal-500/15 bg-teal-500/10 px-2 py-3">
+                <CalendarClock className="mx-auto h-4 w-4 text-teal-600 dark:text-teal-400" />
 
                 <p
-                  className={`mt-1.5 text-lg font-extrabold ${headingText}`}
+                  className={`mt-1.5 text-2xl font-black ${headingText}`}
                 >
                   {upcomingCount}
                 </p>
 
-                <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                   Akan Datang
                 </span>
               </div>
@@ -1843,26 +1934,26 @@ export default function StudentOverviewPage() {
                 <PlayCircle className="mx-auto h-4 w-4 text-emerald-500" />
 
                 <p
-                  className={`mt-1.5 text-lg font-extrabold ${headingText}`}
+                  className={`mt-1.5 text-2xl font-black ${headingText}`}
                 >
                   {activeCount}
                 </p>
 
-                <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                   Sedang Aktif
                 </span>
               </div>
 
-              <div className="rounded-2xl border border-slate-400/15 bg-slate-500/10 px-2 py-3">
-                <CheckCircle2 className="mx-auto h-4 w-4 text-slate-500 dark:text-slate-400" />
+              <div className="rounded-2xl border border-emerald-900/10 bg-emerald-900/5 px-2 py-3 dark:border-white/10 dark:bg-white/5">
+                <CheckCircle2 className="mx-auto h-4 w-4 text-emerald-900/50 dark:text-slate-400" />
 
                 <p
-                  className={`mt-1.5 text-lg font-extrabold ${headingText}`}
+                  className={`mt-1.5 text-2xl font-black ${headingText}`}
                 >
                   {finishedCount}
                 </p>
 
-                <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                   Selesai
                 </span>
               </div>

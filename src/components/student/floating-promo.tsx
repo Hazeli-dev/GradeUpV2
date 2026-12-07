@@ -117,15 +117,15 @@ export function FloatingPromo({
         className={cn(
           "fixed bottom-20 right-5 z-40 sm:bottom-24 sm:right-7",
           "group flex items-center gap-2.5 rounded-full",
-          "border border-sky-300/50",
-          "bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-600",
+          "border border-emerald-300/50",
+          "bg-gradient-to-r from-teal-700 via-emerald-600 to-emerald-500",
           "px-4 py-3 text-sm font-bold text-white",
-          "shadow-xl shadow-blue-500/25",
+          "shadow-xl shadow-emerald-600/25",
           "transition-all duration-300 ease-out",
-          "hover:-translate-y-1 hover:shadow-2xl hover:shadow-blue-500/30",
+          "hover:-translate-y-1 hover:shadow-2xl hover:shadow-emerald-600/30",
           "active:scale-95",
           "focus-visible:outline-none focus-visible:ring-4",
-          "focus-visible:ring-blue-400/30"
+          "focus-visible:ring-emerald-400/30"
         )}
       >
         <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-white/20">
@@ -158,19 +158,19 @@ export function FloatingPromo({
             aria-labelledby="gradeup-promo-title"
             className={cn(
               "relative overflow-hidden rounded-3xl",
-              "border border-blue-200/80 bg-card",
-              "shadow-2xl shadow-blue-950/15",
-              "dark:border-blue-900/70"
+              "border border-emerald-200/80 bg-card",
+              "shadow-2xl shadow-emerald-950/15",
+              "dark:border-emerald-900/70"
             )}
           >
             {/* DECORATIVE BACKGROUND */}
-            <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-blue-500/5 blur-2xl" />
+            <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-emerald-500/5 blur-2xl" />
 
             {/* HEADER */}
-            <div className="relative overflow-hidden bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 p-5 text-white">
+            <div className="relative overflow-hidden bg-gradient-to-br from-teal-700 via-emerald-600 to-emerald-500 dark:from-emerald-600 dark:via-emerald-500 dark:to-teal-500 p-5 text-white">
               <div className="pointer-events-none absolute -right-6 -top-8 h-36 w-36 rounded-full border-[18px] border-white/10" />
 
-              <div className="pointer-events-none absolute -bottom-12 right-20 h-28 w-28 rounded-full bg-cyan-300/20 blur-xl" />
+              <div className="pointer-events-none absolute -bottom-12 right-20 h-28 w-28 rounded-full bg-amber-300/20 blur-xl" />
 
               <div className="relative flex items-start justify-between gap-3">
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/20 bg-white/15 shadow-inner backdrop-blur-sm">
@@ -222,17 +222,17 @@ export function FloatingPromo({
               )}
 
               {/* INFO BOX */}
-              <div className="mt-4 flex items-start gap-3 rounded-2xl border border-blue-100 bg-gradient-to-r from-sky-50 to-blue-50 p-3.5 dark:border-blue-900/60 dark:from-sky-950/40 dark:to-blue-950/40">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-900/60 dark:text-blue-300">
+              <div className="mt-4 flex items-start gap-3 rounded-2xl border border-emerald-100 bg-gradient-to-r from-emerald-50 to-teal-50 p-3.5 dark:border-emerald-900/60 dark:from-emerald-950/40 dark:to-teal-950/40">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-900/60 dark:text-emerald-300">
                   <Zap className="h-4 w-4" />
                 </div>
 
                 <div>
-                  <p className="text-xs font-bold text-blue-800 dark:text-blue-300">
+                  <p className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
                     Tingkatkan pengalaman belajarmu!
                   </p>
 
-                  <p className="mt-1 text-[11px] leading-5 text-blue-700/80 dark:text-blue-300/70">
+                  <p className="mt-1 text-[11px] leading-5 text-emerald-700/80 dark:text-emerald-300/70">
                     Temukan lebih banyak kesempatan belajar dengan
                     GradeUp Premium.
                   </p>
@@ -249,14 +249,14 @@ export function FloatingPromo({
                 className={cn(
                   "mt-5 flex w-full items-center justify-center gap-2",
                   "rounded-2xl bg-gradient-to-r",
-                  "from-sky-400 via-blue-500 to-indigo-600",
+                  "from-teal-700 via-emerald-600 to-emerald-500",
                   "px-4 py-3.5 text-sm font-extrabold text-white",
-                  "shadow-lg shadow-blue-500/20",
+                  "shadow-lg shadow-emerald-600/20",
                   "transition-all duration-200",
                   "hover:-translate-y-0.5 hover:brightness-110 hover:shadow-xl",
                   "active:scale-[0.98]",
                   "focus-visible:outline-none focus-visible:ring-4",
-                  "focus-visible:ring-blue-400/30"
+                  "focus-visible:ring-emerald-400/30"
                 )}
               >
                 <Crown className="h-4 w-4" />
@@ -275,7 +275,7 @@ export function FloatingPromo({
 
               {/* FOOTER */}
               <div className="mt-3 flex items-center justify-center gap-1.5 border-t border-border/60 pt-3">
-                <PartyPopper className="h-3 w-3 text-blue-500" />
+                <PartyPopper className="h-3 w-3 text-amber-500" />
                 <span className="text-[10px] font-medium tracking-wide text-muted-foreground">
                   Belajar lebih baik bersama GradeUp
                 </span>

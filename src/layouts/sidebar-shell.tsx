@@ -101,8 +101,9 @@ function ContentDecor() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
     >
-      <div className="absolute -right-40 -top-40 h-[28rem] w-[28rem] rounded-full bg-emerald-300/25 blur-[110px] dark:bg-emerald-500/10" />
-      <div className="absolute -bottom-40 left-1/3 h-[26rem] w-[26rem] rounded-full bg-teal-300/20 blur-[110px] dark:bg-teal-600/10" />
+      <div className="absolute -right-40 -top-40 h-[28rem] w-[28rem] rounded-full bg-emerald-300/40 blur-[110px] dark:bg-emerald-500/15" />
+      <div className="absolute left-[6%] top-32 h-72 w-72 rounded-full bg-emerald-200/50 blur-[100px] dark:bg-emerald-500/[0.07]" />
+      <div className="absolute -bottom-40 left-1/3 h-[26rem] w-[26rem] rounded-full bg-teal-300/30 blur-[110px] dark:bg-teal-600/15" />
     </div>
   );
 }
@@ -486,10 +487,15 @@ export function SidebarShell({
       ======================================== */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-30 isolate hidden flex-col overflow-hidden border-r border-emerald-300/15 bg-gradient-to-b from-[#15553f] via-[#0f4533] to-[#0a3326] shadow-[4px_0_24px_-12px_rgba(6,40,28,0.4)] transition-[width] duration-300 motion-reduce:transition-none dark:border-emerald-400/10 dark:from-[#0e2f22] dark:via-[#0a2419] dark:to-[#071a12] lg:flex",
+          "fixed inset-y-0 left-0 z-30 isolate hidden flex-col overflow-hidden border-r border-emerald-300/15 bg-brand-deep shadow-[4px_0_24px_-12px_rgba(6,40,28,0.4)] transition-[width] duration-300 motion-reduce:transition-none dark:border-emerald-400/10 dark:bg-brand-deep-dark lg:flex",
           collapsed ? "w-[76px]" : "w-56"
         )}
       >
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-4 top-0 z-10 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent"
+        />
+
         {/* Wrapper "dark": seluruh isi sidebar memakai tema gelap */}
         <div className="dark relative flex h-full w-full flex-col">
           <SidebarDecor />
@@ -577,7 +583,12 @@ export function SidebarShell({
             onClick={() => setMobileOpen(false)}
           />
 
-          <aside className="absolute inset-y-0 left-0 isolate flex w-72 max-w-[85vw] animate-fade-up flex-col overflow-hidden bg-gradient-to-b from-[#15553f] via-[#0f4533] to-[#0a3326] shadow-2xl dark:from-[#0e2f22] dark:via-[#0a2419] dark:to-[#071a12]">
+          <aside className="absolute inset-y-0 left-0 isolate flex w-72 max-w-[85vw] animate-fade-up flex-col overflow-hidden bg-brand-deep shadow-2xl dark:bg-brand-deep-dark">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-4 top-0 z-10 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent"
+            />
+
             <div className="dark relative flex h-full w-full flex-col">
               <SidebarDecor />
 
@@ -626,7 +637,7 @@ export function SidebarShell({
       ======================================== */}
       <div
         className={cn(
-          "transition-[padding] duration-300 motion-reduce:transition-none",
+          "page-bg-fresh transition-[padding] duration-300 motion-reduce:transition-none",
           collapsed ? "lg:pl-[76px]" : "lg:pl-56"
         )}
       >
@@ -795,6 +806,10 @@ export function SidebarShell({
         {/* Halaman */}
         <main className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
           <Outlet />
+
+          <footer className="mt-10 border-t border-slate-200/70 pt-4 text-center text-xs text-slate-400 dark:border-slate-800 dark:text-slate-500">
+            GradeUp — Naik Kelas Lebih Cepat · © 2026
+          </footer>
         </main>
       </div>
 
