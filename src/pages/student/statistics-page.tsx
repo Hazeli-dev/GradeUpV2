@@ -7,6 +7,7 @@ import {
   BrainCircuit,
   CheckCircle2,
   CircleHelp,
+  Clock,
   GraduationCap,
   Lightbulb,
   Medal,
@@ -90,10 +91,12 @@ interface CourseStatistics {
   completedCourses: number;
   courseCount: number;
   courseXP: number;
+  totalStudySeconds: number;
 }
 
 interface ExamStatistics {
   totalExams: number;
+  scoredExams: number;
   averageScore: number;
   highestScore: number;
   passCount: number;
@@ -113,6 +116,7 @@ const pieColors = [
 
 const emptyExamStatistics: ExamStatistics = {
   totalExams: 0,
+  scoredExams: 0,
   averageScore: 0,
   highestScore: 0,
   passCount: 0,
@@ -130,6 +134,7 @@ const emptyCourseStatistics: CourseStatistics = {
   completedCourses: 0,
   courseCount: 0,
   courseXP: 0,
+  totalStudySeconds: 0,
 };
 
 const emptyProfileStatistics: ProfileStatistics = {
@@ -243,6 +248,19 @@ function getScoreLabel(score: number) {
   return "Perlu Ditingkatkan";
 }
 
+function formatDuration(totalSeconds: number): string {
+  const seconds = Math.max(0, Math.round(totalSeconds));
+
+  if (seconds < 60) return `${seconds} dtk`;
+
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+
+  if (hours <= 0) return `${minutes} mnt`;
+
+  return minutes > 0 ? `${hours} jam ${minutes} mnt` : `${hours} jam`;
+}
+
 function getQuestionCount(attempt: any): number {
   const storedCount = safeNumber(attempt.total_questions, -1);
 
@@ -295,6 +313,35 @@ function getAnswerCounts(attempt: any, questionCount: number) {
     wrong,
     unanswered: Math.max(0, questionCount - correct - wrong),
   };
+}
+
+/**
+ * Ambil lesson_id dari satu aktivitas belajar.
+ * LessonLearningPage selalu menulis lesson_id di metadata; sebagai
+ * cadangan untuk aktivitas baca lama, pakai reference_id — TAPI hanya
+ * untuk activity_type "reading", karena pada practice reference_id
+ * menyimpan assessment_id, bukan lesson_id.
+ */
+function getActivityLessonId(activity: any): string | null {
+  const metadata = activity?.metadata;
+
+  if (metadata && typeof metadata === "object") {
+    const lessonId = metadata.lesson_id;
+
+    if (typeof lessonId === "string" && lessonId.trim()) {
+      return lessonId;
+    }
+  }
+
+  if (
+    activity?.activity_type === "reading" &&
+    typeof activity?.reference_id === "string" &&
+    activity.reference_id.trim()
+  ) {
+    return activity.reference_id;
+  }
+
+  return null;
 }
 
 function generateDetailedLearningInsight(
@@ -417,7 +464,7 @@ export default function StatisticsPage() {
           attemptsResult,
           packagesResult,
           profileResult,
-          progressResult,
+          activitiesResult,
           lessonsResult,
           modulesResult,
           coursesResult,
@@ -439,14 +486,20 @@ export default function StatisticsPage() {
             .eq("id", user.id)
             .maybeSingle(),
 
+          // Sumber progres kursus yang benar: learning_activities.
+          // lesson_progress tidak pernah ditulis kode mana pun, jadi
+          // statistik kursus yang dihitung darinya selalu nol.
           supabase
-            .from("lesson_progress")
-            .select("lesson_id, is_completed, xp_awarded")
-            .eq("user_id", user.id),
+            .from("learning_activities")
+            .select(
+              "id, activity_type, reference_id, duration_seconds, status, metadata",
+            )
+            .eq("user_id", user.id)
+            .eq("status", "completed"),
 
           supabase
             .from("course_lessons")
-            .select("id, module_id"),
+            .select("id, module_id, xp_reward"),
 
           supabase
             .from("course_modules")
@@ -500,6 +553,7 @@ export default function StatisticsPage() {
         let totalScore = 0;
         let highestScore = 0;
         let passCount = 0;
+        let scoredAttempts = 0;
 
         const trend: ScoreTrendData[] = [];
 
@@ -508,6 +562,35 @@ export default function StatisticsPage() {
             0,
             Math.min(100, safeNumber(item.score)),
           );
+
+          // Upaya kosong — diserahkan tanpa menjawab satu soal pun
+          // (correct_count + wrong_count = 0) — adalah sesi yang
+          // ditinggalkan, bukan hasil belajar. Jangan ikut menghitung
+          // rata-rata nilai, akurasi, dan tingkat kelulusan. Total Ujian
+          // tetap menghitungnya (totalExams di bawah memakai attempts.length).
+          const rawCorrect = safeNumber(item.correct_count, NaN);
+          const rawWrong = safeNumber(
+            item.wrong_count ?? item.incorrect_count,
+            NaN,
+          );
+          const hasStoredCounts =
+            Number.isFinite(rawCorrect) || Number.isFinite(rawWrong);
+          const storedAnswered =
+            (Number.isFinite(rawCorrect) ? rawCorrect : 0) +
+            (Number.isFinite(rawWrong) ? rawWrong : 0);
+          const answersCount =
+            item.answers &&
+            typeof item.answers === "object" &&
+            !Array.isArray(item.answers)
+              ? Object.keys(item.answers).length
+              : 0;
+          const isEmptyAttempt = hasStoredCounts
+            ? storedAnswered === 0
+            : answersCount === 0 && score === 0;
+
+          if (isEmptyAttempt) return;
+
+          scoredAttempts += 1;
 
           // exam_attempts.exam_id mengarah ke exam_packages.id
           const examPackage = item.exam_id
@@ -575,13 +658,14 @@ export default function StatisticsPage() {
 
         setExamStats({
           totalExams: attempts.length,
-          averageScore: attempts.length
-            ? Math.round(totalScore / attempts.length)
+          scoredExams: scoredAttempts,
+          averageScore: scoredAttempts
+            ? Math.round(totalScore / scoredAttempts)
             : 0,
           highestScore,
           passCount,
-          passRate: attempts.length
-            ? Math.round((passCount / attempts.length) * 100)
+          passRate: scoredAttempts
+            ? Math.round((passCount / scoredAttempts) * 100)
             : 0,
           totalQuestions,
           answeredQuestions,
@@ -613,15 +697,17 @@ export default function StatisticsPage() {
           { name: "Belum dijawab", value: totalUnanswered },
         ]);
 
-        // Statistik kursus dan materi
+        // Statistik kursus dan materi — dihitung dari learning_activities
+        // (aktivitas belajar yang benar-benar dicatat LessonLearningPage),
+        // bukan lesson_progress yang tidak pernah ditulis kode mana pun.
         const courseQueriesSucceeded =
-          !progressResult.error &&
+          !activitiesResult.error &&
           !lessonsResult.error &&
           !modulesResult.error &&
           !coursesResult.error;
 
         if (courseQueriesSucceeded) {
-          const progress = progressResult.data || [];
+          const activities = activitiesResult.data || [];
           const lessons = lessonsResult.data || [];
           const modules = modulesResult.data || [];
           const courses = coursesResult.data || [];
@@ -630,14 +716,32 @@ export default function StatisticsPage() {
             lessons.map((lesson) => lesson.id),
           );
 
-          const completedLessonIds = new Set(
-            progress
-              .filter(
-                (item: any) =>
-                  item.is_completed && lessonIds.has(item.lesson_id),
-              )
-              .map((item: any) => item.lesson_id),
+          const lessonXpMap = new Map(
+            lessons.map((lesson: any) => [
+              lesson.id,
+              safeNumber(lesson.xp_reward),
+            ]),
           );
+
+          const completedLessonIds = new Set<string>();
+          const readLessonIds = new Set<string>();
+          let totalStudySeconds = 0;
+
+          activities.forEach((activity: any) => {
+            if (activity.status !== "completed") return;
+
+            totalStudySeconds += safeNumber(activity.duration_seconds);
+
+            const lessonId = getActivityLessonId(activity);
+
+            if (!lessonId || !lessonIds.has(lessonId)) return;
+
+            completedLessonIds.add(lessonId);
+
+            if (activity.activity_type === "reading") {
+              readLessonIds.add(lessonId);
+            }
+          });
 
           const moduleMap = new Map(
             modules.map((module) => [module.id, module]),
@@ -677,16 +781,11 @@ export default function StatisticsPage() {
             }
           });
 
-          const courseXP = progress
-            .filter(
-              (item: any) =>
-                item.is_completed && lessonIds.has(item.lesson_id),
-            )
-            .reduce(
-              (sum: number, item: any) =>
-                sum + safeNumber(item.xp_awarded),
-              0,
-            );
+          const courseXP = [...completedLessonIds].reduce(
+            (sum: number, lessonId: string) =>
+              sum + (lessonXpMap.get(lessonId) || 0),
+            0,
+          );
 
           setCourseStats({
             completedLessons: completedLessonIds.size,
@@ -694,7 +793,16 @@ export default function StatisticsPage() {
             completedCourses,
             courseCount: courses.length,
             courseXP,
+            totalStudySeconds,
           });
+
+          // total_articles_read di profiles tidak pernah ditulis kode mana
+          // pun, jadi angka "Artikel dibaca" yang benar berasal dari sini:
+          // jumlah materi berbeda yang selesai dibaca (bukan jumlah sesi).
+          setProfileStats((prev) => ({
+            ...prev,
+            totalArticlesRead: readLessonIds.size,
+          }));
         } else {
           setCourseStats(emptyCourseStatistics);
         }
@@ -770,7 +878,7 @@ export default function StatisticsPage() {
     : 0;
 
   return (
-    <div className="relative isolate mx-auto w-full max-w-7xl space-y-6 pb-10">
+    <div className="relative isolate mx-auto w-full max-w-[1600px] space-y-6 pb-10">
       <StatsStyles />
       <AmbientBackground />
 
@@ -866,7 +974,7 @@ export default function StatisticsPage() {
             label="Rata-rata Nilai"
             value={`${examStats.averageScore}%`}
             icon={Target}
-            hint="Rata-rata seluruh ujian selesai"
+            hint="Rata-rata ujian yang dijawab"
           />
           <StatCard
             label="Nilai Tertinggi"
@@ -878,7 +986,7 @@ export default function StatisticsPage() {
             label="Ujian Lulus"
             value={`${examStats.passCount}/${examStats.totalExams}`}
             icon={CheckCircle2}
-            hint={`${examStats.passRate}% tingkat kelulusan`}
+            hint={`${examStats.passRate}% lulus dari ${examStats.scoredExams} ujian yang dijawab`}
           />
           <StatCard
             label="Akurasi Jawaban"
@@ -1011,14 +1119,14 @@ export default function StatisticsPage() {
             <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
             <p className="text-xs leading-relaxed text-muted-foreground">
               Statistik ini menghitung penyelesaian materi kursus.
-              Aktivitas membaca artikel ditampilkan terpisah pada data profil.
+              Aktivitas membaca artikel ditampilkan terpisah di bawah.
             </p>
           </div>
         </CardContent>
       </Card>
 
       {/* AKTIVITAS TAMBAHAN */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <Card className={glassCard}>
           <CardContent className="flex items-center gap-4 p-5">
             <div className="rounded-xl bg-sky-500/10 p-3 text-sky-600 ring-1 ring-inset ring-sky-500/15 dark:text-sky-400">
@@ -1032,7 +1140,7 @@ export default function StatisticsPage() {
                 Artikel dibaca
               </p>
               <p className="text-xs text-muted-foreground">
-                Total artikel yang tercatat di profil
+                Materi berbeda yang selesai dibaca
               </p>
             </div>
           </CardContent>
@@ -1052,6 +1160,25 @@ export default function StatisticsPage() {
               </p>
               <p className="text-xs text-muted-foreground">
                 Berdasarkan hasil ujian yang telah selesai
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className={glassCard}>
+          <CardContent className="flex items-center gap-4 p-5">
+            <div className="rounded-xl bg-teal-500/10 p-3 text-teal-600 ring-1 ring-inset ring-teal-500/15 dark:text-teal-400">
+              <Clock className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-2xl font-black text-foreground">
+                {formatDuration(courseStats.totalStudySeconds)}
+              </p>
+              <p className="text-sm font-semibold text-foreground">
+                Total Waktu Belajar
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Akumulasi durasi belajar yang tercatat
               </p>
             </div>
           </CardContent>
