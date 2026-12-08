@@ -20,7 +20,7 @@ import {
 /* Semua jawaban huruf besar A–Z saja, tanpa spasi dan tanpa tanda baca.*/
 /* ------------------------------------------------------------------ */
 
-type PuzzleId = "hewan" | "matematika" | "bahasa" | "tubuh" | "makanan" | "geografi" | "sains";
+type PuzzleId = "hewan" | "matematika" | "bahasa" | "tubuh" | "makanan" | "geografi" | "sains" | "profesi" | "olahraga" | "kendaraan" | "tanaman" | "pakaian" | "sekolah" | "inggris";
 type Phase = "menu" | "playing" | "finished";
 type Dir = "across" | "down";
 
@@ -494,6 +494,468 @@ const PUZZLES: Puzzle[] = [
       },
     ],
   },
+  {
+    id: "profesi",
+    title: "Profesi",
+    difficulty: "Mudah",
+    description: "Pekerjaan orang-orang di sekitar kita.",
+    rows: 10,
+    cols: 10,
+    words: [
+      {
+        answer: "NELAYAN",
+        clue: "Orang yang mencari ikan di laut",
+        row: 3,
+        col: 3,
+        dir: "across",
+      },
+      {
+        answer: "PETANI",
+        clue: "Orang yang menanam padi dan sayur di sawah",
+        row: 0,
+        col: 6,
+        dir: "down",
+      },
+      {
+        answer: "POLISI",
+        clue: "Petugas yang menjaga keamanan dan ketertiban",
+        row: 5,
+        col: 3,
+        dir: "across",
+      },
+      {
+        answer: "DOKTER",
+        clue: "Orang yang memeriksa dan mengobati orang sakit",
+        row: 1,
+        col: 2,
+        dir: "across",
+      },
+      {
+        answer: "PILOT",
+        clue: "Orang yang menerbangkan pesawat",
+        row: 5,
+        col: 3,
+        dir: "down",
+      },
+      {
+        answer: "SOPIR",
+        clue: "Orang yang mengemudikan mobil atau bus",
+        row: 5,
+        col: 7,
+        dir: "down",
+      },
+      {
+        answer: "GURU",
+        clue: "Orang yang mengajar di sekolah",
+        row: 9,
+        col: 5,
+        dir: "across",
+      },
+      {
+        answer: "KOKI",
+        clue: "Orang yang memasak di dapur restoran",
+        row: 6,
+        col: 0,
+        dir: "across",
+      },
+    ],
+  },
+  {
+    id: "olahraga",
+    title: "Olahraga",
+    difficulty: "Mudah",
+    description: "Cabang olahraga yang seru dimainkan.",
+    rows: 9,
+    cols: 10,
+    words: [
+      {
+        answer: "RENANG",
+        clue: "Bergerak di dalam air dengan tangan dan kaki",
+        row: 3,
+        col: 6,
+        dir: "down",
+      },
+      {
+        answer: "BASKET",
+        clue: "Olahraga memasukkan bola ke dalam keranjang",
+        row: 4,
+        col: 2,
+        dir: "across",
+      },
+      {
+        answer: "TENIS",
+        clue: "Olahraga yang dimainkan dengan raket dan bola kecil",
+        row: 0,
+        col: 4,
+        dir: "down",
+      },
+      {
+        answer: "CATUR",
+        clue: "Permainan papan dengan bidak raja dan ratu",
+        row: 0,
+        col: 2,
+        dir: "across",
+      },
+      {
+        answer: "LARI",
+        clue: "Bergerak cepat dengan kedua kaki",
+        row: 6,
+        col: 5,
+        dir: "across",
+      },
+      {
+        answer: "BOLA",
+        clue: "Benda bulat yang dipakai dalam permainan sepak bola",
+        row: 4,
+        col: 2,
+        dir: "down",
+      },
+      {
+        answer: "GOLF",
+        clue: "Olahraga memukul bola kecil ke dalam lubang dengan stik",
+        row: 8,
+        col: 6,
+        dir: "across",
+      },
+      {
+        answer: "VOLI",
+        clue: "Olahraga bola yang dimainkan dengan tangan di atas net",
+        row: 6,
+        col: 0,
+        dir: "across",
+      },
+    ],
+  },
+  {
+    id: "kendaraan",
+    title: "Kendaraan",
+    difficulty: "Mudah",
+    description: "Alat transportasi di darat, laut, dan udara.",
+    rows: 9,
+    cols: 10,
+    words: [
+      {
+        answer: "PESAWAT",
+        clue: "Kendaraan yang terbang di udara",
+        row: 2,
+        col: 7,
+        dir: "down",
+      },
+      {
+        answer: "KERETA",
+        clue: "Kendaraan panjang yang berjalan di atas rel",
+        row: 3,
+        col: 4,
+        dir: "across",
+      },
+      {
+        answer: "SEPEDA",
+        clue: "Kendaraan roda dua yang dikayuh",
+        row: 5,
+        col: 2,
+        dir: "across",
+      },
+      {
+        answer: "KAPAL",
+        clue: "Kendaraan besar yang berlayar di laut",
+        row: 3,
+        col: 4,
+        dir: "down",
+      },
+      {
+        answer: "MOBIL",
+        clue: "Kendaraan beroda empat yang berjalan di jalan raya",
+        row: 7,
+        col: 0,
+        dir: "across",
+      },
+      {
+        answer: "MOTOR",
+        clue: "Kendaraan beroda dua yang bermesin",
+        row: 8,
+        col: 5,
+        dir: "across",
+      },
+      {
+        answer: "BECAK",
+        clue: "Kendaraan roda tiga yang dikayuh",
+        row: 0,
+        col: 9,
+        dir: "down",
+      },
+      {
+        answer: "BUS",
+        clue: "Kendaraan besar untuk mengangkut banyak penumpang",
+        row: 3,
+        col: 2,
+        dir: "down",
+      },
+    ],
+  },
+  {
+    id: "tanaman",
+    title: "Tanaman",
+    difficulty: "Mudah",
+    description: "Tanaman dan bunga di sekitar kita.",
+    rows: 10,
+    cols: 10,
+    words: [
+      {
+        answer: "KELAPA",
+        clue: "Pohon tinggi berbuah bulat dengan air di dalamnya",
+        row: 4,
+        col: 3,
+        dir: "down",
+      },
+      {
+        answer: "KAKTUS",
+        clue: "Tanaman berduri yang tahan hidup di tempat kering",
+        row: 4,
+        col: 1,
+        dir: "across",
+      },
+      {
+        answer: "MELATI",
+        clue: "Bunga putih kecil yang harum, bunga nasional Indonesia",
+        row: 9,
+        col: 0,
+        dir: "across",
+      },
+      {
+        answer: "JAGUNG",
+        clue: "Tanaman dengan tongkol berisi biji kuning",
+        row: 7,
+        col: 2,
+        dir: "across",
+      },
+      {
+        answer: "BAMBU",
+        clue: "Tanaman berbatang ruas yang tumbuh tinggi",
+        row: 0,
+        col: 5,
+        dir: "down",
+      },
+      {
+        answer: "MAWAR",
+        clue: "Bunga berduri yang harum dan indah",
+        row: 2,
+        col: 5,
+        dir: "across",
+      },
+      {
+        answer: "PADI",
+        clue: "Tanaman yang menghasilkan beras",
+        row: 1,
+        col: 8,
+        dir: "down",
+      },
+      {
+        answer: "TEBU",
+        clue: "Tanaman berbatang manis penghasil gula",
+        row: 0,
+        col: 3,
+        dir: "across",
+      },
+    ],
+  },
+  {
+    id: "pakaian",
+    title: "Pakaian",
+    difficulty: "Mudah",
+    description: "Pakaian yang kita pakai sehari-hari.",
+    rows: 10,
+    cols: 10,
+    words: [
+      {
+        answer: "SARUNG",
+        clue: "Kain panjang yang dipakai melilit pinggang",
+        row: 3,
+        col: 4,
+        dir: "across",
+      },
+      {
+        answer: "CELANA",
+        clue: "Pakaian yang dipakai di kaki",
+        row: 0,
+        col: 5,
+        dir: "down",
+      },
+      {
+        answer: "KEMEJA",
+        clue: "Baju berkancing yang dipakai untuk acara resmi",
+        row: 5,
+        col: 0,
+        dir: "across",
+      },
+      {
+        answer: "SEPATU",
+        clue: "Alas kaki yang dipakai untuk berjalan",
+        row: 4,
+        col: 1,
+        dir: "down",
+      },
+      {
+        answer: "JAKET",
+        clue: "Pakaian luar untuk menghangatkan badan",
+        row: 5,
+        col: 4,
+        dir: "down",
+      },
+      {
+        answer: "BAJU",
+        clue: "Pakaian yang dipakai di badan bagian atas",
+        row: 0,
+        col: 7,
+        dir: "down",
+      },
+      {
+        answer: "TOPI",
+        clue: "Penutup kepala dari kain",
+        row: 9,
+        col: 4,
+        dir: "across",
+      },
+      {
+        answer: "KAOS",
+        clue: "Baju santai berlengan pendek dari kain tipis",
+        row: 7,
+        col: 4,
+        dir: "across",
+      },
+    ],
+  },
+  {
+    id: "sekolah",
+    title: "Sekolah",
+    difficulty: "Mudah",
+    description: "Benda-benda di sekolah.",
+    rows: 9,
+    cols: 10,
+    words: [
+      {
+        answer: "PENSIL",
+        clue: "Alat tulis yang dipakai untuk menulis dan menggambar",
+        row: 3,
+        col: 4,
+        dir: "down",
+      },
+      {
+        answer: "KURSI",
+        clue: "Tempat duduk di kelas",
+        row: 7,
+        col: 0,
+        dir: "across",
+      },
+      {
+        answer: "PAPAN",
+        clue: "Papan tulis tempat guru menulis pelajaran",
+        row: 3,
+        col: 4,
+        dir: "across",
+      },
+      {
+        answer: "RAPOR",
+        clue: "Laporan hasil belajar siswa di sekolah",
+        row: 3,
+        col: 2,
+        dir: "down",
+      },
+      {
+        answer: "KELAS",
+        clue: "Ruangan tempat siswa belajar di sekolah",
+        row: 0,
+        col: 7,
+        dir: "down",
+      },
+      {
+        answer: "MEJA",
+        clue: "Perabot datar untuk menulis dan meletakkan buku",
+        row: 1,
+        col: 6,
+        dir: "across",
+      },
+      {
+        answer: "BUKU",
+        clue: "Benda berisi tulisan untuk dibaca dan belajar",
+        row: 5,
+        col: 0,
+        dir: "down",
+      },
+      {
+        answer: "TAS",
+        clue: "Wadah untuk membawa buku ke sekolah",
+        row: 0,
+        col: 9,
+        dir: "down",
+      },
+    ],
+  },
+  {
+    id: "inggris",
+    title: "Bahasa Inggris",
+    difficulty: "Sedang",
+    description: "Kata-kata dasar Bahasa Inggris.",
+    rows: 10,
+    cols: 9,
+    words: [
+      {
+        answer: "SUN",
+        clue: "Bahasa Inggris dari matahari",
+        row: 3,
+        col: 4,
+        dir: "across",
+      },
+      {
+        answer: "STAR",
+        clue: "Bahasa Inggris dari bintang",
+        row: 3,
+        col: 4,
+        dir: "down",
+      },
+      {
+        answer: "LION",
+        clue: "Bahasa Inggris dari singa",
+        row: 0,
+        col: 6,
+        dir: "down",
+      },
+      {
+        answer: "BIRD",
+        clue: "Bahasa Inggris dari burung",
+        row: 6,
+        col: 2,
+        dir: "across",
+      },
+      {
+        answer: "BOOK",
+        clue: "Bahasa Inggris dari buku",
+        row: 6,
+        col: 2,
+        dir: "down",
+      },
+      {
+        answer: "MOON",
+        clue: "Bahasa Inggris dari bulan",
+        row: 8,
+        col: 0,
+        dir: "across",
+      },
+      {
+        answer: "DOG",
+        clue: "Bahasa Inggris dari anjing",
+        row: 6,
+        col: 5,
+        dir: "down",
+      },
+      {
+        answer: "FISH",
+        clue: "Bahasa Inggris dari ikan",
+        row: 1,
+        col: 5,
+        dir: "across",
+      },
+    ],
+  },
 ];
 
 const KEYBOARD_ROWS = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
@@ -547,6 +1009,13 @@ function loadBestTimes(): Record<PuzzleId, number> {
     hewan: 0,
     matematika: 0,
     bahasa: 0,
+    profesi: 0,
+    olahraga: 0,
+    kendaraan: 0,
+    tanaman: 0,
+    pakaian: 0,
+    sekolah: 0,
+    inggris: 0,
     tubuh: 0,
     makanan: 0,
     geografi: 0,
@@ -830,7 +1299,7 @@ export default function TekaTekiSilangPage() {
   const checkedWrong = checkedEntries.length - checkedCorrect;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 p-4 md:p-6">
+    <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-6">
       {/* Kembali ke hub */}
       <Link
         to="/dashboard/games"
@@ -869,7 +1338,7 @@ export default function TekaTekiSilangPage() {
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-4">
             {PUZZLES.map((item) => {
               const best = bestTimes[item.id] ?? 0;
               return (
@@ -953,195 +1422,199 @@ export default function TekaTekiSilangPage() {
             />
           </div>
 
-          {/* Grid */}
-          <div className="rounded-3xl border border-emerald-900/10 bg-white/90 p-4 shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80 md:p-5">
-            <div className="overflow-x-auto pb-1">
-              <div
-                className="mx-auto grid w-full max-w-[540px] gap-[3px]"
-                style={{
-                  gridTemplateColumns: `repeat(${puzzle.cols}, minmax(2.25rem, 1fr))`,
-                }}
-                role="grid"
-                aria-label="Grid teka-teki silang"
-              >
-                {Array.from({ length: puzzle.rows }, (_, r) =>
-                  Array.from({ length: puzzle.cols }, (_, c) => {
-                    const key = keyOf(r, c);
-                    const solutionLetter = solution[key];
-                    if (solutionLetter === undefined) {
-                      return <div key={key} aria-hidden="true" />;
-                    }
-                    const letter = cells[key] ?? "";
-                    const isHinted = hinted[key] === true;
-                    const check = checked[key];
-                    const isSelectedCell =
-                      selectedCell?.r === r && selectedCell?.c === c;
-                    const inSelectedWord = selectedWord
-                      ? isCellInWord(selectedWord, r, c)
-                      : false;
-                    const number = numberAt[key];
-                    let cellClass =
-                      "border-slate-200 bg-white hover:border-emerald-400 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-emerald-500";
-                    if (inSelectedWord) {
-                      cellClass =
-                        "border-emerald-300 bg-emerald-50 dark:border-emerald-600 dark:bg-emerald-950/50";
-                    }
-                    if (isSelectedCell) {
-                      cellClass =
-                        "border-emerald-500 bg-emerald-100 ring-2 ring-emerald-400 dark:border-emerald-400 dark:bg-emerald-900/60";
-                    }
-                    if (isHinted) {
-                      cellClass =
-                        "border-amber-400 bg-amber-100 text-amber-800 dark:border-amber-500 dark:bg-amber-950/50 dark:text-amber-200";
-                    }
-                    if (check === true) {
-                      cellClass =
-                        "border-emerald-500 bg-emerald-500 text-white dark:border-emerald-400 dark:bg-emerald-500";
-                    } else if (check === false) {
-                      cellClass =
-                        "border-rose-500 bg-rose-100 text-rose-700 dark:border-rose-400 dark:bg-rose-950/50 dark:text-rose-300";
-                    }
-                    return (
+          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6">
+            <div className="space-y-5">
+              {/* Grid */}
+              <div className="rounded-3xl border border-emerald-900/10 bg-white/90 p-4 shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80 md:p-5">
+                <div className="overflow-x-auto pb-1">
+                  <div
+                    className="mx-auto grid w-full max-w-[540px] gap-[3px]"
+                    style={{
+                      gridTemplateColumns: `repeat(${puzzle.cols}, minmax(2.25rem, 1fr))`,
+                    }}
+                    role="grid"
+                    aria-label="Grid teka-teki silang"
+                  >
+                    {Array.from({ length: puzzle.rows }, (_, r) =>
+                      Array.from({ length: puzzle.cols }, (_, c) => {
+                        const key = keyOf(r, c);
+                        const solutionLetter = solution[key];
+                        if (solutionLetter === undefined) {
+                          return <div key={key} aria-hidden="true" />;
+                        }
+                        const letter = cells[key] ?? "";
+                        const isHinted = hinted[key] === true;
+                        const check = checked[key];
+                        const isSelectedCell =
+                          selectedCell?.r === r && selectedCell?.c === c;
+                        const inSelectedWord = selectedWord
+                          ? isCellInWord(selectedWord, r, c)
+                          : false;
+                        const number = numberAt[key];
+                        let cellClass =
+                          "border-slate-200 bg-white hover:border-emerald-400 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-emerald-500";
+                        if (inSelectedWord) {
+                          cellClass =
+                            "border-emerald-300 bg-emerald-50 dark:border-emerald-600 dark:bg-emerald-950/50";
+                        }
+                        if (isSelectedCell) {
+                          cellClass =
+                            "border-emerald-500 bg-emerald-100 ring-2 ring-emerald-400 dark:border-emerald-400 dark:bg-emerald-900/60";
+                        }
+                        if (isHinted) {
+                          cellClass =
+                            "border-amber-400 bg-amber-100 text-amber-800 dark:border-amber-500 dark:bg-amber-950/50 dark:text-amber-200";
+                        }
+                        if (check === true) {
+                          cellClass =
+                            "border-emerald-500 bg-emerald-500 text-white dark:border-emerald-400 dark:bg-emerald-500";
+                        } else if (check === false) {
+                          cellClass =
+                            "border-rose-500 bg-rose-100 text-rose-700 dark:border-rose-400 dark:bg-rose-950/50 dark:text-rose-300";
+                        }
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            onClick={() => selectCell(r, c)}
+                            aria-label={`Kotak baris ${r + 1} kolom ${c + 1}${
+                              number ? `, nomor ${number}` : ""
+                            }`}
+                            className={`relative flex aspect-square w-full items-center justify-center rounded-md border-2 text-base font-extrabold uppercase transition-colors sm:text-lg ${cellClass}`}
+                          >
+                            {number !== undefined && (
+                              <span className="absolute left-0.5 top-0 text-[8px] font-bold leading-none text-slate-400 dark:text-slate-500 sm:text-[9px]">
+                                {number}
+                              </span>
+                            )}
+                            {letter}
+                          </button>
+                        );
+                      }),
+                    )}
+                  </div>
+                </div>
+
+                {/* Petunjuk kata terpilih */}
+                {selectedWord && (
+                  <p className="mt-4 rounded-2xl bg-emerald-50/80 px-4 py-3 text-sm leading-6 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100">
+                    <span className="font-extrabold">
+                      {selectedWord.number}{" "}
+                      {selectedWord.dir === "across" ? "Mendatar" : "Menurun"}:
+                    </span>{" "}
+                    {selectedWord.clue}
+                  </p>
+                )}
+
+                {/* Tombol aksi */}
+                <div className="mt-4 flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={checkAnswers}
+                    className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-teal-700/20 transition-all hover:bg-teal-800 active:scale-[0.98] dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                  >
+                    <CheckCircle2 size={16} />
+                    Periksa
+                  </button>
+                  <button
+                    type="button"
+                    onClick={useHint}
+                    disabled={hintsLeft <= 0}
+                    className="inline-flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-50 px-5 py-2.5 text-sm font-bold text-amber-700 transition-all hover:bg-amber-100 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-950/60"
+                  >
+                    <Lightbulb size={16} />
+                    Bantuan ({hintsLeft} tersisa)
+                  </button>
+                </div>
+
+                {checkedEntries.length > 0 && (
+                  <p className="mt-3 text-sm font-semibold text-slate-600 dark:text-slate-400">
+                    Pemeriksaan: {checkedCorrect} huruf benar • {checkedWrong}{" "}
+                    huruf salah
+                  </p>
+                )}
+              </div>
+
+              {/* Keyboard layar */}
+              <div className="space-y-1.5" aria-label="Keyboard huruf">
+                {KEYBOARD_ROWS.map((row) => (
+                  <div key={row} className="flex gap-1.5">
+                    {row.split("").map((letter) => (
                       <button
-                        key={key}
+                        key={letter}
                         type="button"
-                        onClick={() => selectCell(r, c)}
-                        aria-label={`Kotak baris ${r + 1} kolom ${c + 1}${
-                          number ? `, nomor ${number}` : ""
-                        }`}
-                        className={`relative flex aspect-square w-full items-center justify-center rounded-md border-2 text-base font-extrabold uppercase transition-colors sm:text-lg ${cellClass}`}
+                        onClick={() => typeLetter(letter)}
+                        className="h-11 flex-1 rounded-lg border border-slate-200 bg-white text-sm font-extrabold text-slate-800 shadow-sm transition-all hover:border-emerald-400 hover:bg-emerald-50 active:scale-95 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-emerald-500 dark:hover:bg-emerald-950/40"
                       >
-                        {number !== undefined && (
-                          <span className="absolute left-0.5 top-0 text-[8px] font-bold leading-none text-slate-400 dark:text-slate-500 sm:text-[9px]">
-                            {number}
-                          </span>
-                        )}
                         {letter}
                       </button>
-                    );
-                  }),
-                )}
-              </div>
-            </div>
-
-            {/* Petunjuk kata terpilih */}
-            {selectedWord && (
-              <p className="mt-4 rounded-2xl bg-emerald-50/80 px-4 py-3 text-sm leading-6 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100">
-                <span className="font-extrabold">
-                  {selectedWord.number}{" "}
-                  {selectedWord.dir === "across" ? "Mendatar" : "Menurun"}:
-                </span>{" "}
-                {selectedWord.clue}
-              </p>
-            )}
-
-            {/* Tombol aksi */}
-            <div className="mt-4 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={checkAnswers}
-                className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-teal-700/20 transition-all hover:bg-teal-800 active:scale-[0.98] dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
-              >
-                <CheckCircle2 size={16} />
-                Periksa
-              </button>
-              <button
-                type="button"
-                onClick={useHint}
-                disabled={hintsLeft <= 0}
-                className="inline-flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-50 px-5 py-2.5 text-sm font-bold text-amber-700 transition-all hover:bg-amber-100 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-950/60"
-              >
-                <Lightbulb size={16} />
-                Bantuan ({hintsLeft} tersisa)
-              </button>
-            </div>
-
-            {checkedEntries.length > 0 && (
-              <p className="mt-3 text-sm font-semibold text-slate-600 dark:text-slate-400">
-                Pemeriksaan: {checkedCorrect} huruf benar • {checkedWrong}{" "}
-                huruf salah
-              </p>
-            )}
-          </div>
-
-          {/* Keyboard layar */}
-          <div className="space-y-1.5" aria-label="Keyboard huruf">
-            {KEYBOARD_ROWS.map((row) => (
-              <div key={row} className="flex gap-1.5">
-                {row.split("").map((letter) => (
-                  <button
-                    key={letter}
-                    type="button"
-                    onClick={() => typeLetter(letter)}
-                    className="h-11 flex-1 rounded-lg border border-slate-200 bg-white text-sm font-extrabold text-slate-800 shadow-sm transition-all hover:border-emerald-400 hover:bg-emerald-50 active:scale-95 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-emerald-500 dark:hover:bg-emerald-950/40"
-                  >
-                    {letter}
-                  </button>
+                    ))}
+                    {row === "ZXCVBNM" && (
+                      <button
+                        type="button"
+                        onClick={eraseLetter}
+                        aria-label="Hapus huruf"
+                        className="flex h-11 flex-[1.6] items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white text-sm font-extrabold text-slate-800 shadow-sm transition-all hover:border-rose-400 hover:bg-rose-50 active:scale-95 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-rose-500 dark:hover:bg-rose-950/40"
+                      >
+                        <Eraser size={16} />
+                        Hapus
+                      </button>
+                    )}
+                  </div>
                 ))}
-                {row === "ZXCVBNM" && (
-                  <button
-                    type="button"
-                    onClick={eraseLetter}
-                    aria-label="Hapus huruf"
-                    className="flex h-11 flex-[1.6] items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white text-sm font-extrabold text-slate-800 shadow-sm transition-all hover:border-rose-400 hover:bg-rose-50 active:scale-95 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-rose-500 dark:hover:bg-rose-950/40"
-                  >
-                    <Eraser size={16} />
-                    Hapus
-                  </button>
-                )}
               </div>
-            ))}
-          </div>
+            </div>
 
-          {/* Daftar petunjuk */}
-          <div className="grid gap-4 md:grid-cols-2">
-            {(
-              [
-                { title: "Mendatar", list: acrossWords },
-                { title: "Menurun", list: downWords },
-              ] as const
-            ).map(({ title, list }) => (
-              <div
-                key={title}
-                className="rounded-3xl border border-emerald-900/10 bg-white/90 p-5 shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80"
-              >
-                <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                  {title}
-                </h2>
-                <ul className="mt-3 space-y-1">
-                  {list.map((w) => {
-                    const complete = isWordComplete(w);
-                    const active =
-                      selectedWord?.number === w.number &&
-                      selectedWord?.dir === w.dir;
-                    return (
-                      <li key={`${w.dir}-${w.number}`}>
-                        <button
-                          type="button"
-                          onClick={() => selectWord(w)}
-                          className={`flex w-full items-start gap-2 rounded-xl px-3 py-2 text-left text-sm leading-6 transition-colors ${
-                            active
-                              ? "bg-emerald-50 font-semibold text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-100"
-                              : "text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800"
-                          }`}
-                        >
-                          <span className="shrink-0 font-extrabold">
-                            {w.number}.
-                          </span>
-                          <span className="flex-1">{w.clue}</span>
-                          {complete && (
-                            <CheckCircle2
-                              size={17}
-                              className="mt-1 shrink-0 text-emerald-500"
-                            />
-                          )}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))}
+            {/* Daftar petunjuk */}
+            <div className="mt-5 space-y-4 lg:mt-0">
+              {(
+                [
+                  { title: "Mendatar", list: acrossWords },
+                  { title: "Menurun", list: downWords },
+                ] as const
+              ).map(({ title, list }) => (
+                <div
+                  key={title}
+                  className="rounded-3xl border border-emerald-900/10 bg-white/90 p-5 shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80"
+                >
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                    {title}
+                  </h2>
+                  <ul className="mt-3 space-y-1">
+                    {list.map((w) => {
+                      const complete = isWordComplete(w);
+                      const active =
+                        selectedWord?.number === w.number &&
+                        selectedWord?.dir === w.dir;
+                      return (
+                        <li key={`${w.dir}-${w.number}`}>
+                          <button
+                            type="button"
+                            onClick={() => selectWord(w)}
+                            className={`flex w-full items-start gap-2 rounded-xl px-3 py-2 text-left text-sm leading-6 transition-colors ${
+                              active
+                                ? "bg-emerald-50 font-semibold text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-100"
+                                : "text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800"
+                            }`}
+                          >
+                            <span className="shrink-0 font-extrabold">
+                              {w.number}.
+                            </span>
+                            <span className="flex-1">{w.clue}</span>
+                            {complete && (
+                              <CheckCircle2
+                                size={17}
+                                className="mt-1 shrink-0 text-emerald-500"
+                              />
+                            )}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       )}
