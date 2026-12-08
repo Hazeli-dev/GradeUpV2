@@ -43,9 +43,42 @@ export type CatalogCourse = Course & {
 };
 
 /**
+ * Jumlah pelajaran terbit per kursus, satu panggilan RPC untuk seluruh
+ * katalog. RLS menyembunyikan pelajaran kursus Premium dari anon dan
+ * siswa non-Premium, jadi hitungan harus dari server. Gagal diam-diam:
+ * peta kosong, kartu menyembunyikan label pelajaran.
+ */
+export async function fetchLessonCounts(): Promise<Map<string, number>> {
+  try {
+    const { data, error } = await supabase.rpc(
+      "get_course_lesson_counts"
+    );
+
+    if (error) throw error;
+
+    const counts = new Map<string, number>();
+
+    for (const row of (data ?? []) as Array<{
+      course_id: string;
+      lesson_count: number;
+    }>) {
+      counts.set(row.course_id, Number(row.lesson_count) || 0);
+    }
+
+    return counts;
+  } catch (err) {
+    console.error("Gagal mengambil jumlah pelajaran:", err);
+    return new Map();
+  }
+}
+
+/**
  * Memetakan data kursus dari Supabase.
  */
-function mapSupabaseCourse(row: SupabaseCourseRow): CatalogCourse {
+function mapSupabaseCourse(
+  row: SupabaseCourseRow,
+  lessonCounts: Map<string, number>
+): CatalogCourse {
   return {
     id: row.id,
     title: row.title,
@@ -56,7 +89,7 @@ function mapSupabaseCourse(row: SupabaseCourseRow): CatalogCourse {
     premium: Boolean(row.premium),
     status: row.status,
     thumbnail: row.thumbnail ?? "from-emerald-500 to-teal-600",
-    lessonCount: 0,
+    lessonCount: lessonCounts.get(row.id) ?? 0,
     lessons: [],
     objectives: [],
     duration: 0,
@@ -69,6 +102,8 @@ function mapSupabaseCourse(row: SupabaseCourseRow): CatalogCourse {
  * Mengambil seluruh katalog kursus yang sudah diterbitkan.
  */
 export async function listCourses(): Promise<CatalogCourse[]> {
+  const lessonCountsPromise = fetchLessonCounts();
+
   const { data, error } = await supabase
     .from("courses")
     .select(`
@@ -90,8 +125,10 @@ export async function listCourses(): Promise<CatalogCourse[]> {
     throw error;
   }
 
-  return ((data ?? []) as unknown as SupabaseCourseRow[]).map(
-    mapSupabaseCourse
+  const lessonCounts = await lessonCountsPromise;
+
+  return ((data ?? []) as unknown as SupabaseCourseRow[]).map((row) =>
+    mapSupabaseCourse(row, lessonCounts)
   );
 }
 
@@ -124,7 +161,12 @@ export async function getCourseById(
 
   if (!data) return undefined;
 
-  return mapSupabaseCourse(data as unknown as SupabaseCourseRow);
+  const lessonCounts = await fetchLessonCounts();
+
+  return mapSupabaseCourse(
+    data as unknown as SupabaseCourseRow,
+    lessonCounts
+  );
 }
 
 /**

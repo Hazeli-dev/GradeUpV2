@@ -30,6 +30,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/lib/supabase";
+import { fetchLessonCounts } from "@/services/catalog.service";
 import { LEVELS } from "@/constants";
 
 interface CourseRow {
@@ -42,12 +43,6 @@ interface CourseRow {
   instructor: string;
   premium: boolean | null;
   thumbnail: string | null;
-  course_modules: {
-    id: string;
-    course_lessons: {
-      id: string;
-    }[];
-  }[];
 }
 
 type CatalogCourseWithGrade = StudentCatalogCourse & {
@@ -234,7 +229,12 @@ export default function StudentCoursesPage() {
           : "Profil pendidikan belum dilengkapi"
       );
 
-      // 2. Ambil kursus yang sudah dipublikasikan.
+      // 2. Ambil kursus yang sudah dipublikasikan + jumlah pelajaran
+      //    terbit per kursus dari RPC server. Hitungan nested lewat
+      //    RLS salah untuk kursus Premium (pelajarannya tersembunyi
+      //    dari siswa non-Premium sehingga tampil 0).
+      const lessonCountsPromise = fetchLessonCounts();
+
       const {
         data,
         error: queryError,
@@ -249,13 +249,7 @@ export default function StudentCoursesPage() {
           grade,
           instructor,
           premium,
-          thumbnail,
-          course_modules (
-            id,
-            course_lessons (
-              id
-            )
-          )
+          thumbnail
         `)
         .eq("status", "Published")
         .order("created_at", { ascending: false });
@@ -263,13 +257,10 @@ export default function StudentCoursesPage() {
       if (queryError) throw queryError;
 
       const rows = (data ?? []) as unknown as CourseRow[];
+      const lessonCounts = await lessonCountsPromise;
 
       const mappedCourses: CatalogCourseWithGrade[] = rows.map((course) => {
-        const lessonCount = (course.course_modules ?? []).reduce(
-          (total, module) =>
-            total + (module.course_lessons?.length ?? 0),
-          0
-        );
+        const lessonCount = lessonCounts.get(course.id) ?? 0;
 
         return {
           id: course.id,
