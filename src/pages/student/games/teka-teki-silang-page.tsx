@@ -20,7 +20,7 @@ import {
 /* Semua jawaban huruf besar A–Z saja, tanpa spasi dan tanpa tanda baca.*/
 /* ------------------------------------------------------------------ */
 
-type PuzzleId = "hewan" | "matematika" | "bahasa" | "tubuh" | "makanan" | "geografi" | "sains | "profesi" | "olahraga" | "kendaraan" | "tanaman" | "pakaian" | "sekolah" | "inggris";
+type PuzzleId = "hewan" | "matematika" | "bahasa" | "tubuh" | "makanan" | "geografi" | "sains" | "profesi" | "olahraga" | "kendaraan" | "tanaman" | "pakaian" | "sekolah" | "inggris";
 type Phase = "menu" | "playing" | "finished";
 type Dir = "across" | "down";
 
