@@ -21,6 +21,7 @@ import {
   CalendarDays,
   TicketPercent,
   Gamepad2,
+  ScrollText,
   type LucideIcon,
 } from "lucide-react";
 
@@ -138,6 +139,11 @@ export const STUDENT_NAV: NavGroup[] = [
         label: "Papan Peringkat",
         to: "/dashboard/leaderboard",
         icon: Trophy,
+      },
+      {
+        label: "Sertifikatku",
+        to: "/dashboard/certificates",
+        icon: ScrollText,
       },
       {
         label: "Riwayat Aktivitas",
