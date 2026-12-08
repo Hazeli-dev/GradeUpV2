@@ -196,9 +196,19 @@ function mapXPActivity(transaction: {
   if (source === "lesson_completion") {
     type = "course";
     title = "Menyelesaikan materi";
-  } else if (source === "badge_reward" || source === "achievement") {
+  } else if (
+    source === "badge" ||
+    source === "badge_reward" ||
+    source === "achievement"
+  ) {
     type = "achievement";
-    title = "Mendapatkan pencapaian";
+    title = "Mendapatkan badge";
+  } else if (source === "game:matematika-kilat") {
+    type = "other";
+    title = "Bermain Matematika Kilat";
+  } else if (source === "game:teka-teki-silang") {
+    type = "other";
+    title = "Bermain Teka-Teki Silang";
   } else if (source === "bonus") {
     type = "achievement";
     title = "Mendapatkan bonus XP";
@@ -212,6 +222,41 @@ function mapXPActivity(transaction: {
       transaction.description?.trim() || "Kamu mendapatkan XP dari aktivitas belajar.",
     date: transaction.created_at,
     amount: transaction.amount,
+  };
+}
+
+function formatDuration(totalSeconds: number | null | undefined) {
+  const seconds = Math.max(0, Math.floor(totalSeconds ?? 0));
+  if (seconds <= 0) return null;
+  if (seconds < 60) return `${seconds} detik`;
+  const minutes = Math.floor(seconds / 60);
+  const rest = seconds % 60;
+  return rest > 0 ? `${minutes} menit ${rest} detik` : `${minutes} menit`;
+}
+
+function mapLearningActivity(activity: {
+  id: string;
+  activity_type: string;
+  title: string;
+  duration_seconds: number | null;
+  created_at: string;
+}): ActivityRecord {
+  const isPractice = activity.activity_type === "practice";
+  const duration = formatDuration(activity.duration_seconds);
+
+  return {
+    id: `learning-${activity.id}`,
+    type: "course",
+    title: isPractice
+      ? `Menyelesaikan latihan: ${activity.title}`
+      : `Menyelesaikan materi: ${activity.title}`,
+    description: [
+      isPractice ? "Latihan selesai" : "Materi selesai dibaca",
+      duration ? `durasi ${duration}` : null,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    date: activity.created_at,
   };
 }
 
@@ -235,7 +280,7 @@ export default function ActivityPage() {
       if (authError) throw authError;
       if (!user) throw new Error("Silakan login untuk melihat riwayat aktivitas.");
 
-      const [attemptResult, xpResult] = await Promise.all([
+      const [attemptResult, xpResult, learningResult] = await Promise.all([
         supabase
           .from("exam_attempts")
           .select(
@@ -243,20 +288,34 @@ export default function ActivityPage() {
           )
           .eq("user_id", user.id)
           .eq("status", "completed")
-          .order("created_at", { ascending: false }),
+          .order("created_at", { ascending: false })
+          .limit(50),
 
         supabase
           .from("xp_transactions")
           .select("id, amount, source, description, created_at")
           .eq("user_id", user.id)
-          .order("created_at", { ascending: false }),
+          .order("created_at", { ascending: false })
+          .limit(50),
+
+        // Kegiatan belajar yang selesai (membaca materi / latihan),
+        // supaya riwayat tidak hanya berisi ujian dan XP.
+        supabase
+          .from("learning_activities")
+          .select("id, activity_type, title, duration_seconds, created_at")
+          .eq("user_id", user.id)
+          .eq("status", "completed")
+          .order("created_at", { ascending: false })
+          .limit(50),
       ]);
 
       if (attemptResult.error) throw attemptResult.error;
       if (xpResult.error) throw xpResult.error;
+      if (learningResult.error) throw learningResult.error;
 
       const attempts = attemptResult.data ?? [];
       const xpTransactions = xpResult.data ?? [];
+      const learningActivities = learningResult.data ?? [];
 
       // Mengambil judul paket ujian agar riwayat lebih informatif.
       const packageIds = [
@@ -348,13 +407,26 @@ export default function ActivityPage() {
           (item): item is ActivityRecord => item !== null
         );
 
+      const learningFeedActivities = learningActivities.map((activity) =>
+        mapLearningActivity({
+          id: activity.id,
+          activity_type: activity.activity_type,
+          title: activity.title,
+          duration_seconds: activity.duration_seconds,
+          created_at: activity.created_at,
+        })
+      );
+
       const combinedActivities = [
         ...examActivities,
         ...xpActivities,
-      ].sort(
-        (a, b) =>
-          new Date(b.date).getTime() - new Date(a.date).getTime()
-      );
+        ...learningFeedActivities,
+      ]
+        .sort(
+          (a, b) =>
+            new Date(b.date).getTime() - new Date(a.date).getTime()
+        )
+        .slice(0, 50);
 
       setActivities(combinedActivities);
       setExamRecords(mappedExams);

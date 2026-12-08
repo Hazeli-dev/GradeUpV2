@@ -11,6 +11,7 @@ import {
   Timer,
   Trophy,
 } from "lucide-react";
+import { awardGameXp } from "@/services/game-xp.service";
 
 /* ------------------------------------------------------------------ */
 /* Teka-Teki Silang — isi kotak-kotak dari petunjuk.                    */
@@ -1066,8 +1067,11 @@ export default function TekaTekiSilangPage() {
   const [bestTimes, setBestTimes] =
     useState<Record<PuzzleId, number>>(loadBestTimes);
   const [newBest, setNewBest] = useState(false);
+  const [xpAwarded, setXpAwarded] = useState(0);
 
   const secondsRef = useRef(0);
+  // Penjaga agar XP hanya diminta sekali per penyelesaian teka-teki.
+  const xpRequestedRef = useRef(false);
 
   const puzzle =
     PUZZLES.find((p) => p.id === puzzleId) ?? PUZZLES[0];
@@ -1118,6 +1122,18 @@ export default function TekaTekiSilangPage() {
       }
     }
     setPhase("finished");
+
+    // Minta XP penyelesaian ini ke server, sekali saja. Jumlah XP
+    // ditentukan server dari tingkat kesulitan tema; kegagalan tidak
+    // mengganggu layar selesai.
+    if (!xpRequestedRef.current) {
+      xpRequestedRef.current = true;
+      const difficulty =
+        PUZZLES.find((p) => p.id === puzzleId)?.difficulty ?? "";
+      void awardGameXp("teka-teki-silang", 0, difficulty).then((xp) => {
+        if (xp > 0) setXpAwarded(xp);
+      });
+    }
   }, [phase, allComplete, bestTimes, puzzleId]);
 
   function startPuzzle(id: PuzzleId) {
@@ -1137,6 +1153,8 @@ export default function TekaTekiSilangPage() {
     secondsRef.current = 0;
     setSeconds(0);
     setNewBest(false);
+    setXpAwarded(0);
+    xpRequestedRef.current = false;
     setPhase("playing");
   }
 
@@ -1643,6 +1661,11 @@ export default function TekaTekiSilangPage() {
             <p className="mt-1 text-xs font-bold uppercase tracking-wider text-slate-400">
               Waktu penyelesaian
             </p>
+            {xpAwarded > 0 && (
+              <p className="mx-auto mt-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 ring-1 ring-inset ring-emerald-500/25 dark:bg-emerald-950/40 dark:text-emerald-300">
+                <Trophy size={13} /> +{xpAwarded} XP masuk ke profilmu
+              </p>
+            )}
 
             <div className="mt-6 grid grid-cols-3 gap-3">
               <div className="rounded-2xl bg-emerald-50/80 p-3 dark:bg-emerald-950/40">
