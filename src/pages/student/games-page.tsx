@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Gamepad2,
@@ -10,6 +11,7 @@ import {
   Zap,
   Play,
   Star,
+  Trophy,
   Compass,
   Calculator,
 } from "lucide-react";
@@ -145,6 +147,26 @@ function AmbientBackground() {
 }
 
 export default function StudentGamesPage() {
+  // Skor terbaik Matematika Kilat (tertinggi dari 3 level), dibaca dari
+  // localStorage dengan kunci yang sama seperti halaman game. Dibaca saat
+  // mount di sisi klien; 0 berarti belum pernah bermain.
+  const [bestScore, setBestScore] = useState(0);
+
+  useEffect(() => {
+    try {
+      const scores = [1, 2, 3].map((level) => {
+        const raw = window.localStorage.getItem(
+          `gradeup-matematika-kilat-best-${level}`,
+        );
+        const value = raw === null ? 0 : Number.parseInt(raw, 10);
+        return Number.isFinite(value) && value > 0 ? value : 0;
+      });
+      setBestScore(Math.max(...scores));
+    } catch {
+      // localStorage tidak tersedia — skor terbaik tetap disembunyikan.
+    }
+  }, []);
+
   return (
     <div className="relative isolate min-h-full space-y-8 pb-8">
       <GamesStyles />
@@ -388,6 +410,17 @@ export default function StudentGamesPage() {
                       <p className="mt-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
                         {game.difficulty}
                       </p>
+                      {game.id === "matematika-kilat" && bestScore > 0 && (
+                        <>
+                          <p className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                            Skor terbaik
+                          </p>
+                          <p className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
+                            <Trophy size={13} />
+                            {bestScore}
+                          </p>
+                        </>
+                      )}
                     </div>
 
                     <Link
