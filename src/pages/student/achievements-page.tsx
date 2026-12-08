@@ -39,6 +39,8 @@ import {
 
 import { PageSkeleton } from "@/components/shared/states";
 import { supabase } from "@/lib/supabase";
+import { toast } from "sonner";
+import { checkAndUnlockAchievements } from "@/services/achievement.service";
 import { cn } from "@/lib/utils";
 
 /* =========================================================
@@ -282,6 +284,18 @@ export default function StudentAchievementsPage() {
         if (!user) {
           if (active) setLoadError("Silakan masuk untuk melihat pencapaian.");
           return;
+        }
+
+        // Periksa badge dulu supaya XP badge yang baru terbuka langsung
+        // ikut terhitung pada profil yang diambil setelah ini.
+        const newlyUnlocked = await checkAndUnlockAchievements();
+
+        if (newlyUnlocked > 0 && active) {
+          toast.success(
+            newlyUnlocked === 1
+              ? "Selamat! Kamu membuka badge baru!"
+              : `Selamat! Kamu membuka ${newlyUnlocked} badge baru!`
+          );
         }
 
         // Season check tetap dipertahankan.

@@ -44,6 +44,8 @@ import { PageSkeleton } from "@/components/shared/states";
 import { initials } from "@/utils/format";
 import { CHART_COLORS } from "@/constants";
 import { supabase } from "@/lib/supabase";
+import { toast } from "sonner";
+import { checkAndUnlockAchievements } from "@/services/achievement.service";
 import { resolveAvatarSrc } from "@/data/avatar-options";
 import { useUpgradeModal } from "@/hooks/use-upgrade-modal";
 
@@ -497,6 +499,19 @@ export default function StudentOverviewPage() {
           }
 
           return;
+        }
+
+        // Periksa badge SEBELUM mengambil daftar badge & profil, supaya
+        // badge yang baru terbuka (beserta XP-nya) langsung tampil pada
+        // muatan ini. Kegagalan ditangani diam-diam oleh service.
+        const newlyUnlocked = await checkAndUnlockAchievements();
+
+        if (newlyUnlocked > 0 && !cancelled) {
+          toast.success(
+            newlyUnlocked === 1
+              ? "Selamat! Kamu membuka badge baru!"
+              : `Selamat! Kamu membuka ${newlyUnlocked} badge baru!`
+          );
         }
 
         const [

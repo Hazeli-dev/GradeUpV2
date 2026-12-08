@@ -12,6 +12,7 @@ import {
   XCircle,
   Zap,
 } from "lucide-react";
+import { awardGameXp } from "@/services/game-xp.service";
 
 /* ------------------------------------------------------------------ */
 /* Matematika Kilat — soal hitung cepat lawan waktu (60 detik/ronde)   */
@@ -286,8 +287,11 @@ export default function MatematikaKilatPage() {
   const [feedback, setFeedback] = useState<"correct" | "wrong" | null>(null);
   const [bestScores, setBestScores] = useState<Record<Level, number>>(loadBestScores);
   const [newBest, setNewBest] = useState(false);
+  const [xpAwarded, setXpAwarded] = useState(0);
 
   const phaseRef = useRef<Phase>("menu");
+  // Penjaga agar XP hanya diminta sekali per ronde.
+  const xpRequestedRef = useRef(false);
   const feedbackTimerRef = useRef<number | undefined>(undefined);
   // Teks soal yang sudah keluar di ronde berjalan (anti soal berulang).
   const seenQuestionsRef = useRef<Set<string>>(new Set());
@@ -318,6 +322,15 @@ export default function MatematikaKilatPage() {
       }
     }
     setPhase("finished");
+
+    // Minta XP ronde ini ke server, sekali saja per ronde. Jumlah XP
+    // dihitung server; kegagalan tidak mengganggu layar hasil.
+    if (!xpRequestedRef.current && score > 0) {
+      xpRequestedRef.current = true;
+      void awardGameXp("matematika-kilat", score).then((xp) => {
+        if (xp > 0) setXpAwarded(xp);
+      });
+    }
   }, [bestScores, level, score]);
 
   // Hitung mundur selama ronde berjalan; habis waktu -> ronde selesai.
@@ -350,6 +363,8 @@ export default function MatematikaKilatPage() {
     setSelected(null);
     setFeedback(null);
     setNewBest(false);
+    setXpAwarded(0);
+    xpRequestedRef.current = false;
     seenQuestionsRef.current = new Set();
     setQuestion(nextQuestion(selectedLevel, seenQuestionsRef.current));
     setPhase("playing");
@@ -628,6 +643,11 @@ export default function MatematikaKilatPage() {
             <p className="mt-1 text-xs font-bold uppercase tracking-wider text-slate-400">
               Skor akhir
             </p>
+            {xpAwarded > 0 && (
+              <p className="mx-auto mt-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 ring-1 ring-inset ring-emerald-500/25 dark:bg-emerald-950/40 dark:text-emerald-300">
+                <Zap size={13} /> +{xpAwarded} XP masuk ke profilmu
+              </p>
+            )}
 
             <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div className="rounded-2xl bg-emerald-50/80 p-3 dark:bg-emerald-950/40">
