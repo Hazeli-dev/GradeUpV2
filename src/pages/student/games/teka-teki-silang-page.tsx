@@ -440,13 +440,12 @@ export default function TekaTekiSilangPage() {
     setSelectedCell({ r: w.row, c: w.col });
   }
 
-  function removeCheck(key: string) {
-    setChecked((prev) => {
-      if (!(key in prev)) return prev;
-      const next = { ...prev };
-      delete next[key];
-      return next;
-    });
+  // Hasil Periksa hanya berlaku untuk isi grid saat tombol ditekan: begitu
+  // satu huruf berubah (diketik/dihapus/dibuka lewat Bantuan), seluruh
+  // status pemeriksaan dikosongkan supaya teks "X huruf benar" tidak pernah
+  // menampilkan angka basi dari pemeriksaan sebelumnya.
+  function clearChecks() {
+    setChecked({});
   }
 
   function typeLetter(letter: string) {
@@ -454,7 +453,7 @@ export default function TekaTekiSilangPage() {
     const key = keyOf(selectedCell.r, selectedCell.c);
     if (hinted[key]) return;
     setCells((prev) => ({ ...prev, [key]: letter }));
-    removeCheck(key);
+    clearChecks();
     // Maju ke kotak berikutnya di kata yang dipilih.
     const idx = cellIndexInWord(
       selectedWord,
@@ -479,7 +478,7 @@ export default function TekaTekiSilangPage() {
         delete next[key];
         return next;
       });
-      removeCheck(key);
+      clearChecks();
       return;
     }
     // Kotak sudah kosong -> mundur ke kotak sebelumnya lalu hapus.
@@ -499,7 +498,7 @@ export default function TekaTekiSilangPage() {
           delete next[pkey];
           return next;
         });
-        removeCheck(pkey);
+        clearChecks();
       }
       setSelectedCell({ r: pr, c: pc });
     }
@@ -530,7 +529,7 @@ export default function TekaTekiSilangPage() {
         const letter = solution[key] ?? "";
         setCells((prev) => ({ ...prev, [key]: letter }));
         setHinted((prev) => ({ ...prev, [key]: true }));
-        removeCheck(key);
+        clearChecks();
         setHintsLeft((prev) => prev - 1);
         return;
       }
