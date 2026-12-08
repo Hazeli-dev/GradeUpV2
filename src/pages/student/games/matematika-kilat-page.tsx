@@ -1,0 +1,557 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  ArrowLeft,
+  Calculator,
+  CheckCircle2,
+  Flame,
+  Play,
+  RotateCcw,
+  Timer,
+  Trophy,
+  XCircle,
+  Zap,
+} from "lucide-react";
+
+/* ------------------------------------------------------------------ */
+/* Matematika Kilat — soal hitung cepat lawan waktu (60 detik/ronde)   */
+/* Semua soal dihasilkan lewat kode dan jawabannya dihitung di kode,    */
+/* bukan hardcode. Pembagian hanya memakai pasangan yang habis dibagi,  */
+/* pengurangan tidak pernah negatif, pengecoh selalu berbeda.           */
+/* ------------------------------------------------------------------ */
+
+type Level = 1 | 2 | 3;
+type Phase = "menu" | "playing" | "finished";
+
+type Question = {
+  text: string;
+  answer: number;
+  options: number[];
+};
+
+const ROUND_SECONDS = 60;
+const FEEDBACK_MS = 600;
+
+const LEVELS: {
+  level: Level;
+  title: string;
+  description: string;
+  ops: string;
+}[] = [
+  {
+    level: 1,
+    title: "Level 1",
+    description: "Tambah & kurang sampai 100",
+    ops: "+ −",
+  },
+  {
+    level: 2,
+    title: "Level 2",
+    description: "Tambah & kurang, plus kali sampai 10 × 10",
+    ops: "+ − ×",
+  },
+  {
+    level: 3,
+    title: "Level 3",
+    description: "Campuran tambah, kurang, kali, dan bagi",
+    ops: "+ − × ÷",
+  },
+];
+
+function bestKey(level: Level): string {
+  return `gradeup-matematika-kilat-best-${level}`;
+}
+
+function loadBestScores(): Record<Level, number> {
+  const scores: Record<Level, number> = { 1: 0, 2: 0, 3: 0 };
+  try {
+    ([1, 2, 3] as Level[]).forEach((level) => {
+      const raw = window.localStorage.getItem(bestKey(level));
+      const value = raw === null ? 0 : Number.parseInt(raw, 10);
+      scores[level] = Number.isFinite(value) && value > 0 ? value : 0;
+    });
+  } catch {
+    // localStorage tidak tersedia — skor terbaik tetap 0.
+  }
+  return scores;
+}
+
+function randInt(min: number, max: number): number {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function shuffle<T>(items: T[]): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/** 3 pengecoh yang berbeda dari jawaban benar dan berbeda satu sama lain. */
+function makeOptions(answer: number): number[] {
+  const deltas = [1, -1, 2, -2, 10, -10, 5, -5, 3, -3, 20, -20, 4, -4];
+  const decoys = shuffle(
+    deltas
+      .map((delta) => answer + delta)
+      .filter((value) => value >= 0 && value !== answer),
+  );
+  const options: number[] = [answer];
+  for (const value of decoys) {
+    if (options.length >= 4) break;
+    if (!options.includes(value)) options.push(value);
+  }
+  // Pengaman bila jawaban sangat kecil dan pengecoh valid kurang dari 3.
+  let extra = 7;
+  while (options.length < 4) {
+    const value = answer + extra;
+    if (!options.includes(value)) options.push(value);
+    extra += 3;
+  }
+  return shuffle(options);
+}
+
+function generateQuestion(level: Level): Question {
+  const ops: string[] =
+    level === 1 ? ["+", "-"] : level === 2 ? ["+", "-", "×"] : ["+", "-", "×", "÷"];
+  const op = ops[randInt(0, ops.length - 1)];
+
+  let a = 0;
+  let b = 0;
+  let answer = 0;
+
+  if (op === "+") {
+    // Jumlah dua bilangan tidak lebih dari 100.
+    a = randInt(11, 90);
+    b = randInt(2, 100 - a);
+    answer = a + b;
+  } else if (op === "-") {
+    // a selalu lebih besar dari b supaya hasil tidak negatif.
+    a = randInt(11, 100);
+    b = randInt(2, a - 1);
+    answer = a - b;
+  } else if (op === "×") {
+    a = randInt(2, 10);
+    b = randInt(2, 10);
+    answer = a * b;
+  } else {
+    // Bagi: pilih pembagi dan hasil dulu, lalu kalikan — selalu habis dibagi.
+    b = randInt(2, 10);
+    answer = randInt(2, 10);
+    a = b * answer;
+  }
+
+  return { text: `${a} ${op} ${b} = ?`, answer, options: makeOptions(answer) };
+}
+
+export default function MatematikaKilatPage() {
+  const [phase, setPhase] = useState<Phase>("menu");
+  const [level, setLevel] = useState<Level>(1);
+  const [question, setQuestion] = useState<Question>(() => generateQuestion(1));
+  const [score, setScore] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [bestStreak, setBestStreak] = useState(0);
+  const [correctCount, setCorrectCount] = useState(0);
+  const [wrongCount, setWrongCount] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(ROUND_SECONDS);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [feedback, setFeedback] = useState<"correct" | "wrong" | null>(null);
+  const [bestScores, setBestScores] = useState<Record<Level, number>>(loadBestScores);
+  const [newBest, setNewBest] = useState(false);
+
+  const phaseRef = useRef<Phase>("menu");
+  const feedbackTimerRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    phaseRef.current = phase;
+  }, [phase]);
+
+  useEffect(() => {
+    return () => {
+      if (feedbackTimerRef.current !== undefined) {
+        window.clearTimeout(feedbackTimerRef.current);
+      }
+    };
+  }, []);
+
+  const finishRound = useCallback(() => {
+    if (phaseRef.current !== "playing") return;
+    const best = bestScores[level] ?? 0;
+    if (score > best) {
+      setNewBest(true);
+      const next = { ...bestScores, [level]: score };
+      setBestScores(next);
+      try {
+        window.localStorage.setItem(bestKey(level), String(score));
+      } catch {
+        // localStorage tidak tersedia — skor terbaik sesi ini tetap tampil.
+      }
+    }
+    setPhase("finished");
+  }, [bestScores, level, score]);
+
+  // Hitung mundur selama ronde berjalan; habis waktu -> ronde selesai.
+  useEffect(() => {
+    if (phase !== "playing") return undefined;
+    const timerId = window.setInterval(() => {
+      setTimeLeft((prev) => Math.max(0, +(prev - 0.1).toFixed(1)));
+    }, 100);
+    return () => window.clearInterval(timerId);
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase === "playing" && timeLeft <= 0) {
+      finishRound();
+    }
+  }, [phase, timeLeft, finishRound]);
+
+  function startRound(selectedLevel: Level) {
+    if (feedbackTimerRef.current !== undefined) {
+      window.clearTimeout(feedbackTimerRef.current);
+      feedbackTimerRef.current = undefined;
+    }
+    setLevel(selectedLevel);
+    setScore(0);
+    setStreak(0);
+    setBestStreak(0);
+    setCorrectCount(0);
+    setWrongCount(0);
+    setTimeLeft(ROUND_SECONDS);
+    setSelected(null);
+    setFeedback(null);
+    setNewBest(false);
+    setQuestion(generateQuestion(selectedLevel));
+    setPhase("playing");
+  }
+
+  function chooseOption(value: number) {
+    if (phase !== "playing" || selected !== null) return;
+    const correct = value === question.answer;
+    setSelected(value);
+    setFeedback(correct ? "correct" : "wrong");
+
+    if (correct) {
+      const nextStreak = streak + 1;
+      setStreak(nextStreak);
+      setBestStreak((prev) => Math.max(prev, nextStreak));
+      // Benar +10 poin; streak 3+ memberi bonus +5 per jawaban benar.
+      setScore((prev) => prev + 10 + (nextStreak >= 3 ? 5 : 0));
+      setCorrectCount((prev) => prev + 1);
+    } else {
+      setStreak(0);
+      setWrongCount((prev) => prev + 1);
+    }
+
+    feedbackTimerRef.current = window.setTimeout(() => {
+      feedbackTimerRef.current = undefined;
+      if (phaseRef.current !== "playing") return;
+      setSelected(null);
+      setFeedback(null);
+      setQuestion(generateQuestion(level));
+    }, FEEDBACK_MS);
+  }
+
+  const timeFraction = Math.max(0, timeLeft / ROUND_SECONDS);
+  const levelInfo =
+    LEVELS.find((item) => item.level === level) ?? LEVELS[0];
+  const timeBarColor =
+    timeLeft <= 10
+      ? "bg-rose-500"
+      : timeLeft <= 20
+        ? "bg-amber-500"
+        : "bg-emerald-500";
+  const questionNumber = correctCount + wrongCount + 1;
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6 p-4 md:p-6">
+      {/* Kembali ke hub */}
+      <Link
+        to="/dashboard/games"
+        className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition-colors hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400"
+      >
+        <ArrowLeft size={17} /> Kembali ke Games
+      </Link>
+
+      {/* ============ LAYAR MULAI ============ */}
+      {phase === "menu" && (
+        <div className="space-y-6">
+          <div className="relative overflow-hidden rounded-3xl border border-emerald-300/20 bg-gradient-to-br from-[#0b2418] via-[#0f3d29] to-[#14533a] p-6 text-white shadow-[0_30px_80px_-40px_rgba(6,78,59,0.7)] md:p-8">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_0%,rgba(52,211,153,0.22),transparent_55%)]"
+            />
+            <div className="relative">
+              <div className="flex items-center gap-3">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/20 bg-white/15 text-amber-300">
+                  <Zap size={26} />
+                </span>
+                <div>
+                  <h1 className="text-2xl font-extrabold tracking-tight md:text-3xl">
+                    Matematika Kilat
+                  </h1>
+                  <p className="text-sm text-emerald-100/80">
+                    Hitung cepat, kumpulkan poin!
+                  </p>
+                </div>
+              </div>
+              <p className="mt-4 max-w-xl text-sm leading-7 text-emerald-50/85">
+                Jawab soal hitung secepat mungkin dalam 60 detik. Jawaban
+                benar bernilai +10 poin, dan 3 jawaban benar beruntun memberi
+                bonus +5 poin setiap kali. Jawaban salah memutus streak, tapi
+                tidak mengurangi poin.
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-3xl border border-emerald-900/10 bg-white/90 p-5 shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80 md:p-6">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              Pilih Level
+            </h2>
+            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+              {LEVELS.map((item) => {
+                const active = level === item.level;
+                return (
+                  <button
+                    key={item.level}
+                    type="button"
+                    onClick={() => setLevel(item.level)}
+                    aria-pressed={active}
+                    className={`rounded-2xl border-2 p-4 text-left transition-all active:scale-[0.98] ${
+                      active
+                        ? "border-emerald-500 bg-emerald-50 shadow-md dark:border-emerald-400 dark:bg-emerald-950/50"
+                        : "border-slate-200 bg-white hover:border-emerald-300 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-emerald-600"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white">
+                      <Calculator
+                        size={18}
+                        className="text-emerald-600 dark:text-emerald-400"
+                      />
+                      {item.title}
+                    </span>
+                    <span className="mt-1.5 block text-xs leading-5 text-slate-600 dark:text-slate-400">
+                      {item.description}
+                    </span>
+                    <span className="mt-2 block text-lg font-black tracking-wide text-slate-400 dark:text-slate-500">
+                      {item.ops}
+                    </span>
+                    <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700 ring-1 ring-inset ring-amber-500/20 dark:bg-amber-950/40 dark:text-amber-300">
+                      <Trophy size={13} />
+                      Terbaik: {bestScores[item.level] ?? 0}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => startRound(level)}
+              className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-6 py-3.5 text-base font-bold text-white shadow-md shadow-teal-700/20 transition-all hover:bg-teal-800 active:scale-[0.98] dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 sm:w-auto"
+            >
+              <Play size={18} fill="currentColor" />
+              Mulai Main
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ============ LAYAR BERMAIN ============ */}
+      {phase === "playing" && (
+        <div className="space-y-5">
+          {/* Statistik ronde */}
+          <div className="grid grid-cols-3 gap-3">
+            <div className="rounded-2xl border border-emerald-900/10 bg-white/90 p-3 text-center shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80">
+              <p className="flex items-center justify-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <Trophy size={13} className="text-amber-500" /> Skor
+              </p>
+              <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+                {score}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-emerald-900/10 bg-white/90 p-3 text-center shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80">
+              <p className="flex items-center justify-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <Flame size={13} className="text-orange-500" /> Streak
+              </p>
+              <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+                {streak}×
+              </p>
+            </div>
+            <div className="rounded-2xl border border-emerald-900/10 bg-white/90 p-3 text-center shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80">
+              <p className="flex items-center justify-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <Timer size={13} className="text-teal-600 dark:text-teal-400" />
+                Waktu
+              </p>
+              <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+                {Math.ceil(timeLeft)} dtk
+              </p>
+            </div>
+          </div>
+
+          {/* Bilah waktu */}
+          <div
+            role="progressbar"
+            aria-valuenow={Math.ceil(timeLeft)}
+            aria-valuemin={0}
+            aria-valuemax={ROUND_SECONDS}
+            className="h-3 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"
+          >
+            <div
+              className={`h-full rounded-full transition-[width] duration-100 ease-linear ${timeBarColor}`}
+              style={{ width: `${timeFraction * 100}%` }}
+            />
+          </div>
+
+          {/* Soal */}
+          <div className="rounded-3xl border border-emerald-900/10 bg-white/90 p-5 text-center shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80 md:p-8">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              Soal {questionNumber} • {levelInfo.title}
+              {streak >= 3 && (
+                <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-orange-50 px-2.5 py-1 text-[11px] font-bold text-orange-600 ring-1 ring-inset ring-orange-500/20 dark:bg-orange-950/40 dark:text-orange-300">
+                  <Flame size={12} /> Streak {streak}× — bonus +5
+                </span>
+              )}
+            </p>
+            <p className="mt-4 text-4xl font-black tracking-tight text-slate-900 dark:text-white md:text-5xl">
+              {question.text}
+            </p>
+
+            <div className="mt-7 grid grid-cols-2 gap-3">
+              {question.options.map((option) => {
+                const isChosen = selected === option;
+                const isAnswer = option === question.answer;
+                let buttonClass =
+                  "border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-emerald-500 dark:hover:bg-emerald-950/40";
+                if (feedback !== null) {
+                  if (isAnswer) {
+                    buttonClass =
+                      "border-emerald-500 bg-emerald-500 text-white dark:border-emerald-400 dark:bg-emerald-500";
+                  } else if (isChosen) {
+                    buttonClass =
+                      "border-rose-500 bg-rose-500 text-white dark:border-rose-400 dark:bg-rose-500";
+                  } else {
+                    buttonClass =
+                      "border-slate-200 bg-white opacity-50 dark:border-slate-700 dark:bg-slate-900";
+                  }
+                }
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => chooseOption(option)}
+                    disabled={feedback !== null}
+                    className={`min-h-20 rounded-2xl border-2 px-4 py-4 text-2xl font-extrabold text-slate-900 transition-all active:scale-[0.97] dark:text-white md:min-h-24 md:text-3xl ${buttonClass}`}
+                  >
+                    {option}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div aria-live="polite" className="mt-5 min-h-7">
+              {feedback === "correct" && (
+                <p className="inline-flex items-center gap-2 font-bold text-emerald-600 dark:text-emerald-400">
+                  <CheckCircle2 size={19} />
+                  Benar! +10{streak >= 3 ? " +5 bonus streak" : ""} poin
+                </p>
+              )}
+              {feedback === "wrong" && (
+                <p className="inline-flex items-center gap-2 font-bold text-rose-600 dark:text-rose-400">
+                  <XCircle size={19} />
+                  Salah — jawaban benar: {question.answer}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <p className="text-center text-xs text-slate-500 dark:text-slate-400">
+            Benar {correctCount} • Salah {wrongCount} • Skor terbaik{" "}
+            {levelInfo.title}: {bestScores[level] ?? 0}
+          </p>
+        </div>
+      )}
+
+      {/* ============ LAYAR SELESAI ============ */}
+      {phase === "finished" && (
+        <div className="space-y-6">
+          <div className="rounded-3xl border border-emerald-900/10 bg-white/90 p-6 text-center shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80 md:p-8">
+            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-amber-50 text-amber-500 ring-1 ring-inset ring-amber-500/20 dark:bg-amber-950/40">
+              <Trophy size={32} />
+            </span>
+            <h2 className="mt-4 text-2xl font-extrabold text-slate-900 dark:text-white">
+              Waktu Habis!
+            </h2>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+              Ronde {levelInfo.title} selesai — kerja bagus!
+            </p>
+            {newBest && (
+              <p className="mx-auto mt-3 inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700 ring-1 ring-inset ring-amber-500/25 dark:bg-amber-950/40 dark:text-amber-300">
+                <Zap size={13} /> Skor terbaik baru!
+              </p>
+            )}
+            <p className="mt-4 text-5xl font-black text-teal-700 dark:text-emerald-400">
+              {score}
+            </p>
+            <p className="mt-1 text-xs font-bold uppercase tracking-wider text-slate-400">
+              Skor akhir
+            </p>
+
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="rounded-2xl bg-emerald-50/80 p-3 dark:bg-emerald-950/40">
+                <p className="text-2xl font-black text-emerald-700 dark:text-emerald-300">
+                  {correctCount}
+                </p>
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Benar
+                </p>
+              </div>
+              <div className="rounded-2xl bg-rose-50/80 p-3 dark:bg-rose-950/30">
+                <p className="text-2xl font-black text-rose-600 dark:text-rose-300">
+                  {wrongCount}
+                </p>
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Salah
+                </p>
+              </div>
+              <div className="rounded-2xl bg-orange-50/80 p-3 dark:bg-orange-950/30">
+                <p className="text-2xl font-black text-orange-600 dark:text-orange-300">
+                  {bestStreak}×
+                </p>
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Streak terbaik
+                </p>
+              </div>
+              <div className="rounded-2xl bg-amber-50/80 p-3 dark:bg-amber-950/30">
+                <p className="text-2xl font-black text-amber-600 dark:text-amber-300">
+                  {bestScores[level] ?? 0}
+                </p>
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Skor terbaik
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
+              <button
+                type="button"
+                onClick={() => startRound(level)}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-700 px-6 py-3 text-sm font-bold text-white shadow-md shadow-teal-700/20 transition-all hover:bg-teal-800 active:scale-[0.98] dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+              >
+                <RotateCcw size={16} />
+                Main Lagi
+              </button>
+              <Link
+                to="/dashboard/games"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-6 py-3 text-sm font-bold text-slate-700 transition-all hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                <ArrowLeft size={16} />
+                Kembali ke Games
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

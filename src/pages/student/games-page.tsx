@@ -11,6 +11,7 @@ import {
   Play,
   Star,
   Compass,
+  Calculator,
 } from "lucide-react";
 
 const games = [
@@ -58,6 +59,21 @@ const games = [
     iconColor: "text-violet-600 dark:text-violet-400",
     number: "03",
     highlight: "Jelajahi Dunia Ilmu",
+  },
+  {
+    id: "matematika-kilat",
+    title: "Matematika Kilat",
+    description:
+      "Uji kecepatan berhitungmu! Jawab soal tambah, kurang, kali, dan bagi secepat mungkin sebelum waktu 60 detik habis.",
+    category: "Matematika",
+    difficulty: "Level 1 - 3",
+    icon: Calculator,
+    path: "/dashboard/games/matematika-kilat",
+    color: "from-amber-500 to-orange-600",
+    iconBg: "bg-amber-50 dark:bg-amber-900/30",
+    iconColor: "text-amber-600 dark:text-amber-400",
+    number: "04",
+    highlight: "Hitung Cepat",
   },
 ];
 
@@ -416,3 +432,4 @@ export default function StudentGamesPage() {
     </div>
   );
 }
+
