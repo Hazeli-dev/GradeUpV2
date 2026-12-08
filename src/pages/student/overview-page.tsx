@@ -114,7 +114,7 @@ interface DailyActivity {
   jam: number;
 }
 
-type ExamStatus = "upcoming" | "active" | "finished";
+type ExamStatus = "upcoming" | "available" | "finished";
 
 // ======================================================
 // CONSTANTS
@@ -254,6 +254,12 @@ function formatCountdown(target: string, now: number): string {
   return `${minutes} menit lagi`;
 }
 
+/**
+ * Semantik status mengikuti data nyata exam_packages: start_time
+ * adalah tanggal rilis dan end_time umumnya kosong (tanpa
+ * kedaluwarsa). Jadi ujian yang sudah rilis berstatus "Tersedia"
+ * (bisa dikerjakan kapan saja), bukan "Sedang Aktif/Berlangsung".
+ */
 function getExamStatus(
   startTime: string,
   endTime: string | null,
@@ -270,24 +276,24 @@ function getExamStatus(
   }
 
   if (!endTime) {
-    return "active";
+    return "available";
   }
 
   const end = new Date(endTime).getTime();
 
   if (Number.isNaN(end)) {
-    return "active";
+    return "available";
   }
 
-  return now <= end ? "active" : "finished";
+  return now <= end ? "available" : "finished";
 }
 
 function getStatusLabel(status: ExamStatus): string {
-  if (status === "upcoming") return "Akan Datang";
+  if (status === "upcoming") return "Akan Dimulai";
 
-  if (status === "active") return "Aktif";
+  if (status === "available") return "Tersedia";
 
-  return "Selesai";
+  return "Berakhir";
 }
 
 function getStatusClass(status: ExamStatus): string {
@@ -295,7 +301,7 @@ function getStatusClass(status: ExamStatus): string {
     return "border-teal-500/20 bg-teal-500/10 text-teal-700 dark:text-emerald-400";
   }
 
-  if (status === "active") {
+  if (status === "available") {
     return "border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400";
   }
 
@@ -1005,17 +1011,22 @@ export default function StudentOverviewPage() {
         new Date(b.start_time).getTime()
     );
 
-  const upcomingSchedules = schedulesWithStatus
-    .filter(
-      (schedule) =>
-        schedule.status === "upcoming" ||
-        schedule.status === "active"
-    )
-    .sort(
-      (a, b) =>
-        new Date(a.start_time).getTime() -
-        new Date(b.start_time).getTime()
-    );
+  const upcomingSchedules = [
+    ...schedulesWithStatus
+      .filter((schedule) => schedule.status === "upcoming")
+      .sort(
+        (a, b) =>
+          new Date(a.start_time).getTime() -
+          new Date(b.start_time).getTime()
+      ),
+    ...schedulesWithStatus
+      .filter((schedule) => schedule.status === "available")
+      .sort(
+        (a, b) =>
+          new Date(b.start_time).getTime() -
+          new Date(a.start_time).getTime()
+      ),
+  ];
 
   const nextExam = upcomingSchedules[0];
 
@@ -1024,9 +1035,9 @@ export default function StudentOverviewPage() {
       (item) => item.status === "upcoming"
     ).length;
 
-  const activeCount =
+  const availableCount =
     schedulesWithStatus.filter(
-      (item) => item.status === "active"
+      (item) => item.status === "available"
     ).length;
 
   const finishedCount =
@@ -1193,7 +1204,7 @@ export default function StudentOverviewPage() {
           <CardContent className="relative flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
             <div className="flex items-start gap-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-700 to-emerald-500 text-white shadow-md shadow-teal-700/25 dark:from-emerald-500 dark:to-teal-400 dark:text-slate-950">
-                {nextExam.status === "active" ? (
+                {nextExam.status === "available" ? (
                   <PlayCircle className="h-6 w-6" />
                 ) : (
                   <CalendarClock className="h-6 w-6" />
@@ -1203,8 +1214,8 @@ export default function StudentOverviewPage() {
               <div className="min-w-0">
                 <div className="mb-1 flex flex-wrap items-center gap-2">
                   <p className="text-xs font-bold uppercase tracking-wide text-teal-700 dark:text-emerald-300">
-                    {nextExam.status === "active"
-                      ? "Ujian Sedang Berlangsung"
+                    {nextExam.status === "available"
+                      ? "Ujian Tersedia"
                       : "Ujian Berikutnya"}
                   </p>
 
@@ -1240,7 +1251,7 @@ export default function StudentOverviewPage() {
                         nextExam.start_time,
                         clockNow
                       )
-                    : "Periksa halaman ujian untuk mengikuti ujian aktif."}
+                    : "Sudah tersedia — kerjakan kapan saja dari halaman ujian."}
                 </p>
               </div>
             </div>
@@ -1997,7 +2008,9 @@ export default function StudentOverviewPage() {
                 upcomingSchedules[0] ? (
                   <div className={`space-y-2 p-3.5 ${listItem}`}>
                     <p className="text-[11px] font-bold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
-                      Ujian berikutnya
+                      {upcomingSchedules[0].status === "upcoming"
+                        ? "Ujian berikutnya"
+                        : "Ujian tersedia terbaru"}
                     </p>
 
                     <h5
@@ -2007,10 +2020,12 @@ export default function StudentOverviewPage() {
                     </h5>
 
                     <p className="text-xs font-bold text-teal-700 dark:text-emerald-300">
-                      {formatCountdown(
-                        upcomingSchedules[0].start_time,
-                        clockNow
-                      )}
+                      {upcomingSchedules[0].status === "upcoming"
+                        ? formatCountdown(
+                            upcomingSchedules[0].start_time,
+                            clockNow
+                          )
+                        : "Sudah tersedia — kerjakan kapan saja."}
                     </p>
 
                     <p className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
@@ -2062,7 +2077,7 @@ export default function StudentOverviewPage() {
                         ? ` - ${formatTime(
                             schedule.end_time
                           )} WIB`
-                        : " - Waktu akhir belum ditentukan"}
+                        : " - tanpa batas waktu"}
                     </p>
 
                     <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
@@ -2103,7 +2118,7 @@ export default function StudentOverviewPage() {
                 </p>
 
                 <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  Akan Datang
+                  Akan Dimulai
                 </span>
               </div>
 
@@ -2113,11 +2128,11 @@ export default function StudentOverviewPage() {
                 <p
                   className={`mt-1.5 text-2xl font-black ${headingText}`}
                 >
-                  {activeCount}
+                  {availableCount}
                 </p>
 
                 <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  Sedang Aktif
+                  Tersedia
                 </span>
               </div>
 
@@ -2131,7 +2146,7 @@ export default function StudentOverviewPage() {
                 </p>
 
                 <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  Selesai
+                  Berakhir
                 </span>
               </div>
             </CardContent>

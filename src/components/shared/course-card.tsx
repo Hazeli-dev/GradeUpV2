@@ -52,9 +52,19 @@ function isLegacyCourse(course: CourseCardData): course is Course {
 }
 
 function getLessonCount(course: CourseCardData): number | undefined {
-  return isLegacyCourse(course)
-    ? course.lessons.length
-    : course.lessonCount;
+  // Utamakan lessonCount dari server (RPC hitung pelajaran). Bentuk
+  // lama Course membawa lessons: [] kosong dari katalog, jadi
+  // lessons.length tidak boleh menimpa angka sebenarnya.
+  // Nol berarti kursus memang belum punya pelajaran terbit:
+  // label disembunyikan, bukan ditampilkan "0 Pelajaran".
+  const count =
+    "lessonCount" in course && typeof course.lessonCount === "number"
+      ? course.lessonCount
+      : isLegacyCourse(course)
+        ? course.lessons.length
+        : course.lessonCount;
+
+  return typeof count === "number" && count > 0 ? count : undefined;
 }
 
 export function CourseThumbnail({

@@ -32,7 +32,7 @@ import { PageSkeleton } from "@/components/shared/states";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
-type ExamStatus = "Aktif" | "Akan Datang" | "Selesai";
+type ExamStatus = "Tersedia" | "Akan Dimulai" | "Berakhir";
 type StudentExamResultStatus = "LULUS" | "BELUM LULUS";
 
 interface ExamPackageItem {
@@ -60,7 +60,7 @@ interface StudentExamResult {
   passingScore: number;
 }
 
-const STATUS_ORDER: ExamStatus[] = ["Aktif", "Akan Datang", "Selesai"];
+const STATUS_ORDER: ExamStatus[] = ["Tersedia", "Akan Dimulai", "Berakhir"];
 
 const GRADES_BY_LEVEL: Record<string, number[]> = {
   SD: [1, 2, 3, 4, 5, 6],
@@ -145,7 +145,7 @@ const STATUS_CONFIG: Record<
     border: string;
   }
 > = {
-  Aktif: {
+  Tersedia: {
     title: "Ujian tersedia",
     subtitle: "Paket ujian yang dapat kamu kerjakan sekarang",
     icon: Play,
@@ -153,7 +153,7 @@ const STATUS_CONFIG: Record<
     background: "bg-emerald-500/10",
     border: "border-emerald-500/20",
   },
-  "Akan Datang": {
+  "Akan Dimulai": {
     title: "Segera dibuka",
     subtitle: "Persiapkan dirimu sebelum jadwal ujian dimulai",
     icon: Calendar,
@@ -161,7 +161,7 @@ const STATUS_CONFIG: Record<
     background: "bg-sky-500/10",
     border: "border-sky-500/20",
   },
-  Selesai: {
+  Berakhir: {
     title: "Periode berakhir",
     subtitle: "Paket ujian yang sudah melewati batas waktu",
     icon: CheckCircle2,
@@ -387,16 +387,18 @@ export default function StudentExamsPage() {
 
           const endDate = pkg.end_time ? new Date(pkg.end_time) : null;
 
-          let status: ExamStatus = "Aktif";
+          // start_time = tanggal rilis; end_time kosong berarti
+          // tersedia tanpa kedaluwarsa, bukan "sedang aktif".
+          let status: ExamStatus = "Tersedia";
           let daysLeft: number | undefined;
           let timeProgress: number | undefined;
 
           if (startDate.getTime() > now) {
-            status = "Akan Datang";
+            status = "Akan Dimulai";
           } else if (endDate && now > endDate.getTime()) {
-            status = "Selesai";
+            status = "Berakhir";
           } else {
-            status = "Aktif";
+            status = "Tersedia";
 
             if (endDate) {
               const diffMs = endDate.getTime() - now;
@@ -632,11 +634,11 @@ export default function StudentExamsPage() {
 
   const statusCounts = useMemo(
     () => ({
-      Aktif: examPackages.filter((item) => item.status === "Aktif").length,
-      "Akan Datang": examPackages.filter(
-        (item) => item.status === "Akan Datang"
+      Tersedia: examPackages.filter((item) => item.status === "Tersedia").length,
+      "Akan Dimulai": examPackages.filter(
+        (item) => item.status === "Akan Dimulai"
       ).length,
-      Selesai: examPackages.filter((item) => item.status === "Selesai").length,
+      Berakhir: examPackages.filter((item) => item.status === "Berakhir").length,
     }),
     [examPackages]
   );
@@ -713,7 +715,7 @@ export default function StudentExamsPage() {
       items: filtered
         .filter((item) => item.status === status)
         .sort((a, b) =>
-          status === "Aktif"
+          status === "Tersedia"
             ? (a.days_left ?? Infinity) - (b.days_left ?? Infinity)
             : 0
         ),
@@ -805,7 +807,7 @@ export default function StudentExamsPage() {
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-50 motion-reduce:animate-none" />
                     <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-300" />
                   </span>
-                  {statusCounts.Aktif} ujian tersedia
+                  {statusCounts.Tersedia} ujian tersedia
                 </div>
               </div>
 
@@ -857,22 +859,22 @@ export default function StudentExamsPage() {
                 <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                   {[
                     {
-                      label: "Aktif",
-                      value: statusCounts.Aktif,
+                      label: "Tersedia",
+                      value: statusCounts.Tersedia,
                       icon: Play,
                       color: "text-emerald-300",
                       bg: "bg-emerald-400/10",
                     },
                     {
-                      label: "Mendatang",
-                      value: statusCounts["Akan Datang"],
+                      label: "Akan Dimulai",
+                      value: statusCounts["Akan Dimulai"],
                       icon: Calendar,
                       color: "text-sky-300",
                       bg: "bg-sky-400/10",
                     },
                     {
                       label: "Berakhir",
-                      value: statusCounts.Selesai,
+                      value: statusCounts.Berakhir,
                       icon: CheckCircle2,
                       color: "text-slate-300",
                       bg: "bg-white/10",
@@ -1355,8 +1357,8 @@ export default function StudentExamsPage() {
                         const theme = getCategoryTheme(pkg.category);
                         const CategoryIcon = theme.icon;
 
-                        const isAvailable = pkg.status === "Aktif";
-                        const isDone = pkg.status === "Selesai";
+                        const isAvailable = pkg.status === "Tersedia";
+                        const isDone = pkg.status === "Berakhir";
 
                         const examResult = examResults[pkg.id];
                         const isNew = !examResult;
@@ -1505,7 +1507,7 @@ export default function StudentExamsPage() {
                                         </span>
                                       )}
 
-                                      {pkg.status === "Akan Datang" && (
+                                      {pkg.status === "Akan Dimulai" && (
                                         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 dark:text-sky-400">
                                           <Calendar className="h-3.5 w-3.5" />
                                           Mulai {pkg.start_date_str}
