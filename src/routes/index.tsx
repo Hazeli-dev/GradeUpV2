@@ -101,6 +101,9 @@ const GradeUpAdventurePage = lazy(
 const MatematikaKilatPage = lazy(
   () => import("@/pages/student/games/matematika-kilat-page"),
 );
+const TekaTekiSilangPage = lazy(
+  () => import("@/pages/student/games/teka-teki-silang-page"),
+);
 
 // Halaman Admin
 const AdminOverviewPage = lazy(() => import("@/pages/admin/overview-page"));
@@ -355,6 +358,10 @@ export function AppRoutes() {
             <Route
               path="games/matematika-kilat"
               element={<MatematikaKilatPage />}
+            />
+            <Route
+              path="games/teka-teki-silang"
+              element={<TekaTekiSilangPage />}
             />
 
             {/* Paket Ujian */}

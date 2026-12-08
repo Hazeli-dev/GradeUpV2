@@ -14,6 +14,7 @@ import {
   Trophy,
   Compass,
   Calculator,
+  Grid3x3,
 } from "lucide-react";
 
 const games = [
@@ -76,6 +77,21 @@ const games = [
     iconColor: "text-amber-600 dark:text-amber-400",
     number: "04",
     highlight: "Hitung Cepat",
+  },
+  {
+    id: "teka-teki-silang",
+    title: "Teka-Teki Silang",
+    description:
+      "Isi kotak-kotak dari petunjuknya! Tiga tema seru: hewan, matematika, dan Bahasa Indonesia.",
+    category: "Asah Otak",
+    difficulty: "Mudah - Sedang",
+    icon: Grid3x3,
+    path: "/dashboard/games/teka-teki-silang",
+    color: "from-green-500 to-emerald-600",
+    iconBg: "bg-green-50 dark:bg-green-900/30",
+    iconColor: "text-green-600 dark:text-green-400",
+    number: "05",
+    highlight: "Asah Kosakata",
   },
 ];
 
