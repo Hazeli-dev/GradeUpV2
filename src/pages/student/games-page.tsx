@@ -67,9 +67,9 @@ const games = [
     id: "matematika-kilat",
     title: "Matematika Kilat",
     description:
-      "Uji kecepatan berhitungmu! Jawab soal tambah, kurang, kali, dan bagi secepat mungkin sebelum waktu 60 detik habis.",
+      "Uji kecepatan berhitungmu! Jawab soal tambah, kurang, kali, bagi, persen, dan kuadrat secepat mungkin sebelum waktu 60 detik habis.",
     category: "Matematika",
-    difficulty: "Level 1 - 3",
+    difficulty: "Level 1 - 5",
     icon: Calculator,
     path: "/dashboard/games/matematika-kilat",
     color: "from-amber-500 to-orange-600",
