@@ -48,6 +48,7 @@ import { ThemePicker } from "@/components/shared/theme-picker";
 import { SettingRow } from "@/components/shared/setting-row";
 import { PasswordInput } from "@/components/auth/password-input";
 import { FieldError } from "@/components/auth/auth-bits";
+import { ParentReportCard } from "@/components/student/parent-report-card";
 
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
@@ -1903,13 +1904,15 @@ export default function StudentSettingsPage() {
                 </div>
               </CardContent>
             </Card>
-          </TabsContent>
+                      {/* LAPORAN ORANG TUA: tautan aman untuk orang tua */}
+            <ParentReportCard />
+</TabsContent>
 
           {/* ============================================= */}
           {/* AKUN */}
           {/* ============================================= */}
 
-          <TabsContent value="account" className="mt-5">
+          <TabsContent value="account" className="mt-5 space-y-6">
             <Card className={cn("relative overflow-hidden", GLASS)}>
               <div
                 aria-hidden="true"

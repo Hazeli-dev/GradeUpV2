@@ -38,6 +38,9 @@ const PublicExamsPage = lazy(
 const PricingPage = lazy(() => import("@/pages/public/pricing-page"));
 const FaqPage = lazy(() => import("@/pages/public/faq-page"));
 const ContactPage = lazy(() => import("@/pages/public/contact-page"));
+const ParentReportPage = lazy(
+  () => import("@/pages/public/parent-report-page"),
+);
 
 // Halaman Auth
 const LoginPage = lazy(() => import("@/pages/auth/login-page"));
@@ -85,6 +88,9 @@ const StatisticsPage = lazy(() => import("@/pages/student/statistics-page"));
 const ActivityPage = lazy(() => import("@/pages/student/activity-page"));
 const LeaderboardPage = lazy(
   () => import("@/pages/student/leaderboard-page"),
+);
+const CertificatesPage = lazy(
+  () => import("@/pages/student/certificates-page"),
 );
 const StudentSettingsPage = lazy(
   () => import("@/pages/student/settings-page"),
@@ -316,6 +322,9 @@ export function AppRoutes() {
           <Route path="/contact" element={<ContactPage />} />
         </Route>
 
+        {/* Laporan orang tua: publik lewat token, tanpa login/menu */}
+        <Route path="/laporan/:token" element={<ParentReportPage />} />
+
         {/* Route Auth */}
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<LoginPage />} />
@@ -384,6 +393,7 @@ export function AppRoutes() {
             {/* Pengembangan Siswa */}
             <Route path="achievements" element={<AchievementsPage />} />
             <Route path="leaderboard" element={<LeaderboardPage />} />
+            <Route path="certificates" element={<CertificatesPage />} />
             <Route path="statistics" element={<StatisticsPage />} />
             <Route path="activity" element={<ActivityPage />} />
 
