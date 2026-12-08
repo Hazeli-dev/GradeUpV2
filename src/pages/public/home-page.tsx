@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -22,11 +22,22 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { PricingCards } from "@/components/marketing/pricing-cards";
-import { FaqAccordion } from "@/components/marketing/faq-accordion";
 import { faqs, features } from "@/data/marketing";
 import { useGuestGate } from "@/hooks/use-guest-gate";
 import { supabase } from "@/lib/supabase";
+
+// Kartu Premium & FAQ berada di bawah lipatan: dimuat sebagai chunk terpisah
+// agar tidak membebani bundle awal dan first paint hero (LCP).
+const PricingCards = lazy(() =>
+  import("@/components/marketing/pricing-cards").then((m) => ({
+    default: m.PricingCards,
+  })),
+);
+const FaqAccordion = lazy(() =>
+  import("@/components/marketing/faq-accordion").then((m) => ({
+    default: m.FaqAccordion,
+  })),
+);
 
 interface FeaturedCourse {
   id: string;
@@ -342,10 +353,33 @@ export default function HomePage() {
       }
     };
 
-    loadHomepageData();
+    // Tunda pengambilan data sampai browser idle (setelah first paint) agar
+    // tidak berebut jaringan/CPU dengan render hero (LCP). Safari tidak
+    // mendukung requestIdleCallback — pakai setTimeout sebagai cadangan.
+    let idleId: number | undefined;
+    let fallbackTimer: number | undefined;
+
+    if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+      idleId = window.requestIdleCallback(
+        () => {
+          void loadHomepageData();
+        },
+        { timeout: 2500 },
+      );
+    } else {
+      fallbackTimer = window.setTimeout(() => {
+        void loadHomepageData();
+      }, 100);
+    }
 
     return () => {
       active = false;
+      if (idleId !== undefined) {
+        window.cancelIdleCallback(idleId);
+      }
+      if (fallbackTimer !== undefined) {
+        window.clearTimeout(fallbackTimer);
+      }
     };
   }, []);
 
@@ -1052,7 +1086,15 @@ export default function HomePage() {
               <div className="absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-teal-200/40 blur-3xl dark:bg-teal-800/15" />
             </div>
             <div className="relative">
-              <PricingCards />
+              <Suspense
+                fallback={
+                  <div className="flex min-h-[420px] items-center justify-center">
+                    <Loader2 className="h-7 w-7 animate-spin text-teal-600 dark:text-teal-400" />
+                  </div>
+                }
+              >
+                <PricingCards />
+              </Suspense>
             </div>
           </div>
         </div>
@@ -1096,7 +1138,15 @@ export default function HomePage() {
             <div
               className={`rounded-3xl p-5 shadow-[0_20px_60px_-35px_rgba(15,118,110,0.4)] ring-1 ring-emerald-900/[0.04] transition-colors duration-300 dark:ring-white/5 sm:p-8 ${cardSurface}`}
             >
-              <FaqAccordion items={faqs.slice(0, 5)} />
+              <Suspense
+                fallback={
+                  <div className="flex min-h-56 items-center justify-center">
+                    <Loader2 className="h-7 w-7 animate-spin text-teal-600 dark:text-teal-400" />
+                  </div>
+                }
+              >
+                <FaqAccordion items={faqs.slice(0, 5)} />
+              </Suspense>
             </div>
           </div>
         </div>
