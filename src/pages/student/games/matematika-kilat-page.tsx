@@ -30,7 +30,7 @@ type Question = {
 };
 
 const ROUND_SECONDS = 60;
-const FEEDBACK_MS = 600;
+const FEEDBACK_MS = 1500;
 
 const LEVELS: {
   level: Level;
