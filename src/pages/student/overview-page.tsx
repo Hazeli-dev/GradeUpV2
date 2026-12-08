@@ -19,6 +19,7 @@ import {
   ChevronRight,
   Clock,
   Crown,
+  Flame,
   PlayCircle,
   Sparkles,
   TrendingUp,
@@ -46,6 +47,10 @@ import { CHART_COLORS } from "@/constants";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { checkAndUnlockAchievements } from "@/services/achievement.service";
+import {
+  fetchLearningStreak,
+  type LearningStreak,
+} from "@/services/gamification.service";
 import { resolveAvatarSrc } from "@/data/avatar-options";
 import { useUpgradeModal } from "@/hooks/use-upgrade-modal";
 
@@ -348,6 +353,9 @@ export default function StudentOverviewPage() {
   const [totalBadgesCount, setTotalBadgesCount] =
     useState(0);
 
+  const [streak, setStreak] =
+    useState<LearningStreak | null>(null);
+
   const [courses, setCourses] =
     useState<CourseItem[]>([]);
 
@@ -472,6 +480,22 @@ export default function StudentOverviewPage() {
 
     return rows;
   }
+
+  // Streak belajar diambil terpisah; bila gagal, kartu streak
+  // disembunyikan dan Overview tetap tampil normal.
+  useEffect(() => {
+    let cancelled = false;
+
+    void fetchLearningStreak().then((data) => {
+      if (!cancelled && data) {
+        setStreak(data);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // ====================================================
   // FETCH DASHBOARD DATA
@@ -1606,6 +1630,127 @@ export default function StudentOverviewPage() {
                   </p>
                 </div>
               </div>
+
+              {streak && (
+                <div className="rounded-2xl border border-orange-200/70 bg-white p-3.5 shadow-[0_12px_32px_-20px_rgba(249,115,22,0.55)] dark:border-orange-900/40 dark:bg-orange-950/25">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`flex h-10 w-10 items-center justify-center rounded-xl border ${
+                          streak.currentStreak > 0
+                            ? "border-orange-500/25 bg-orange-500/15 text-orange-500"
+                            : "border-slate-300/40 bg-slate-100 text-slate-400 dark:border-slate-700 dark:bg-slate-800"
+                        }`}
+                      >
+                        <Flame
+                          className={`h-5 w-5 ${
+                            streak.currentStreak > 0
+                              ? "fill-current"
+                              : ""
+                          }`}
+                        />
+                      </div>
+
+                      <div>
+                        <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                          Streak Belajar
+                        </p>
+
+                        <p
+                          className={`text-base font-extrabold ${headingText}`}
+                        >
+                          {streak.currentStreak} hari beruntun
+                        </p>
+                      </div>
+                    </div>
+
+                    {streak.longestStreak >
+                      streak.currentStreak && (
+                      <div className="text-right">
+                        <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                          Terpanjang
+                        </p>
+
+                        <p
+                          className={`text-base font-extrabold ${headingText}`}
+                        >
+                          {streak.longestStreak} hari
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  <p className="mt-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+                    {streak.todayDone
+                      ? "Hebat! Kamu sudah belajar hari ini. Sampai jumpa besok, ya!"
+                      : streak.currentStreak > 0
+                        ? "Belajar hari ini supaya apimu tidak padam!"
+                        : "Mulai streak pertamamu hari ini dengan menyelesaikan satu materi atau ujian!"}
+                  </p>
+
+                  <div
+                    className="mt-3 flex items-end justify-between gap-1"
+                    aria-label="Riwayat belajar 7 hari terakhir"
+                  >
+                    {streak.last7Days.map((done, index) => {
+                      const dayLabels = [
+                        "Min",
+                        "Sen",
+                        "Sel",
+                        "Rab",
+                        "Kam",
+                        "Jum",
+                        "Sab",
+                      ];
+                      const jakartaToday = new Date(
+                        new Date().toLocaleString("en-US", {
+                          timeZone: TIME_ZONE,
+                        })
+                      ).getDay();
+                      const label =
+                        dayLabels[
+                          (jakartaToday - 6 + index + 7) % 7
+                        ];
+                      const isToday = index === 6;
+
+                      return (
+                        <div
+                          key={index}
+                          className="flex flex-1 flex-col items-center gap-1"
+                        >
+                          <span
+                            className={`flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-extrabold ${
+                              done
+                                ? "bg-emerald-500 text-white shadow-sm"
+                                : "bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500"
+                            } ${
+                              isToday
+                                ? "ring-2 ring-orange-400 ring-offset-1 dark:ring-offset-slate-900"
+                                : ""
+                            }`}
+                          >
+                            {done ? (
+                              <CheckCircle2 className="h-4 w-4" />
+                            ) : (
+                              "·"
+                            )}
+                          </span>
+
+                          <span
+                            className={`text-[10px] font-semibold ${
+                              isToday
+                                ? "text-orange-500"
+                                : "text-slate-400 dark:text-slate-500"
+                            }`}
+                          >
+                            {isToday ? "Hari ini" : label}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               {unlockedBadges.length === 0 ? (
                 <div className="rounded-2xl border border-amber-200/60 bg-gradient-to-br from-amber-50 via-white to-amber-50/40 p-5 text-center dark:border-amber-900/40 dark:from-amber-950/40 dark:via-slate-900 dark:to-amber-950/20">

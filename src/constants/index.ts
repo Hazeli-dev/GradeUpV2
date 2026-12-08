@@ -135,6 +135,11 @@ export const STUDENT_NAV: NavGroup[] = [
         icon: Trophy,
       },
       {
+        label: "Papan Peringkat",
+        to: "/dashboard/leaderboard",
+        icon: Trophy,
+      },
+      {
         label: "Riwayat Aktivitas",
         to: "/dashboard/activity",
         icon: History,
