@@ -98,6 +98,9 @@ const DetektifSainsPage = lazy(
 const GradeUpAdventurePage = lazy(
   () => import("@/pages/student/games/gradeup-adventure-page"),
 );
+const MatematikaKilatPage = lazy(
+  () => import("@/pages/student/games/matematika-kilat-page"),
+);
 
 // Halaman Admin
 const AdminOverviewPage = lazy(() => import("@/pages/admin/overview-page"));
@@ -349,6 +352,10 @@ export function AppRoutes() {
     path="games/gradeup-adventure"
     element={<GradeUpAdventurePage />}
   />
+            <Route
+              path="games/matematika-kilat"
+              element={<MatematikaKilatPage />}
+            />
 
             {/* Paket Ujian */}
             <Route path="exams" element={<StudentExamsPage />} />
@@ -414,3 +421,4 @@ export function AppRoutes() {
 }
 
 export default AppRoutes;
+
