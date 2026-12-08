@@ -391,7 +391,9 @@ export default function MatematikaKilatPage() {
       : timeLeft <= 20
         ? "bg-amber-500"
         : "bg-emerald-500";
-  const questionNumber = correctCount + wrongCount + 1;
+  // Saat umpan balik tampil, hitungan benar/salah sudah termasuk soal
+  // yang baru dijawab, jadi nomor soal tidak ditambah 1.
+  const questionNumber = correctCount + wrongCount + (feedback === null ? 1 : 0);
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-6">
