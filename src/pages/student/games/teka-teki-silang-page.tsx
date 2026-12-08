@@ -1452,7 +1452,7 @@ export default function TekaTekiSilangPage() {
                           : false;
                         const number = numberAt[key];
                         let cellClass =
-                          "border-slate-200 bg-white hover:border-emerald-400 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-emerald-500";
+                          "border-slate-400 bg-white hover:border-emerald-500 dark:border-slate-500 dark:bg-slate-900 dark:hover:border-emerald-400";
                         if (inSelectedWord) {
                           cellClass =
                             "border-emerald-300 bg-emerald-50 dark:border-emerald-600 dark:bg-emerald-950/50";
