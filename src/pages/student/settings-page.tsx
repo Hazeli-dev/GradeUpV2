@@ -14,6 +14,8 @@ import {
   Clock3,
   RefreshCw,
   Link2,
+  Camera,
+  Check,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -49,6 +51,11 @@ import { FieldError } from "@/components/auth/auth-bits";
 
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
+import {
+  AVATAR_OPTIONS,
+  resolveAvatarSrc,
+} from "@/data/avatar-options";
+import { initials } from "@/utils/format";
 
 // =====================================================
 // KONFIGURASI PENDIDIKAN
@@ -219,6 +226,12 @@ export default function StudentSettingsPage() {
     Record<string, string>
   >({});
 
+  // Avatar terpilih: id avatar bawaan ("avatar-01" s.d.
+  // "avatar-12") atau null untuk inisial nama.
+  const [selectedAvatar, setSelectedAvatar] =
+    useState<string | null>(null);
+  const [savingAvatar, setSavingAvatar] = useState(false);
+
   // ---------------------------------------------------
   // PASSWORD STATE
   // ---------------------------------------------------
@@ -266,6 +279,13 @@ export default function StudentSettingsPage() {
   const requiresGrade = Boolean(
     GRADES_BY_LEVEL[profile.educationLevel]
   );
+
+  const selectedAvatarSrc =
+    resolveAvatarSrc(selectedAvatar);
+
+  const selectedAvatarLabel = AVATAR_OPTIONS.find(
+    (item) => item.id === selectedAvatar
+  )?.label;
 
   // ---------------------------------------------------
   // REFERRAL DERIVED DATA
@@ -340,7 +360,7 @@ export default function StudentSettingsPage() {
           supabase
             .from("profiles")
             .select(
-              "full_name, name, school, education_level, grade, target_exams"
+              "full_name, name, school, education_level, grade, target_exams, avatar_url"
             )
             .eq("id", user.id)
             .maybeSingle(),
@@ -375,6 +395,8 @@ export default function StudentSettingsPage() {
               ? String(profileData.grade)
               : "",
         });
+
+        setSelectedAvatar(profileData?.avatar_url ?? null);
 
         setPrefs({
           targetExams:
@@ -804,6 +826,59 @@ export default function StudentSettingsPage() {
   };
 
   // =====================================================
+  // PILIH AVATAR (langsung tersimpan saat diklik)
+  // =====================================================
+
+  const chooseAvatar = async (avatarId: string | null) => {
+    if (savingAvatar || avatarId === selectedAvatar) return;
+
+    const previousAvatar = selectedAvatar;
+    setSelectedAvatar(avatarId);
+
+    try {
+      setSavingAvatar(true);
+
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
+
+      if (userError) throw userError;
+      if (!user) {
+        throw new Error(
+          "Sesi login berakhir. Silakan login kembali."
+        );
+      }
+
+      const { error } = await supabase
+        .from("profiles")
+        .update({ avatar_url: avatarId })
+        .eq("id", user.id);
+
+      if (error) throw error;
+
+      // Topbar memperbarui avatar seketika tanpa reload.
+      window.dispatchEvent(
+        new CustomEvent("gradeup:avatar-changed", {
+          detail: avatarId,
+        })
+      );
+
+      toast.success("Avatar berhasil disimpan.");
+    } catch (error) {
+      console.error("Gagal menyimpan avatar:", error);
+
+      setSelectedAvatar(previousAvatar);
+
+      toast.error(
+        getErrorMessage(error, "Gagal menyimpan avatar.")
+      );
+    } finally {
+      setSavingAvatar(false);
+    }
+  };
+
+  // =====================================================
   // PREFERENCES HANDLERS
   // =====================================================
 
@@ -1068,6 +1143,146 @@ export default function StudentSettingsPage() {
             value="profile"
             className="mt-5 space-y-6"
           >
+            {/* FOTO PROFIL: pilihan avatar bawaan */}
+            <Card className={cn("relative overflow-hidden", GLASS)}>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-emerald-400/10 blur-3xl"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent"
+              />
+
+              <CardHeader className={cn("relative", CARD_HEADER)}>
+                <div className="flex items-center gap-3">
+                  <div className={ICON_BOX}>
+                    <Camera className="h-5 w-5" />
+                  </div>
+
+                  <div>
+                    <CardTitle>Foto Profil</CardTitle>
+                    <CardDescription className="mt-1">
+                      Pilih avatar favoritmu. Pilihan langsung
+                      tersimpan dan tampil di profilmu.
+                    </CardDescription>
+                  </div>
+                </div>
+              </CardHeader>
+
+              <CardContent className="relative pt-6">
+                {loading ? (
+                  <div className="max-w-2xl space-y-5">
+                    <div className="flex items-center gap-4">
+                      <div className="h-20 w-20 shrink-0 animate-pulse rounded-full bg-muted motion-reduce:animate-none" />
+                      <div className="h-10 w-48 animate-pulse rounded-lg bg-muted motion-reduce:animate-none" />
+                    </div>
+                    <div className="grid max-w-xl grid-cols-4 gap-3 sm:grid-cols-6">
+                      {AVATAR_OPTIONS.map((option) => (
+                        <div
+                          key={option.id}
+                          className="aspect-square animate-pulse rounded-full bg-muted motion-reduce:animate-none"
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="max-w-2xl space-y-5">
+                    {/* Pratinjau avatar saat ini */}
+                    <div className="flex items-center gap-4">
+                      {selectedAvatarSrc ? (
+                        <img
+                          src={selectedAvatarSrc}
+                          alt={
+                            selectedAvatarLabel ??
+                            "Avatar saat ini"
+                          }
+                          className="h-20 w-20 shrink-0 rounded-full object-cover ring-2 ring-emerald-500/60"
+                        />
+                      ) : (
+                        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-2xl font-extrabold text-emerald-700 ring-2 ring-emerald-500/40 dark:text-emerald-300">
+                          {initials(profile.name)}
+                        </div>
+                      )}
+
+                      <div className="min-w-0">
+                        <p className="truncate text-base font-bold">
+                          {profile.name || "Siswa"}
+                        </p>
+                        <p className="mt-0.5 text-sm text-muted-foreground">
+                          {selectedAvatarLabel
+                            ? `Avatar: ${selectedAvatarLabel}`
+                            : "Memakai inisial nama"}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Pilihan avatar */}
+                    <div className="grid max-w-xl grid-cols-4 gap-3 sm:grid-cols-6">
+                      <button
+                        type="button"
+                        onClick={() => void chooseAvatar(null)}
+                        disabled={savingAvatar}
+                        aria-label="Inisial nama"
+                        aria-pressed={selectedAvatar === null}
+                        title="Inisial nama"
+                        className={cn(
+                          "relative flex aspect-square items-center justify-center rounded-full bg-emerald-500/15 text-lg font-extrabold text-emerald-700 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-60 dark:text-emerald-300",
+                          selectedAvatar === null
+                            ? "ring-4 ring-emerald-500"
+                            : "ring-1 ring-emerald-900/10 hover:ring-2 hover:ring-emerald-400 dark:ring-emerald-400/20"
+                        )}
+                      >
+                        {initials(profile.name)}
+                        {selectedAvatar === null && (
+                          <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white shadow">
+                            <Check className="h-3.5 w-3.5" />
+                          </span>
+                        )}
+                      </button>
+
+                      {AVATAR_OPTIONS.map((option) => {
+                        const isSelected =
+                          selectedAvatar === option.id;
+
+                        return (
+                          <button
+                            key={option.id}
+                            type="button"
+                            onClick={() =>
+                              void chooseAvatar(option.id)
+                            }
+                            disabled={savingAvatar}
+                            aria-label={option.label}
+                            aria-pressed={isSelected}
+                            title={option.label}
+                            className={cn(
+                              "relative aspect-square rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-60",
+                              isSelected
+                                ? "ring-4 ring-emerald-500"
+                                : "ring-1 ring-emerald-900/10 hover:ring-2 hover:ring-emerald-400 dark:ring-emerald-400/20"
+                            )}
+                          >
+                            <img
+                              src={option.src}
+                              alt={option.label}
+                              loading="lazy"
+                              className="h-full w-full rounded-full object-cover"
+                            />
+                            {isSelected && (
+                              <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white shadow">
+                                <Check className="h-3.5 w-3.5" />
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
             <Card className={cn("relative overflow-hidden", GLASS)}>
               <div
                 aria-hidden="true"

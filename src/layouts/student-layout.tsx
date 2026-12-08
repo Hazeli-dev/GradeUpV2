@@ -5,13 +5,14 @@ import { FloatingPromo } from "@/components/student/floating-promo";
 import { MaintenanceBanner } from "@/components/student/maintenance-banner";
 import { SidebarShell } from "@/layouts/sidebar-shell";
 import { STUDENT_NAV, UPGRADE_NAV } from "@/constants";
-import { studentProfile } from "@/data/results";
 import { useUpgradeModal } from "@/hooks/use-upgrade-modal";
 import { useStudentMembership } from "@/hooks/use-student-membership";
+import { useStudentProfile } from "@/hooks/use-student-profile";
 
 export function StudentLayout() {
   const { openUpgrade } = useUpgradeModal();
   const { isPremium, isLoading } = useStudentMembership();
+  const studentProfile = useStudentProfile();
 
   const isFree = !isLoading && isPremium === false;
 
@@ -26,6 +27,7 @@ export function StudentLayout() {
           <UserMenu
             name={studentProfile.name}
             email={studentProfile.email}
+            avatarUrl={studentProfile.avatarUrl}
             settingsTo="/dashboard/settings"
           />
         }
