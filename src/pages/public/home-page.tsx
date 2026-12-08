@@ -356,11 +356,21 @@ export default function HomePage() {
     // Tunda pengambilan data sampai browser idle (setelah first paint) agar
     // tidak berebut jaringan/CPU dengan render hero (LCP). Safari tidak
     // mendukung requestIdleCallback — pakai setTimeout sebagai cadangan.
+    // (Cek lewat typeof pada hasil cast, bukan operator `in`: lib DOM sudah
+    // mendeklarasikan requestIdleCallback sehingga `in` selalu true dan
+    // cabang else dipersempit TS menjadi `never`.)
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (
+        callback: () => void,
+        options?: { timeout?: number },
+      ) => number;
+      cancelIdleCallback?: (handle: number) => void;
+    };
     let idleId: number | undefined;
     let fallbackTimer: number | undefined;
 
-    if (typeof window !== "undefined" && "requestIdleCallback" in window) {
-      idleId = window.requestIdleCallback(
+    if (typeof idleWindow.requestIdleCallback === "function") {
+      idleId = idleWindow.requestIdleCallback(
         () => {
           void loadHomepageData();
         },
@@ -375,7 +385,7 @@ export default function HomePage() {
     return () => {
       active = false;
       if (idleId !== undefined) {
-        window.cancelIdleCallback(idleId);
+        idleWindow.cancelIdleCallback?.(idleId);
       }
       if (fallbackTimer !== undefined) {
         window.clearTimeout(fallbackTimer);
