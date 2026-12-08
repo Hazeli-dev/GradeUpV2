@@ -163,14 +163,14 @@ function AmbientBackground() {
 }
 
 export default function StudentGamesPage() {
-  // Skor terbaik Matematika Kilat (tertinggi dari 3 level), dibaca dari
+  // Skor terbaik Matematika Kilat (tertinggi dari 5 level), dibaca dari
   // localStorage dengan kunci yang sama seperti halaman game. Dibaca saat
   // mount di sisi klien; 0 berarti belum pernah bermain.
   const [bestScore, setBestScore] = useState(0);
 
   useEffect(() => {
     try {
-      const scores = [1, 2, 3].map((level) => {
+      const scores = [1, 2, 3, 4, 5].map((level) => {
         const raw = window.localStorage.getItem(
           `gradeup-matematika-kilat-best-${level}`,
         );

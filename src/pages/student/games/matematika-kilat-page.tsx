@@ -17,10 +17,11 @@ import {
 /* Matematika Kilat — soal hitung cepat lawan waktu (60 detik/ronde)   */
 /* Semua soal dihasilkan lewat kode dan jawabannya dihitung di kode,    */
 /* bukan hardcode. Pembagian hanya memakai pasangan yang habis dibagi,  */
-/* pengurangan tidak pernah negatif, pengecoh selalu berbeda.           */
+/* pengurangan tidak pernah negatif, pengecoh selalu berbeda, dan soal  */
+/* tidak berulang dalam satu ronde.                                     */
 /* ------------------------------------------------------------------ */
 
-type Level = 1 | 2 | 3;
+type Level = 1 | 2 | 3 | 4 | 5;
 type Phase = "menu" | "playing" | "finished";
 
 type Question = {
@@ -47,14 +48,26 @@ const LEVELS: {
   {
     level: 2,
     title: "Level 2",
-    description: "Tambah & kurang, plus kali sampai 10 × 10",
+    description: "Tambah & kurang sampai 200, kali sampai 12 × 12",
     ops: "+ − ×",
   },
   {
     level: 3,
     title: "Level 3",
-    description: "Campuran tambah, kurang, kali, dan bagi",
+    description: "Campuran sampai 500, kali & bagi lebih besar",
     ops: "+ − × ÷",
+  },
+  {
+    level: 4,
+    title: "Level 4",
+    description: "Angka besar sampai 1.000",
+    ops: "+ − × ÷",
+  },
+  {
+    level: 5,
+    title: "Level 5",
+    description: "Master: persen, kuadrat, dan campuran sulit",
+    ops: "% ² × ÷",
   },
 ];
 
@@ -63,9 +76,9 @@ function bestKey(level: Level): string {
 }
 
 function loadBestScores(): Record<Level, number> {
-  const scores: Record<Level, number> = { 1: 0, 2: 0, 3: 0 };
+  const scores: Record<Level, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
   try {
-    ([1, 2, 3] as Level[]).forEach((level) => {
+    ([1, 2, 3, 4, 5] as Level[]).forEach((level) => {
       const raw = window.localStorage.getItem(bestKey(level));
       const value = raw === null ? 0 : Number.parseInt(raw, 10);
       scores[level] = Number.isFinite(value) && value > 0 ? value : 0;
@@ -91,7 +104,14 @@ function shuffle<T>(items: T[]): T[] {
 
 /** 3 pengecoh yang berbeda dari jawaban benar dan berbeda satu sama lain. */
 function makeOptions(answer: number): number[] {
-  const deltas = [1, -1, 2, -2, 10, -10, 5, -5, 3, -3, 20, -20, 4, -4];
+  // Jarak pengecoh diskalakan mengikuti besar jawaban supaya tetap masuk
+  // akal untuk jawaban ratusan/ribuan di level atas.
+  const deltas =
+    answer >= 500
+      ? [10, -10, 20, -20, 50, -50, 100, -100, 5, -5, 1, -1, 200, -200]
+      : answer >= 100
+        ? [1, -1, 2, -2, 10, -10, 5, -5, 20, -20, 50, -50, 4, -4]
+        : [1, -1, 2, -2, 10, -10, 5, -5, 3, -3, 20, -20, 4, -4];
   const decoys = shuffle(
     deltas
       .map((delta) => answer + delta)
@@ -113,8 +133,52 @@ function makeOptions(answer: number): number[] {
 }
 
 function generateQuestion(level: Level): Question {
+  // Level 5 (master): persen, kuadrat, kali besar, bagi besar.
+  if (level === 5) {
+    const pattern = randInt(0, 3);
+    if (pattern === 0) {
+      // Persen: bilangan dasar dipilih supaya hasilnya selalu bulat.
+      const percent = [10, 20, 25, 50, 75][randInt(0, 4)];
+      const base =
+        percent === 25 || percent === 75
+          ? randInt(2, 20) * 20 // 40–400, kelipatan 20
+          : randInt(3, 50) * 10; // 30–500, kelipatan 10
+      const answer = (base * percent) / 100;
+      return {
+        text: `${percent}% dari ${base} = ?`,
+        answer,
+        options: makeOptions(answer),
+      };
+    }
+    if (pattern === 1) {
+      const n = randInt(3, 15);
+      return { text: `${n}² = ?`, answer: n * n, options: makeOptions(n * n) };
+    }
+    if (pattern === 2) {
+      const a = randInt(13, 40);
+      const b = randInt(12, 30);
+      return {
+        text: `${a} × ${b} = ?`,
+        answer: a * b,
+        options: makeOptions(a * b),
+      };
+    }
+    // Bagi besar: pilih pembagi dan hasil dulu — selalu habis dibagi.
+    const b = randInt(4, 20);
+    const answer = randInt(15, 60);
+    return {
+      text: `${b * answer} ÷ ${b} = ?`,
+      answer,
+      options: makeOptions(answer),
+    };
+  }
+
   const ops: string[] =
-    level === 1 ? ["+", "-"] : level === 2 ? ["+", "-", "×"] : ["+", "-", "×", "÷"];
+    level === 1
+      ? ["+", "-"]
+      : level === 2
+        ? ["+", "-", "×"]
+        : ["+", "-", "×", "÷"]; // Level 3 & 4
   const op = ops[randInt(0, ops.length - 1)];
 
   let a = 0;
@@ -122,27 +186,90 @@ function generateQuestion(level: Level): Question {
   let answer = 0;
 
   if (op === "+") {
-    // Jumlah dua bilangan tidak lebih dari 100.
-    a = randInt(11, 90);
-    b = randInt(2, 100 - a);
+    // Jumlah dua bilangan dibatasi per level (100/200/500/1.000).
+    if (level === 1) {
+      a = randInt(6, 94);
+      b = randInt(6, 100 - a);
+    } else if (level === 2) {
+      a = randInt(21, 180);
+      b = randInt(11, 200 - a);
+    } else if (level === 3) {
+      a = randInt(51, 450);
+      b = randInt(21, 500 - a);
+    } else {
+      a = randInt(101, 900);
+      b = randInt(51, 1000 - a);
+    }
     answer = a + b;
   } else if (op === "-") {
     // a selalu lebih besar dari b supaya hasil tidak negatif.
-    a = randInt(11, 100);
-    b = randInt(2, a - 1);
+    if (level === 1) {
+      a = randInt(12, 100);
+      b = randInt(6, a - 1);
+    } else if (level === 2) {
+      a = randInt(31, 200);
+      b = randInt(11, a - 1);
+    } else if (level === 3) {
+      a = randInt(71, 500);
+      b = randInt(21, a - 1);
+    } else {
+      a = randInt(201, 1000);
+      b = randInt(51, a - 1);
+    }
     answer = a - b;
   } else if (op === "×") {
-    a = randInt(2, 10);
-    b = randInt(2, 10);
+    if (level === 2) {
+      a = randInt(3, 12);
+      b = randInt(3, 12);
+    } else if (level === 3) {
+      // Dua pola: belasan/puluhan × satuan, atau dua bilangan belasan.
+      if (randInt(0, 1) === 0) {
+        a = randInt(12, 35);
+        b = randInt(3, 9);
+      } else {
+        a = randInt(6, 15);
+        b = randInt(6, 15);
+      }
+    } else {
+      // Level 4: ratusan × satuan, atau puluhan × belasan/puluhan.
+      if (randInt(0, 1) === 0) {
+        a = randInt(101, 350);
+        b = randInt(3, 9);
+      } else {
+        a = randInt(11, 30);
+        b = randInt(11, 25);
+      }
+    }
     answer = a * b;
   } else {
     // Bagi: pilih pembagi dan hasil dulu, lalu kalikan — selalu habis dibagi.
-    b = randInt(2, 10);
-    answer = randInt(2, 10);
+    if (level === 3) {
+      b = randInt(3, 12);
+      answer = randInt(3, 15);
+    } else {
+      // Level 4
+      b = randInt(3, 15);
+      answer = randInt(11, 40);
+    }
     a = b * answer;
   }
 
   return { text: `${a} ${op} ${b} = ?`, answer, options: makeOptions(answer) };
+}
+
+/**
+ * Soal berikutnya yang belum pernah keluar di ronde ini. Bila soal hasil
+ * generate sudah ada di `seen`, generate ulang sampai 25 kali; soal
+ * terakhir tetap dipakai apa pun hasilnya supaya tidak pernah loop
+ * tak berujung.
+ */
+function nextQuestion(level: Level, seen: Set<string>): Question {
+  let question = generateQuestion(level);
+  for (let attempt = 0; attempt < 25 && seen.has(question.text); attempt += 1) {
+    question = generateQuestion(level);
+  }
+  seen.add(question.text);
+  return question;
 }
 
 export default function MatematikaKilatPage() {
@@ -162,6 +289,8 @@ export default function MatematikaKilatPage() {
 
   const phaseRef = useRef<Phase>("menu");
   const feedbackTimerRef = useRef<number | undefined>(undefined);
+  // Teks soal yang sudah keluar di ronde berjalan (anti soal berulang).
+  const seenQuestionsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     phaseRef.current = phase;
@@ -221,7 +350,8 @@ export default function MatematikaKilatPage() {
     setSelected(null);
     setFeedback(null);
     setNewBest(false);
-    setQuestion(generateQuestion(selectedLevel));
+    seenQuestionsRef.current = new Set();
+    setQuestion(nextQuestion(selectedLevel, seenQuestionsRef.current));
     setPhase("playing");
   }
 
@@ -248,7 +378,7 @@ export default function MatematikaKilatPage() {
       if (phaseRef.current !== "playing") return;
       setSelected(null);
       setFeedback(null);
-      setQuestion(generateQuestion(level));
+      setQuestion(nextQuestion(level, seenQuestionsRef.current));
     }, FEEDBACK_MS);
   }
 
@@ -264,7 +394,7 @@ export default function MatematikaKilatPage() {
   const questionNumber = correctCount + wrongCount + 1;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 p-4 md:p-6">
+    <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-6">
       {/* Kembali ke hub */}
       <Link
         to="/dashboard/games"
@@ -308,7 +438,7 @@ export default function MatematikaKilatPage() {
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
               Pilih Level
             </h2>
-            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <div className="mt-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
               {LEVELS.map((item) => {
                 const active = level === item.level;
                 return (
@@ -413,11 +543,11 @@ export default function MatematikaKilatPage() {
                 </span>
               )}
             </p>
-            <p className="mt-4 text-4xl font-black tracking-tight text-slate-900 dark:text-white md:text-5xl">
+            <p className="mt-4 text-4xl font-black tracking-tight text-slate-900 dark:text-white md:text-5xl lg:text-6xl">
               {question.text}
             </p>
 
-            <div className="mt-7 grid grid-cols-2 gap-3">
+            <div className="mt-7 grid grid-cols-2 gap-3 lg:grid-cols-4">
               {question.options.map((option) => {
                 const isChosen = selected === option;
                 const isAnswer = option === question.answer;
