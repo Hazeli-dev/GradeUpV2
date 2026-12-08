@@ -26,7 +26,11 @@ import {
   Zap,
 } from "lucide-react";
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -40,6 +44,7 @@ import { PageSkeleton } from "@/components/shared/states";
 import { initials } from "@/utils/format";
 import { CHART_COLORS } from "@/constants";
 import { supabase } from "@/lib/supabase";
+import { resolveAvatarSrc } from "@/data/avatar-options";
 import { useUpgradeModal } from "@/hooks/use-upgrade-modal";
 
 // ======================================================
@@ -50,6 +55,7 @@ interface StudentProfile {
   id: string;
   email: string;
   full_name: string;
+  avatar_url: string | null;
   plan: string | null;
   is_premium: boolean;
   premium_until: string | null;
@@ -506,7 +512,7 @@ export default function StudentOverviewPage() {
           supabase
             .from("profiles")
             .select(
-              "id,email,full_name,plan,is_premium,premium_until,target_exams,total_xp,total_exams_passed"
+              "id,email,full_name,avatar_url,plan,is_premium,premium_until,target_exams,total_xp,total_exams_passed"
             )
             .eq("id", user.id)
             .maybeSingle(),
@@ -605,6 +611,8 @@ export default function StudentOverviewPage() {
                 user.email?.split("@")[0] ||
                 "Siswa",
 
+              avatar_url: rawProfile.avatar_url ?? null,
+
               plan: rawProfile.plan ?? "Free",
 
               is_premium:
@@ -631,6 +639,7 @@ export default function StudentOverviewPage() {
                 user.user_metadata?.full_name ||
                 user.email?.split("@")[0] ||
                 "Siswa",
+              avatar_url: null,
               plan: "Free",
               is_premium: false,
               premium_until: null,
@@ -926,6 +935,8 @@ export default function StudentOverviewPage() {
   const studentName =
     profile?.full_name || "Siswa";
 
+  const avatarSrc = resolveAvatarSrc(profile?.avatar_url);
+
   // ====================================================
   // SCHEDULE DATA
   // ====================================================
@@ -1065,6 +1076,12 @@ export default function StudentOverviewPage() {
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
             <Avatar className="h-14 w-14 border-2 border-emerald-300/60 shadow-lg shadow-emerald-950/30">
+              {avatarSrc && (
+                <AvatarImage
+                  src={avatarSrc}
+                  alt={studentName}
+                />
+              )}
               <AvatarFallback className="bg-emerald-400 font-bold text-[#123b29]">
                 {initials(studentName)}
               </AvatarFallback>

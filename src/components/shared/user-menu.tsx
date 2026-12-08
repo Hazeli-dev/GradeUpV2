@@ -3,7 +3,12 @@ import { ChevronDown, LogOut, Settings, User } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/lib/supabase";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@/components/ui/avatar";
+import { resolveAvatarSrc } from "@/data/avatar-options";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,13 +22,16 @@ import { initials } from "@/utils/format";
 export function UserMenu({
   name,
   email,
+  avatarUrl,
   settingsTo,
 }: {
   name: string;
   email: string;
+  avatarUrl?: string | null;
   settingsTo: string;
 }) {
   const navigate = useNavigate();
+  const avatarSrc = resolveAvatarSrc(avatarUrl);
 
   const handleLogout = async () => {
     try {
@@ -44,6 +52,9 @@ export function UserMenu({
     <DropdownMenu>
       <DropdownMenuTrigger className="flex items-center gap-2 rounded-xl p-1 pr-2 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <Avatar className="h-9 w-9">
+          {avatarSrc && (
+            <AvatarImage src={avatarSrc} alt={name} />
+          )}
           <AvatarFallback>{initials(name)}</AvatarFallback>
         </Avatar>
 
