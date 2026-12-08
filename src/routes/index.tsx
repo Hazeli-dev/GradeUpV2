@@ -83,6 +83,9 @@ const AchievementsPage = lazy(
 );
 const StatisticsPage = lazy(() => import("@/pages/student/statistics-page"));
 const ActivityPage = lazy(() => import("@/pages/student/activity-page"));
+const LeaderboardPage = lazy(
+  () => import("@/pages/student/leaderboard-page"),
+);
 const StudentSettingsPage = lazy(
   () => import("@/pages/student/settings-page"),
 );
@@ -380,6 +383,7 @@ export function AppRoutes() {
 
             {/* Pengembangan Siswa */}
             <Route path="achievements" element={<AchievementsPage />} />
+            <Route path="leaderboard" element={<LeaderboardPage />} />
             <Route path="statistics" element={<StatisticsPage />} />
             <Route path="activity" element={<ActivityPage />} />
 
