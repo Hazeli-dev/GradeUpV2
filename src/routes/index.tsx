@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import {
   Link,
   Navigate,
@@ -11,69 +11,123 @@ import {
 
 import { supabase } from "@/lib/supabase";
 
-// Layouts
+// Layouts — PublicLayout tetap eager karena dipakai beranda; layout lain lazy.
 import { PublicLayout } from "@/layouts/public-layout";
-import { AuthLayout } from "@/layouts/auth-layout";
-import { StudentLayout } from "@/layouts/student-layout";
-import { AdminLayout } from "@/layouts/admin-layout";
+const AuthLayout = lazy(() =>
+  import("@/layouts/auth-layout").then((m) => ({ default: m.AuthLayout })),
+);
+const StudentLayout = lazy(() =>
+  import("@/layouts/student-layout").then((m) => ({
+    default: m.StudentLayout,
+  })),
+);
+const AdminLayout = lazy(() =>
+  import("@/layouts/admin-layout").then((m) => ({ default: m.AdminLayout })),
+);
 
-// Halaman Publik
+// Halaman Publik — beranda tetap eager agar LCP tidak tertunda chunk tambahan.
 import HomePage from "@/pages/public/home-page";
-import AboutPage from "@/pages/public/about-page";
-import FeaturesPage from "@/pages/public/features-page";
-import PublicCoursesPage from "@/pages/public/public-courses-page";
-import PublicExamsPage from "@/pages/public/public-exams-page";
-import PricingPage from "@/pages/public/pricing-page";
-import FaqPage from "@/pages/public/faq-page";
-import ContactPage from "@/pages/public/contact-page";
+const AboutPage = lazy(() => import("@/pages/public/about-page"));
+const FeaturesPage = lazy(() => import("@/pages/public/features-page"));
+const PublicCoursesPage = lazy(
+  () => import("@/pages/public/public-courses-page"),
+);
+const PublicExamsPage = lazy(
+  () => import("@/pages/public/public-exams-page"),
+);
+const PricingPage = lazy(() => import("@/pages/public/pricing-page"));
+const FaqPage = lazy(() => import("@/pages/public/faq-page"));
+const ContactPage = lazy(() => import("@/pages/public/contact-page"));
 
 // Halaman Auth
-import LoginPage from "@/pages/auth/login-page";
-import RegisterPage from "@/pages/auth/register-page";
-import ForgotPasswordPage from "@/pages/auth/forgot-password-page";
-import ResetPasswordPage from "@/pages/auth/reset-password-page";
-import VerifyEmailPage from "@/pages/auth/verify-email-page";
+const LoginPage = lazy(() => import("@/pages/auth/login-page"));
+const RegisterPage = lazy(() => import("@/pages/auth/register-page"));
+const ForgotPasswordPage = lazy(
+  () => import("@/pages/auth/forgot-password-page"),
+);
+const ResetPasswordPage = lazy(
+  () => import("@/pages/auth/reset-password-page"),
+);
+const VerifyEmailPage = lazy(() => import("@/pages/auth/verify-email-page"));
 
 // Halaman Student
-import StudentOverviewPage from "@/pages/student/overview-page";
-import StudentCoursesPage from "@/pages/student/courses-page";
-import StudentCollectionsPage from "@/pages/student/collections-page";
-import CourseDetailPage from "@/pages/student/course-detail-page";
-import LessonLearningPage from "@/pages/student/lesson-learning-page";
-import StudentExamsPage from "@/pages/student/exams-page";
-import ExamDetailPage from "@/pages/student/exam-detail-page";
-import ExamAttemptPage from "@/pages/student/exam-attempt-page";
-import StudentLearningSchedulePage from "@/pages/student/learning-schedule-page";
-import ResultsPage from "@/pages/student/results-page";
-import ResultDetailPage from "@/pages/student/result-detail-page";
-import AchievementsPage from "@/pages/student/achievements-page";
-import StatisticsPage from "@/pages/student/statistics-page";
-import ActivityPage from "@/pages/student/activity-page";
-import StudentSettingsPage from "@/pages/student/settings-page";
+const StudentOverviewPage = lazy(
+  () => import("@/pages/student/overview-page"),
+);
+const StudentCoursesPage = lazy(
+  () => import("@/pages/student/courses-page"),
+);
+const StudentCollectionsPage = lazy(
+  () => import("@/pages/student/collections-page"),
+);
+const CourseDetailPage = lazy(
+  () => import("@/pages/student/course-detail-page"),
+);
+const LessonLearningPage = lazy(
+  () => import("@/pages/student/lesson-learning-page"),
+);
+const StudentExamsPage = lazy(() => import("@/pages/student/exams-page"));
+const ExamDetailPage = lazy(() => import("@/pages/student/exam-detail-page"));
+const ExamAttemptPage = lazy(
+  () => import("@/pages/student/exam-attempt-page"),
+);
+const StudentLearningSchedulePage = lazy(
+  () => import("@/pages/student/learning-schedule-page"),
+);
+const ResultsPage = lazy(() => import("@/pages/student/results-page"));
+const ResultDetailPage = lazy(
+  () => import("@/pages/student/result-detail-page"),
+);
+const AchievementsPage = lazy(
+  () => import("@/pages/student/achievements-page"),
+);
+const StatisticsPage = lazy(() => import("@/pages/student/statistics-page"));
+const ActivityPage = lazy(() => import("@/pages/student/activity-page"));
+const StudentSettingsPage = lazy(
+  () => import("@/pages/student/settings-page"),
+);
 
 // GradeUp Games
-import StudentGamesPage from "@/pages/student/games-page";
-import CariKataPage from "@/pages/student/games/cari-kata-page";
-import DetektifSainsPage from "@/pages/student/games/detektif-sains-page";
-import GradeUpAdventurePage from "@/pages/student/games/gradeup-adventure-page";
+const StudentGamesPage = lazy(() => import("@/pages/student/games-page"));
+const CariKataPage = lazy(
+  () => import("@/pages/student/games/cari-kata-page"),
+);
+const DetektifSainsPage = lazy(
+  () => import("@/pages/student/games/detektif-sains-page"),
+);
+const GradeUpAdventurePage = lazy(
+  () => import("@/pages/student/games/gradeup-adventure-page"),
+);
 
 // Halaman Admin
-import AdminOverviewPage from "@/pages/admin/overview-page";
-import AdminUsersPage from "@/pages/admin/users-page";
-import AdminCoursesPage from "@/pages/admin/courses-page";
-import AdminCategoriesPage from "@/pages/admin/categories-page";
-import AdminExamsPage from "@/pages/admin/exams-page";
-import AdminQuestionsPage from "@/pages/admin/questions-page";
-import AdminTransactionsPage from "@/pages/admin/transactions-page";
-import AdminPremiumPlansPage from "@/pages/admin/premium-plans-page";
-import AdminPromoManagementPage from "@/pages/admin/promo-management-page";
-import AdminReportsPage from "@/pages/admin/reports-page";
-import AdminAnnouncementsPage from "@/pages/admin/announcements-page";
-import AdminSettingsPage from "@/pages/admin/settings-page";
-import ChatManagementPage from "@/pages/admin/chat-management-page";
+const AdminOverviewPage = lazy(() => import("@/pages/admin/overview-page"));
+const AdminUsersPage = lazy(() => import("@/pages/admin/users-page"));
+const AdminCoursesPage = lazy(() => import("@/pages/admin/courses-page"));
+const AdminCategoriesPage = lazy(
+  () => import("@/pages/admin/categories-page"),
+);
+const AdminExamsPage = lazy(() => import("@/pages/admin/exams-page"));
+const AdminQuestionsPage = lazy(() => import("@/pages/admin/questions-page"));
+const AdminTransactionsPage = lazy(
+  () => import("@/pages/admin/transactions-page"),
+);
+const AdminPremiumPlansPage = lazy(
+  () => import("@/pages/admin/premium-plans-page"),
+);
+const AdminPromoManagementPage = lazy(
+  () => import("@/pages/admin/promo-management-page"),
+);
+const AdminReportsPage = lazy(() => import("@/pages/admin/reports-page"));
+const AdminAnnouncementsPage = lazy(
+  () => import("@/pages/admin/announcements-page"),
+);
+const AdminSettingsPage = lazy(() => import("@/pages/admin/settings-page"));
+const ChatManagementPage = lazy(
+  () => import("@/pages/admin/chat-management-page"),
+);
 
 // 404
-import NotFoundPage from "@/pages/not-found-page";
+const NotFoundPage = lazy(() => import("@/pages/not-found-page"));
 
 type AccessState =
   | { status: "loading" }
@@ -227,123 +281,135 @@ function ProtectedRoute({
   return <Outlet />;
 }
 
+// Fallback ringan saat chunk halaman lazy sedang dimuat — tanpa dependensi berat.
+function RouteLoading() {
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center gap-3">
+      <div className="h-9 w-9 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+      <p className="text-sm text-muted-foreground">Memuat halaman...</p>
+    </div>
+  );
+}
+
 export function AppRoutes() {
   return (
-    <Routes>
-      {/* Route Publik */}
-      <Route element={<PublicLayout />}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/about" element={<AboutPage />} />
-        <Route path="/features" element={<FeaturesPage />} />
-        <Route path="/courses" element={<PublicCoursesPage />} />
-        <Route path="/exams" element={<PublicExamsPage />} />
-        <Route path="/pricing" element={<PricingPage />} />
-        <Route path="/faq" element={<FaqPage />} />
-        <Route path="/contact" element={<ContactPage />} />
-      </Route>
-
-      {/* Route Auth */}
-      <Route element={<AuthLayout />}>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
-        <Route path="/verify-email" element={<VerifyEmailPage />} />
-      </Route>
-
-      {/* Route Student */}
-      <Route element={<ProtectedRoute allowedRole="student" />}>
-        <Route
-          path="/dashboard/exams/:examId/attempt"
-          element={<ExamAttemptPage />}
-        />
-
-        <Route path="/dashboard" element={<StudentLayout />}>
-          <Route index element={<StudentOverviewPage />} />
-
-          {/* Materi Belajar */}
-          <Route path="courses" element={<StudentCoursesPage />} />
-          <Route path="collections" element={<StudentCollectionsPage />} />
-          <Route path="courses/:courseId" element={<CourseDetailPage />} />
-          <Route
-            path="courses/:courseId/learn/:lessonId"
-            element={<LessonLearningPage />}
-          />
-
-          {/* GradeUp Games */}
-          <Route path="games" element={<StudentGamesPage />} />
-          <Route
-            path="games/cari-kata"
-            element={<CariKataPage />}
-          />
-          <Route
-            path="games/detektif-sains"
-            element={<DetektifSainsPage />}
-          />
-          <Route
-  path="games/gradeup-adventure"
-  element={<GradeUpAdventurePage />}
-/>
-
-          {/* Paket Ujian */}
-          <Route path="exams" element={<StudentExamsPage />} />
-          <Route path="exams/:examId" element={<ExamDetailPage />} />
-
-          {/* Jadwal Belajar */}
-          <Route
-            path="learning-schedule"
-            element={<StudentLearningSchedulePage />}
-          />
-
-          {/* Hasil Belajar */}
-          <Route path="results" element={<ResultsPage />} />
-          <Route path="results/:resultId" element={<ResultDetailPage />} />
-
-          {/* Pengembangan Siswa */}
-          <Route path="achievements" element={<AchievementsPage />} />
-          <Route path="statistics" element={<StatisticsPage />} />
-          <Route path="activity" element={<ActivityPage />} />
-
-          {/* Pengaturan */}
-          <Route path="settings" element={<StudentSettingsPage />} />
+    <Suspense fallback={<RouteLoading />}>
+      <Routes>
+        {/* Route Publik */}
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/features" element={<FeaturesPage />} />
+          <Route path="/courses" element={<PublicCoursesPage />} />
+          <Route path="/exams" element={<PublicExamsPage />} />
+          <Route path="/pricing" element={<PricingPage />} />
+          <Route path="/faq" element={<FaqPage />} />
+          <Route path="/contact" element={<ContactPage />} />
         </Route>
-      </Route>
 
-      {/* Route Admin */}
-      <Route element={<ProtectedRoute allowedRole="admin" />}>
-        <Route path="/admin" element={<AdminLayout />}>
-          <Route index element={<AdminOverviewPage />} />
-          <Route path="users" element={<AdminUsersPage />} />
-          <Route path="courses" element={<AdminCoursesPage />} />
-          <Route path="categories" element={<AdminCategoriesPage />} />
-          <Route path="exams" element={<AdminExamsPage />} />
-          <Route path="questions" element={<AdminQuestionsPage />} />
-          <Route path="transactions" element={<AdminTransactionsPage />} />
-
-          {/* Manajemen Premium */}
-          <Route
-            path="premium-plans"
-            element={<AdminPremiumPlansPage />}
-          />
-          <Route
-            path="promos"
-            element={<AdminPromoManagementPage />}
-          />
-
-          {/* Laporan dan Pengumuman */}
-          <Route path="reports" element={<AdminReportsPage />} />
-          <Route
-            path="announcements"
-            element={<AdminAnnouncementsPage />}
-          />
-          <Route path="chats" element={<ChatManagementPage />} />
-          <Route path="settings" element={<AdminSettingsPage />} />
+        {/* Route Auth */}
+        <Route element={<AuthLayout />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
         </Route>
-      </Route>
 
-      {/* 404 */}
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+        {/* Route Student */}
+        <Route element={<ProtectedRoute allowedRole="student" />}>
+          <Route
+            path="/dashboard/exams/:examId/attempt"
+            element={<ExamAttemptPage />}
+          />
+
+          <Route path="/dashboard" element={<StudentLayout />}>
+            <Route index element={<StudentOverviewPage />} />
+
+            {/* Materi Belajar */}
+            <Route path="courses" element={<StudentCoursesPage />} />
+            <Route path="collections" element={<StudentCollectionsPage />} />
+            <Route path="courses/:courseId" element={<CourseDetailPage />} />
+            <Route
+              path="courses/:courseId/learn/:lessonId"
+              element={<LessonLearningPage />}
+            />
+
+            {/* GradeUp Games */}
+            <Route path="games" element={<StudentGamesPage />} />
+            <Route
+              path="games/cari-kata"
+              element={<CariKataPage />}
+            />
+            <Route
+              path="games/detektif-sains"
+              element={<DetektifSainsPage />}
+            />
+            <Route
+    path="games/gradeup-adventure"
+    element={<GradeUpAdventurePage />}
+  />
+
+            {/* Paket Ujian */}
+            <Route path="exams" element={<StudentExamsPage />} />
+            <Route path="exams/:examId" element={<ExamDetailPage />} />
+
+            {/* Jadwal Belajar */}
+            <Route
+              path="learning-schedule"
+              element={<StudentLearningSchedulePage />}
+            />
+
+            {/* Hasil Belajar */}
+            <Route path="results" element={<ResultsPage />} />
+            <Route path="results/:resultId" element={<ResultDetailPage />} />
+
+            {/* Pengembangan Siswa */}
+            <Route path="achievements" element={<AchievementsPage />} />
+            <Route path="statistics" element={<StatisticsPage />} />
+            <Route path="activity" element={<ActivityPage />} />
+
+            {/* Pengaturan */}
+            <Route path="settings" element={<StudentSettingsPage />} />
+          </Route>
+        </Route>
+
+        {/* Route Admin */}
+        <Route element={<ProtectedRoute allowedRole="admin" />}>
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminOverviewPage />} />
+            <Route path="users" element={<AdminUsersPage />} />
+            <Route path="courses" element={<AdminCoursesPage />} />
+            <Route path="categories" element={<AdminCategoriesPage />} />
+            <Route path="exams" element={<AdminExamsPage />} />
+            <Route path="questions" element={<AdminQuestionsPage />} />
+            <Route path="transactions" element={<AdminTransactionsPage />} />
+
+            {/* Manajemen Premium */}
+            <Route
+              path="premium-plans"
+              element={<AdminPremiumPlansPage />}
+            />
+            <Route
+              path="promos"
+              element={<AdminPromoManagementPage />}
+            />
+
+            {/* Laporan dan Pengumuman */}
+            <Route path="reports" element={<AdminReportsPage />} />
+            <Route
+              path="announcements"
+              element={<AdminAnnouncementsPage />}
+            />
+            <Route path="chats" element={<ChatManagementPage />} />
+            <Route path="settings" element={<AdminSettingsPage />} />
+          </Route>
+        </Route>
+
+        {/* 404 */}
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </Suspense>
   );
 }
 
