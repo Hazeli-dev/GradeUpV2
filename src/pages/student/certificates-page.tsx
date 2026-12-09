@@ -43,6 +43,71 @@ function formatDate(value: string | null): string {
  * Cetak/Unduh memakai window.print dan CSS print di bawah hanya
  * mencetak area sertifikat ini (landscape A4).
  */
+/** Sudut geometris hijau tua + garis emas miring berlapis. */
+function CertificateCorner({
+  className,
+  flipX = false,
+  flipY = false,
+}: {
+  className: string;
+  flipX?: boolean;
+  flipY?: boolean;
+}) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 220 220"
+      className={className}
+      style={{
+        transform: `scale(${flipX ? -1 : 1}, ${flipY ? -1 : 1})`,
+      }}
+    >
+      <polygon points="0,0 220,0 0,220" fill="#052e22" />
+      <polygon points="0,0 150,0 0,150" fill="#0a4a36" />
+      <polyline points="220,14 14,220" fill="none" stroke="#c9a227" strokeWidth="5" />
+      <polyline points="196,0 0,196" fill="none" stroke="#e7c65a" strokeWidth="2.5" />
+      <polyline points="150,0 0,150" fill="none" stroke="#c9a227" strokeWidth="2" />
+    </svg>
+  );
+}
+
+/** Segel medali emas bundar berpita. */
+function GoldSeal() {
+  return (
+    <div aria-hidden="true" className="relative flex flex-col items-center">
+      <div
+        className="relative z-10 flex h-24 w-24 items-center justify-center rounded-full shadow-lg"
+        style={{
+          background:
+            "radial-gradient(circle at 35% 30%, #fbe9a7 0%, #e7c65a 38%, #c9a227 68%, #8a6d14 100%)",
+        }}
+      >
+        <div className="flex h-[4.6rem] w-[4.6rem] flex-col items-center justify-center rounded-full border-2 border-dashed border-amber-800/50 text-center text-amber-950">
+          <span className="text-[8px] font-black uppercase tracking-[0.18em]">
+            GradeUp
+          </span>
+          <span className="font-serif text-sm font-black uppercase leading-tight">
+            Resmi
+          </span>
+          <span className="text-[8px] font-black uppercase tracking-[0.18em]">
+            Terverifikasi
+          </span>
+        </div>
+      </div>
+      <div className="relative -mt-3 flex gap-1">
+        <div
+          className="h-14 w-7 bg-gradient-to-b from-amber-400 to-amber-600"
+          style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%)", transform: "rotate(14deg)" }}
+        />
+        <div
+          className="h-14 w-7 bg-gradient-to-b from-amber-500 to-amber-700"
+          style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%)", transform: "rotate(-14deg)" }}
+        />
+      </div>
+    </div>
+  );
+}
+
 function CertificateSheet({
   studentName,
   certificate,
@@ -54,54 +119,38 @@ function CertificateSheet({
   const verifyUrl = `https://gradeup.web.id/verifikasi-sertifikat/${number}`;
   return (
     <div
-      className="certificate-print-area relative overflow-hidden rounded-3xl text-slate-900 shadow-xl ring-1 ring-emerald-900/10"
+      className="certificate-print-area relative overflow-hidden bg-white text-slate-900 shadow-xl ring-1 ring-emerald-950/15"
       style={{
-        background:
-          "linear-gradient(135deg, #fffdf5 0%, #ecfdf5 45%, #fef4e8 100%)",
+        backgroundImage:
+          "linear-gradient(45deg, rgba(6,78,59,0.035) 25%, transparent 25%, transparent 75%, rgba(6,78,59,0.035) 75%), linear-gradient(-45deg, rgba(201,162,39,0.04) 25%, transparent 25%, transparent 75%, rgba(201,162,39,0.04) 75%)",
+        backgroundSize: "72px 72px",
       }}
     >
-      {/* Ornamen latar: lingkaran mint/emas halus */}
-      <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-emerald-200/40 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -left-20 h-72 w-72 rounded-full bg-amber-200/50 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute left-1/3 top-0 h-40 w-40 rounded-full bg-emerald-100/60 blur-2xl" />
-      {/* Watermark logo G besar samar di tengah */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
-        <LogoMark className="h-80 w-80 rounded-full bg-transparent opacity-[0.07] shadow-none ring-0" />
-      </div>
-      {/* Bingkai berlapis emas + hijau tua */}
-      <div className="pointer-events-none absolute inset-3 rounded-2xl border-2 border-amber-400/90" />
-      <div className="pointer-events-none absolute inset-5 rounded-xl border border-emerald-700/40" />
-      <div className="pointer-events-none absolute inset-6 rounded-lg border border-amber-300/50" />
-      {/* Sudut ornamen emas */}
-      <div aria-hidden="true" className="pointer-events-none absolute left-3 top-3 h-10 w-10 rounded-tl-2xl border-l-4 border-t-4 border-amber-500" />
-      <div aria-hidden="true" className="pointer-events-none absolute right-3 top-3 h-10 w-10 rounded-tr-2xl border-r-4 border-t-4 border-amber-500" />
-      <div aria-hidden="true" className="pointer-events-none absolute bottom-3 left-3 h-10 w-10 rounded-bl-2xl border-b-4 border-l-4 border-amber-500" />
-      <div aria-hidden="true" className="pointer-events-none absolute bottom-3 right-3 h-10 w-10 rounded-br-2xl border-b-4 border-r-4 border-amber-500" />
+      {/* Sudut geometris empat sisi */}
+      <CertificateCorner className="pointer-events-none absolute left-0 top-0 h-36 w-36 sm:h-48 sm:w-48" />
+      <CertificateCorner flipX className="pointer-events-none absolute right-0 top-0 h-36 w-36 sm:h-48 sm:w-48" />
+      <CertificateCorner flipY className="pointer-events-none absolute bottom-0 left-0 h-36 w-36 sm:h-48 sm:w-48" />
+      <CertificateCorner flipX flipY className="pointer-events-none absolute bottom-0 right-0 h-36 w-36 sm:h-48 sm:w-48" />
 
-      <div className="relative flex flex-col items-center px-6 py-12 text-center sm:px-14 sm:py-14">
-        <div className="flex items-center gap-2.5">
-          <LogoMark className="h-11 w-11 rounded-xl" />
-          <span className="text-2xl font-extrabold tracking-tight text-emerald-900">
-            Grade<span className="text-emerald-600">Up</span>
-          </span>
-        </div>
-        <p className="mt-1 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-          Naik Kelas Lebih Cepat
+      <div className="relative flex flex-col items-center px-8 py-12 text-center sm:px-24 sm:py-14">
+        <LogoMark className="h-14 w-14 rounded-2xl" />
+        <p className="mt-2 text-lg font-extrabold tracking-tight text-emerald-950">
+          Grade<span className="text-emerald-600">Up</span>
         </p>
 
-        <h2 className="mt-9 text-sm font-bold uppercase tracking-[0.35em] text-amber-600">
+        <h2 className="mt-7 font-serif text-3xl font-bold uppercase tracking-[0.14em] text-slate-900 sm:text-[2.6rem] sm:leading-tight">
           Sertifikat Penyelesaian
         </h2>
-        <div aria-hidden="true" className="mt-3 flex items-center gap-2">
-          <span className="h-px w-14 bg-amber-400" />
-          <span className="h-2 w-2 rotate-45 bg-amber-500" />
-          <span className="h-px w-14 bg-amber-400" />
+        <div aria-hidden="true" className="mt-4 flex items-center gap-2">
+          <span className="h-px w-20 bg-[#c9a227]" />
+          <span className="h-2 w-2 rotate-45 bg-[#c9a227]" />
+          <span className="h-px w-20 bg-[#c9a227]" />
         </div>
 
-        <p className="mt-6 text-sm text-slate-500">
+        <p className="mt-6 text-sm italic text-slate-500">
           Dengan bangga diberikan kepada
         </p>
-        <p className="mt-2 max-w-full break-words font-serif text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-4xl">
+        <p className="mt-2 max-w-full break-words font-serif text-3xl font-bold uppercase tracking-wide text-emerald-950 sm:text-4xl">
           {studentName}
         </p>
 
@@ -109,7 +158,7 @@ function CertificateSheet({
           atas keberhasilannya menyelesaikan seluruh{" "}
           {certificate.lessonsTotal} pelajaran pada kursus
         </p>
-        <p className="mt-2 max-w-2xl break-words text-xl font-extrabold text-emerald-800 sm:text-2xl">
+        <p className="mt-2 max-w-2xl break-words font-serif text-xl font-bold text-emerald-900 sm:text-2xl">
           {certificate.courseTitle}
         </p>
         {certificate.categoryName && (
@@ -119,66 +168,61 @@ function CertificateSheet({
         )}
 
         <div className="relative mt-10 grid w-full max-w-3xl grid-cols-1 items-end gap-8 sm:grid-cols-3">
-          <div>
-            <p className="text-sm font-bold text-slate-800">
+          {/* Segel emas + tanggal/nomor */}
+          <div className="flex flex-col items-center">
+            <GoldSeal />
+            <p className="mt-2 text-xs font-bold text-slate-700">
               {formatDate(certificate.completedAt)}
             </p>
-            <p className="mt-1 border-t border-slate-300 pt-1.5 text-xs uppercase tracking-wider text-slate-500">
-              Tanggal Selesai
-            </p>
-            <p className="mt-3 text-xs font-bold text-slate-700">{number}</p>
             <p className="text-[11px] uppercase tracking-wider text-slate-500">
-              Nomor Sertifikat
+              Tanggal Selesai · {number}
             </p>
           </div>
 
-          <div className="flex flex-col items-center">
-            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-amber-600 ring-2 ring-amber-300">
-              <Award className="h-7 w-7" />
-            </span>
-            <p className="mt-1.5 text-xs font-bold uppercase tracking-wider text-amber-700">
+          {/* Tanda tangan */}
+          <div className="relative flex flex-col items-center">
+            <p
+              className="font-serif text-4xl italic text-emerald-950"
+              style={{ transform: "rotate(-4deg)" }}
+            >
               GradeUp
             </p>
+            <p className="mt-2 w-48 border-t border-slate-400 pt-1.5 text-sm font-bold uppercase tracking-wider text-slate-800">
+              Tim GradeUp
+            </p>
+            <p className="text-[11px] uppercase tracking-wider text-slate-500">
+              Penyelenggara Pembelajaran
+            </p>
+
+            {/* Stempel LULUS menimpa ringan area tanda tangan */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-16 -top-20 rotate-[-12deg] opacity-75 mix-blend-multiply"
+            >
+              <div className="flex h-24 w-24 flex-col items-center justify-center rounded-full border-4 border-emerald-600/70 text-emerald-700">
+                <div className="flex h-[5.25rem] w-[5.25rem] flex-col items-center justify-center rounded-full border-2 border-emerald-600/60">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.25em]">
+                    GradeUp
+                  </span>
+                  <span className="text-xl font-black uppercase tracking-widest">
+                    Lulus
+                  </span>
+                  <span className="text-[9px] font-bold uppercase tracking-[0.2em]">
+                    Terverifikasi
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
 
-          {/* Blok tanda tangan + QR verifikasi */}
+          {/* QR verifikasi */}
           <div className="flex flex-col items-center">
-            <div className="flex items-end gap-3">
-              <div className="text-center">
-                <p className="font-serif text-2xl italic text-emerald-900">
-                  GradeUp
-                </p>
-                <p className="mt-1 border-t border-slate-300 px-3 pt-1.5 text-xs uppercase tracking-wider text-slate-500">
-                  Tim GradeUp
-                </p>
-              </div>
-              <div className="rounded-lg bg-white p-1.5 ring-1 ring-emerald-900/15">
-                <QRCode value={verifyUrl} size={64} fgColor="#064e3b" />
-              </div>
+            <div className="rounded-lg bg-white p-2 ring-1 ring-emerald-950/20">
+              <QRCode value={verifyUrl} size={76} fgColor="#052e22" />
             </div>
             <p className="mt-2 text-[11px] font-semibold text-slate-500">
               Pindai QR untuk verifikasi sertifikat
             </p>
-          </div>
-
-          {/* Stempel LULUS miring gaya stempel resmi */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-24 right-2 rotate-[-12deg] opacity-80 mix-blend-multiply sm:right-60"
-          >
-            <div className="flex h-24 w-24 flex-col items-center justify-center rounded-full border-4 border-emerald-600/70 text-emerald-700">
-              <div className="flex h-[5.25rem] w-[5.25rem] flex-col items-center justify-center rounded-full border-2 border-emerald-600/60">
-                <span className="text-[10px] font-bold uppercase tracking-[0.25em]">
-                  GradeUp
-                </span>
-                <span className="text-xl font-black uppercase tracking-widest">
-                  Lulus
-                </span>
-                <span className="text-[9px] font-bold uppercase tracking-[0.2em]">
-                  Terverifikasi
-                </span>
-              </div>
-            </div>
           </div>
         </div>
       </div>
