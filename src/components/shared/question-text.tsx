@@ -29,8 +29,12 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
   let match: RegExpExecArray | null;
   let counter = 0;
 
-  INLINE_PATTERN.lastIndex = 0;
-  while ((match = INLINE_PATTERN.exec(text)) !== null) {
+  // RegExp baru per panggilan: renderInline rekursif untuk isi
+  // **tebal**/*miring*, dan RegExp global bersama akan saling
+  // menggeser lastIndex sehingga loop luar mengulang match yang
+  // sama selamanya (halaman menggantung) pada soal bermarkdown.
+  const pattern = new RegExp(INLINE_PATTERN.source, INLINE_PATTERN.flags);
+  while ((match = pattern.exec(text)) !== null) {
     const [full, code, boldItalic, bold, italicStar, italicUnderscore] =
       match;
     const start = match.index;
