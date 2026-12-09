@@ -1,4 +1,5 @@
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import { LOAD_TIMEOUT_MS } from "@/lib/with-timeout";
 
 // Ambil dari .env - WAJIB ganti ke project baru Singapore setelah ini
 const supabaseUrl =
@@ -23,6 +24,36 @@ declare global {
   }
 }
 
+
+// Batas muat 15 detik untuk permintaan BACA (GET/HEAD dan RPC baca
+// get_/search_/verify_): koneksi menggantung tidak lagi membuat
+// skeleton halaman siswa tampil selamanya; permintaan dibatalkan,
+// finally halaman jalan, pesan jujur + Coba Lagi tampil.
+// Permintaan tulis (POST/PATCH/DELETE, RPC mutasi, Edge Function,
+// login) TIDAK dibatasi agar tidak mengganggu penilaian/pembayaran.
+function fetchWithLoadTimeout(
+  input: RequestInfo | URL,
+  init?: RequestInit,
+): Promise<Response> {
+  const method = (init?.method ?? "GET").toUpperCase();
+  const url = typeof input === "string" ? input : input.toString();
+  const rpcMatch = url.match(/\/rest\/v1\/rpc\/([a-z_]+)/);
+  const isReadRpc =
+    rpcMatch !== null && /^(get_|search_|verify_)/.test(rpcMatch[1]);
+  const isRead = method === "GET" || method === "HEAD" || isReadRpc;
+  if (!isRead) return fetch(input, init);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), LOAD_TIMEOUT_MS);
+  const upstream = init?.signal;
+  if (upstream) {
+    if (upstream.aborted) controller.abort();
+    else upstream.addEventListener("abort", () => controller.abort(), { once: true });
+  }
+  return fetch(input, { ...init, signal: controller.signal }).finally(() =>
+    clearTimeout(timer),
+  );
+}
+
 function getSupabaseClient(): SupabaseClient {
   // Di browser, simpan di window biar gak bikin baru tiap HMR / hot reload
   if (typeof window !== "undefined") {
@@ -30,6 +61,7 @@ function getSupabaseClient(): SupabaseClient {
       return window.__supabase_client__;
     }
     const client = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { fetch: fetchWithLoadTimeout },
       auth: {
         persistSession: true,
         autoRefreshToken: true,
@@ -47,6 +79,7 @@ function getSupabaseClient(): SupabaseClient {
 
   // Di SSR / build time
   return createClient(supabaseUrl, supabaseAnonKey, {
+    global: { fetch: fetchWithLoadTimeout },
     auth: {
       persistSession: true,
       autoRefreshToken: true,
