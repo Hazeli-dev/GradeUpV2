@@ -6,6 +6,7 @@ import { Toaster } from "sonner";
 import { ThemeProvider } from "@/utils/theme-provider";
 import { UpgradeProvider } from "@/hooks/use-upgrade-modal";
 import { GuestGateProvider } from "@/hooks/use-guest-gate";
+import { InstallAppBanner } from "@/components/shared/install-app-banner";
 
 interface Props {
   children?: ReactNode;
@@ -69,6 +70,7 @@ export function App() {
           <GuestGateProvider>
             <UpgradeProvider>
               <AppRoutes />
+              <InstallAppBanner />
               <Toaster position="top-right" richColors />
             </UpgradeProvider>
           </GuestGateProvider>
