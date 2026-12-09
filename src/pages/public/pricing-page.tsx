@@ -1,20 +1,9 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Check, Minus } from "lucide-react";
 import { PricingCards } from "@/components/marketing/pricing-cards";
 import { First100PromoPublicBanner } from "@/components/public/first100-promo-public-banner";
 import { FaqAccordion } from "@/components/marketing/faq-accordion";
 import { faqs } from "@/data/marketing";
-
-const comparison: [string, boolean, boolean][] = [
-  ["Akses materi dasar", true, true],
-  ["Materi premium", false, true],
-  ["Paket ujian gratis", true, true],
-  ["Seluruh paket ujian", false, true],
-  ["Pembahasan soal lengkap", false, true],
-  ["Statistik belajar lanjutan", false, true],
-  ["Sertifikat penyelesaian (tahunan)", false, true],
-];
 
 const mutedText = "text-slate-600 dark:text-slate-300";
 
@@ -193,79 +182,6 @@ export default function PricingPage() {
             </Link>{" "}
             GradeUp.
           </p>
-        </div>
-      </section>
-
-      {/* PERBANDINGAN PAKET */}
-      <section
-        className={`relative isolate overflow-hidden border-y border-emerald-300/40 bg-gradient-to-b from-[#d3eddf] via-[#c3e8d3] to-[#d8f0e2] py-16 dark:border-emerald-900/30 dark:from-[#0c2418] dark:via-[#0e2a1b] dark:to-[#0b2016] sm:py-24 ${smooth}`}
-      >
-        <DecorLayer>
-          <GridPattern dots />
-          <div className="gu-drift absolute left-1/2 -top-32 h-[30rem] w-[44rem] -translate-x-1/2 rounded-full bg-emerald-400/50 blur-[110px] dark:bg-emerald-500/20" />
-          <div className="gu-drift-rev absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-teal-300/60 blur-3xl dark:bg-teal-600/20" />
-          <div className="absolute -left-32 bottom-20 h-80 w-80 rounded-full bg-emerald-300/55 blur-3xl dark:bg-emerald-700/20" />
-          <div className="absolute -right-16 top-24 h-64 w-64 rounded-full border border-emerald-400/45 dark:border-emerald-500/10" />
-        </DecorLayer>
-
-        <div className="container max-w-3xl">
-          <h2
-            className={`text-center text-2xl font-extrabold tracking-[-0.03em] sm:text-3xl ${headingText}`}
-          >
-            Perbandingan paket
-          </h2>
-
-          <div
-            className={`mt-8 overflow-hidden rounded-3xl shadow-[0_20px_60px_-35px_rgba(15,118,110,0.4)] ring-1 ring-emerald-900/[0.04] dark:ring-white/5 ${cardSurface}`}
-          >
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-emerald-100 bg-emerald-50/80 text-left dark:border-slate-700 dark:bg-slate-800/80">
-                  <th className={`px-5 py-4 font-bold ${headingText}`}>
-                    Fitur
-                  </th>
-                  <th className={`px-5 py-4 text-center font-bold ${headingText}`}>
-                    Gratis
-                  </th>
-                  <th className="px-5 py-4 text-center font-bold text-teal-700 dark:text-emerald-300">
-                    Premium
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {comparison.map(([label, free, premium]) => (
-                  <tr
-                    key={label}
-                    className="border-b border-slate-100 transition-colors duration-300 last:border-0 hover:bg-emerald-50/60 dark:border-slate-800 dark:hover:bg-slate-800/60"
-                  >
-                    <td
-                      className={`px-5 py-4 font-medium ${mutedText}`}
-                    >
-                      {label}
-                    </td>
-                    {[free, premium].map((v, i) => (
-                      <td key={i} className="px-5 py-4 text-center">
-                        {v ? (
-                          <span className="mx-auto flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-950">
-                            <Check
-                              className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
-                              strokeWidth={3}
-                              aria-label="Tersedia"
-                            />
-                          </span>
-                        ) : (
-                          <Minus
-                            className="mx-auto h-4 w-4 text-slate-400 dark:text-slate-500"
-                            aria-label="Tidak tersedia"
-                          />
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
         </div>
       </section>
 

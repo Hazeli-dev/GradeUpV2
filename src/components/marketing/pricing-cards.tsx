@@ -121,12 +121,11 @@ export function PricingCards() {
             .select("id", { count: "exact", head: true })
             .eq("status", "Published")
             .eq("premium", false),
-          supabase
-            .from("exam_packages")
-            .select("id", { count: "exact", head: true })
-            .eq("status", "Published")
-            .eq("is_active", true)
-            .eq("is_published", true),
+          // Jumlah paket ujian lewat RPC agregat: count langsung dari
+          // client terbatasi RLS (siswa login hanya membaca paket
+          // kelasnya), sehingga angkanya salah. RPC hanya
+          // mengembalikan total paket terbit.
+          supabase.rpc("get_published_exam_package_count"),
           supabase.rpc("get_course_lesson_counts"),
         ]);
 
@@ -150,7 +149,7 @@ export function PricingCards() {
         courses: courses.count ?? 0,
         freeCourses: freeCourses.count ?? 0,
         lessons,
-        exams: exams.count ?? 0,
+        exams: Number(exams.data ?? 0),
       });
     }
 
