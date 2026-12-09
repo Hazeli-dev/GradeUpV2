@@ -104,6 +104,7 @@ export function MaintenanceBanner() {
   return (
     <div
       role="status"
+      data-gradeup-top-banner="other"
       className="flex items-center justify-center gap-2 bg-amber-400 px-4 py-2.5 text-center text-sm font-semibold text-amber-950 shadow-sm dark:bg-amber-500 dark:text-amber-950"
     >
       <Wrench className="h-4 w-4 shrink-0" aria-hidden="true" />
