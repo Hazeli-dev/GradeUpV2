@@ -12,6 +12,7 @@ import {
 } from "@/utils/payment-methods";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { UpgradeModal } from "@/components/shared/upgrade-modal";
 import { Button } from "@/components/ui/button";
 
 interface PremiumPlan {
@@ -54,7 +55,7 @@ export function PricingCards() {
   } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadingError, setLoadingError] = useState("");
-  const [checkoutPlanId, setCheckoutPlanId] = useState<string | null>(null);
+  const [upgradePlanId, setUpgradePlanId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
 
   const [lastInvoice, setLastInvoice] = useState("");
@@ -164,13 +165,15 @@ export function PricingCards() {
     };
   }, []);
 
-  // Membuat transaksi pembayaran Duitku.
+  // Tombol kartu membuka modal upgrade: siswa memilih sendiri
+  // metode pembayaran dari daftar Duitku yang tersedia (paket
+  // murah sudah tersaring QRIS/e-wallet di server). Kartu tidak
+  // lagi langsung memakai metode tertentu — metode kartu (VC)
+  // ternyata belum aktif di akun Duitku dan membuat checkout
+  // paket lain gagal. Membuka modal tidak membuat transaksi;
+  // transaksi baru dibuat saat siswa menekan tombol bayar di modal.
   const handleChoosePlan = async (plan: PremiumPlan) => {
-    if (checkoutPlanId) return;
-
     setMessage("");
-    setPaymentStatus(null);
-    setLastInvoice("");
 
     const {
       data: { session },
@@ -189,63 +192,7 @@ export function PricingCards() {
       return;
     }
 
-    setCheckoutPlanId(plan.id);
-
-    try {
-      const { data, error } = await supabase.functions.invoke(
-        "create-payment",
-        {
-          body: {
-            plan_id: plan.id,
-            // Paket murah langsung QRIS (SP); paket lain kartu (VC)
-            // seperti sebelumnya. Server menolak metode berbiaya
-            // tetap untuk paket di bawah ambang.
-            payment_method: isCheapPlanAmount(
-              Math.round(Number(plan.price))
-            )
-              ? "SP"
-              : "VC",
-          },
-        }
-      );
-
-      if (error) {
-        console.error("Create payment error:", error);
-        throw new Error(
-          error.message || "Gagal membuat transaksi pembayaran."
-        );
-      }
-
-      if (!data?.payment_url) {
-        throw new Error(
-          data?.error || "URL pembayaran tidak diterima dari Duitku."
-        );
-      }
-
-      const merchantOrderId =
-        typeof data.merchant_order_id === "string"
-          ? data.merchant_order_id
-          : typeof data.order_id === "string"
-            ? data.order_id
-            : null;
-
-      if (merchantOrderId) {
-        setLastInvoice(merchantOrderId);
-      }
-
-      // Redirect langsung ke hosted checkout Duitku
-      window.location.href = data.payment_url;
-    } catch (error) {
-      console.error("Checkout error:", error);
-
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : "Terjadi kesalahan saat memproses pembayaran."
-      );
-
-      setCheckoutPlanId(null);
-    }
+    setUpgradePlanId(plan.id);
   };
 
   // Memeriksa status transaksi Duitku.
@@ -605,7 +552,6 @@ export function PricingCards() {
             const promoLabel = plan.promo_label?.trim() || null;
             const isPopular = plan.code === "quarterly";
             const isSelected = selectedPlanId === plan.id;
-            const isProcessing = checkoutPlanId === plan.id;
 
             return (
               <div
@@ -708,15 +654,9 @@ export function PricingCards() {
                   variant={isPopular ? "default" : "outline"}
                   size="lg"
                   className="mt-8 w-full"
-                  disabled={Boolean(checkoutPlanId)}
                   onClick={() => handleChoosePlan(plan)}
                 >
-                  {isProcessing ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Menyiapkan pembayaran...
-                    </>
-                  ) : isSelected ? (
+                  {isSelected ? (
                     "Lanjutkan Pembayaran"
                   ) : (
                     "Pilih Paket"
@@ -821,6 +761,13 @@ export function PricingCards() {
           Belum ada paket Premium yang tersedia.
         </p>
       )}
+      <UpgradeModal
+        open={upgradePlanId !== null}
+        initialPlanId={upgradePlanId}
+        onOpenChange={(open) => {
+          if (!open) setUpgradePlanId(null);
+        }}
+      />
     </div>
   );
 }

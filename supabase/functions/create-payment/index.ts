@@ -556,8 +556,8 @@ serve(async (req) => {
       return jsonResponse(
         {
           error:
-            methodData?.responseMessage ||
-            "Gagal memverifikasi metode pembayaran Duitku.",
+            "Metode pembayaran belum dapat diverifikasi ke Duitku. Silakan coba lagi sebentar lagi.",
+          code: "DUITKU_METHOD_CHECK_FAILED",
         },
         502
       );
@@ -853,10 +853,11 @@ serve(async (req) => {
 
       return jsonResponse(
         {
+          // Pesan mentah Duitku (Inggris) tidak diteruskan ke
+          // siswa; statusCode tetap dicatat di log server.
           error:
-            typeof duitkuData?.statusMessage === "string"
-              ? duitkuData.statusMessage
-              : "Gagal membuat pembayaran Duitku. Reservasi transaksi tetap tercatat untuk pemeriksaan.",
+            "Pembayaran belum dapat dibuat dengan metode tersebut. Silakan pilih metode pembayaran lain.",
+          code: "DUITKU_REJECTED",
           merchant_order_id: merchantOrderId,
           reservation_status: "pending",
           original_amount: originalAmount,
@@ -968,11 +969,9 @@ serve(async (req) => {
     return jsonResponse(
       {
         error:
-          err instanceof Error
-            ? err.name === "AbortError"
-              ? "Permintaan ke Duitku melewati batas waktu."
-              : err.message
-            : "Internal Server Error",
+          err instanceof Error && err.name === "AbortError"
+            ? "Permintaan ke Duitku melewati batas waktu. Silakan coba lagi."
+            : "Terjadi kesalahan pada server pembayaran. Silakan coba lagi sebentar lagi.",
       },
       500
     );
