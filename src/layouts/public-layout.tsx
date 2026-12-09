@@ -14,6 +14,7 @@ import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { APP_NAME, CONTACT, PUBLIC_NAV } from "@/constants";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
+import { useAuthSession } from "@/hooks/use-auth-session";
 
 interface PlatformContact {
   email: string;
@@ -28,6 +29,7 @@ const DEFAULT_CONTACT: PlatformContact = {
 };
 
 function Navbar() {
+  const loggedIn = useAuthSession();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { pathname } = useLocation();
@@ -114,15 +116,15 @@ function Navbar() {
               variant="ghost"
               className="rounded-xl font-semibold text-slate-700 transition-colors duration-300 hover:bg-white/80 hover:text-teal-800 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white"
             >
-              <Link to="/login">Masuk</Link>
+              <Link to={loggedIn ? "/dashboard" : "/login"}>{loggedIn ? "Dashboard" : "Masuk"}</Link>
             </Button>
 
             <Button
               asChild
               className="group rounded-xl bg-teal-700 px-5 font-bold text-white shadow-lg shadow-teal-700/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-teal-800 hover:shadow-xl motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:bg-emerald-500 dark:text-slate-950 dark:shadow-emerald-500/10 dark:hover:bg-emerald-400"
             >
-              <Link to="/register">
-                Daftar Gratis
+              <Link to={loggedIn ? "/dashboard" : "/register"}>
+                {loggedIn ? "Lanjut Belajar" : "Daftar Gratis"}
                 <ArrowRight className="ml-2 h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0" />
               </Link>
             </Button>
@@ -179,14 +181,14 @@ function Navbar() {
                 variant="outline"
                 className="rounded-xl border-slate-300 bg-white/80 font-semibold text-slate-700 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-100 dark:hover:border-teal-700 dark:hover:bg-slate-800"
               >
-                <Link to="/login">Masuk</Link>
+                <Link to={loggedIn ? "/dashboard" : "/login"}>{loggedIn ? "Dashboard" : "Masuk"}</Link>
               </Button>
 
               <Button
                 asChild
                 className="rounded-xl bg-teal-700 font-bold text-white shadow-lg shadow-teal-700/20 transition-colors duration-300 hover:bg-teal-800 dark:bg-emerald-500 dark:text-slate-950 dark:shadow-emerald-500/10 dark:hover:bg-emerald-400"
               >
-                <Link to="/register">Daftar Gratis</Link>
+                <Link to={loggedIn ? "/dashboard" : "/register"}>{loggedIn ? "Lanjut Belajar" : "Daftar Gratis"}</Link>
               </Button>
             </div>
           </nav>
@@ -240,6 +242,7 @@ const footerIconBox =
   "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-200/70 bg-white/80 text-teal-700 shadow-sm transition-colors duration-300 group-hover:border-emerald-300 group-hover:bg-teal-700 group-hover:text-white dark:border-slate-700/70 dark:bg-slate-900/80 dark:text-emerald-300 dark:group-hover:border-emerald-600 dark:group-hover:bg-emerald-500 dark:group-hover:text-slate-950";
 
 function Footer() {
+  const loggedIn = useAuthSession();
   const [contact, setContact] =
     useState<PlatformContact>(DEFAULT_CONTACT);
 
@@ -310,11 +313,17 @@ function Footer() {
     },
     {
       title: "Akun",
-      links: [
-        ["Masuk", "/login"],
-        ["Daftar Gratis", "/register"],
-        ["Lupa Kata Sandi", "/forgot-password"],
-      ],
+      links: loggedIn
+        ? [
+            ["Dashboard", "/dashboard"],
+            ["Lanjut Belajar", "/dashboard"],
+            ["Pengaturan", "/dashboard/settings"],
+          ]
+        : [
+            ["Masuk", "/login"],
+            ["Daftar Gratis", "/register"],
+            ["Lupa Kata Sandi", "/forgot-password"],
+          ],
     },
   ];
 
