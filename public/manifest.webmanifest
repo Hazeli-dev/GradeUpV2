@@ -1,0 +1,37 @@
+{
+  "name": "GradeUp — Materi, Latihan Soal & Try Out",
+  "short_name": "GradeUp",
+  "description": "Platform belajar online SD, SMP, dan SMA: materi terstruktur, latihan soal, paket ujian dan try out, serta pantauan progres belajar.",
+  "lang": "id",
+  "dir": "ltr",
+  "id": "/dashboard",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0f3d29",
+  "background_color": "#0f3d29",
+  "categories": [
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

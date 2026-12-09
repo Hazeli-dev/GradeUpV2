@@ -42,3 +42,24 @@ createRoot(document.getElementById("root")!).render(
     <App />
   </StrictMode>
 );
+
+/**
+ * Service worker PWA (hanya production): cache aset ber-hash + ikon,
+ * navigasi network-first dengan fallback offline. HTML/API/data siswa
+ * tidak di-cache. Bila versi baru mengambil alih tab yang sudah punya
+ * controller, muat ulang sekali agar tidak basi (penanda anti-loop).
+ */
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  let reloading = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController || reloading) return;
+    reloading = true;
+    window.location.reload();
+  });
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {
+      /* PWA opsional: kegagalan daftar tidak mengganggu aplikasi */
+    });
+  });
+}
