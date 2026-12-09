@@ -1,5 +1,6 @@
 
-import { Suspense, lazy, useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { lazyWithReload } from "@/lib/chunk-reload";
 import {
   Link,
   Navigate,
@@ -14,158 +15,158 @@ import { LogoMark } from "@/components/shared/logo";
 
 // Layouts — PublicLayout tetap eager karena dipakai beranda; layout lain lazy.
 import { PublicLayout } from "@/layouts/public-layout";
-const AuthLayout = lazy(() =>
+const AuthLayout = lazyWithReload(() =>
   import("@/layouts/auth-layout").then((m) => ({ default: m.AuthLayout })),
 );
-const StudentLayout = lazy(() =>
+const StudentLayout = lazyWithReload(() =>
   import("@/layouts/student-layout").then((m) => ({
     default: m.StudentLayout,
   })),
 );
-const AdminLayout = lazy(() =>
+const AdminLayout = lazyWithReload(() =>
   import("@/layouts/admin-layout").then((m) => ({ default: m.AdminLayout })),
 );
 
 // Halaman Publik — beranda tetap eager agar LCP tidak tertunda chunk tambahan.
 import HomePage from "@/pages/public/home-page";
-const AboutPage = lazy(() => import("@/pages/public/about-page"));
-const FeaturesPage = lazy(() => import("@/pages/public/features-page"));
-const PublicCoursesPage = lazy(
+const AboutPage = lazyWithReload(() => import("@/pages/public/about-page"));
+const FeaturesPage = lazyWithReload(() => import("@/pages/public/features-page"));
+const PublicCoursesPage = lazyWithReload(
   () => import("@/pages/public/public-courses-page"),
 );
-const PublicExamsPage = lazy(
+const PublicExamsPage = lazyWithReload(
   () => import("@/pages/public/public-exams-page"),
 );
-const PricingPage = lazy(() => import("@/pages/public/pricing-page"));
-const FaqPage = lazy(() => import("@/pages/public/faq-page"));
-const ContactPage = lazy(() => import("@/pages/public/contact-page"));
-const TermsPage = lazy(() =>
+const PricingPage = lazyWithReload(() => import("@/pages/public/pricing-page"));
+const FaqPage = lazyWithReload(() => import("@/pages/public/faq-page"));
+const ContactPage = lazyWithReload(() => import("@/pages/public/contact-page"));
+const TermsPage = lazyWithReload(() =>
   import("@/pages/public/legal-pages").then((m) => ({ default: m.TermsPage })),
 );
-const RefundPage = lazy(() =>
+const RefundPage = lazyWithReload(() =>
   import("@/pages/public/legal-pages").then((m) => ({ default: m.RefundPage })),
 );
-const ParentReportPage = lazy(
+const ParentReportPage = lazyWithReload(
   () => import("@/pages/public/parent-report-page"),
 );
-const UnsubscribeLearningReminderPage = lazy(
+const UnsubscribeLearningReminderPage = lazyWithReload(
   () => import("@/pages/public/unsubscribe-learning-reminder-page"),
 );
-const CertificateVerifyPage = lazy(
+const CertificateVerifyPage = lazyWithReload(
   () => import("@/pages/public/certificate-verify-page"),
 );
 
 // Halaman Auth
-const LoginPage = lazy(() => import("@/pages/auth/login-page"));
-const RegisterPage = lazy(() => import("@/pages/auth/register-page"));
-const ForgotPasswordPage = lazy(
+const LoginPage = lazyWithReload(() => import("@/pages/auth/login-page"));
+const RegisterPage = lazyWithReload(() => import("@/pages/auth/register-page"));
+const ForgotPasswordPage = lazyWithReload(
   () => import("@/pages/auth/forgot-password-page"),
 );
-const ResetPasswordPage = lazy(
+const ResetPasswordPage = lazyWithReload(
   () => import("@/pages/auth/reset-password-page"),
 );
-const VerifyEmailPage = lazy(() => import("@/pages/auth/verify-email-page"));
+const VerifyEmailPage = lazyWithReload(() => import("@/pages/auth/verify-email-page"));
 
 // Halaman Student
-const StudentOverviewPage = lazy(
+const StudentOverviewPage = lazyWithReload(
   () => import("@/pages/student/overview-page"),
 );
-const StudentCoursesPage = lazy(
+const StudentCoursesPage = lazyWithReload(
   () => import("@/pages/student/courses-page"),
 );
-const StudentCollectionsPage = lazy(
+const StudentCollectionsPage = lazyWithReload(
   () => import("@/pages/student/collections-page"),
 );
-const CourseDetailPage = lazy(
+const CourseDetailPage = lazyWithReload(
   () => import("@/pages/student/course-detail-page"),
 );
-const LessonLearningPage = lazy(
+const LessonLearningPage = lazyWithReload(
   () => import("@/pages/student/lesson-learning-page"),
 );
-const StudentExamsPage = lazy(() => import("@/pages/student/exams-page"));
-const ExamDetailPage = lazy(() => import("@/pages/student/exam-detail-page"));
-const ExamAttemptPage = lazy(
+const StudentExamsPage = lazyWithReload(() => import("@/pages/student/exams-page"));
+const ExamDetailPage = lazyWithReload(() => import("@/pages/student/exam-detail-page"));
+const ExamAttemptPage = lazyWithReload(
   () => import("@/pages/student/exam-attempt-page"),
 );
-const StudentLearningSchedulePage = lazy(
+const StudentLearningSchedulePage = lazyWithReload(
   () => import("@/pages/student/learning-schedule-page"),
 );
-const ResultsPage = lazy(() => import("@/pages/student/results-page"));
-const ResultDetailPage = lazy(
+const ResultsPage = lazyWithReload(() => import("@/pages/student/results-page"));
+const ResultDetailPage = lazyWithReload(
   () => import("@/pages/student/result-detail-page"),
 );
-const RetryWrongPage = lazy(
+const RetryWrongPage = lazyWithReload(
   () => import("@/pages/student/retry-wrong-page"),
 );
-const GuidePage = lazy(() => import("@/pages/student/guide-page"));
-const AchievementsPage = lazy(
+const GuidePage = lazyWithReload(() => import("@/pages/student/guide-page"));
+const AchievementsPage = lazyWithReload(
   () => import("@/pages/student/achievements-page"),
 );
-const StatisticsPage = lazy(() => import("@/pages/student/statistics-page"));
-const ActivityPage = lazy(() => import("@/pages/student/activity-page"));
-const LeaderboardPage = lazy(
+const StatisticsPage = lazyWithReload(() => import("@/pages/student/statistics-page"));
+const ActivityPage = lazyWithReload(() => import("@/pages/student/activity-page"));
+const LeaderboardPage = lazyWithReload(
   () => import("@/pages/student/leaderboard-page"),
 );
-const CertificatesPage = lazy(
+const CertificatesPage = lazyWithReload(
   () => import("@/pages/student/certificates-page"),
 );
-const StudentSettingsPage = lazy(
+const StudentSettingsPage = lazyWithReload(
   () => import("@/pages/student/settings-page"),
 );
 
 // GradeUp Games
-const StudentGamesPage = lazy(() => import("@/pages/student/games-page"));
-const CariKataPage = lazy(
+const StudentGamesPage = lazyWithReload(() => import("@/pages/student/games-page"));
+const CariKataPage = lazyWithReload(
   () => import("@/pages/student/games/cari-kata-page"),
 );
-const DetektifSainsPage = lazy(
+const DetektifSainsPage = lazyWithReload(
   () => import("@/pages/student/games/detektif-sains-page"),
 );
-const GradeUpAdventurePage = lazy(
+const GradeUpAdventurePage = lazyWithReload(
   () => import("@/pages/student/games/gradeup-adventure-page"),
 );
-const MatematikaKilatPage = lazy(
+const MatematikaKilatPage = lazyWithReload(
   () => import("@/pages/student/games/matematika-kilat-page"),
 );
-const TekaTekiSilangPage = lazy(
+const TekaTekiSilangPage = lazyWithReload(
   () => import("@/pages/student/games/teka-teki-silang-page"),
 );
 
 // Halaman Admin
-const AdminOverviewPage = lazy(() => import("@/pages/admin/overview-page"));
-const AdminUsersPage = lazy(() => import("@/pages/admin/users-page"));
-const AdminCoursesPage = lazy(() => import("@/pages/admin/courses-page"));
-const AdminCategoriesPage = lazy(
+const AdminOverviewPage = lazyWithReload(() => import("@/pages/admin/overview-page"));
+const AdminUsersPage = lazyWithReload(() => import("@/pages/admin/users-page"));
+const AdminCoursesPage = lazyWithReload(() => import("@/pages/admin/courses-page"));
+const AdminCategoriesPage = lazyWithReload(
   () => import("@/pages/admin/categories-page"),
 );
-const AdminExamsPage = lazy(() => import("@/pages/admin/exams-page"));
-const AdminQuestionsPage = lazy(() => import("@/pages/admin/questions-page"));
-const AdminTransactionsPage = lazy(
+const AdminExamsPage = lazyWithReload(() => import("@/pages/admin/exams-page"));
+const AdminQuestionsPage = lazyWithReload(() => import("@/pages/admin/questions-page"));
+const AdminTransactionsPage = lazyWithReload(
   () => import("@/pages/admin/transactions-page"),
 );
-const AdminPremiumPlansPage = lazy(
+const AdminPremiumPlansPage = lazyWithReload(
   () => import("@/pages/admin/premium-plans-page"),
 );
-const AdminPromoManagementPage = lazy(
+const AdminPromoManagementPage = lazyWithReload(
   () => import("@/pages/admin/promo-management-page"),
 );
-const AdminReportsPage = lazy(() => import("@/pages/admin/reports-page"));
-const AdminGamificationPage = lazy(
+const AdminReportsPage = lazyWithReload(() => import("@/pages/admin/reports-page"));
+const AdminGamificationPage = lazyWithReload(
   () => import("@/pages/admin/gamification-page"),
 );
-const AdminReferralPage = lazy(
+const AdminReferralPage = lazyWithReload(
   () => import("@/pages/admin/referral-page"),
 );
-const AdminAnnouncementsPage = lazy(
+const AdminAnnouncementsPage = lazyWithReload(
   () => import("@/pages/admin/announcements-page"),
 );
-const AdminSettingsPage = lazy(() => import("@/pages/admin/settings-page"));
-const ChatManagementPage = lazy(
+const AdminSettingsPage = lazyWithReload(() => import("@/pages/admin/settings-page"));
+const ChatManagementPage = lazyWithReload(
   () => import("@/pages/admin/chat-management-page"),
 );
 
 // 404
-const NotFoundPage = lazy(() => import("@/pages/not-found-page"));
+const NotFoundPage = lazyWithReload(() => import("@/pages/not-found-page"));
 
 type AccessState =
   | { status: "loading" }
