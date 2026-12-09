@@ -7,6 +7,10 @@ import { ThemeProvider } from "@/utils/theme-provider";
 import { UpgradeProvider } from "@/hooks/use-upgrade-modal";
 import { GuestGateProvider } from "@/hooks/use-guest-gate";
 import { InstallAppBanner } from "@/components/shared/install-app-banner";
+import {
+  isChunkLoadError,
+  reloadOnceForNewVersion,
+} from "@/lib/chunk-reload";
 
 interface Props {
   children?: ReactNode;
@@ -29,9 +33,24 @@ class SafeErrorBoundary extends Component<Props, State> {
 
   public componentDidCatch(error: Error, errorInfo: any) {
     console.error("[GradeUp] Error Halaman:", error, errorInfo);
+    // Chunk basi setelah deploy: muat ulang versi baru sekali,
+    // jangan tampilkan layar error ke user.
+    if (isChunkLoadError(error)) {
+      reloadOnceForNewVersion();
+    }
   }
 
   public render() {
+    if (this.state.hasError && isChunkLoadError(this.state.error)) {
+      // Sedang memuat ulang versi baru (lihat componentDidCatch).
+      return (
+        <div className="flex min-h-screen w-full flex-col items-center justify-center bg-background p-4 text-center">
+          <p className="text-sm text-muted-foreground">
+            Memuat versi terbaru GradeUp…
+          </p>
+        </div>
+      );
+    }
     if (this.state.hasError) {
       return (
         <div className="flex min-h-screen w-full flex-col items-center justify-center bg-background p-4 text-center">

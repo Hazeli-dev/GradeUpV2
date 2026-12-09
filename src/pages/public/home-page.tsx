@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { lazyWithReload } from "@/lib/chunk-reload";
 import type { ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -30,22 +31,22 @@ import { supabase } from "@/lib/supabase";
 
 // Kartu Premium & FAQ berada di bawah lipatan: dimuat sebagai chunk terpisah
 // agar tidak membebani bundle awal dan first paint hero (LCP).
-const PricingCards = lazy(() =>
+const PricingCards = lazyWithReload(() =>
   import("@/components/marketing/pricing-cards").then((m) => ({
     default: m.PricingCards,
   })),
 );
-const TryFreeQuiz = lazy(() =>
+const TryFreeQuiz = lazyWithReload(() =>
   import("@/components/public/try-free-quiz").then((m) => ({
     default: m.TryFreeQuiz,
   })),
 );
-const FaqAccordion = lazy(() =>
+const FaqAccordion = lazyWithReload(() =>
   import("@/components/marketing/faq-accordion").then((m) => ({
     default: m.FaqAccordion,
   })),
 );
-const DashboardPreview = lazy(() =>
+const DashboardPreview = lazyWithReload(() =>
   import("@/components/public/dashboard-preview").then((m) => ({
     default: m.DashboardPreview,
   })),
