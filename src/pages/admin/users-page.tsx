@@ -19,6 +19,8 @@ import {
   ArrowUpRight,
   Download,
   Eye,
+  Trash2,
+  TriangleAlert,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -146,6 +148,9 @@ export function AdminUsersPage() {
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [detailUserId, setDetailUserId] = useState<string | null>(null);
+  const [deleteUser, setDeleteUser] = useState<UserProfile | null>(null);
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [deleting, setDeleting] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [durationUnit, setDurationUnit] =
     useState<DurationUnit>("months");
@@ -641,6 +646,64 @@ export function AdminUsersPage() {
   };
 
   // =====================================================
+  // HAPUS PENGGUNA (permanen, pengaman berlapis)
+  // =====================================================
+
+  const handleOpenDelete = (user: UserProfile) => {
+    if (user.role === "admin" || user.id === currentUserId) return;
+    setDeleteUser(user);
+    setDeleteConfirmText("");
+    setErrorMessage("");
+  };
+
+  const deleteConfirmTarget = deleteUser?.email?.trim() || "HAPUS";
+  const deleteConfirmMatches =
+    deleteConfirmText.trim().toLowerCase() ===
+    deleteConfirmTarget.toLowerCase();
+
+  const handleDeleteUser = async () => {
+    if (!deleteUser || deleting || !deleteConfirmMatches) return;
+    if (deleteUser.role === "admin" || deleteUser.id === currentUserId) return;
+
+    setDeleting(true);
+    try {
+      const { data, error } = await supabase.rpc("admin_delete_user", {
+        p_user_id: deleteUser.id,
+      });
+      if (error) throw error;
+
+      const result = data as {
+        deleted?: boolean;
+        message?: string;
+      } | null;
+
+      if (!result?.deleted) {
+        toast.error(
+          result?.message ||
+            "Pengguna tidak terhapus. Muat ulang halaman lalu coba lagi."
+        );
+        return;
+      }
+
+      toast.success(
+        result.message || "Pengguna berhasil dihapus permanen."
+      );
+      setDeleteUser(null);
+      setDeleteConfirmText("");
+      await fetchUsers();
+    } catch (error: any) {
+      const message = getErrorMessage(error);
+      toast.error(
+        /admin_delete_user|function|schema cache/i.test(message)
+          ? "Fitur hapus pengguna belum tersedia di database. Coba lagi nanti."
+          : `Gagal menghapus pengguna: ${message}`
+      );
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  // =====================================================
   // FORMAT DATA
   // =====================================================
 
@@ -1129,6 +1192,35 @@ export function AdminUsersPage() {
                               Atur Paket
                             </Button>
                           )}
+
+                          {user.role === "admin" || isCurrentUser ? (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              disabled
+                              title={
+                                isCurrentUser
+                                  ? "Akun sendiri tidak bisa dihapus"
+                                  : "Akun admin tidak bisa dihapus"
+                              }
+                              className="gap-1.5 rounded-xl border-slate-200 text-slate-400 dark:border-slate-800 dark:text-slate-500"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              Hapus
+                            </Button>
+                          ) : (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleOpenDelete(user)}
+                              disabled={saving || loading || deleting}
+                              title={`Hapus pengguna ${user.full_name || user.email || ""}`}
+                              className="gap-1.5 rounded-xl border-red-200 text-red-600 transition-colors duration-300 hover:border-red-300 hover:bg-red-50 dark:border-red-900/60 dark:text-red-400 dark:hover:border-red-800 dark:hover:bg-red-950/40"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              Hapus
+                            </Button>
+                          )}
                         </div>
                       </TableCell>
                     </TableRow>
@@ -1190,6 +1282,106 @@ export function AdminUsersPage() {
           if (!open) setDetailUserId(null);
         }}
       />
+
+      {/* Dialog Hapus Pengguna */}
+      <Dialog
+        open={deleteUser !== null}
+        onOpenChange={(open) => {
+          if (!deleting && !open) {
+            setDeleteUser(null);
+            setDeleteConfirmText("");
+          }
+        }}
+      >
+        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-3xl border-red-200/70 dark:border-red-900/50 sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-lg">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-500/10 text-red-600 dark:text-red-400">
+                <Trash2 className="h-5 w-5" />
+              </div>
+              Hapus Pengguna Permanen
+            </DialogTitle>
+            <DialogDescription>
+              Kamu akan menghapus{" "}
+              <strong className="text-foreground">
+                {deleteUser?.full_name || "Tanpa Nama"}
+              </strong>
+              {deleteUser?.email ? (
+                <>
+                  {" "}
+                  (<strong className="text-foreground">{deleteUser.email}</strong>)
+                </>
+              ) : null}
+              . Tindakan ini tidak bisa dibatalkan.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
+            {deleteUser && isPremiumActive(deleteUser) && (
+              <div className="flex gap-2 rounded-2xl border border-amber-300/70 bg-amber-50 p-3 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">
+                <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
+                <p>
+                  <strong>Premium pengguna ini masih aktif</strong> sampai{" "}
+                  {formatDate(deleteUser.premium_until)}. Masa Premium itu
+                  akan hilang permanen bila akun dihapus.
+                </p>
+              </div>
+            )}
+            <p>
+              Data belajar, hasil ujian, badge, XP, tautan laporan orang
+              tua, dan klaim promo 100 pertama (bila penerima — kuotanya
+              kembali) akan ikut terhapus. Catatan transaksi pembayaran
+              dipertahankan secara anonim untuk keuangan. Penghapusan ini
+              tercatat di audit log.
+            </p>
+            <div>
+              <label
+                htmlFor="delete-user-confirm"
+                className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200"
+              >
+                Ketik ulang {deleteUser?.email ? "email pengguna" : "kata HAPUS"}{" "}
+                untuk mengonfirmasi:{" "}
+                <span className="font-mono">{deleteConfirmTarget}</span>
+              </label>
+              <Input
+                id="delete-user-confirm"
+                value={deleteConfirmText}
+                onChange={(event) => setDeleteConfirmText(event.target.value)}
+                placeholder={deleteConfirmTarget}
+                autoComplete="off"
+                disabled={deleting}
+                className="rounded-xl"
+              />
+            </div>
+          </div>
+
+          <DialogFooter className="gap-2 sm:gap-2">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setDeleteUser(null);
+                setDeleteConfirmText("");
+              }}
+              disabled={deleting}
+              className={outlineBtn}
+            >
+              Batal
+            </Button>
+            <Button
+              onClick={() => void handleDeleteUser()}
+              disabled={deleting || !deleteConfirmMatches}
+              className="gap-1.5 rounded-xl bg-red-600 font-bold text-white shadow-md shadow-red-600/20 transition-all duration-300 hover:bg-red-700 disabled:opacity-50"
+            >
+              {deleting ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Trash2 className="h-4 w-4" />
+              )}
+              Hapus Permanen
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Dialog Premium */}
       <Dialog
