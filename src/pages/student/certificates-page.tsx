@@ -241,22 +241,23 @@ function CertificateSheet({
               Penyelenggara Pembelajaran
             </p>
 
-            {/* Stempel LULUS menimpa ringan area tanda tangan saja,
-                di sisi kiri kolom tanda tangan agar sama sekali tidak
-                menimpa QR verifikasi di kolom kanan. */}
+            {/* Stempel LULUS hampir lurus (miring sangat sedikit),
+                lebih ke bawah dan sedikit lebih besar, menimpa ringan
+                area tanda tangan saja di sisi kiri kolom tanda tangan
+                agar sama sekali tidak menimpa QR verifikasi di kanan. */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -left-14 -top-24 rotate-[-12deg] opacity-75 mix-blend-multiply"
+              className="pointer-events-none absolute -left-16 -top-10 rotate-[-3deg] opacity-75 mix-blend-multiply"
             >
-              <div className="flex h-24 w-24 flex-col items-center justify-center rounded-full border-4 border-emerald-600/70 text-emerald-700">
-                <div className="flex h-[5.25rem] w-[5.25rem] flex-col items-center justify-center rounded-full border-2 border-emerald-600/60">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.25em]">
+              <div className="flex h-28 w-28 flex-col items-center justify-center rounded-full border-4 border-emerald-600/70 text-emerald-700">
+                <div className="flex h-[6.25rem] w-[6.25rem] flex-col items-center justify-center rounded-full border-2 border-emerald-600/60">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.25em]">
                     GradeUp
                   </span>
-                  <span className="text-xl font-black uppercase tracking-widest">
+                  <span className="text-2xl font-black uppercase tracking-widest">
                     Lulus
                   </span>
-                  <span className="text-[9px] font-bold uppercase tracking-[0.2em]">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.2em]">
                     Terverifikasi
                   </span>
                 </div>
