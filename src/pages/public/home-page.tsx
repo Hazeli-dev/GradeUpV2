@@ -34,6 +34,11 @@ const PricingCards = lazy(() =>
     default: m.PricingCards,
   })),
 );
+const TryFreeQuiz = lazy(() =>
+  import("@/components/public/try-free-quiz").then((m) => ({
+    default: m.TryFreeQuiz,
+  })),
+);
 const FaqAccordion = lazy(() =>
   import("@/components/marketing/faq-accordion").then((m) => ({
     default: m.FaqAccordion,
@@ -626,6 +631,28 @@ export default function HomePage() {
                 </p>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* COBA SOAL GRATIS */}
+      <section
+        className={`relative isolate overflow-hidden bg-gradient-to-b from-[#eaf6ef] via-[#fdf6e3]/60 to-[#eaf6ef] dark:from-[#0d2116] dark:via-[#0b1c13] dark:to-[#0d2116] ${smooth}`}
+      >
+        <div className="container py-14 sm:py-16">
+          <div className="mx-auto max-w-2xl text-center">
+            <SectionLabel>Coba Soal Gratis</SectionLabel>
+            <h2 className="mt-3 text-[2rem] font-extrabold leading-[1.15] tracking-tight text-slate-900 dark:text-white sm:text-[2.5rem]">
+              Rasakan dulu, baru daftar
+            </h2>
+            <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300 sm:text-base">
+              Pilih jenjang, jawab 3 soal, dan lihat pembahasannya langsung.
+            </p>
+          </div>
+          <div className="mt-8">
+            <Suspense fallback={null}>
+              <TryFreeQuiz />
+            </Suspense>
           </div>
         </div>
       </section>
