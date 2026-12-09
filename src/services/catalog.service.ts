@@ -304,6 +304,9 @@ export interface CatalogSearchResult {
   exams: CatalogSearchExam[];
   course_total: number;
   exam_total: number;
+  /** Hasil cocok di luar lingkup kelas siswa (hanya hitungan). */
+  course_total_other: number;
+  exam_total_other: number;
 }
 
 export async function searchCatalog(params: {
@@ -313,6 +316,12 @@ export async function searchCatalog(params: {
   category?: string;
   difficulty?: string;
   limit?: number;
+  /**
+   * Lingkup kelas siswa (dashboard): paket ujian kelas persis +
+   * materi fase kelasnya. Kosong = semua kelas (publik).
+   */
+  studentLevel?: string | null;
+  studentGrade?: number | null;
 }): Promise<CatalogSearchResult> {
   const { data, error } = await supabase.rpc("search_catalog", {
     p_query: params.query,
@@ -325,6 +334,8 @@ export async function searchCatalog(params: {
         ? params.difficulty
         : null,
     p_limit: params.limit ?? 20,
+    p_student_level: params.studentLevel ?? null,
+    p_student_grade: params.studentGrade ?? null,
   });
   if (error) throw error;
   const result = (data ?? {}) as Partial<CatalogSearchResult>;
@@ -333,6 +344,8 @@ export async function searchCatalog(params: {
     exams: result.exams ?? [],
     course_total: result.course_total ?? 0,
     exam_total: result.exam_total ?? 0,
+    course_total_other: result.course_total_other ?? 0,
+    exam_total_other: result.exam_total_other ?? 0,
   };
 }
 
