@@ -54,6 +54,7 @@ import {
 import { resolveAvatarSrc } from "@/data/avatar-options";
 import { useUpgradeModal } from "@/hooks/use-upgrade-modal";
 import { ClassRecommendations } from "@/components/student/class-recommendations";
+import { WeeklyTargetCard } from "@/components/student/weekly-target-card";
 
 // ======================================================
 // TYPES
@@ -1263,6 +1264,10 @@ export default function StudentOverviewPage() {
           </CardContent>
         </Card>
       )}
+
+      {/* TARGET BELAJAR MINGGUAN */}
+
+      <WeeklyTargetCard />
 
       {/* REKOMENDASI SESUAI KELAS */}
 
