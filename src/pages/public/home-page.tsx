@@ -45,6 +45,11 @@ const FaqAccordion = lazy(() =>
     default: m.FaqAccordion,
   })),
 );
+const DashboardPreview = lazy(() =>
+  import("@/components/public/dashboard-preview").then((m) => ({
+    default: m.DashboardPreview,
+  })),
+);
 
 interface FeaturedCourse {
   id: string;
@@ -785,6 +790,11 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* CUPLIKAN DASHBOARD SISWA */}
+      <Suspense fallback={null}>
+        <DashboardPreview />
+      </Suspense>
 
       {/* COURSES */}
       <section
