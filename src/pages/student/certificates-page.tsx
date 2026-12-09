@@ -13,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PageHeader } from "@/components/shared/page-header";
-import { EmptyState, PageSkeleton } from "@/components/shared/states";
+import { EmptyState, ErrorState, PageSkeleton } from "@/components/shared/states";
 import {
   certificateNumber,
   fetchMyCertificates,
@@ -285,18 +285,23 @@ export default function CertificatesPage() {
   const [data, setData] = useState<MyCertificates | null>(null);
   const [loading, setLoading] = useState(true);
   const [openCourseId, setOpenCourseId] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
+    setLoading(true);
+    setLoadFailed(false);
     void fetchMyCertificates().then((result) => {
       if (cancelled) return;
       setData(result);
+      setLoadFailed(result === null);
       setLoading(false);
     });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   if (loading) return <PageSkeleton />;
 
@@ -337,7 +342,12 @@ export default function CertificatesPage() {
         description="Sertifikat untuk kursus yang seluruh pelajarannya sudah kamu selesaikan. Buka sertifikatnya, lalu cetak atau simpan sebagai PDF."
       />
 
-      {certificates.length === 0 ? (
+      {loadFailed ? (
+        <ErrorState
+          message="Sertifikat gagal dimuat. Periksa koneksimu lalu tekan Coba Lagi."
+          onRetry={() => setReloadKey((key) => key + 1)}
+        />
+      ) : certificates.length === 0 ? (
         <EmptyState
           title="Belum ada sertifikat"
           description="Selesaikan seluruh pelajaran pada satu kursus untuk mendapatkan sertifikat penyelesaianmu. Semangat, kamu pasti bisa!"

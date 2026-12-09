@@ -41,7 +41,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { PageSkeleton } from "@/components/shared/states";
+import { ErrorState, PageSkeleton } from "@/components/shared/states";
 import { initials } from "@/utils/format";
 import { CHART_COLORS } from "@/constants";
 import { supabase } from "@/lib/supabase";
@@ -348,6 +348,8 @@ export default function StudentOverviewPage() {
   const { openUpgrade } = useUpgradeModal();
 
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const [profile, setProfile] =
     useState<StudentProfile | null>(null);
@@ -936,6 +938,7 @@ export default function StudentOverviewPage() {
           "Gagal memuat dashboard siswa:",
           error
         );
+        if (!cancelled) setLoadFailed(true);
       } finally {
         if (!cancelled) {
           setLoading(false);
@@ -948,7 +951,7 @@ export default function StudentOverviewPage() {
     return () => {
       cancelled = true;
     };
-  }, [navigate]);
+  }, [navigate, reloadKey]);
 
   // ====================================================
   // LOADING
@@ -956,6 +959,19 @@ export default function StudentOverviewPage() {
 
   if (loading) {
     return <PageSkeleton />;
+  }
+
+  if (loadFailed && !profile) {
+    return (
+      <ErrorState
+        message="Dashboard gagal dimuat. Periksa koneksimu lalu tekan Coba Lagi."
+        onRetry={() => {
+          setLoadFailed(false);
+          setLoading(true);
+          setReloadKey((key) => key + 1);
+        }}
+      />
+    );
   }
 
   // ====================================================
