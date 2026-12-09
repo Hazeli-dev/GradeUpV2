@@ -10,6 +10,7 @@ import {
 } from "react-router-dom";
 
 import { supabase } from "@/lib/supabase";
+import { LogoMark } from "@/components/shared/logo";
 
 // Layouts — PublicLayout tetap eager karena dipakai beranda; layout lain lazy.
 import { PublicLayout } from "@/layouts/public-layout";
@@ -263,7 +264,7 @@ function ProtectedRoute({
   if (access.status === "loading") {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-3">
-        <div className="h-9 w-9 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+        <LogoMark className="h-16 w-16 rounded-2xl" />
         <p className="text-sm text-muted-foreground">
           Memeriksa sesi akun GradeUp...
         </p>
@@ -319,7 +320,7 @@ function ProtectedRoute({
 function RouteLoading() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-3">
-      <div className="h-9 w-9 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+      <LogoMark className="h-16 w-16 rounded-2xl" />
       <p className="text-sm text-muted-foreground">Memuat halaman...</p>
     </div>
   );

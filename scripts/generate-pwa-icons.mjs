@@ -1,6 +1,6 @@
 // Menghasilkan ikon PWA PNG di public/icons/ dari base64 teks di repo
-// (snapshot push hanya menerima UTF-8). Desain mengikuti
-// public/favicon.svg: gradasi hijau GradeUp + chevron putih.
+// (snapshot push hanya menerima UTF-8). Desain logo GradeUp pilihan user: G hijau emerald +
+// panah oranye naik di latar krem (maskable zona aman 72%).
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
