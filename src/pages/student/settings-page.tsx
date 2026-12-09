@@ -16,6 +16,7 @@ import {
   Link2,
   Camera,
   Check,
+  ReceiptText,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -49,6 +50,7 @@ import { SettingRow } from "@/components/shared/setting-row";
 import { PasswordInput } from "@/components/auth/password-input";
 import { FieldError } from "@/components/auth/auth-bits";
 import { ParentReportCard } from "@/components/student/parent-report-card";
+import { PaymentHistory } from "@/components/student/payment-history";
 
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
@@ -1105,7 +1107,7 @@ export default function StudentSettingsPage() {
         <Tabs defaultValue="profile" className="w-full">
           <TabsList
             className={cn(
-              "grid h-auto w-full grid-cols-2 gap-1 rounded-xl p-1 sm:grid-cols-4",
+              "grid h-auto w-full grid-cols-2 gap-1 rounded-xl p-1 sm:grid-cols-5",
               GLASS
             )}
           >
@@ -1117,6 +1119,11 @@ export default function StudentSettingsPage() {
             <TabsTrigger value="account" className="gap-2 py-2.5">
               <ShieldCheck className="h-4 w-4" />
               Akun
+            </TabsTrigger>
+
+            <TabsTrigger value="payments" className="gap-2 py-2.5">
+              <ReceiptText className="h-4 w-4" />
+              Pembayaran
             </TabsTrigger>
 
             <TabsTrigger
@@ -1994,6 +2001,10 @@ export default function StudentSettingsPage() {
           {/* ============================================= */}
           {/* PREFERENSI */}
           {/* ============================================= */}
+
+          <TabsContent value="payments" className="mt-5">
+            <PaymentHistory />
+          </TabsContent>
 
           <TabsContent value="preferences" className="mt-5">
             <Card className={cn("relative overflow-hidden", GLASS)}>

@@ -68,6 +68,34 @@ function response(message: string, status = 200) {
 // DUITKU CALLBACK
 // =====================================================
 
+
+// Kirim email bukti bayar secara best-effort: kegagalan email
+// tidak boleh menggagalkan aktivasi Premium / respons callback.
+async function sendReceiptBestEffort(
+  supabaseUrl: string,
+  serviceRoleKey: string,
+  invoiceNumber: string,
+) {
+  try {
+    const res = await fetch(
+      `${supabaseUrl}/functions/v1/send-payment-receipt`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${serviceRoleKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ invoice_number: invoiceNumber }),
+      },
+    );
+    if (!res.ok) {
+      console.error("Email bukti bayar belum terkirim:", res.status);
+    }
+  } catch (err) {
+    console.error("Email bukti bayar gagal dipanggil:", err);
+  }
+}
+
 Deno.serve(async (req) => {
   try {
     if (req.method !== "POST") {
@@ -271,6 +299,10 @@ Deno.serve(async (req) => {
       );
 
       return response("Payment Processing Failed", 500);
+    }
+
+    if (resultCode === "00") {
+      await sendReceiptBestEffort(supabaseUrl, serviceRoleKey, merchantOrderId);
     }
 
     console.log("Duitku callback processed:", {

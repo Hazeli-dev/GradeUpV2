@@ -93,6 +93,34 @@ function md5(input: string): string {
     .join("");
 }
 
+
+// Kirim email bukti bayar secara best-effort sesudah rekonsiliasi
+// menyatakan lunas; kegagalan email tidak mengubah hasil rekonsiliasi.
+async function sendReceiptBestEffort(
+  supabaseUrl: string,
+  serviceRoleKey: string,
+  invoiceNumber: string,
+) {
+  try {
+    const res = await fetch(
+      `${supabaseUrl}/functions/v1/send-payment-receipt`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${serviceRoleKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ invoice_number: invoiceNumber }),
+      },
+    );
+    if (!res.ok) {
+      console.error("Email bukti bayar belum terkirim:", res.status);
+    }
+  } catch (err) {
+    console.error("Email bukti bayar gagal dipanggil:", err);
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -261,6 +289,8 @@ Deno.serve(async (req) => {
           duitku_status_message: statusMessage,
         }, 500);
       }
+
+      await sendReceiptBestEffort(supabaseUrl, serviceRoleKey, merchantOrderId);
 
       return jsonResponse({
         success: true,
