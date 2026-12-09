@@ -16,6 +16,10 @@ function isStandalone() {
     (navigator as { standalone?: boolean }).standalone === true
   );
 }
+function isPhoneOrTablet() {
+  // Banner instal hanya untuk HP/tablet (< lg / 1024px), bukan laptop.
+  return window.matchMedia("(max-width: 1023.98px)").matches;
+}
 function isIos() {
   return /iphone|ipad|ipod/i.test(navigator.userAgent);
 }
@@ -29,7 +33,8 @@ function snoozed() {
 
 /**
  * Banner sopan "Instal GradeUp" di area dashboard siswa.
- * - Chrome/Android/desktop: muncul hanya bila browser menawarkan
+ * - Hanya HP/tablet (< lg): di laptop/desktop banner tidak tampil.
+ * - Chrome/Android: muncul hanya bila browser menawarkan
  *   beforeinstallprompt.
  * - iOS Safari (tanpa prompt): petunjuk Bagikan -> Tambah ke Layar Utama.
  * - Ditutup = diam 30 hari (localStorage). Sudah terinstal = tidak tampil.
@@ -43,7 +48,7 @@ export function InstallAppBanner() {
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
-    if (isStandalone() || snoozed()) return;
+    if (isStandalone() || snoozed() || !isPhoneOrTablet()) return;
     const onPrompt = (event: Event) => {
       event.preventDefault();
       setDeferred(event as BeforeInstallPromptEvent);
@@ -73,10 +78,10 @@ export function InstallAppBanner() {
   };
 
   return (
-    <div className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-md rounded-2xl border border-emerald-200 bg-white p-4 shadow-xl dark:border-emerald-900 dark:bg-emerald-950 sm:inset-x-auto sm:right-4 sm:mx-0">
+    <div className="fixed inset-x-3 lg:hidden bottom-3 z-50 mx-auto max-w-md rounded-2xl border border-emerald-200 bg-white p-4 shadow-xl dark:border-emerald-900 dark:bg-emerald-950 sm:inset-x-auto sm:right-4 sm:mx-0">
       <div className="flex items-start gap-3">
         <img
-          src="/icons/icon-192.png"
+          src="/icons/icon-192-v2.png"
           alt=""
           className="h-11 w-11 shrink-0 rounded-xl"
         />
