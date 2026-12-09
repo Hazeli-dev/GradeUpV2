@@ -235,6 +235,13 @@ export default function StudentSettingsPage() {
     useState<string | null>(null);
   const [savingAvatar, setSavingAvatar] = useState(false);
 
+  // Pengingat belajar lewat email (maks 1x seminggu).
+  // null = belum termuat / kolom belum tersedia.
+  const [learningReminder, setLearningReminder] =
+    useState<boolean | null>(null);
+  const [savingLearningReminder, setSavingLearningReminder] =
+    useState(false);
+
   // ---------------------------------------------------
   // PASSWORD STATE
   // ---------------------------------------------------
@@ -400,6 +407,20 @@ export default function StudentSettingsPage() {
         });
 
         setSelectedAvatar(profileData?.avatar_url ?? null);
+
+        // Terpisah dan tidak menggagalkan halaman bila kolom
+        // pengingat belajar belum diterapkan di database.
+        const { data: reminderData, error: reminderError } =
+          await supabase
+            .from("profiles")
+            .select("learning_reminder_enabled")
+            .eq("id", user.id)
+            .maybeSingle();
+        if (mounted && !reminderError) {
+          setLearningReminder(
+            reminderData?.learning_reminder_enabled ?? true
+          );
+        }
 
         setPrefs({
           targetExams:
@@ -878,6 +899,57 @@ export default function StudentSettingsPage() {
       );
     } finally {
       setSavingAvatar(false);
+    }
+  };
+
+  // =====================================================
+  // PENGINGAT BELAJAR (langsung tersimpan saat diubah)
+  // =====================================================
+
+  const toggleLearningReminder = async (enabled: boolean) => {
+    if (savingLearningReminder || learningReminder === null) return;
+
+    const previous = learningReminder;
+    setLearningReminder(enabled);
+
+    try {
+      setSavingLearningReminder(true);
+
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
+
+      if (userError) throw userError;
+      if (!user) {
+        throw new Error(
+          "Sesi login berakhir. Silakan login kembali."
+        );
+      }
+
+      const { error } = await supabase
+        .from("profiles")
+        .update({ learning_reminder_enabled: enabled })
+        .eq("id", user.id);
+
+      if (error) throw error;
+
+      toast.success(
+        enabled
+          ? "Pengingat belajar dinyalakan (maksimal sekali seminggu)."
+          : "Pengingat belajar dimatikan."
+      );
+    } catch (error) {
+      console.error("Gagal menyimpan pengingat belajar:", error);
+      setLearningReminder(previous);
+      toast.error(
+        getErrorMessage(
+          error,
+          "Gagal menyimpan pengingat belajar."
+        )
+      );
+    } finally {
+      setSavingLearningReminder(false);
     }
   };
 
@@ -2128,6 +2200,18 @@ export default function StudentSettingsPage() {
                           updatePreferences("showTimer", value)
                         }
                       />
+
+                      {learningReminder !== null ? (
+                        <SettingRow
+                          id="learning-reminder"
+                          title="Pengingat belajar lewat email"
+                          description="Maksimal sekali seminggu, hanya bila target mingguan belum tercapai menjelang akhir minggu atau streak belajarmu terancam putus. Langsung tersimpan saat diubah."
+                          checked={learningReminder}
+                          onChange={(value) =>
+                            void toggleLearningReminder(value)
+                          }
+                        />
+                      ) : null}
                     </div>
 
                     <div className="flex flex-col gap-3 border-t border-emerald-900/10 pt-5 dark:border-emerald-400/10 sm:flex-row sm:items-center sm:justify-between">
