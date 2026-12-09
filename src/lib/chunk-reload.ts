@@ -50,7 +50,8 @@ export function reloadOnceForNewVersion(): boolean {
  * Pengganti React.lazy: kegagalan chunk basi memicu muat ulang versi
  * baru sekali, bukan layar error. Error lain diteruskan apa adanya.
  */
-export function lazyWithReload<T extends ComponentType<never>>(
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- sama seperti tanda tangan React.lazy
+export function lazyWithReload<T extends ComponentType<any>>(
   load: () => Promise<{ default: T }>,
 ) {
   return lazy(async () => {
