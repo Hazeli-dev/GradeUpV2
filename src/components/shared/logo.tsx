@@ -26,7 +26,7 @@ export function LogoMark({ className }: { className?: string }) {
         {/* Panah oranye satu batang, stroke krem = celah tipis dari G */}
         <g className="gradeup-logo-arrow">
           <polygon
-            points="21.5,37.5 44,15 40,10.5 55.5,8.5 53,24 51.5,21.5 28.5,44.5"
+            points="21.5,39.5 40.5,20.5 35.9,18.7 54,12 47.3,30.1 45.5,25.5 26.5,44.5"
             fill="#f5a623"
             stroke="#fef4e8"
             strokeWidth="1.4"
