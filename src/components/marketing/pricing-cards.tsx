@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Check, Crown, Loader2, RefreshCw } from "lucide-react";
+import { Check, Crown, Loader2, Minus, RefreshCw } from "lucide-react";
 
 import { supabase } from "@/lib/supabase";
 import { pricingPlans } from "@/data/marketing";
@@ -40,6 +40,14 @@ export function PricingCards() {
   const [searchParams] = useSearchParams();
 
   const [plans, setPlans] = useState<PremiumPlan[]>([]);
+  // Angka nyata katalog untuk tabel perbandingan (dimuat dari data,
+  // bukan ditulis tangan, agar tidak basi saat materi bertambah).
+  const [catalogCounts, setCatalogCounts] = useState<{
+    courses: number;
+    freeCourses: number;
+    lessons: number;
+    exams: number;
+  } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadingError, setLoadingError] = useState("");
   const [checkoutPlanId, setCheckoutPlanId] = useState<string | null>(null);
@@ -91,6 +99,62 @@ export function PricingCards() {
     }
 
     loadPlans();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  // Memuat jumlah kursus, pelajaran, dan paket ujian terbit.
+  useEffect(() => {
+    let mounted = true;
+
+    async function loadCounts() {
+      const [courses, freeCourses, exams, lessonCounts] =
+        await Promise.all([
+          supabase
+            .from("courses")
+            .select("id", { count: "exact", head: true })
+            .eq("status", "Published"),
+          supabase
+            .from("courses")
+            .select("id", { count: "exact", head: true })
+            .eq("status", "Published")
+            .eq("premium", false),
+          supabase
+            .from("exam_packages")
+            .select("id", { count: "exact", head: true })
+            .eq("status", "Published")
+            .eq("is_active", true)
+            .eq("is_published", true),
+          supabase.rpc("get_course_lesson_counts"),
+        ]);
+
+      if (!mounted) return;
+      if (
+        courses.error ||
+        freeCourses.error ||
+        exams.error ||
+        lessonCounts.error
+      ) {
+        // Angka gagal dimuat: tabel tetap tampil tanpa angka,
+        // bukan dengan angka karangan.
+        return;
+      }
+
+      const lessons = (
+        (lessonCounts.data ?? []) as { lesson_count: number }[]
+      ).reduce((total, row) => total + Number(row.lesson_count || 0), 0);
+
+      setCatalogCounts({
+        courses: courses.count ?? 0,
+        freeCourses: freeCourses.count ?? 0,
+        lessons,
+        exams: exams.count ?? 0,
+      });
+    }
+
+    loadCounts();
 
     return () => {
       mounted = false;
@@ -258,6 +322,79 @@ export function PricingCards() {
   };
 
   const freePlan = pricingPlans.find((plan) => plan.price === 0);
+
+  // Perbandingan Gratis vs Premium sesuai gating nyata:
+  // yang terkunci Premium hanya materi kursus Premium dan paket
+  // ujian (seluruh paket ujian terbit adalah Premium). Fitur
+  // belajar lain terbuka untuk akun Gratis yang sudah daftar.
+  const fmt = (n: number) => n.toLocaleString("id-ID");
+  const comparisonRows: {
+    feature: string;
+    free: string | boolean;
+    premium: string | boolean;
+  }[] = [
+    {
+      feature: "Materi belajar",
+      free: catalogCounts
+        ? `${fmt(catalogCounts.freeCourses)} kursus gratis SD fase awal`
+        : "Kursus gratis SD fase awal",
+      premium: catalogCounts
+        ? `Semua ${fmt(catalogCounts.courses)} kursus · ${fmt(catalogCounts.lessons)} pelajaran SD, SMP & SMA`
+        : "Semua kursus SD, SMP & SMA",
+    },
+    {
+      feature: "Paket ujian & try out",
+      free: false,
+      premium: catalogCounts
+        ? `${fmt(catalogCounts.exams)} paket ujian SD, SMP & SMA`
+        : "Paket ujian SD, SMP & SMA",
+    },
+    {
+      feature: "Pembahasan setiap soal ujian",
+      free: false,
+      premium: true,
+    },
+    {
+      feature: "Ulangi soal yang salah sampai bisa",
+      free: false,
+      premium: true,
+    },
+    {
+      feature: "Coba soal gratis tanpa daftar",
+      free: true,
+      premium: true,
+    },
+    {
+      feature: "Target belajar mingguan, streak, XP & badge",
+      free: true,
+      premium: true,
+    },
+    {
+      feature: "Rekomendasi materi sesuai kelas",
+      free: true,
+      premium: true,
+    },
+    {
+      feature: "Game belajar (Matematika Kilat, Teka-Teki Silang, dll.)",
+      free: true,
+      premium: true,
+    },
+    {
+      feature: "Sertifikat kursus & laporan untuk orang tua",
+      free: true,
+      premium: true,
+    },
+    {
+      feature: "Riwayat pembayaran, invoice & email bukti bayar",
+      free: false,
+      premium: true,
+    },
+    {
+      feature: "Pengingat sebelum Premium berakhir",
+      free: false,
+      premium: true,
+    },
+  ];
   const hasAnyPromo = plans.some(
     (plan) =>
       discountPercent(plan.price, plan.compare_at_price) !== null ||
@@ -430,13 +567,26 @@ export function PricingCards() {
 
           {/* Paket Premium */}
           {plans.map((plan) => {
-            const features = Array.isArray(plan.features)
+            const planFeatures = Array.isArray(plan.features)
               ? plan.features.filter(
                   (feature): feature is string =>
                     typeof feature === "string" &&
                     feature.trim().length > 0
                 )
               : [];
+            // Bila admin belum mengisi daftar fitur paket, tampilkan
+            // fitur Premium yang memang terbuka, bukan kartu kosong.
+            const features =
+              planFeatures.length > 0
+                ? planFeatures
+                : [
+                    "Semua materi SD, SMP & SMA",
+                    catalogCounts
+                      ? `${catalogCounts.exams.toLocaleString("id-ID")} paket ujian + pembahasan`
+                      : "Paket ujian + pembahasan",
+                    "Ulangi soal yang salah sampai bisa",
+                    "Sertifikat, laporan orang tua & pengingat Premium",
+                  ];
 
             const hemat = discountPercent(
               plan.price,
@@ -565,6 +715,86 @@ export function PricingCards() {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Perbandingan fitur Gratis vs Premium */}
+      {!isLoading && !loadingError && (
+        <div className="mt-12 overflow-hidden rounded-3xl border bg-card shadow-soft">
+          <h3 className="px-5 pt-6 text-lg font-bold sm:px-7">
+            Bandingkan Gratis dan Premium
+          </h3>
+          <p className="px-5 pb-4 pt-1 text-sm text-muted-foreground sm:px-7">
+            Akun Gratis sudah bisa memakai fitur belajar harian.
+            Premium membuka seluruh materi dan paket ujian.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[320px] border-t text-left text-[13px] sm:text-sm">
+              <thead>
+                <tr className="bg-emerald-50/80 dark:bg-emerald-950/30">
+                  <th scope="col" className="px-4 py-3 font-bold sm:px-7">
+                    Fitur
+                  </th>
+                  <th
+                    scope="col"
+                    className="w-[27%] px-3 py-3 text-center font-bold"
+                  >
+                    Gratis
+                  </th>
+                  <th
+                    scope="col"
+                    className="w-[31%] px-3 py-3 text-center font-bold text-emerald-700 dark:text-emerald-300"
+                  >
+                    Premium
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {comparisonRows.map((row) => (
+                  <tr
+                    key={row.feature}
+                    className="border-t border-border/60 align-top"
+                  >
+                    <th
+                      scope="row"
+                      className="px-4 py-3 font-medium sm:px-7"
+                    >
+                      {row.feature}
+                    </th>
+                    {[row.free, row.premium].map((cell, index) => (
+                      <td
+                        key={index}
+                        className="px-3 py-3 text-center text-muted-foreground"
+                      >
+                        {cell === true ? (
+                          <>
+                            <Check
+                              className="mx-auto h-5 w-5 text-emerald-600 dark:text-emerald-400"
+                              strokeWidth={3}
+                              aria-hidden="true"
+                            />
+                            <span className="sr-only">Termasuk</span>
+                          </>
+                        ) : cell === false ? (
+                          <>
+                            <Minus
+                              className="mx-auto h-5 w-5 text-muted-foreground/60"
+                              aria-hidden="true"
+                            />
+                            <span className="sr-only">Tidak termasuk</span>
+                          </>
+                        ) : (
+                          <span className="font-medium text-foreground">
+                            {cell}
+                          </span>
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
