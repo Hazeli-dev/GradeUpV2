@@ -101,20 +101,6 @@ function normalizeTransactionStatus(
 }
 
 // =====================================================
-// VALIDASI TRANSAKSI PRODUCTION DUITKU
-// =====================================================
-
-function isDuitkuProductionTransaction(tx: any): boolean {
-  const merchantCode = String(
-    tx?.raw_response?.merchantCode ?? ""
-  )
-    .trim()
-    .toUpperCase();
-
-  return merchantCode === DUITKU_PRODUCTION_MERCHANT_CODE;
-}
-
-// =====================================================
 // 1. DAFTAR PENGGUNA
 // =====================================================
 
@@ -149,103 +135,168 @@ export async function listUsers(): Promise<ProfileRecord[]> {
 // 2. DAFTAR TRANSAKSI DUITKU PRODUCTION
 // =====================================================
 
-export async function listTransactions(): Promise<TransactionRecord[]> {
-  await delay();
+export interface TransactionPageParams {
+  page: number;
+  pageSize?: number;
+  q?: string;
+  status?: string;
+  plan?: string;
+}
 
-  // Mengambil transaksi dari tabel payment_transactions.
-  const { data: transactions, error } = await supabase
+export interface TransactionPageResult {
+  rows: TransactionRecord[];
+  total: number;
+  plans: string[];
+  stats: {
+    revenue: number;
+    successful: number;
+    pending: number;
+    failed: number;
+    filteredRevenue: number;
+  };
+}
+
+// Status mentah di database per label filter yang tampil di UI.
+// Label dinormalisasi sama seperti normalizeTransactionStatus:
+// selain Berhasil/Refund/Gagal, sisanya dianggap Menunggu.
+const RAW_STATUS_BY_LABEL: Record<string, string[]> = {
+  berhasil: ["success", "paid", "settlement", "completed", "berhasil"],
+  success: ["success", "paid", "settlement", "completed", "berhasil"],
+  refund: ["refund", "refunded", "partial_refund"],
+  gagal: ["failed", "failure", "deny", "denied", "cancel", "cancelled", "canceled", "expire", "expired", "gagal"],
+  failed: ["failed", "failure", "deny", "denied", "cancel", "cancelled", "canceled", "expire", "expired", "gagal"],
+  expired: ["failed", "failure", "deny", "denied", "cancel", "cancelled", "canceled", "expire", "expired", "gagal"],
+};
+
+const KNOWN_RAW_STATUSES = [
+  ...RAW_STATUS_BY_LABEL.berhasil,
+  ...RAW_STATUS_BY_LABEL.refund,
+  ...RAW_STATUS_BY_LABEL.gagal,
+];
+
+function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}
+
+/**
+ * Daftar transaksi admin berpaginasi server (50/halaman):
+ * filter pencarian/status/paket diterapkan di query Supabase,
+ * total memakai count exact, statistik + pendapatan filter
+ * dihitung RPC get_admin_transaction_summary agar jujur
+ * walau transaksi sudah di atas 1.000 baris.
+ */
+export async function listTransactionsPage(
+  params: TransactionPageParams,
+): Promise<TransactionPageResult> {
+  const pageSize = params.pageSize ?? 50;
+  const page = Math.max(1, params.page);
+  const q = (params.q ?? "").trim();
+  const status = (params.status ?? "all").trim();
+  const plan = (params.plan ?? "all").trim();
+
+  // Pencarian nama/email: cari profil yang cocok dulu, lalu
+  // transaksi dicocokkan lewat user_id atau Order ID.
+  let matchingUserIds: string[] = [];
+  if (q) {
+    const like = `%${escapeLike(q)}%`;
+    const { data: profiles, error: profileError } = await supabase
+      .from("profiles")
+      .select("id")
+      .or(`full_name.ilike.${like},name.ilike.${like},email.ilike.${like}`)
+      .limit(1000);
+    if (profileError) {
+      throw new Error(`Gagal mencari pengguna: ${profileError.message}`);
+    }
+    matchingUserIds = (profiles ?? []).map((profile: any) => profile.id);
+  }
+
+  let query = supabase
     .from("payment_transactions")
-    .select(`
-      *,
-      premium_plans ( name )
-    `)
-    .order("created_at", { ascending: false });
+    // Join dalam hanya saat filter paket aktif, agar transaksi
+    // tanpa paket tetap tampil pada daftar tanpa filter.
+    .select(
+      plan !== "all"
+        ? "*, premium_plans!inner ( name )"
+        : "*, premium_plans ( name )",
+      { count: "exact" },
+    )
+    // Hanya transaksi Merchant Code Production, sama seperti sebelumnya.
+    .eq("raw_response->>merchantCode", DUITKU_PRODUCTION_MERCHANT_CODE)
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false });
 
-  if (error) {
-    console.error("Gagal mengambil transaksi Duitku:", error.message);
+  const statusKey = status.toLowerCase();
+  if (statusKey !== "all") {
+    const rawStatuses = RAW_STATUS_BY_LABEL[statusKey];
+    if (rawStatuses) {
+      query = query.in("status", rawStatuses);
+    } else {
+      // Menunggu/pending: semua status di luar kelompok yang dikenal.
+      query = query.not("status", "in", `(${KNOWN_RAW_STATUSES.join(",")})`);
+    }
+  }
+  if (plan !== "all") {
+    query = query.eq("premium_plans.name", plan);
+  }
+  if (q) {
+    const like = `%${escapeLike(q)}%`;
+    query =
+      matchingUserIds.length > 0
+        ? query.or(
+            `merchant_order_id.ilike.${like},user_id.in.(${matchingUserIds.join(",")})`,
+          )
+        : query.ilike("merchant_order_id", like);
+  }
 
+  const from = (page - 1) * pageSize;
+  const [pageResult, summaryResult, plansResult] = await Promise.all([
+    query.range(from, from + pageSize - 1),
+    supabase.rpc("get_admin_transaction_summary", {
+      p_q: q,
+      p_status: status,
+      p_plan: plan,
+    }),
+    supabase.from("premium_plans").select("name").order("name"),
+  ]);
+
+  if (pageResult.error) {
+    throw new Error(`Gagal mengambil data transaksi: ${pageResult.error.message}`);
+  }
+  if (summaryResult.error) {
     throw new Error(
-      `Gagal mengambil data transaksi: ${error.message}`
+      `Gagal mengambil ringkasan transaksi: ${summaryResult.error.message}`,
     );
   }
 
-  if (!transactions?.length) {
-    return [];
-  }
-
-  // Hanya transaksi dengan Merchant Code Production.
-  // Sandbox dan transaksi tanpa identitas merchant disembunyikan.
-  const productionTransactions = transactions.filter(
-    (tx: any) => isDuitkuProductionTransaction(tx)
-  );
-
-  if (!productionTransactions.length) {
-    return [];
-  }
-
-  // Ambil ID pengguna dari transaksi Production saja.
+  const transactions = pageResult.data ?? [];
   const userIds = [
     ...new Set(
-      productionTransactions
-        .map((tx: any) => tx.user_id)
-        .filter((id: string | null) => Boolean(id))
+      transactions.map((tx: any) => tx.user_id).filter(Boolean),
     ),
   ];
-
   let profilesById = new Map<string, any>();
-
-  // Ambil profil pengguna.
   if (userIds.length > 0) {
     const { data: profiles, error: profileError } = await supabase
       .from("profiles")
       .select("id, email, full_name, name")
       .in("id", userIds);
-
     if (profileError) {
-      console.error(
-        "Gagal mengambil profil transaksi:",
-        profileError.message
-      );
-
-      throw new Error(
-        `Gagal mengambil profil pengguna: ${profileError.message}`
-      );
+      throw new Error(`Gagal mengambil profil pengguna: ${profileError.message}`);
     }
-
     profilesById = new Map(
-      (profiles || []).map((profile: any) => [
-        profile.id,
-        profile,
-      ])
+      (profiles || []).map((profile: any) => [profile.id, profile]),
     );
   }
 
-  // Format data transaksi untuk halaman Admin.
-  return productionTransactions.map((tx: any) => {
-    const profile = tx.user_id
-      ? profilesById.get(tx.user_id)
-      : null;
-
+  const rows = transactions.map((tx: any) => {
+    const profile = tx.user_id ? profilesById.get(tx.user_id) : null;
     const email = profile?.email || "";
-
     const name =
-      profile?.full_name ||
-      profile?.name ||
-      email ||
-      "Pengguna tidak diketahui";
-
-    const createdAt =
-      tx.created_at || new Date().toISOString();
-
+      profile?.full_name || profile?.name || email || "Pengguna tidak diketahui";
+    const createdAt = tx.created_at || new Date().toISOString();
     const orderId =
-      tx.merchant_order_id ||
-      `INV-${String(tx.id).slice(0, 8).toUpperCase()}`;
-
-    const planName =
-      tx.premium_plans?.name ||
-      tx.plan_name ||
-      "Paket Premium";
-
+      tx.merchant_order_id || `INV-${String(tx.id).slice(0, 8).toUpperCase()}`;
+    const planName = tx.premium_plans?.name || tx.plan_name || "Paket Premium";
     return {
       id: tx.id,
       user_id: tx.user_id || "",
@@ -263,8 +314,24 @@ export async function listTransactions(): Promise<TransactionRecord[]> {
       method: tx.payment_method || "Duitku",
       payment_url: tx.payment_url,
       reference: tx.reference,
-    };
+    } as TransactionRecord;
   });
+
+  const summary = (summaryResult.data ?? {}) as Record<string, unknown>;
+  return {
+    rows,
+    total: pageResult.count ?? rows.length,
+    plans: (plansResult.data ?? [])
+      .map((row: any) => row.name)
+      .filter(Boolean),
+    stats: {
+      revenue: Number(summary.revenue ?? 0),
+      successful: Number(summary.successful ?? 0),
+      pending: Number(summary.pending ?? 0),
+      failed: Number(summary.failed ?? 0),
+      filteredRevenue: Number(summary.filtered_revenue ?? 0),
+    },
+  };
 }
 
 // =====================================================
