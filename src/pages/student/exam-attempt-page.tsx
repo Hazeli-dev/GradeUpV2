@@ -669,13 +669,19 @@ export default function ExamAttemptPage() {
               </Badge>
             </div>
 
-            <div className="flex flex-col gap-2 pt-1 sm:flex-row">
-              <Button variant="outline" className="flex-1" asChild>
+            <div className="flex flex-col gap-3 pt-1 sm:flex-row">
+              <Button
+                variant="outline"
+                size="lg"
+                className="min-h-12 w-full sm:flex-1"
+                asChild
+              >
                 <Link to="/dashboard/exams">Daftar Paket Ujian</Link>
               </Button>
 
               <Button
-                className="flex-1 bg-emerald-600 font-bold text-white hover:bg-emerald-700"
+                size="lg"
+                className="min-h-12 w-full bg-emerald-600 font-bold text-white hover:bg-emerald-700 sm:flex-1"
                 asChild
               >
                 <Link to="/dashboard/results">Lihat Hasil Belajar</Link>
