@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
@@ -89,6 +89,8 @@ type ServerAnswers = Record<string, string | null>;
 export default function ExamAttemptPage() {
   const { examId } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const attemptParam = searchParams.get("attempt");
 
   const [exam, setExam] = useState<ExamPackage | null>(null);
   const [attemptId, setAttemptId] = useState<string | null>(null);
@@ -208,6 +210,43 @@ export default function ExamAttemptPage() {
       if (examError) throw examError;
       if (!examData) throw new Error("Paket ujian tidak ditemukan.");
 
+      // Refresh setelah submit: URL membawa penanda attempt.
+      // Bila attempt itu sudah completed, tampilkan hasilnya lagi
+      // dan JANGAN memulai attempt baru.
+      if (attemptParam) {
+        const { data: doneAttempt } = await supabase
+          .from("exam_attempts")
+          .select(
+            "id, exam_id, status, score, correct_count, wrong_count, total_questions, is_passed, xp_earned"
+          )
+          .eq("id", attemptParam)
+          .eq("exam_id", examId)
+          .maybeSingle();
+
+        if (doneAttempt && doneAttempt.status === "completed") {
+          const total = Number(doneAttempt.total_questions) || 0;
+          const correct = Number(doneAttempt.correct_count) || 0;
+          const wrong = Number(doneAttempt.wrong_count) || 0;
+
+          setExam({
+            id: examData.id,
+            title: examData.title,
+            category: examData.category || "",
+            duration: 30,
+            passing_score: Number(examData.passing_score ?? 70),
+          });
+          setAttemptId(doneAttempt.id);
+          setFinalScore(Number(doneAttempt.score) || 0);
+          setFinalCorrect(correct);
+          setFinalWrong(wrong);
+          setFinalUnanswered(Math.max(0, total - correct - wrong));
+          setEarnedXp(Number(doneAttempt.xp_earned) || 0);
+          setFinalPassed(Boolean(doneAttempt.is_passed));
+          setSubmitted(true);
+          return;
+        }
+      }
+
       const { data: sessionData, error: sessionError } =
         await supabase.rpc("start_exam_secure", {
           p_exam_id: examId,
@@ -300,6 +339,14 @@ export default function ExamAttemptPage() {
 
       setExam(normalizedExam);
       setAttemptId(session.attempt_id);
+
+      // Penanda attempt di URL agar refresh memulihkan sesi/hasil
+      // yang sama, bukan membuat attempt baru.
+      window.history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}?attempt=${session.attempt_id}`
+      );
       setQuestions(normalizedQuestions);
       setAnswers(restoredAnswers);
       setExpiresAt(session.expires_at);
@@ -325,7 +372,7 @@ export default function ExamAttemptPage() {
     } finally {
       setLoading(false);
     }
-  }, [examId, restoreLocalAnswers]);
+  }, [examId, attemptParam, restoreLocalAnswers]);
 
   useEffect(() => {
     void fetchData();
@@ -550,7 +597,7 @@ export default function ExamAttemptPage() {
     );
   }
 
-  if (!exam || questions.length === 0 || !currentQuestion) {
+  if (!exam || (!submitted && (questions.length === 0 || !currentQuestion))) {
     return (
       <div className="min-h-screen bg-background px-4 py-10">
         <EmptyState
