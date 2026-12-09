@@ -267,3 +267,112 @@ export async function getQuestionsForExam(
     .map((id) => questions.find((question) => question.id === id))
     .filter((question): question is Question => Boolean(question));
 }
+
+/* ------------------------------------------------------------------ */
+/* Pencarian katalog (RPC server, metadata saja)                       */
+/* ------------------------------------------------------------------ */
+
+export interface CatalogSearchCourse {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  level: string;
+  grade: number | null;
+  instructor: string;
+  premium: boolean;
+  thumbnail: string | null;
+  lesson_count: number;
+}
+
+export interface CatalogSearchExam {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  subject: string | null;
+  level: string;
+  grade: number | null;
+  difficulty: string;
+  duration_minutes: number;
+  question_count: number;
+  premium: boolean;
+}
+
+export interface CatalogSearchResult {
+  courses: CatalogSearchCourse[];
+  exams: CatalogSearchExam[];
+  course_total: number;
+  exam_total: number;
+}
+
+export async function searchCatalog(params: {
+  query: string;
+  kind?: "all" | "courses" | "exams";
+  level?: string;
+  category?: string;
+  difficulty?: string;
+  limit?: number;
+}): Promise<CatalogSearchResult> {
+  const { data, error } = await supabase.rpc("search_catalog", {
+    p_query: params.query,
+    p_kind: params.kind ?? "all",
+    p_level: params.level && params.level !== "all" ? params.level : null,
+    p_category:
+      params.category && params.category !== "all" ? params.category : null,
+    p_difficulty:
+      params.difficulty && params.difficulty !== "all"
+        ? params.difficulty
+        : null,
+    p_limit: params.limit ?? 20,
+  });
+  if (error) throw error;
+  const result = (data ?? {}) as Partial<CatalogSearchResult>;
+  return {
+    courses: result.courses ?? [],
+    exams: result.exams ?? [],
+    course_total: result.course_total ?? 0,
+    exam_total: result.exam_total ?? 0,
+  };
+}
+
+export function searchCourseToCatalogCourse(
+  row: CatalogSearchCourse
+): CatalogCourse {
+  return {
+    id: row.id,
+    title: row.title,
+    description: row.description ?? "",
+    category: row.category || "Umum",
+    level: (row.level || "Umum") as Course["level"],
+    instructor: row.instructor || "GradeUp",
+    premium: Boolean(row.premium),
+    status: "Published",
+    thumbnail: row.thumbnail ?? "from-emerald-500 to-teal-600",
+    lessonCount: row.lesson_count ?? 0,
+    lessons: [],
+    objectives: [],
+    duration: 0,
+    students: 0,
+    rating: 0,
+  };
+}
+
+export function searchExamToExamPackage(
+  row: CatalogSearchExam
+): ExamPackage {
+  return {
+    id: row.id,
+    title: row.title,
+    description: row.description ?? "",
+    category: row.category || "Umum",
+    level: (row.level || "Umum") as ExamPackage["level"],
+    difficulty: (row.difficulty || "Sedang") as ExamPackage["difficulty"],
+    duration: row.duration_minutes ?? 0,
+    questionCount: row.question_count ?? 0,
+    participants: 0,
+    premium: Boolean(row.premium),
+    status: "Published",
+    questionIds: [],
+  };
+}

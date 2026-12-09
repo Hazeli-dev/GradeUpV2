@@ -1,5 +1,6 @@
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import type { ReactNode } from "react";
 import { SectionHeading } from "@/components/shared/page-header";
 import { SearchInput } from "@/components/shared/search-input";
@@ -12,7 +13,12 @@ import {
 } from "@/components/shared/states";
 import { useAsync } from "@/hooks/use-async";
 import { useGuestGate } from "@/hooks/use-guest-gate";
-import { listExams } from "@/services/catalog.service";
+import {
+  listExams,
+  searchCatalog,
+  searchExamToExamPackage,
+} from "@/services/catalog.service";
+import type { ExamPackage } from "@/types";
 import { DIFFICULTIES, LEVELS } from "@/constants";
 
 /* ------------------------------------------------------------------ */
@@ -82,21 +88,69 @@ export default function PublicExamsPage() {
   const { requireLogin } = useGuestGate();
   const { data, loading, error, reload } = useAsync(listExams);
 
-  const [q, setQ] = useState("");
+  const [searchParams] = useSearchParams();
+  const [q, setQ] = useState(searchParams.get("q") ?? "");
   const [level, setLevel] = useState("all");
   const [difficulty, setDifficulty] = useState("all");
+  const [searchResult, setSearchResult] = useState<{
+    exams: ExamPackage[];
+    total: number;
+  } | null>(null);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState(false);
+  const [searchNonce, setSearchNonce] = useState(0);
+
+  const searching = q.trim().length >= 2;
+
+  useEffect(() => {
+    if (!searching) {
+      setSearchResult(null);
+      setSearchError(false);
+      return;
+    }
+    setSearchLoading(true);
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      searchCatalog({
+        query: q.trim(),
+        kind: "exams",
+        level,
+        difficulty,
+        limit: 20,
+      })
+        .then((result) => {
+          if (cancelled) return;
+          setSearchResult({
+            exams: result.exams.map(searchExamToExamPackage),
+            total: result.exam_total,
+          });
+          setSearchError(false);
+        })
+        .catch(() => {
+          if (!cancelled) setSearchError(true);
+        })
+        .finally(() => {
+          if (!cancelled) setSearchLoading(false);
+        });
+    }, 300);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [q, level, difficulty, searching, searchNonce]);
 
   const filtered = useMemo(
     () =>
-      (data ?? [])
-        .filter((e) => e.status === "Published")
-        .filter((e) => e.title.toLowerCase().includes(q.toLowerCase()))
-        .filter((e) => level === "all" || e.level === level)
-        .filter(
-          (e) => difficulty === "all" || e.difficulty === difficulty
-        )
-        .slice(0, 10),
-    [data, q, level, difficulty]
+      searching
+        ? (searchResult?.exams ?? [])
+        : (data ?? [])
+            .filter((e) => e.status === "Published")
+            .filter((e) => level === "all" || e.level === level)
+            .filter(
+              (e) => difficulty === "all" || e.difficulty === difficulty
+            )
+            .slice(0, 10),
+    [data, level, difficulty, searching, searchResult]
   );
 
   return (
@@ -154,13 +208,34 @@ export default function PublicExamsPage() {
           </div>
 
           <div className="mt-8">
-            {loading ? (
+            {searching && searchLoading && !searchResult ? (
               <CardGridSkeleton count={3} />
-            ) : error ? (
+            ) : searching && searchError ? (
+              <ErrorState
+                message="Pencarian gagal dimuat. Periksa koneksimu lalu coba lagi."
+                onRetry={() => setSearchNonce((n) => n + 1)}
+              />
+            ) : !searching && loading ? (
+              <CardGridSkeleton count={3} />
+            ) : !searching && error ? (
               <ErrorState message={error} onRetry={reload} />
             ) : filtered.length === 0 ? (
-              <EmptyState title="Paket ujian tidak ditemukan" />
+              <EmptyState
+                title={
+                  searching
+                    ? `Tidak ditemukan untuk "${q.trim()}". Coba kata lain.`
+                    : "Paket ujian tidak ditemukan"
+                }
+              />
             ) : (
+              <>
+                {searching && searchResult && (
+                  <p className="mb-4 text-sm font-medium text-muted-foreground">
+                    {searchResult.total > filtered.length
+                      ? `Menampilkan ${filtered.length} dari ${searchResult.total} paket ujian. Persempit kata kunci atau filter untuk hasil lain.`
+                      : `${searchResult.total} paket ujian ditemukan`}
+                  </p>
+                )}
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {filtered.map((e) => (
                   <ExamCard
@@ -173,6 +248,7 @@ export default function PublicExamsPage() {
                   />
                 ))}
               </div>
+              </>
             )}
           </div>
         </div>
