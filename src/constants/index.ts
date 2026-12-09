@@ -254,6 +254,11 @@ export const ADMIN_NAV: NavGroup[] = [
         icon: FileBarChart,
       },
       {
+        label: "Gamifikasi",
+        to: "/admin/gamification",
+        icon: Trophy,
+      },
+      {
         label: "Pengaturan Sistem",
         to: "/admin/settings",
         icon: SlidersHorizontal,

@@ -133,6 +133,9 @@ const AdminPromoManagementPage = lazy(
   () => import("@/pages/admin/promo-management-page"),
 );
 const AdminReportsPage = lazy(() => import("@/pages/admin/reports-page"));
+const AdminGamificationPage = lazy(
+  () => import("@/pages/admin/gamification-page"),
+);
 const AdminAnnouncementsPage = lazy(
   () => import("@/pages/admin/announcements-page"),
 );
@@ -425,6 +428,7 @@ export function AppRoutes() {
 
             {/* Laporan dan Pengumuman */}
             <Route path="reports" element={<AdminReportsPage />} />
+            <Route path="gamification" element={<AdminGamificationPage />} />
             <Route
               path="announcements"
               element={<AdminAnnouncementsPage />}

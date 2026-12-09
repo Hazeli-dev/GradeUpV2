@@ -45,6 +45,7 @@ import {
 } from "@/components/shared/chart-card";
 import { ErrorState, PageSkeleton } from "@/components/shared/states";
 import { PaymentBadge } from "@/components/admin/badges";
+import { SystemStatusPanel } from "@/components/admin/system-status-panel";
 import {
   formatDate,
   formatRupiah,
@@ -482,6 +483,9 @@ export default function AdminOverviewPage() {
           />
         </StatFrame>
       </div>
+
+      {/* STATUS SISTEM: database, backup, pembersihan, cron */}
+      <SystemStatusPanel />
 
       {/* GRAFIK PENDAFTAR DAN PENDAPATAN */}
 
