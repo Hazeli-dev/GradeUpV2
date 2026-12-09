@@ -47,6 +47,9 @@ const RefundPage = lazy(() =>
 const ParentReportPage = lazy(
   () => import("@/pages/public/parent-report-page"),
 );
+const UnsubscribeLearningReminderPage = lazy(
+  () => import("@/pages/public/unsubscribe-learning-reminder-page"),
+);
 
 // Halaman Auth
 const LoginPage = lazy(() => import("@/pages/auth/login-page"));
@@ -397,6 +400,7 @@ function PageMeta() {
       pathname.startsWith("/dashboard") ||
       pathname.startsWith("/admin") ||
       pathname.startsWith("/laporan/") ||
+      pathname.startsWith("/berhenti-pengingat/") ||
       ["/login", "/register", "/forgot-password", "/reset-password", "/verify-email"].includes(pathname);
     if (meta) {
       document.title = meta.title;
@@ -443,6 +447,12 @@ export function AppRoutes() {
 
         {/* Laporan orang tua: publik lewat token, tanpa login/menu */}
         <Route path="/laporan/:token" element={<ParentReportPage />} />
+
+        {/* Berhenti pengingat belajar: publik lewat token email */}
+        <Route
+          path="/berhenti-pengingat/:token"
+          element={<UnsubscribeLearningReminderPage />}
+        />
 
         {/* Route Auth */}
         <Route element={<AuthLayout />}>

@@ -13,10 +13,12 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-// Panel ringkas Promo 100 Pertama + Pengingat Premium di
-// Overview admin (dekat Status Sistem). Hanya membaca:
-// promo dari get_first100_promo_status(5, 0), pengingat dari
-// get_premium_reminder_status() — keduanya admin-only.
+// Panel ringkas Promo 100 Pertama + Pengingat Premium +
+// Pengingat Belajar di Overview admin (dekat Status Sistem).
+// Hanya membaca: promo dari get_first100_promo_status(5, 0),
+// pengingat Premium dari get_premium_reminder_status(),
+// pengingat belajar dari get_learning_reminder_status() —
+// semuanya admin-only.
 // Nama saja yang ditampilkan, tanpa email/token/secret.
 // Gagal muat satu bagian tidak menyembunyikan bagian lain.
 
@@ -57,6 +59,22 @@ interface ReminderStatus {
   claimed_pending?: number;
   due_next_7_days: number;
   due_next_7_days_list?: DueStudent[];
+  cron?: {
+    schedule: string;
+    active: boolean;
+    last_run_at: string | null;
+    last_status: string | null;
+  } | null;
+}
+
+interface LearningReminderStatus {
+  sent_this_week: number;
+  failed_this_week: number;
+  sent_last_30_days: number;
+  last_sent_at: string | null;
+  claimed_today: number;
+  daily_cap: number;
+  students_enabled_with_target: number;
   cron?: {
     schedule: string;
     active: boolean;
@@ -120,13 +138,17 @@ export function PremiumPromoStatusPanel() {
   const [promoError, setPromoError] = useState<string | null>(null);
   const [reminder, setReminder] = useState<ReminderStatus | null>(null);
   const [reminderError, setReminderError] = useState<string | null>(null);
+  const [learning, setLearning] =
+    useState<LearningReminderStatus | null>(null);
+  const [learningError, setLearningError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
     setLoading(true);
-    const [promoRes, reminderRes] = await Promise.all([
+    const [promoRes, reminderRes, learningRes] = await Promise.all([
       supabase.rpc("get_first100_promo_status", { p_limit: 5, p_offset: 0 }),
       supabase.rpc("get_premium_reminder_status"),
+      supabase.rpc("get_learning_reminder_status"),
     ]);
 
     if (promoRes.error) {
@@ -145,6 +167,15 @@ export function PremiumPromoStatusPanel() {
     } else {
       setReminder(reminderRes.data as ReminderStatus);
       setReminderError(null);
+    }
+    if (learningRes.error) {
+      setLearning(null);
+      setLearningError(
+        `Gagal memuat status pengingat belajar: ${learningRes.error.message}`,
+      );
+    } else {
+      setLearning(learningRes.data as LearningReminderStatus);
+      setLearningError(null);
     }
     setLoading(false);
   }, []);
@@ -166,7 +197,7 @@ export function PremiumPromoStatusPanel() {
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-teal-700 dark:bg-emerald-950 dark:text-emerald-300">
             <BellRing className="h-4 w-4" />
           </span>
-          Promo 100 Pertama &amp; Pengingat Premium
+          Promo 100 Pertama &amp; Pengingat
         </CardTitle>
         <Button
           variant="outline"
@@ -179,7 +210,7 @@ export function PremiumPromoStatusPanel() {
           Muat Ulang
         </Button>
       </CardHeader>
-      <CardContent className="grid gap-6 lg:grid-cols-2">
+      <CardContent className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
         {/* PROMO 100 PERTAMA */}
         <section aria-label="Status promo 100 pendaftar pertama">
           <div className="flex items-center gap-2">
@@ -350,6 +381,61 @@ export function PremiumPromoStatusPanel() {
                   ))}
                 </ul>
               )}
+            </>
+          )}
+        </section>
+
+        {/* PENGGINAT BELAJAR */}
+        <section aria-label="Status pengingat belajar">
+          <div className="flex items-center gap-2">
+            <BellRing className="h-4 w-4 text-teal-700 dark:text-emerald-300" />
+            <h3 className="text-sm font-bold">Pengingat Belajar</h3>
+            {learning?.cron ? (
+              <Badge variant={learning.cron.active ? "success" : "danger"}>
+                {learning.cron.active ? "Cron aktif" : "Cron mati"}
+              </Badge>
+            ) : null}
+          </div>
+
+          {learningError ? (
+            <p className="mt-3 flex items-start gap-2 text-sm text-red-600 dark:text-red-400">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              {learningError}
+            </p>
+          ) : !learning ? (
+            <p className="mt-3 text-sm text-slate-500">
+              Memuat status pengingat belajar…
+            </p>
+          ) : (
+            <>
+              <p className="mt-3 text-2xl font-extrabold">
+                {learning.sent_this_week}
+                <span className="ml-2 text-sm font-semibold text-slate-500">
+                  terkirim minggu ini · gagal {learning.failed_this_week}
+                  {learning.last_sent_at
+                    ? ` · terakhir ${formatDateTime(learning.last_sent_at)}`
+                    : " · belum pernah terkirim"}
+                </span>
+              </p>
+              <p className="mt-3 text-sm">
+                Hari ini: <strong>{learning.claimed_today}</strong> dari
+                batas {learning.daily_cap} email/hari · 30 hari terakhir{" "}
+                {learning.sent_last_30_days} terkirim
+              </p>
+              <p className="mt-1 text-sm text-slate-500">
+                {learning.students_enabled_with_target} siswa punya target
+                mingguan dan pengingat menyala. Maksimal 1 email per siswa
+                per minggu, hanya Jumat–Minggu 09.00 WIB.
+                {learning.cron?.last_run_at
+                  ? ` Jalan terakhir ${formatDateTime(learning.cron.last_run_at)} (${learning.cron.last_status ?? "-"}).`
+                  : ""}
+              </p>
+              {!learning.cron ? (
+                <p className="mt-1 text-sm font-semibold text-amber-700 dark:text-amber-400">
+                  Cron pengingat belajar tidak ditemukan — periksa
+                  penjadwalan.
+                </p>
+              ) : null}
             </>
           )}
         </section>
