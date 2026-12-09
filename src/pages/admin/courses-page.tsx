@@ -628,6 +628,10 @@ export default function AdminCoursesPage() {
   const [status, setStatus] = useState("all");
   const [levelFilter, setLevelFilter] = useState("all");
   const [gradeFilter, setGradeFilter] = useState("all");
+  const [debouncedQ, setDebouncedQ] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 50;
+  const [totalCount, setTotalCount] = useState(0);
 
   const [draft, setDraft] = useState<Draft | null>(null);
   const [errs, setErrs] = useState<Record<string, string>>({});
@@ -719,33 +723,73 @@ export default function AdminCoursesPage() {
      FETCH COURSES
   ========================================= */
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedQ(q.trim()), 300);
+    return () => window.clearTimeout(timer);
+  }, [q]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedQ, category, status, levelFilter, gradeFilter]);
+
+  // Kategori dimuat sekali (daftar kecil, dibatasi eksplisit).
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      const { data, error: catError } = await supabase
+        .from("categories")
+        .select("id, name")
+        .order("name")
+        .limit(500);
+      if (!active) return;
+      if (catError) {
+        setError(catError.message);
+      } else {
+        setCategories(data ?? []);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Satu halaman kursus dengan filter + hitungan dari server.
   const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
 
     try {
-      const { data: catData, error: catError } =
-        await supabase
-          .from("categories")
-          .select("*")
-          .order("name");
+      let query = supabase
+        .from("courses")
+        .select(
+          "id, title, description, category, level, grade, instructor, premium, status, thumbnail, created_at",
+          { count: "exact" }
+        )
+        .order("created_at", { ascending: false });
 
-      if (catError) throw catError;
+      if (debouncedQ) {
+        const keyword = debouncedQ.replace(/[%_\\]/g, "\\$&");
+        query = query.ilike("title", `%${keyword}%`);
+      }
+      if (category !== "all") query = query.eq("category", category);
+      if (status !== "all") query = query.eq("status", status);
+      if (levelFilter !== "all") query = query.eq("level", levelFilter);
+      if (gradeFilter !== "all") {
+        query = query.eq("grade", Number(gradeFilter));
+      }
 
-      setCategories(catData ?? []);
-
-      const { data: courseData, error: courseErr } =
-        await supabase
-          .from("courses")
-          .select("*")
-          .order("created_at", { ascending: false });
+      const from = (currentPage - 1) * pageSize;
+      const { data, error: courseErr, count } = await query.range(
+        from,
+        from + pageSize - 1
+      );
 
       if (courseErr) throw courseErr;
 
-      setItems((courseData ?? []) as CourseItem[]);
+      setItems((data ?? []) as CourseItem[]);
+      setTotalCount(count ?? 0);
     } catch (err: unknown) {
       console.error("Fetch courses error:", err);
-
       setError(
         err instanceof Error
           ? err.message
@@ -754,11 +798,19 @@ export default function AdminCoursesPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [debouncedQ, category, status, levelFilter, gradeFilter, currentPage]);
 
   useEffect(() => {
     void fetchData();
   }, [fetchData]);
+
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+
+  useEffect(() => {
+    if (totalCount > 0 && currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalCount, totalPages]);
 
   /* =========================================
      BULK IMPORT HANDLERS
@@ -909,28 +961,7 @@ export default function AdminCoursesPage() {
      FILTER COURSES
   ========================================= */
 
-  const filtered = useMemo(
-    () =>
-      items
-        .filter((c) =>
-          c.title.toLowerCase().includes(q.toLowerCase())
-        )
-        .filter(
-          (c) => category === "all" || c.category === category
-        )
-        .filter(
-          (c) => status === "all" || c.status === status
-        )
-        .filter(
-          (c) => levelFilter === "all" || c.level === levelFilter
-        )
-        .filter(
-          (c) =>
-            gradeFilter === "all" ||
-            c.grade === Number(gradeFilter)
-        ),
-    [items, q, category, status, levelFilter, gradeFilter]
-  );
+  const filtered = items;
 
   /* =========================================
      CREATE / UPDATE COURSE
@@ -1696,7 +1727,8 @@ export default function AdminCoursesPage() {
                 "id, module_id, title, content_json"
               )
               .eq("module_id", moduleId)
-              .order("sort_order", { ascending: true });
+              .order("sort_order", { ascending: true })
+              .limit(500);
 
           if (lessonsError) throw lessonsError;
 
@@ -2774,6 +2806,43 @@ export default function AdminCoursesPage() {
               ))}
             </TableBody>
           </Table>
+        )}
+
+        {totalCount > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-emerald-100 p-4 text-sm text-muted-foreground dark:border-emerald-900/30">
+            <span>
+              Menampilkan {(currentPage - 1) * pageSize + 1}–
+              {Math.min(currentPage * pageSize, totalCount)} dari{" "}
+              {totalCount} kursus
+            </span>
+            <span className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={currentPage === 1 || loading}
+                onClick={() =>
+                  setCurrentPage((page) => Math.max(1, page - 1))
+                }
+              >
+                Sebelumnya
+              </Button>
+              <span>
+                Halaman {currentPage} dari {totalPages}
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={currentPage >= totalPages || loading}
+                onClick={() =>
+                  setCurrentPage((page) =>
+                    Math.min(totalPages, page + 1)
+                  )
+                }
+              >
+                Berikutnya
+              </Button>
+            </span>
+          </div>
         )}
       </Card>
 

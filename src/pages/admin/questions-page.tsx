@@ -1,6 +1,6 @@
 import {
+  useCallback,
   useEffect,
-  useMemo,
   useState,
   type ChangeEvent,
   type ReactNode,
@@ -181,9 +181,14 @@ export default function AdminQuestionsPage() {
   const [answerFilter, setAnswerFilter] = useState("all");
   const [gradeFilter, setGradeFilter] = useState("all");
 
-  // Pagination agar tabel tidak merender seluruh soal sekaligus.
+  // Paginasi server: browser hanya menerima satu halaman soal,
+  // bukan seluruh bank soal.
   const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 20;
+  const pageSize = 50;
+  const [totalCount, setTotalCount] = useState(0);
+  const [grandTotal, setGrandTotal] = useState(0);
+  const [debouncedQ, setDebouncedQ] = useState("");
+  const [downloading, setDownloading] = useState(false);
 
   const [draft, setDraft] = useState<Draft | null>(null);
   const [errs, setErrs] = useState<Record<string, string>>({});
@@ -192,48 +197,86 @@ export default function AdminQuestionsPage() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
 
-  // Memuat kategori dan seluruh bank soal dari Supabase.
-  const fetchData = async () => {
+  // Pencarian diberi jeda agar tidak menembak server tiap ketikan.
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedQ(q.trim()), 300);
+    return () => window.clearTimeout(timer);
+  }, [q]);
+
+  // Kembali ke halaman pertama saat filter berubah.
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedQ, category, answerFilter, gradeFilter]);
+
+  // Query filter bersama untuk daftar dan unduhan Excel.
+  const buildQuestionQuery = useCallback(
+    (withCount: boolean) => {
+      let query = supabase
+        .from("questions")
+        .select(
+          "id, category, grade, question_text, options, correct_answer, explanation, created_at",
+          withCount ? { count: "exact" } : undefined
+        )
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false });
+
+      if (debouncedQ) {
+        const keyword = debouncedQ.replace(/[%_\\]/g, "\\$&");
+        query = query.ilike("question_text", `%${keyword}%`);
+      }
+      if (category !== "all") query = query.eq("category", category);
+      if (answerFilter !== "all") {
+        query = query.eq("correct_answer", answerFilter);
+      }
+      if (gradeFilter !== "all") {
+        query = query.eq("grade", Number(gradeFilter));
+      }
+      return query;
+    },
+    [debouncedQ, category, answerFilter, gradeFilter]
+  );
+
+  // Memuat kategori sekali.
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      const { data, error: catError } = await supabase
+        .from("categories")
+        .select("id, name")
+        .order("name")
+        .limit(500);
+      if (!active) return;
+      if (catError) {
+        setError(catError.message);
+      } else if (data) {
+        setCategories(data);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Memuat satu halaman soal + hitungan dari server.
+  const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
 
     try {
-      const { data: catData, error: catError } = await supabase
-        .from("categories")
-        .select("id, name")
-        .order("name");
-
-      if (catError) throw catError;
-      if (catData) setCategories(catData);
-
-      // Supabase REST membatasi jumlah baris per permintaan.
-      // Ambil bertahap supaya semua soal tetap terbaca, bukan hanya 1.000 pertama.
-      const batchSize = 500;
-      const allQuestions: QuestionItem[] = [];
-      let from = 0;
-
-      while (true) {
-        const { data: qData, error: qErr } = await supabase
+      const from = (currentPage - 1) * pageSize;
+      const [pageResult, totalResult] = await Promise.all([
+        buildQuestionQuery(true).range(from, from + pageSize - 1),
+        supabase
           .from("questions")
-          .select(
-            "id, category, grade, question_text, options, correct_answer, explanation, created_at"
-          )
-          .order("created_at", { ascending: false })
-          .order("id", { ascending: false })
-          .range(from, from + batchSize - 1);
+          .select("id", { count: "exact", head: true }),
+      ]);
 
-        if (qErr) throw qErr;
+      if (pageResult.error) throw pageResult.error;
+      if (totalResult.error) throw totalResult.error;
 
-        const batch = (qData ?? []) as QuestionItem[];
-        allQuestions.push(...batch);
-
-        if (batch.length < batchSize) break;
-        from += batchSize;
-      }
-
-      setQuestions(allQuestions);
-      setCurrentPage(1);
-      setSelectedIds([]);
+      setQuestions((pageResult.data ?? []) as QuestionItem[]);
+      setTotalCount(pageResult.count ?? 0);
+      setGrandTotal(totalResult.count ?? 0);
     } catch (err: unknown) {
       setError(
         err instanceof Error
@@ -243,55 +286,24 @@ export default function AdminQuestionsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [buildQuestionQuery, currentPage]);
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    void fetchData();
+  }, [fetchData]);
 
-  // Filter pencarian, kategori, kunci jawaban, dan kelas.
-  const filtered = useMemo(
-    () =>
-      questions
-        .filter((item) =>
-          item.question_text.toLowerCase().includes(q.toLowerCase())
-        )
-        .filter(
-          (item) => category === "all" || item.category === category
-        )
-        .filter(
-          (item) =>
-            answerFilter === "all" ||
-            item.correct_answer === answerFilter
-        )
-        .filter(
-          (item) =>
-            gradeFilter === "all" ||
-            item.grade === Number(gradeFilter)
-        ),
-    [questions, q, category, answerFilter, gradeFilter]
-  );
-
-  // Tampilkan maksimal 20 soal pada setiap halaman.
-  const totalPages = Math.ceil(filtered.length / pageSize);
-  const paginatedQuestions = filtered.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize
-  );
-
-  // Kembali ke halaman pertama saat filter pencarian berubah.
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [q, category, answerFilter, gradeFilter]);
+  // `filtered` kini adalah baris halaman aktif dari server;
+  // total hasil filter ada di totalCount.
+  const filtered = questions;
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+  const paginatedQuestions = questions;
 
   // Jaga agar halaman aktif tetap valid setelah data/filter berubah.
   useEffect(() => {
-    if (totalPages === 0 && currentPage !== 1) {
-      setCurrentPage(1);
-    } else if (totalPages > 0 && currentPage > totalPages) {
+    if (totalCount > 0 && currentPage > totalPages) {
       setCurrentPage(totalPages);
     }
-  }, [currentPage, totalPages]);
+  }, [currentPage, totalCount, totalPages]);
 
   const allFilteredSelected =
     paginatedQuestions.length > 0 &&
@@ -333,15 +345,31 @@ export default function AdminQuestionsPage() {
     setSelectedIds([]);
   };
 
-  // Download bank soal sebagai file Excel XLSX asli.
-  const downloadBankSoal = () => {
-    if (filtered.length === 0) {
-      toast.error("Tidak ada soal yang bisa diunduh.");
+  // Download hasil filter sebagai Excel, dibatasi jujur:
+  // maksimal 2.000 soal pertama; bila hasil filter lebih banyak,
+  // pengguna diberi tahu jumlah yang benar-benar terunduh.
+  const EXPORT_LIMIT = 2000;
+  const downloadBankSoal = async () => {
+    if (totalCount === 0 || downloading) {
+      if (totalCount === 0) toast.error("Tidak ada soal yang bisa diunduh.");
       return;
     }
 
+    setDownloading(true);
     try {
-      const data = filtered.map((item, index) => ({
+      const rows: QuestionItem[] = [];
+      const batchSize = 500;
+      while (rows.length < Math.min(totalCount, EXPORT_LIMIT)) {
+        const from = rows.length;
+        const { data, error: exportError } = await buildQuestionQuery(false)
+          .range(from, from + batchSize - 1);
+        if (exportError) throw exportError;
+        const batch = (data ?? []) as QuestionItem[];
+        rows.push(...batch);
+        if (batch.length < batchSize) break;
+      }
+
+      const data = rows.map((item, index) => ({
         No: index + 1,
         Pertanyaan: item.question_text,
         Kategori: item.category,
@@ -357,8 +385,6 @@ export default function AdminQuestionsPage() {
       }));
 
       const worksheet = XLSX.utils.json_to_sheet(data);
-
-      // Mengatur lebar kolom agar isi Excel lebih mudah dibaca.
       worksheet["!cols"] = [
         { wch: 7 },
         { wch: 55 },
@@ -371,8 +397,6 @@ export default function AdminQuestionsPage() {
         { wch: 50 },
         { wch: 22 },
       ];
-
-      // Membekukan baris judul dan mengaktifkan filter kolom.
       worksheet["!freeze"] = {
         xSplit: 0,
         ySplit: 1,
@@ -380,7 +404,6 @@ export default function AdminQuestionsPage() {
         activePane: "bottomLeft",
         state: "frozen",
       };
-
       worksheet["!autofilter"] = {
         ref: XLSX.utils.encode_range({
           s: { r: 0, c: 0 },
@@ -389,13 +412,7 @@ export default function AdminQuestionsPage() {
       };
 
       const workbook = XLSX.utils.book_new();
-
-      XLSX.utils.book_append_sheet(
-        workbook,
-        worksheet,
-        "Bank Soal"
-      );
-
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Bank Soal");
       workbook.Props = {
         Title: "Bank Soal GradeUp",
         Subject: "Data Bank Soal",
@@ -404,20 +421,24 @@ export default function AdminQuestionsPage() {
       };
 
       const date = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(workbook, `gradeup-bank-soal-${date}.xlsx`);
 
-      XLSX.writeFile(
-        workbook,
-        `gradeup-bank-soal-${date}.xlsx`
-      );
-
-      toast.success(
-        `Berhasil mengunduh ${filtered.length} soal dalam format Excel.`
-      );
+      if (totalCount > rows.length) {
+        toast.warning(
+          `Terunduh ${rows.length} dari ${totalCount} soal hasil filter (batas unduhan ${EXPORT_LIMIT}). Persempit filter untuk mengunduh sisanya.`
+        );
+      } else {
+        toast.success(
+          `Berhasil mengunduh ${rows.length} soal dalam format Excel.`
+        );
+      }
     } catch (err: unknown) {
       toast.error(
         "Gagal membuat file Excel: " +
           (err instanceof Error ? err.message : "Terjadi kesalahan.")
       );
+    } finally {
+      setDownloading(false);
     }
   };
 
@@ -629,7 +650,7 @@ export default function AdminQuestionsPage() {
                 <Button
                   variant="outline"
                   onClick={downloadBankSoal}
-                  disabled={loading || filtered.length === 0}
+                  disabled={loading || downloading || totalCount === 0}
                   className="gap-2 bg-background/70 backdrop-blur"
                 >
                   <Download className="h-4 w-4" />
@@ -765,11 +786,10 @@ export default function AdminQuestionsPage() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-emerald-100 pt-3 dark:border-emerald-900/30">
           <div className="text-sm text-muted-foreground">
-            Menampilkan{" "}
-            <strong className="text-foreground">{filtered.length}</strong>{" "}
-            dari{" "}
-            <strong className="text-foreground">{questions.length}</strong>{" "}
-            soal
+            <strong className="text-foreground">{totalCount}</strong>{" "}
+            soal sesuai filter dari{" "}
+            <strong className="text-foreground">{grandTotal}</strong>{" "}
+            soal di bank soal
           </div>
 
           {selectedIds.length > 0 && (
@@ -808,7 +828,7 @@ export default function AdminQuestionsPage() {
           <div className="p-4">
             <ErrorState message={error} onRetry={fetchData} />
           </div>
-        ) : filtered.length === 0 ? (
+        ) : totalCount === 0 ? (
           <div className="p-4">
             <EmptyState
               title="Soal tidak ditemukan"
@@ -927,7 +947,7 @@ export default function AdminQuestionsPage() {
               </TableBody>
             </Table>
 
-            {filtered.length > 0 && (
+            {totalCount > 0 && (
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-emerald-100 bg-gradient-to-r from-emerald-50/70 via-transparent to-teal-50/60 p-4 dark:border-emerald-900/30 dark:from-emerald-950/25 dark:to-teal-950/20">
                 <p className="text-sm text-muted-foreground">
                   Menampilkan{" "}
@@ -936,10 +956,10 @@ export default function AdminQuestionsPage() {
                   </strong>
                   –
                   <strong className="text-foreground">
-                    {Math.min(currentPage * pageSize, filtered.length)}
+                    {Math.min(currentPage * pageSize, totalCount)}
                   </strong>
                   {" dari "}
-                  <strong className="text-foreground">{filtered.length}</strong>
+                  <strong className="text-foreground">{totalCount}</strong>
                   {" soal"}
                 </p>
 

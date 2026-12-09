@@ -71,7 +71,8 @@ export function PricingCards() {
           "id, code, name, description, price, duration_months, features, is_active, sort_order"
         )
         .eq("is_active", true)
-        .order("sort_order", { ascending: true });
+        .order("duration_months", { ascending: true })
+        .order("price", { ascending: true });
 
       if (!mounted) return;
 

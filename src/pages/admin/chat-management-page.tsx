@@ -195,6 +195,8 @@ function DecorLayer({ children }: { children: ReactNode }) {
 
 export default function ChatManagementPage() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [conversationTotal, setConversationTotal] = useState(0);
+  const [waitingTotal, setWaitingTotal] = useState(0);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [faqs, setFaqs] = useState<FAQ[]>([]);
   const [studentProfiles, setStudentProfiles] = useState<
@@ -236,10 +238,8 @@ export default function ChatManagementPage() {
     [selectedConversation, studentProfiles]
   );
 
-  const waitingCount = useMemo(
-    () => conversations.filter((item) => item.status === "waiting").length,
-    [conversations]
-  );
+  // Hitungan dari server, bukan dari daftar terbatas di browser.
+  const waitingCount = waitingTotal;
 
   const filteredConversations = useMemo(() => {
     const keyword = search.trim().toLowerCase();
@@ -277,17 +277,37 @@ export default function ChatManagementPage() {
     if (showLoading) setLoading(true);
 
     try {
-      const { data, error } = await supabase
-        .from("chat_conversations")
-        .select(
-          "id, student_id, subject, status, last_message_at, last_message_preview, created_at, updated_at"
-        )
-        .order("last_message_at", {
-          ascending: false,
-          nullsFirst: false,
-        });
+      // Polling hanya menarik 100 percakapan terbaru; total dan
+      // jumlah menunggu dihitung server agar tetap jujur.
+      const [listResult, totalResult, waitingResult] =
+        await Promise.all([
+          supabase
+            .from("chat_conversations")
+            .select(
+              "id, student_id, subject, status, last_message_at, last_message_preview, created_at, updated_at"
+            )
+            .order("last_message_at", {
+              ascending: false,
+              nullsFirst: false,
+            })
+            .limit(100),
+          supabase
+            .from("chat_conversations")
+            .select("id", { count: "exact", head: true }),
+          supabase
+            .from("chat_conversations")
+            .select("id", { count: "exact", head: true })
+            .eq("status", "waiting"),
+        ]);
 
+      const { data, error } = listResult;
       if (error) throw error;
+      if (!totalResult.error) {
+        setConversationTotal(totalResult.count ?? 0);
+      }
+      if (!waitingResult.error) {
+        setWaitingTotal(waitingResult.count ?? 0);
+      }
 
       const rows = (data ?? []) as Conversation[];
       setConversations(rows);
@@ -315,7 +335,8 @@ export default function ChatManagementPage() {
         .select(
           "id, email, name, full_name, phone, school, class, grade, education_level, avatar_url"
         )
-        .in("id", studentIds);
+        .in("id", studentIds)
+        .limit(100);
 
       if (profileError) {
         console.error(
@@ -344,17 +365,21 @@ export default function ChatManagementPage() {
   // MEMUAT PESAN
   const loadMessages = useCallback(async (conversationId: string) => {
     try {
+      // 200 pesan terakhir saja, ditampilkan urut lama ke baru.
       const { data, error } = await supabase
         .from("chat_messages")
         .select(
           "id, conversation_id, sender_id, sender_type, content, created_at"
         )
         .eq("conversation_id", conversationId)
-        .order("created_at", { ascending: true });
+        .order("created_at", { ascending: false })
+        .limit(200);
 
       if (error) throw error;
 
-      setMessages((data ?? []) as ChatMessage[]);
+      setMessages(
+        ([...(data ?? [])] as ChatMessage[]).reverse()
+      );
     } catch (error) {
       console.error("Gagal memuat pesan:", error);
       toast.error("Gagal memuat pesan percakapan.");
@@ -372,7 +397,8 @@ export default function ChatManagementPage() {
           "id, question, keywords, answer, priority, is_active, created_at, updated_at"
         )
         .order("priority", { ascending: false })
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(200);
 
       if (error) throw error;
 
@@ -720,7 +746,7 @@ export default function ChatManagementPage() {
             </span>
           </div>
           <p className="relative mt-2 text-2xl font-bold">
-            {conversations.length}
+            {conversationTotal}
           </p>
         </div>
 

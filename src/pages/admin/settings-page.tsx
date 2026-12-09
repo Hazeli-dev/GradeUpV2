@@ -1,9 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import {
-  Bell,
   Info,
   Palette,
-  Settings,
   RotateCcw,
   AlertTriangle,
   Loader2,
@@ -55,13 +53,12 @@ import {
 } from "@/components/ui/dialog";
 
 import { PageHeader } from "@/components/shared/page-header";
-import { DemoBanner } from "@/components/shared/demo-banner";
 import { ThemePicker } from "@/components/shared/theme-picker";
 import { SettingRow } from "@/components/shared/setting-row";
 import { FieldError } from "@/components/auth/auth-bits";
 
 import { isLoadedSupabase } from "@/utils/settings-helpers";
-import { APP_NAME, CONTACT } from "@/constants";
+import { CONTACT } from "@/constants";
 import { isValidEmail } from "@/utils/format";
 import { supabase } from "@/lib/supabase";
 
@@ -208,25 +205,10 @@ function toLocalDateTime(value?: string) {
 }
 
 export default function AdminSettingsPage() {
-  const [general, setGeneral] = useState({
-    name: APP_NAME,
-    tagline: "Naik Kelas Lebih Cepat",
-    timezone: "Asia/Jakarta",
-    maintenance: false,
-    registration: true,
-  });
-
   const [info, setInfo] = useState<PlatformContact>(DEFAULT_CONTACT);
   const [infoErr, setInfoErr] = useState<Record<string, string>>({});
   const [loadingInfo, setLoadingInfo] = useState(true);
   const [savingInfo, setSavingInfo] = useState(false);
-
-  const [notif, setNotif] = useState({
-    newUser: true,
-    payment: true,
-    report: false,
-    system: true,
-  });
 
   // Konfigurasi Season
   const [seasonName, setSeasonName] = useState("Season 1");
@@ -818,21 +800,11 @@ export default function AdminSettingsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Pengaturan Sistem"
-        description="Konfigurasi umum, Season, informasi platform, tampilan, dan pemeliharaan."
+        description="Season, informasi platform, tampilan, pemeliharaan, dan pembersihan pengguna."
       />
 
-      <DemoBanner>
-        Pengaturan umum dan notifikasi masih berupa demo.
-        Informasi platform dan konfigurasi Season sudah terhubung
-        ke database.
-      </DemoBanner>
-
-      <Tabs defaultValue="general">
+      <Tabs defaultValue="gamification">
         <TabsList className="h-auto flex-wrap justify-start gap-1 rounded-2xl border border-slate-200/80 bg-white/70 p-1.5 shadow-[0_10px_30px_-20px_rgba(15,118,110,0.3)] backdrop-blur-sm dark:border-slate-700/70 dark:bg-slate-900/70">
-          <TabsTrigger value="general" className={tabTrigger}>
-            <Settings /> Umum
-          </TabsTrigger>
-
           <TabsTrigger value="gamification" className={tabTrigger}>
             <ShieldAlert /> Season & Gamifikasi
           </TabsTrigger>
@@ -845,10 +817,6 @@ export default function AdminSettingsPage() {
             <Palette /> Tampilan
           </TabsTrigger>
 
-          <TabsTrigger value="notifications" className={tabTrigger}>
-            <Bell /> Notifikasi
-          </TabsTrigger>
-
           <TabsTrigger value="maintenance" className={tabTrigger}>
             <Wrench /> Pemeliharaan
           </TabsTrigger>
@@ -857,123 +825,6 @@ export default function AdminSettingsPage() {
             <UserX /> Pembersihan Pengguna
           </TabsTrigger>
         </TabsList>
-
-        {/* TAB UMUM */}
-        <TabsContent value="general">
-          <Card className={cardGlass}>
-            <CardAccent via="via-teal-400/70" />
-
-            <CardHeader>
-              <CardTitle className={headingText}>
-                Pengaturan Umum
-              </CardTitle>
-              <CardDescription>
-                Identitas dan perilaku dasar platform.
-              </CardDescription>
-            </CardHeader>
-
-            <CardContent className="max-w-2xl divide-y divide-slate-200/70 dark:divide-slate-800">
-              <div className="grid gap-4 pb-5 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <Label htmlFor="g-name">Nama platform</Label>
-                  <Input
-                    id="g-name"
-                    value={general.name}
-                    onChange={(event) =>
-                      setGeneral({
-                        ...general,
-                        name: event.target.value,
-                      })
-                    }
-                    className={inputField}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="g-tag">Tagline</Label>
-                  <Input
-                    id="g-tag"
-                    value={general.tagline}
-                    onChange={(event) =>
-                      setGeneral({
-                        ...general,
-                        tagline: event.target.value,
-                      })
-                    }
-                    className={inputField}
-                  />
-                </div>
-
-                <div className="space-y-2 sm:col-span-2">
-                  <Label>Zona waktu</Label>
-
-                  <Select
-                    value={general.timezone}
-                    onValueChange={(value) =>
-                      setGeneral({
-                        ...general,
-                        timezone: value,
-                      })
-                    }
-                  >
-                    <SelectTrigger className="rounded-xl border-slate-300 focus:ring-teal-500/30 dark:border-slate-700">
-                      <SelectValue />
-                    </SelectTrigger>
-
-                    <SelectContent>
-                      {[
-                        "Asia/Jakarta",
-                        "Asia/Makassar",
-                        "Asia/Jayapura",
-                      ].map((zone) => (
-                        <SelectItem key={zone} value={zone}>
-                          {zone}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              <SettingRow
-                id="g-reg"
-                title="Izinkan pendaftaran baru"
-                description="Pengguna baru dapat membuat akun sendiri."
-                checked={general.registration}
-                onChange={(value) =>
-                  setGeneral({
-                    ...general,
-                    registration: value,
-                  })
-                }
-              />
-
-              <SettingRow
-                id="g-maint"
-                title="Mode pemeliharaan"
-                description="Tampilkan halaman pemeliharaan untuk siswa."
-                checked={general.maintenance}
-                onChange={(value) =>
-                  setGeneral({
-                    ...general,
-                    maintenance: value,
-                  })
-                }
-              />
-
-              <div className="pt-5">
-                <Button
-                  onClick={() =>
-                    toast.success("Pengaturan umum disimpan (demo)")
-                  }
-                  className={primaryBtn}
-                >
-                  Simpan Perubahan
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
 
         {/* TAB SEASON & GAMIFIKASI */}
         <TabsContent value="gamification" className="space-y-6">
@@ -1622,7 +1473,8 @@ export default function AdminSettingsPage() {
                 Status Integrasi
               </CardTitle>
               <CardDescription>
-                Kesiapan layanan platform.
+                Hanya status yang benar-benar diperiksa dari halaman
+                ini.
               </CardDescription>
             </CardHeader>
 
@@ -1634,9 +1486,6 @@ export default function AdminSettingsPage() {
                     ? "Terkonfigurasi"
                     : "Belum dikonfigurasi",
                 ],
-                ["Payment gateway", "Perlu verifikasi"],
-                ["Kontrol akses berbasis peran", "Perlu verifikasi"],
-                ["Exam engine & penilaian otomatis", "Perlu verifikasi"],
               ].map(([key, value]) => (
                 <div
                   key={key}
@@ -1668,75 +1517,6 @@ export default function AdminSettingsPage() {
 
             <CardContent className="max-w-2xl">
               <ThemePicker />
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* TAB NOTIFIKASI */}
-        <TabsContent value="notifications">
-          <Card className={cardGlass}>
-            <CardAccent via="via-emerald-400/70" />
-
-            <CardHeader>
-              <CardTitle className={headingText}>
-                Notifikasi Admin
-              </CardTitle>
-              <CardDescription>
-                Pengaturan notifikasi ini masih berupa demo.
-              </CardDescription>
-            </CardHeader>
-
-            <CardContent className="max-w-2xl divide-y divide-slate-200/70 dark:divide-slate-800">
-              <SettingRow
-                id="a-user"
-                title="Pengguna baru"
-                description="Beritahu saat ada registrasi baru."
-                checked={notif.newUser}
-                onChange={(value) =>
-                  setNotif({ ...notif, newUser: value })
-                }
-              />
-
-              <SettingRow
-                id="a-pay"
-                title="Pembayaran"
-                description="Beritahu saat transaksi berhasil atau gagal."
-                checked={notif.payment}
-                onChange={(value) =>
-                  setNotif({ ...notif, payment: value })
-                }
-              />
-
-              <SettingRow
-                id="a-rep"
-                title="Laporan mingguan"
-                description="Kirim ringkasan analitik tiap minggu."
-                checked={notif.report}
-                onChange={(value) =>
-                  setNotif({ ...notif, report: value })
-                }
-              />
-
-              <SettingRow
-                id="a-sys"
-                title="Peringatan sistem"
-                description="Beritahu saat ada masalah sistem."
-                checked={notif.system}
-                onChange={(value) =>
-                  setNotif({ ...notif, system: value })
-                }
-              />
-
-              <div className="pt-5">
-                <Button
-                  onClick={() =>
-                    toast.success("Notifikasi disimpan (demo)")
-                  }
-                  className={primaryBtn}
-                >
-                  Simpan
-                </Button>
-              </div>
             </CardContent>
           </Card>
         </TabsContent>
