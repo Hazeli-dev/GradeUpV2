@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { BookOpen, ClipboardList, Loader2, Lock, Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 import {
   searchCatalog,
@@ -13,6 +14,9 @@ import {
  * Hasil dari RPC server (metadata katalog saja, maks 20 per jenis),
  * debounce 300ms, kata kunci minimum 2 huruf.
  * variant "student": klik langsung ke halaman detail dashboard.
+ * Hasil dibatasi kelas siswa sendiri (paket kelas persis, materi fase
+ * kelasnya) agar tidak mengantar ke paket kelas lain yang tidak bisa
+ * dibuka; profil tanpa jenjang/kelas tetap melihat semua berlabel kelas.
  * variant "public": klik ke katalog publik dengan kata kunci terisi,
  * lalu gerbang login yang sudah ada menangani langkah berikutnya.
  */
@@ -33,8 +37,57 @@ export function GlobalSearch({
   const [result, setResult] = useState<CatalogSearchResult | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const requestRef = useRef(0);
+  // Lingkup kelas siswa; null = semua kelas. scopeReady false selama
+  // profil siswa belum selesai dibaca (pencarian menunggu, bukan
+  // menampilkan hasil semua kelas lalu berubah).
+  const [scope, setScope] = useState<{ level: string; grade: number } | null>(
+    null
+  );
+  const [scopeReady, setScopeReady] = useState(variant === "public");
 
   const query = q.trim();
+
+  useEffect(() => {
+    if (variant !== "student") return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        if (!session?.user) return;
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("education_level, grade")
+          .eq("id", session.user.id)
+          .maybeSingle();
+        const level =
+          typeof profile?.education_level === "string"
+            ? profile.education_level
+            : "";
+        const grade =
+          profile?.grade != null && Number.isFinite(Number(profile.grade))
+            ? Number(profile.grade)
+            : null;
+        if (
+          !cancelled &&
+          ["SD", "SMP", "SMA", "SMK"].includes(level) &&
+          grade != null &&
+          grade >= 1 &&
+          grade <= 12
+        ) {
+          setScope({ level, grade });
+        }
+      } catch {
+        // Profil gagal dibaca: tetap semua kelas berlabel, seperti semula.
+      } finally {
+        if (!cancelled) setScopeReady(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [variant]);
 
   useEffect(() => {
     if (query.length < 2) {
@@ -43,10 +96,20 @@ export function GlobalSearch({
       setError(false);
       return;
     }
+    if (!scopeReady) {
+      setLoading(true);
+      return;
+    }
     setLoading(true);
     const requestId = ++requestRef.current;
     const timer = setTimeout(() => {
-      searchCatalog({ query, kind: "all", limit: 8 })
+      searchCatalog({
+        query,
+        kind: "all",
+        limit: 8,
+        studentLevel: scope?.level ?? null,
+        studentGrade: scope?.grade ?? null,
+      })
         .then((data) => {
           if (requestRef.current !== requestId) return;
           setResult(data);
@@ -62,7 +125,7 @@ export function GlobalSearch({
         });
     }, 300);
     return () => clearTimeout(timer);
-  }, [query]);
+  }, [query, scope, scopeReady]);
 
   useEffect(() => {
     function onPointerDown(event: MouseEvent) {
@@ -83,6 +146,9 @@ export function GlobalSearch({
   const showPanel = open && query.length >= 2;
   const empty =
     result !== null && result.courses.length === 0 && result.exams.length === 0;
+  const otherTotal = result
+    ? result.course_total_other + result.exam_total_other
+    : 0;
 
   return (
     <div ref={rootRef} className={cn("relative", className)}>
@@ -133,11 +199,28 @@ export function GlobalSearch({
             </p>
           ) : empty ? (
             <p className="px-3 py-4 text-sm text-muted-foreground">
-              Tidak ditemukan untuk "{query}". Coba kata lain, misalnya
-              "pecahan" atau "pantun".
+              {scope && otherTotal > 0 ? (
+                <>
+                  Tidak ada hasil "{query}" untuk Kelas {scope.grade}{" "}
+                  {scope.level}. Ada {otherTotal} hasil di kelas lain, tetapi
+                  tidak ditampilkan di sini karena paket ujian hanya bisa
+                  dibuka untuk kelasmu. Coba kata lain, misalnya "pecahan"
+                  atau "pantun".
+                </>
+              ) : (
+                <>
+                  Tidak ditemukan untuk "{query}". Coba kata lain, misalnya
+                  "pecahan" atau "pantun".
+                </>
+              )}
             </p>
           ) : result ? (
             <>
+              {scope && (
+                <p className="px-3 pb-1 pt-2 text-[11px] font-semibold text-muted-foreground">
+                  Hasil untuk Kelas {scope.grade} {scope.level}
+                </p>
+              )}
               {result.courses.length > 0 && (
                 <div>
                   <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
