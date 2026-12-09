@@ -122,6 +122,9 @@ export interface Transaction {
   status: PaymentStatus;
   payment_url?: string;       // Hosted checkout URL Duitku
   reference?: string;         // Duitku reference code
+  refund_amount?: number | null;
+  refund_reason?: string | null;
+  refunded_at?: string | null;
   date: string;
 }
 
