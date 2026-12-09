@@ -43,30 +43,54 @@ function formatDate(value: string | null): string {
  * Cetak/Unduh memakai window.print dan CSS print di bawah hanya
  * mencetak area sertifikat ini (landscape A4).
  */
-/** Sudut geometris hijau tua + garis emas miring berlapis. */
-function CertificateCorner({
-  className,
-  flipX = false,
-  flipY = false,
-}: {
-  className: string;
-  flipX?: boolean;
-  flipY?: boolean;
-}) {
+/**
+ * Sudut geometris empat sisi dalam SATU SVG selebar lembar
+ * (viewBox 1200x848, rasio A4 landscape). Satu sudut digambar
+ * sekali lalu dicerminkan matematis ke tiga sudut lain, jadi
+ * proporsi kaki (300 x 205) dan garis emas miring berlapis
+ * dijamin simetris persis seperti contoh acuan.
+ */
+function CertificateCorners() {
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 220 220"
-      className={className}
-      style={{
-        transform: `scale(${flipX ? -1 : 1}, ${flipY ? -1 : 1})`,
-      }}
+      viewBox="0 0 1200 848"
+      preserveAspectRatio="none"
+      className="pointer-events-none absolute inset-0 h-full w-full"
     >
-      <polygon points="0,0 220,0 0,220" fill="#052e22" />
-      <polygon points="0,0 150,0 0,150" fill="#0a4a36" />
-      <polyline points="220,14 14,220" fill="none" stroke="#c9a227" strokeWidth="5" />
-      <polyline points="196,0 0,196" fill="none" stroke="#e7c65a" strokeWidth="2.5" />
-      <polyline points="150,0 0,150" fill="none" stroke="#c9a227" strokeWidth="2" />
+      <defs>
+        <g id="gradeup-cert-corner">
+          {/* Segitiga gelap utama */}
+          <polygon points="0,0 300,0 0,205" fill="#052e22" />
+          {/* Lapisan dalam sedikit lebih terang, sejajar sisi miring */}
+          <polygon points="0,0 218,0 0,149" fill="#0a4a36" />
+          {/* Garis emas miring berlapis, sejajar sisi miring segitiga */}
+          <line x1="326" y1="0" x2="0" y2="223" stroke="#c9a227" strokeWidth="6" />
+          <line x1="350" y1="0" x2="0" y2="239" stroke="#e7c65a" strokeWidth="2.5" />
+        </g>
+      </defs>
+      <use href="#gradeup-cert-corner" />
+      <use href="#gradeup-cert-corner" transform="translate(1200 0) scale(-1 1)" />
+      <use href="#gradeup-cert-corner" transform="translate(0 848) scale(1 -1)" />
+      <use href="#gradeup-cert-corner" transform="translate(1200 848) scale(-1 -1)" />
+    </svg>
+  );
+}
+
+/** Watermark logo G + panah besar transparan di tengah latar. */
+function CertificateWatermark() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 64 64"
+      className="pointer-events-none absolute left-1/2 top-1/2 h-80 w-80 max-w-[70%] -translate-x-1/2 -translate-y-1/2 opacity-[0.06]"
+    >
+      <path d="M41.9 24.8A16.75 16.75 0 1 0 46.25 36" fill="none" stroke="#046c4e" strokeWidth="8.5" />
+      <polygon points="38.5,32.3 50.5,32.3 50.5,42 48,45.5 45,48 41,40 31.5,40" fill="#046c4e" />
+      <polygon
+        points="21.5,39.5 40.5,20.5 35.9,18.7 54,12 47.3,30.1 45.5,25.5 26.5,44.5"
+        fill="#f5a623"
+      />
     </svg>
   );
 }
@@ -79,10 +103,10 @@ function GoldSeal() {
         className="relative z-10 flex h-24 w-24 items-center justify-center rounded-full shadow-lg"
         style={{
           background:
-            "radial-gradient(circle at 35% 30%, #fbe9a7 0%, #e7c65a 38%, #c9a227 68%, #8a6d14 100%)",
+            "radial-gradient(circle at 35% 28%, #ffedb0 0%, #f6c453 32%, #e0a81c 58%, #b8860b 82%, #8a5f00 100%)",
         }}
       >
-        <div className="flex h-[4.6rem] w-[4.6rem] flex-col items-center justify-center rounded-full border-2 border-dashed border-amber-800/50 text-center text-amber-950">
+        <div className="flex h-[4.6rem] w-[4.6rem] flex-col items-center justify-center rounded-full border-2 border-dashed border-[#8a5f00]/60 text-center text-[#5c3d00]">
           <span className="text-[8px] font-black uppercase tracking-[0.18em]">
             GradeUp
           </span>
@@ -96,11 +120,11 @@ function GoldSeal() {
       </div>
       <div className="relative -mt-3 flex gap-1">
         <div
-          className="h-14 w-7 bg-gradient-to-b from-amber-400 to-amber-600"
+          className="h-14 w-7 bg-gradient-to-b from-[#e8b10e] to-[#9a6b00]"
           style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%)", transform: "rotate(14deg)" }}
         />
         <div
-          className="h-14 w-7 bg-gradient-to-b from-amber-500 to-amber-700"
+          className="h-14 w-7 bg-gradient-to-b from-[#d99a06] to-[#7d5600]"
           style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%)", transform: "rotate(-14deg)" }}
         />
       </div>
@@ -126,11 +150,9 @@ function CertificateSheet({
         backgroundSize: "72px 72px",
       }}
     >
-      {/* Sudut geometris empat sisi */}
-      <CertificateCorner className="pointer-events-none absolute left-0 top-0 h-36 w-36 sm:h-48 sm:w-48" />
-      <CertificateCorner flipX className="pointer-events-none absolute right-0 top-0 h-36 w-36 sm:h-48 sm:w-48" />
-      <CertificateCorner flipY className="pointer-events-none absolute bottom-0 left-0 h-36 w-36 sm:h-48 sm:w-48" />
-      <CertificateCorner flipX flipY className="pointer-events-none absolute bottom-0 right-0 h-36 w-36 sm:h-48 sm:w-48" />
+      {/* Sudut geometris simetris + watermark logo transparan */}
+      <CertificateCorners />
+      <CertificateWatermark />
 
       <div className="relative flex flex-col items-center px-8 py-12 text-center sm:px-24 sm:py-14">
         <LogoMark className="h-14 w-14 rounded-2xl" />
@@ -182,11 +204,32 @@ function CertificateSheet({
           {/* Tanda tangan */}
           <div className="relative flex flex-col items-center">
             <p
-              className="font-serif text-4xl italic text-emerald-950"
-              style={{ transform: "rotate(-4deg)" }}
+              aria-hidden="true"
+              className="text-5xl leading-none text-emerald-950"
+              style={{
+                fontFamily:
+                  "'Brush Script MT', 'Segoe Script', 'Apple Chancery', cursive",
+                transform: "rotate(-7deg)",
+                letterSpacing: "-0.02em",
+              }}
             >
               GradeUp
             </p>
+            {/* Sapuan akhir tanda tangan */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 190 22"
+              className="-mt-1 h-5 w-44 text-emerald-950/80"
+              style={{ transform: "rotate(-3deg)" }}
+            >
+              <path
+                d="M4 16 C 55 4, 120 2, 186 10"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              />
+            </svg>
             <p className="mt-2 w-48 border-t border-slate-400 pt-1.5 text-sm font-bold uppercase tracking-wider text-slate-800">
               Tim GradeUp
             </p>
