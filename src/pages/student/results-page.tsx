@@ -17,6 +17,7 @@ import {
   XCircle,
 } from "lucide-react";
 
+import { MasteryMapCard } from "@/components/student/mastery-map-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -669,6 +670,9 @@ export default function ResultsPage() {
             </Button>
           </div>
         </Card>
+
+        {/* PETA PENGUASAAN PER TOPIK */}
+        <MasteryMapCard />
 
         {/* SUMMARY CARDS */}
         <div className="grid gap-4 sm:grid-cols-3">
