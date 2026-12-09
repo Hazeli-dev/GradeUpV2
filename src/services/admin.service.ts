@@ -47,6 +47,9 @@ export interface TransactionRecord {
   method: string;
   payment_url?: string;
   reference?: string;
+  refund_amount?: number | null;
+  refund_reason?: string | null;
+  refunded_at?: string | null;
 }
 
 // =====================================================
@@ -288,6 +291,19 @@ export async function listTransactionsPage(
     );
   }
 
+  // Info refund tersimpan di transactions (invoice = Order ID).
+  const orderIds = transactions.map((tx: any) => tx.merchant_order_id).filter(Boolean);
+  let refundsByOrder = new Map<string, any>();
+  if (orderIds.length > 0) {
+    const { data: refundRows } = await supabase
+      .from("transactions")
+      .select("invoice_number, refund_amount, refund_reason, refunded_at")
+      .in("invoice_number", orderIds);
+    refundsByOrder = new Map(
+      (refundRows || []).map((row: any) => [row.invoice_number, row]),
+    );
+  }
+
   const rows = transactions.map((tx: any) => {
     const profile = tx.user_id ? profilesById.get(tx.user_id) : null;
     const email = profile?.email || "";
@@ -314,6 +330,9 @@ export async function listTransactionsPage(
       method: tx.payment_method || "Duitku",
       payment_url: tx.payment_url,
       reference: tx.reference,
+      refund_amount: refundsByOrder.get(tx.merchant_order_id)?.refund_amount ?? null,
+      refund_reason: refundsByOrder.get(tx.merchant_order_id)?.refund_reason ?? null,
+      refunded_at: refundsByOrder.get(tx.merchant_order_id)?.refunded_at ?? null,
     } as TransactionRecord;
   });
 

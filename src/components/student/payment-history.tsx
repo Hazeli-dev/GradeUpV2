@@ -7,6 +7,7 @@ import {
   Mail,
   Printer,
   ReceiptText,
+  RotateCcw,
   XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -34,6 +35,9 @@ interface PaymentItem {
   paid_at: string | null;
   created_at: string | null;
   receipt_sent_at: string | null;
+  refund_amount?: number | string | null;
+  refund_reason?: string | null;
+  refunded_at?: string | null;
   payment_url: string | null;
 }
 
@@ -78,6 +82,19 @@ function statusLabel(status: string | null): {
         label: "Lunas",
         className: "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300",
         icon: CheckCircle2,
+      };
+    case "refund":
+    case "refunded":
+      return {
+        label: "Refund",
+        className: "bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300",
+        icon: RotateCcw,
+      };
+    case "partial_refund":
+      return {
+        label: "Refund Sebagian",
+        className: "bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300",
+        icon: RotateCcw,
       };
     case "pending":
       return {
@@ -374,6 +391,13 @@ export function PaymentHistory() {
                       {formatDate(paid ? item.paid_at : item.created_at)}
                       {item.payment_method ? ` · ${item.payment_method}` : ""}
                     </p>
+                    {item.refunded_at && (
+                      <p className="mt-0.5 text-xs font-medium text-rose-600 dark:text-rose-400">
+                        Refund {formatRupiah(item.refund_amount ?? null)} tercatat{" "}
+                        {formatDate(item.refunded_at)}
+                        {item.refund_reason ? ` · ${item.refund_reason}` : ""}
+                      </p>
+                    )}
                     {paid && item.receipt_sent_at && (
                       <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                         Bukti bayar terkirim ke email{" "}

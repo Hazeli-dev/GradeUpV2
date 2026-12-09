@@ -11,6 +11,7 @@ import {
   Eye,
   ReceiptText,
   RefreshCw,
+  RotateCcw,
   Wallet,
   XCircle,
 } from "lucide-react";
@@ -52,6 +53,7 @@ import { toast } from "sonner";
 import type { Transaction } from "@/types";
 
 const STATUS_OPTIONS = [
+  "Refund",
   "success",
   "pending",
   "failed",
@@ -205,6 +207,59 @@ export default function AdminTransactionsPage() {
   const [detail, setDetail] = useState<Transaction | null>(null);
   const [exporting, setExporting] = useState(false);
   const [checkingId, setCheckingId] = useState<string | null>(null);
+  const [refundTarget, setRefundTarget] = useState<Transaction | null>(null);
+  const [refundAmount, setRefundAmount] = useState("");
+  const [refundReason, setRefundReason] = useState("");
+  const [refunding, setRefunding] = useState(false);
+
+  function openRefund(transaction: Transaction) {
+    setRefundTarget(transaction);
+    setRefundAmount(String(transaction.amount ?? ""));
+    setRefundReason("");
+  }
+
+  // Catat refund lewat RPC admin-only. Ini hanya pencatatan:
+  // uang dikembalikan manual oleh pemilik lewat Duitku/bank.
+  async function handleRefund() {
+    if (!refundTarget || refunding) return;
+    const amount = Number(refundAmount);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      toast.error("Jumlah refund harus lebih dari nol.");
+      return;
+    }
+    if (amount > refundTarget.amount) {
+      toast.error("Jumlah refund melebihi jumlah yang dibayar.");
+      return;
+    }
+    if (refundReason.trim().length < 3) {
+      toast.error("Alasan refund wajib diisi.");
+      return;
+    }
+    setRefunding(true);
+    try {
+      const { data, error } = await supabase.rpc("admin_record_refund", {
+        p_payment_transaction_id: refundTarget.id,
+        p_amount: amount,
+        p_reason: refundReason.trim(),
+      });
+      if (error) throw error;
+      toast.success(
+        data?.full_refund
+          ? "Refund penuh tercatat. Premium siswa disesuaikan; kembalikan uangnya manual lewat Duitku/bank."
+          : "Refund sebagian tercatat. Premium siswa tidak diubah; kembalikan uangnya manual lewat Duitku/bank.",
+      );
+      setRefundTarget(null);
+      reload();
+    } catch (error: any) {
+      toast.error(
+        /function|schema cache|does not exist/i.test(error?.message || "")
+          ? "Fungsi refund belum terpasang di server (SQL refund-admin belum diterapkan)."
+          : `Gagal mencatat refund: ${error?.message || "Terjadi kesalahan"}`,
+      );
+    } finally {
+      setRefunding(false);
+    }
+  }
 
   // Rekonsiliasi: tanya status transaksi pending langsung ke
   // Duitku lewat Edge Function admin-check-payment. Bila
@@ -665,6 +720,17 @@ export default function AdminTransactionsPage() {
                                 Periksa ke Duitku
                               </Button>
                             )}
+                            {transaction.status === "Berhasil" && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="gap-2 border-rose-600/30 bg-rose-50/70 text-rose-800 hover:bg-rose-100 dark:border-rose-400/20 dark:bg-rose-500/10 dark:text-rose-300"
+                                onClick={() => openRefund(transaction)}
+                              >
+                                <RotateCcw className="h-4 w-4" />
+                                Refund
+                              </Button>
+                            )}
                             <Button
                               size="sm"
                               variant="outline"
@@ -855,6 +921,18 @@ export default function AdminTransactionsPage() {
                   </div>
                 </div>
 
+                {detail.refunded_at && (
+                  <div className="rounded-xl border border-rose-500/25 bg-rose-500/[0.07] p-4 text-sm">
+                    <p className="font-bold text-rose-800 dark:text-rose-300">
+                      Refund tercatat {formatRupiah(detail.refund_amount ?? 0)}
+                    </p>
+                    <p className="mt-1 text-muted-foreground">
+                      {formatDate(detail.refunded_at)}
+                      {detail.refund_reason ? ` · ${detail.refund_reason}` : ""}
+                    </p>
+                  </div>
+                )}
+
                 {detail.payment_url && (
                   <Button
                     className="w-full gap-2 bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-700/20 hover:from-emerald-600 hover:to-teal-700 hover:text-white"
@@ -877,6 +955,97 @@ export default function AdminTransactionsPage() {
                     onClick={() => setDetail(null)}
                   >
                     Tutup
+                  </Button>
+                </div>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* DIALOG CATAT REFUND */}
+      <Dialog
+        open={!!refundTarget}
+        onOpenChange={(open) => !open && !refunding && setRefundTarget(null)}
+      >
+        <DialogContent className="border-emerald-900/10 bg-gradient-to-b from-white to-emerald-50/70 dark:border-emerald-400/10 dark:from-slate-900 dark:to-[#0a1f1b] sm:max-w-md">
+          {refundTarget && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="text-xl font-bold">
+                  Catat Refund
+                </DialogTitle>
+                <DialogDescription>
+                  {refundTarget.userName} · {refundTarget.plan} · dibayar{" "}
+                  {formatRupiah(refundTarget.amount)}
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="space-y-4">
+                <div>
+                  <label className="text-sm font-semibold" htmlFor="refund-amount">
+                    Jumlah refund (Rp)
+                  </label>
+                  <input
+                    id="refund-amount"
+                    type="number"
+                    min={1}
+                    max={refundTarget.amount}
+                    value={refundAmount}
+                    onChange={(event) => setRefundAmount(event.target.value)}
+                    className="mt-1.5 w-full rounded-xl border border-emerald-900/15 bg-white/80 px-3 py-2.5 text-sm outline-none focus:border-emerald-500 dark:border-emerald-400/15 dark:bg-slate-950/50"
+                  />
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Maksimal {formatRupiah(refundTarget.amount)}. Refund penuh
+                    menyesuaikan Premium siswa; refund sebagian tidak mengubah
+                    Premium.
+                  </p>
+                </div>
+
+                <div>
+                  <label className="text-sm font-semibold" htmlFor="refund-reason">
+                    Alasan refund (wajib)
+                  </label>
+                  <textarea
+                    id="refund-reason"
+                    rows={3}
+                    value={refundReason}
+                    onChange={(event) => setRefundReason(event.target.value)}
+                    placeholder="Mis. pembayaran dobel, Premium tidak aktif karena gangguan teknis"
+                    className="mt-1.5 w-full rounded-xl border border-emerald-900/15 bg-white/80 px-3 py-2.5 text-sm outline-none focus:border-emerald-500 dark:border-emerald-400/15 dark:bg-slate-950/50"
+                  />
+                </div>
+
+                <div className="rounded-xl border border-amber-500/30 bg-amber-500/[0.08] p-3.5 text-sm leading-6">
+                  <p className="font-bold">Perhatian</p>
+                  <p className="text-muted-foreground">
+                    Pencatatan ini <strong>tidak mengirim uang otomatis</strong>.
+                    Uang tetap harus dikembalikan manual oleh pemilik lewat
+                    Duitku/bank. Pada refund penuh, masa Premium dari paket ini
+                    dicabut/disesuaikan — Premium dari pembelian lain atau promo
+                    yang masih berlaku tidak ikut hilang.
+                  </p>
+                </div>
+
+                <div className="flex justify-end gap-2 pt-1">
+                  <Button
+                    variant="outline"
+                    disabled={refunding}
+                    onClick={() => setRefundTarget(null)}
+                  >
+                    Batal
+                  </Button>
+                  <Button
+                    disabled={refunding}
+                    onClick={() => void handleRefund()}
+                    className="gap-2 bg-rose-600 text-white hover:bg-rose-700 hover:text-white"
+                  >
+                    {refunding ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <RotateCcw className="h-4 w-4" />
+                    )}
+                    Catat Refund
                   </Button>
                 </div>
               </div>
