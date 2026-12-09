@@ -53,6 +53,7 @@ import {
 } from "@/services/gamification.service";
 import { resolveAvatarSrc } from "@/data/avatar-options";
 import { useUpgradeModal } from "@/hooks/use-upgrade-modal";
+import { ClassRecommendations } from "@/components/student/class-recommendations";
 
 // ======================================================
 // TYPES
@@ -1262,6 +1263,10 @@ export default function StudentOverviewPage() {
           </CardContent>
         </Card>
       )}
+
+      {/* REKOMENDASI SESUAI KELAS */}
+
+      <ClassRecommendations />
 
       {/* MAIN GRID */}
 
