@@ -186,6 +186,7 @@ export function PremiumExpiryBanner() {
   return (
     <div
       role="status"
+      data-gradeup-top-banner="other"
       className={`relative flex flex-wrap items-center justify-center gap-x-3 gap-y-2 px-10 py-2.5 text-center text-sm font-semibold shadow-sm ${
         urgent
           ? "bg-amber-400 text-amber-950 dark:bg-amber-500 dark:text-amber-950"

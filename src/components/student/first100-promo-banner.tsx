@@ -110,6 +110,7 @@ export function First100PromoBanner() {
   return (
     <div
       role="status"
+      data-gradeup-top-banner="other"
       className="relative flex items-center justify-center gap-2 bg-emerald-600 px-10 py-2.5 text-center text-sm font-semibold text-white shadow-sm dark:bg-emerald-700"
     >
       <Gift className="h-4 w-4 shrink-0" aria-hidden="true" />
