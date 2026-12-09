@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -204,6 +205,8 @@ export default function ChatManagementPage() {
   >({});
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedIdRef = useRef<string | null>(null);
+  selectedIdRef.current = selectedId;
   const [activeTab, setActiveTab] = useState<"inbox" | "faq">("inbox");
 
   const [loading, setLoading] = useState(true);
@@ -277,7 +280,7 @@ export default function ChatManagementPage() {
     if (showLoading) setLoading(true);
 
     try {
-      // Polling hanya menarik 100 percakapan terbaru; total dan
+      // Daftar hanya menarik 100 percakapan terbaru; total dan
       // jumlah menunggu dihitung server agar tetap jujur.
       const [listResult, totalResult, waitingResult] =
         await Promise.all([
@@ -422,39 +425,78 @@ export default function ChatManagementPage() {
       return;
     }
 
-    let active = true;
-
-    const fetchMessages = async () => {
-      if (!active) return;
-      await loadMessages(selectedId);
-    };
-
-    void fetchMessages();
-
-    const interval = window.setInterval(() => {
-      if (
-        active &&
-        document.visibilityState === "visible"
-      ) {
-        void fetchMessages();
-      }
-    }, 4000);
-
-    return () => {
-      active = false;
-      window.clearInterval(interval);
-    };
+    void loadMessages(selectedId);
   }, [selectedId, loadMessages]);
 
+  // Realtime: percakapan/pesan baru langsung memuat ulang
+  // daftar dan pesan yang sedang dibuka. Polling lambat
+  // 30 detik tetap jalan sebagai cadangan bila langganan
+  // Realtime terputus atau tabelnya belum masuk publikasi
+  // supabase_realtime (SQL admin kelompok 3).
   useEffect(() => {
+    let debounce: number | undefined;
+
+    const scheduleRefresh = (conversationId?: string) => {
+      window.clearTimeout(debounce);
+      debounce = window.setTimeout(() => {
+        void loadConversations(false);
+        const currentId = selectedIdRef.current;
+        if (
+          currentId &&
+          (!conversationId || conversationId === currentId)
+        ) {
+          void loadMessages(currentId);
+        }
+      }, 400);
+    };
+
+    const channel = supabase
+      .channel("admin-chat-realtime")
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "chat_conversations",
+        },
+        (payload) => {
+          const row = (payload.new ?? payload.old) as {
+            id?: string;
+          };
+          scheduleRefresh(row?.id);
+        }
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "chat_messages",
+        },
+        (payload) => {
+          const row = (payload.new ?? payload.old) as {
+            conversation_id?: string;
+          };
+          scheduleRefresh(row?.conversation_id);
+        }
+      )
+      .subscribe();
+
     const interval = window.setInterval(() => {
       if (document.visibilityState === "visible") {
         void loadConversations(false);
+        if (selectedIdRef.current) {
+          void loadMessages(selectedIdRef.current);
+        }
       }
-    }, 5000);
+    }, 30_000);
 
-    return () => window.clearInterval(interval);
-  }, [loadConversations]);
+    return () => {
+      window.clearTimeout(debounce);
+      window.clearInterval(interval);
+      void supabase.removeChannel(channel);
+    };
+  }, [loadConversations, loadMessages]);
 
   // SALIN KE CLIPBOARD
   const copyToClipboard = async (

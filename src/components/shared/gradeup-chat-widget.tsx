@@ -63,9 +63,10 @@ type FAQCategory = {
   matches: (value: string) => boolean;
 };
 
-const NOTIFICATION_POLL_INTERVAL = 30_000;
-const MESSAGE_POLL_INTERVAL = 10_000;
-const STATUS_POLL_INTERVAL = 20_000;
+// Polling hanya cadangan bila Realtime terputus/belum aktif.
+const NOTIFICATION_POLL_INTERVAL = 60_000;
+const MESSAGE_POLL_INTERVAL = 30_000;
+const STATUS_POLL_INTERVAL = 30_000;
 
 const FAQ_CATEGORIES: FAQCategory[] = [
   {
@@ -444,7 +445,7 @@ export function GradeUpChatWidget() {
     };
   }, [loadUser, loadUnreadCount]);
 
-  // Polling notifikasi: setiap 30 detik.
+  // Polling cadangan notifikasi: setiap 60 detik.
   // Dihentikan sementara ketika tab tidak aktif.
   useEffect(() => {
     if (!userId) return;
@@ -523,7 +524,7 @@ export function GradeUpChatWidget() {
     void loadMessages(conversation.id);
   }, [isOpen, conversation?.id, loadMessages]);
 
-  // Polling pesan: setiap 10 detik.
+  // Polling cadangan pesan: setiap 30 detik.
   useEffect(() => {
     if (!isOpen || !conversation?.id) return;
 
@@ -552,7 +553,7 @@ export function GradeUpChatWidget() {
     };
   }, [isOpen, conversation?.id, loadMessages]);
 
-  // Polling status: setiap 20 detik.
+  // Polling cadangan status: setiap 30 detik.
   useEffect(() => {
     if (!isOpen || !conversation?.id) return;
 
@@ -582,6 +583,62 @@ export function GradeUpChatWidget() {
   }, [
     isOpen,
     conversation?.id,
+    refreshConversationStatus,
+  ]);
+
+  // Realtime: pesan/status percakapan sendiri langsung
+  // memuat ulang. RLS membatasi event hanya ke percakapan
+  // siswa ini. Polling lambat di atas tetap jadi cadangan
+  // bila langganan terputus atau tabel chat belum masuk
+  // publikasi supabase_realtime (SQL admin kelompok 3).
+  useEffect(() => {
+    if (!userId) return;
+
+    let debounce: number | undefined;
+    const scheduleRefresh = () => {
+      window.clearTimeout(debounce);
+      debounce = window.setTimeout(() => {
+        void loadUnreadCount();
+        if (isOpen && conversation?.id) {
+          void loadMessages(conversation.id);
+          void refreshConversationStatus();
+        }
+      }, 400);
+    };
+
+    const channel = supabase
+      .channel(`student-chat-realtime-${userId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "chat_messages",
+        },
+        scheduleRefresh
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "chat_conversations",
+          filter: `student_id=eq.${userId}`,
+        },
+        scheduleRefresh
+      )
+      .subscribe();
+
+    return () => {
+      window.clearTimeout(debounce);
+      void supabase.removeChannel(channel);
+    };
+  }, [
+    userId,
+    isOpen,
+    conversation?.id,
+    loadUnreadCount,
+    loadMessages,
     refreshConversationStatus,
   ]);
 
