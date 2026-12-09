@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { First100PromoPublicBanner } from "@/components/public/first100-promo-public-banner";
 import { faqs, features } from "@/data/marketing";
 import { useGuestGate } from "@/hooks/use-guest-gate";
+import { useAuthSession } from "@/hooks/use-auth-session";
 import { supabase } from "@/lib/supabase";
 
 // Kartu Premium & FAQ berada di bawah lipatan: dimuat sebagai chunk terpisah
@@ -277,6 +278,7 @@ function EmptyState({
 
 export default function HomePage() {
   const { requireLogin } = useGuestGate();
+  const loggedIn = useAuthSession();
   const navigate = useNavigate();
 
   const [featuredCourses, setFeaturedCourses] = useState<FeaturedCourse[]>([]);
@@ -449,8 +451,8 @@ export default function HomePage() {
                 size="lg"
                 className="h-12 rounded-xl bg-teal-700 px-7 font-bold text-white shadow-lg shadow-teal-700/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-teal-800 hover:shadow-xl dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
               >
-                <Link to="/register">
-                  Mulai Belajar Gratis
+                <Link to={loggedIn ? "/dashboard" : "/register"}>
+                  {loggedIn ? "Lanjut Belajar" : "Mulai Belajar Gratis"}
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
@@ -1248,8 +1250,9 @@ export default function HomePage() {
             </h2>
 
             <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-slate-300 sm:text-base sm:leading-8">
-              Buat akun GradeUp secara gratis, temukan materi pembelajaran, dan
-              mulai persiapkan dirimu menghadapi berbagai ujian.
+              {loggedIn
+                ? "Kamu sudah masuk. Lanjutkan materi, latihan, dan ujianmu dari dashboard."
+                : "Buat akun GradeUp secara gratis, temukan materi pembelajaran, dan mulai persiapkan dirimu menghadapi berbagai ujian."}
             </p>
 
             <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
@@ -1258,8 +1261,8 @@ export default function HomePage() {
                 size="lg"
                 className="h-12 rounded-xl bg-emerald-400 px-7 font-extrabold text-[#123b29] transition-all duration-300 hover:-translate-y-0.5 hover:bg-emerald-300"
               >
-                <Link to="/register">
-                  Daftar Gratis Sekarang
+                <Link to={loggedIn ? "/dashboard" : "/register"}>
+                  {loggedIn ? "Lanjut Belajar" : "Daftar Gratis Sekarang"}
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>

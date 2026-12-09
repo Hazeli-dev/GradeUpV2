@@ -87,6 +87,10 @@ const ResultsPage = lazy(() => import("@/pages/student/results-page"));
 const ResultDetailPage = lazy(
   () => import("@/pages/student/result-detail-page"),
 );
+const RetryWrongPage = lazy(
+  () => import("@/pages/student/retry-wrong-page"),
+);
+const GuidePage = lazy(() => import("@/pages/student/guide-page"));
 const AchievementsPage = lazy(
   () => import("@/pages/student/achievements-page"),
 );
@@ -402,6 +406,10 @@ export function AppRoutes() {
 
             {/* Hasil Belajar */}
             <Route path="results" element={<ResultsPage />} />
+            <Route
+              path="results/ulangi-soal-salah"
+              element={<RetryWrongPage />}
+            />
             <Route path="results/:resultId" element={<ResultDetailPage />} />
 
             {/* Pengembangan Siswa */}
@@ -413,6 +421,7 @@ export function AppRoutes() {
 
             {/* Pengaturan */}
             <Route path="settings" element={<StudentSettingsPage />} />
+            <Route path="panduan" element={<GuidePage />} />
           </Route>
         </Route>
 

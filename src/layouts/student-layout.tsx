@@ -6,6 +6,7 @@ import { MaintenanceBanner } from "@/components/student/maintenance-banner";
 import { First100PromoBanner } from "@/components/student/first100-promo-banner";
 import { PremiumExpiryBanner } from "@/components/student/premium-expiry-banner";
 import { EducationOnboardingBanner } from "@/components/student/education-onboarding-banner";
+import { WelcomeTour } from "@/components/student/welcome-tour";
 import { SidebarShell } from "@/layouts/sidebar-shell";
 import { STUDENT_NAV, UPGRADE_NAV } from "@/constants";
 import { useUpgradeModal } from "@/hooks/use-upgrade-modal";
@@ -47,6 +48,8 @@ export function StudentLayout() {
         isFree={isFree}
         onUpgradeClick={openUpgrade}
       />
+
+      <WelcomeTour />
 
       <GradeUpChatWidget />
     </>

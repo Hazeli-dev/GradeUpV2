@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Award,
   BookOpen,
@@ -12,6 +13,7 @@ import {
   Search,
   Target,
   Trophy,
+  RotateCcw,
   XCircle,
 } from "lucide-react";
 
@@ -642,6 +644,29 @@ export default function ResultsPage() {
               <Trophy className="h-4 w-4" />
               Terus berkembang
             </div>
+          </div>
+        </Card>
+
+                {/* ULANGI SOAL YANG SALAH */}
+        <Card className="relative overflow-hidden rounded-3xl border-amber-400/30 bg-gradient-to-br from-amber-50 to-emerald-50 p-5 dark:from-amber-950/40 dark:to-emerald-950/40 sm:p-6">
+          <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                <RotateCcw className="h-6 w-6" />
+              </div>
+              <div>
+                <h2 className="font-bold">Ulangi Soal yang Salah</h2>
+                <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                  Latih lagi soal yang pernah kamu jawab salah, satu per
+                  satu dengan pembahasan, sampai tuntas.
+                </p>
+              </div>
+            </div>
+            <Button asChild className="shrink-0 self-start sm:self-center">
+              <Link to="/dashboard/results/ulangi-soal-salah">
+                Mulai Latihan
+              </Link>
+            </Button>
           </div>
         </Card>
 
