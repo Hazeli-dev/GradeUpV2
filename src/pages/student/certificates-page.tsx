@@ -5,13 +5,13 @@ import {
   BookOpen,
   CalendarCheck2,
   ChevronUp,
-  GraduationCap,
   Printer,
   ScrollText,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { LogoMark } from "@/components/shared/logo";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState, PageSkeleton } from "@/components/shared/states";
 import {
@@ -65,9 +65,7 @@ function CertificateSheet({
 
       <div className="relative flex flex-col items-center px-6 py-12 text-center sm:px-14 sm:py-16">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-700 text-white">
-            <GraduationCap className="h-6 w-6" />
-          </span>
+          <LogoMark className="h-11 w-11 rounded-xl" />
           <span className="text-2xl font-extrabold tracking-tight text-emerald-900">
             Grade<span className="text-emerald-600">Up</span>
           </span>
@@ -173,6 +171,10 @@ export default function CertificatesPage() {
             border-radius: 0 !important;
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
+          }
+          /* Panah logo diam di posisi awal saat dicetak. */
+          .certificate-print-area .gradeup-logo-arrow {
+            animation: none !important;
           }
           @page { size: A4 landscape; margin: 0; }
         }
