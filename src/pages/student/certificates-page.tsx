@@ -46,8 +46,9 @@ function formatDate(value: string | null): string {
  * Sudut geometris empat sisi dalam SATU SVG selebar lembar
  * (viewBox 1200x848, rasio A4 landscape). Satu sudut digambar
  * sekali lalu dicerminkan matematis ke tiga sudut lain, jadi
- * proporsi kaki (300 x 205) dan garis emas miring berlapis
- * dijamin simetris persis seperti contoh acuan.
+ * proporsi kaki kecil (160 x 110, sekitar separuh sebelumnya
+ * agar tidak menghabiskan tempat) dan garis emas miring
+ * berlapis dijamin simetris persis seperti contoh acuan.
  */
 function CertificateCorners() {
   return (
@@ -60,12 +61,12 @@ function CertificateCorners() {
       <defs>
         <g id="gradeup-cert-corner">
           {/* Segitiga gelap utama */}
-          <polygon points="0,0 300,0 0,205" fill="#052e22" />
+          <polygon points="0,0 160,0 0,110" fill="#052e22" />
           {/* Lapisan dalam sedikit lebih terang, sejajar sisi miring */}
-          <polygon points="0,0 218,0 0,149" fill="#0a4a36" />
+          <polygon points="0,0 116,0 0,80" fill="#0a4a36" />
           {/* Garis emas miring berlapis, sejajar sisi miring segitiga */}
-          <line x1="326" y1="0" x2="0" y2="223" stroke="#c9a227" strokeWidth="6" />
-          <line x1="350" y1="0" x2="0" y2="239" stroke="#e7c65a" strokeWidth="2.5" />
+          <line x1="174" y1="0" x2="0" y2="120" stroke="#c9a227" strokeWidth="5" />
+          <line x1="187" y1="0" x2="0" y2="128" stroke="#e7c65a" strokeWidth="2.5" />
         </g>
       </defs>
       <use href="#gradeup-cert-corner" />
