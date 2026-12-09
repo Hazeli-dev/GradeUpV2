@@ -280,7 +280,7 @@ export default function RetryWrongPage() {
                 Soal {index + 1} dari {sessionQuestions.length}
               </Badge>
               {current.category && (
-                <Badge variant="secondary">{current.category}</Badge>
+                <Badge variant="muted">{current.category}</Badge>
               )}
               {current.exam_title && (
                 <span className="text-xs text-muted-foreground">
