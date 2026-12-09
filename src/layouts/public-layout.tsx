@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/shared/logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { GlobalSearch } from "@/components/shared/global-search";
 import { APP_NAME, CONTACT, PUBLIC_NAV } from "@/constants";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
@@ -107,6 +108,8 @@ function Navbar() {
           ))}
         </nav>
 
+        <GlobalSearch variant="public" className="hidden w-64 shrink xl:block 2xl:w-80" />
+
         <div className="flex shrink-0 items-center gap-2">
           <ThemeToggle />
 
@@ -153,6 +156,9 @@ function Navbar() {
           id="mobile-navigation"
           className="animate-fade-up border-t border-emerald-200/60 bg-[#f3faf5]/95 shadow-lg shadow-emerald-950/5 backdrop-blur-xl dark:border-emerald-900/50 dark:bg-[#0b2016]/95 lg:hidden"
         >
+          <div className="container pt-4 xl:hidden">
+            <GlobalSearch variant="public" />
+          </div>
           <nav
             className="container flex flex-col gap-1 py-4"
             aria-label="Navigasi seluler"

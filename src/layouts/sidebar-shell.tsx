@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Logo } from "@/components/shared/logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { GlobalSearch } from "@/components/shared/global-search";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -50,6 +51,8 @@ interface SidebarShellProps {
   areaLabel?: string;
   storageKey: string;
   topbarRight: ReactNode;
+  /** Tampilkan pencarian global materi+ujian di topbar (area siswa). */
+  showGlobalSearch?: boolean;
   /** Konten opsional di atas topbar, ikut menempel saat scroll (mis. banner pemeliharaan siswa). */
   topBanner?: ReactNode;
   sidebarFooter?: ReactNode;
@@ -115,6 +118,7 @@ export function SidebarShell({
   areaLabel,
   storageKey,
   topbarRight,
+  showGlobalSearch = false,
   topBanner,
   sidebarFooter,
   actionItem,
@@ -656,11 +660,18 @@ export function SidebarShell({
             <Menu />
           </Button>
 
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 shrink">
             <p className="truncate text-sm font-bold">
               {current?.label ?? "Dashboard"}
             </p>
           </div>
+
+          {showGlobalSearch && (
+            <GlobalSearch
+              variant="student"
+              className="mx-auto hidden w-full max-w-md flex-1 sm:block"
+            />
+          )}
 
           {/* Notifikasi pengumuman */}
           <DropdownMenu

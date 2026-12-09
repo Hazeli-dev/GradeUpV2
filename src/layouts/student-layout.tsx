@@ -25,6 +25,7 @@ export function StudentLayout() {
       <SidebarShell
         nav={STUDENT_NAV}
         storageKey="gradeup-student-sidebar"
+        showGlobalSearch
         actionItem={{ ...UPGRADE_NAV, onClick: openUpgrade }}
         topBanner={
           <>

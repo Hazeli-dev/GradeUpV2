@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import type { ReactNode } from "react";
 import { SectionHeading } from "@/components/shared/page-header";
 import { SearchInput } from "@/components/shared/search-input";
@@ -8,7 +9,13 @@ import { CardGridSkeleton, EmptyState, ErrorState } from "@/components/shared/st
 import { Button } from "@/components/ui/button";
 import { useAsync } from "@/hooks/use-async";
 import { useGuestGate } from "@/hooks/use-guest-gate";
-import { listCategories, listCourses } from "@/services/catalog.service";
+import {
+  listCategories,
+  listCourses,
+  searchCatalog,
+  searchCourseToCatalogCourse,
+  type CatalogCourse,
+} from "@/services/catalog.service";
 import { LEVELS } from "@/constants";
 
 /* ------------------------------------------------------------------ */
@@ -78,18 +85,66 @@ export default function PublicCoursesPage() {
   const { requireLogin } = useGuestGate();
   const { data, loading, error, reload } = useAsync(listCourses);
   const { data: categories } = useAsync(listCategories);
-  const [q, setQ] = useState("");
+  const [searchParams] = useSearchParams();
+  const [q, setQ] = useState(searchParams.get("q") ?? "");
   const [category, setCategory] = useState("all");
   const [level, setLevel] = useState("all");
+  const [searchResult, setSearchResult] = useState<{
+    courses: CatalogCourse[];
+    total: number;
+  } | null>(null);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState(false);
+  const [searchNonce, setSearchNonce] = useState(0);
+
+  const searching = q.trim().length >= 2;
+
+  useEffect(() => {
+    if (!searching) {
+      setSearchResult(null);
+      setSearchError(false);
+      return;
+    }
+    setSearchLoading(true);
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      searchCatalog({
+        query: q.trim(),
+        kind: "courses",
+        level,
+        category,
+        limit: 20,
+      })
+        .then((result) => {
+          if (cancelled) return;
+          setSearchResult({
+            courses: result.courses.map(searchCourseToCatalogCourse),
+            total: result.course_total,
+          });
+          setSearchError(false);
+        })
+        .catch(() => {
+          if (!cancelled) setSearchError(true);
+        })
+        .finally(() => {
+          if (!cancelled) setSearchLoading(false);
+        });
+    }, 300);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [q, category, level, searching, searchNonce]);
 
   const filtered = useMemo(
     () =>
-      (data ?? [])
-        .filter((c) => c.status === "Published")
-        .filter((c) => c.title.toLowerCase().includes(q.toLowerCase()) || c.description.toLowerCase().includes(q.toLowerCase()))
-        .filter((c) => category === "all" || c.category === category)
-        .filter((c) => level === "all" || c.level === level),
-    [data, q, category, level]
+      searching
+        ? (searchResult?.courses ?? [])
+        : (data ?? [])
+            .filter((c) => c.status === "Published")
+            .filter((c) => category === "all" || c.category === category)
+            .filter((c) => level === "all" || c.level === level),
+    [data, category, level, searching, searchResult]
   );
 
   return (
@@ -118,15 +173,28 @@ export default function PublicCoursesPage() {
           <FilterSelect value={level} onChange={setLevel} options={[...LEVELS]} allLabel="Semua jenjang" />
         </div>
         <div className="mt-8">
-          {loading ? (
+          {searching && searchLoading && !searchResult ? (
             <CardGridSkeleton />
-          ) : error ? (
+          ) : searching && searchError ? (
+            <ErrorState
+              message="Pencarian gagal dimuat. Periksa koneksimu lalu coba lagi."
+              onRetry={() => setSearchNonce((n) => n + 1)}
+            />
+          ) : !searching && loading ? (
+            <CardGridSkeleton />
+          ) : !searching && error ? (
             <ErrorState message={error} onRetry={reload} />
           ) : filtered.length === 0 ? (
-            <EmptyState title="Materi tidak ditemukan" action={<Button variant="outline" onClick={() => { setQ(""); setCategory("all"); setLevel("all"); }}>Reset filter</Button>} />
+            <EmptyState title={searching ? `Tidak ditemukan untuk "${q.trim()}". Coba kata lain.` : "Materi tidak ditemukan"} action={<Button variant="outline" onClick={() => { setQ(""); setCategory("all"); setLevel("all"); }}>Reset filter</Button>} />
           ) : (
             <>
-              <p className="mb-4 text-sm font-medium text-muted-foreground">{filtered.length} materi ditemukan</p>
+              <p className="mb-4 text-sm font-medium text-muted-foreground">
+                {searching && searchResult
+                  ? searchResult.total > filtered.length
+                    ? `Menampilkan ${filtered.length} dari ${searchResult.total} materi. Persempit kata kunci atau filter untuk hasil lain.`
+                    : `${searchResult.total} materi ditemukan`
+                  : `${filtered.length} materi ditemukan`}
+              </p>
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {filtered.map((c) => (
                   <CourseCard key={c.id} course={c} onClick={() => requireLogin(`mempelajari materi "${c.title}"`)} />
