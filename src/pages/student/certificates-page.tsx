@@ -12,7 +12,6 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { LogoMark } from "@/components/shared/logo";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState, PageSkeleton } from "@/components/shared/states";
 import {
@@ -77,21 +76,22 @@ function CertificateCorners() {
   );
 }
 
-/** Watermark logo G + panah besar transparan di tengah latar. */
+/**
+ * Logo GradeUp ASLI pilihan user (berkas gambar asli, sudut hitam
+ * dipotong; dihasilkan saat build dari scripts/logo-asli.png.base64.txt).
+ * ATURAN PERMANEN: logo tidak digambar ulang (bukan SVG/favicon).
+ */
+const LOGO_ASLI_SRC = "/icons/logo-asli-v1.png";
+
+/** Watermark gambar logo asli besar transparan di tengah latar. */
 function CertificateWatermark() {
   return (
-    <svg
+    <img
+      src={LOGO_ASLI_SRC}
+      alt=""
       aria-hidden="true"
-      viewBox="0 0 64 64"
-      className="pointer-events-none absolute left-1/2 top-1/2 h-80 w-80 max-w-[70%] -translate-x-1/2 -translate-y-1/2 opacity-[0.06]"
-    >
-      <path d="M41.9 24.8A16.75 16.75 0 1 0 46.25 36" fill="none" stroke="#046c4e" strokeWidth="8.5" />
-      <polygon points="38.5,32.3 50.5,32.3 50.5,42 48,45.5 45,48 41,40 31.5,40" fill="#046c4e" />
-      <polygon
-        points="21.5,39.5 40.5,20.5 35.9,18.7 54,12 47.3,30.1 45.5,25.5 26.5,44.5"
-        fill="#f5a623"
-      />
-    </svg>
+      className="pointer-events-none absolute left-1/2 top-1/2 h-80 w-80 max-w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full object-cover opacity-[0.07]"
+    />
   );
 }
 
@@ -155,7 +155,11 @@ function CertificateSheet({
       <CertificateWatermark />
 
       <div className="relative flex flex-col items-center px-8 py-12 text-center sm:px-24 sm:py-14">
-        <LogoMark className="h-14 w-14 rounded-2xl" />
+        <img
+          src={LOGO_ASLI_SRC}
+          alt="Logo GradeUp"
+          className="h-16 w-16 rounded-2xl object-cover shadow-sm ring-1 ring-emerald-950/10"
+        />
         <p className="mt-2 text-lg font-extrabold tracking-tight text-emerald-950">
           Grade<span className="text-emerald-600">Up</span>
         </p>
@@ -237,10 +241,12 @@ function CertificateSheet({
               Penyelenggara Pembelajaran
             </p>
 
-            {/* Stempel LULUS menimpa ringan area tanda tangan */}
+            {/* Stempel LULUS menimpa ringan area tanda tangan saja,
+                di sisi kiri kolom tanda tangan agar sama sekali tidak
+                menimpa QR verifikasi di kolom kanan. */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -right-16 -top-20 rotate-[-12deg] opacity-75 mix-blend-multiply"
+              className="pointer-events-none absolute -left-14 -top-24 rotate-[-12deg] opacity-75 mix-blend-multiply"
             >
               <div className="flex h-24 w-24 flex-col items-center justify-center rounded-full border-4 border-emerald-600/70 text-emerald-700">
                 <div className="flex h-[5.25rem] w-[5.25rem] flex-col items-center justify-center rounded-full border-2 border-emerald-600/60">
@@ -260,8 +266,9 @@ function CertificateSheet({
 
           {/* QR verifikasi */}
           <div className="flex flex-col items-center">
-            <div className="rounded-lg bg-white p-2 ring-1 ring-emerald-950/20">
-              <QRCode value={verifyUrl} size={76} fgColor="#052e22" />
+            {/* Zona tenang putih lebar di sekeliling QR agar mudah dipindai. */}
+            <div className="rounded-lg bg-white p-3.5 ring-1 ring-emerald-950/20">
+              <QRCode value={verifyUrl} size={88} fgColor="#052e22" bgColor="#ffffff" />
             </div>
             <p className="mt-2 text-[11px] font-semibold text-slate-500">
               Pindai QR untuk verifikasi sertifikat

@@ -16,6 +16,10 @@ const icons = [
   // Badge notifikasi: monokrom transparan (Android memakai alpha-nya;
   // ikon berwarna penuh tampil sebagai kotak polos).
   ["badge-96", "badge-96-v1", 96],
+  // Logo asli pilihan user (potongan bersih gambar aslinya, sudut
+  // hitam dibuang) untuk sertifikat: logo atas + watermark.
+  // ATURAN PERMANEN: jangan menggambar ulang logo GradeUp.
+  ["logo-asli", "logo-asli-v1", 512],
 ];
 mkdirSync(join(root, "public", "icons"), { recursive: true });
 const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
