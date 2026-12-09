@@ -38,6 +38,19 @@ interface SupabaseExamPackageRow {
   status: string | null;
 }
 
+
+/** Coba ulang terbatas untuk kegagalan transien jaringan/Supabase. */
+async function withRetry<T>(fn: () => PromiseLike<T> & Promise<T>, attempts = 3): Promise<T> {
+  let lastError: unknown;
+  for (let i = 0; i < attempts; i++) {
+    try { return await fn(); } catch (err) {
+      lastError = err;
+      if (i < attempts - 1) await new Promise((r) => setTimeout(r, 600 * (i + 1)));
+    }
+  }
+  throw lastError;
+}
+
 export type CatalogCourse = Course & {
   lessonCount: number;
 };
@@ -104,7 +117,8 @@ function mapSupabaseCourse(
 export async function listCourses(): Promise<CatalogCourse[]> {
   const lessonCountsPromise = fetchLessonCounts();
 
-  const { data, error } = await supabase
+  const { data, error } = await withRetry(async () => {
+    const result = await supabase
     .from("courses")
     .select(`
       id,
@@ -118,7 +132,11 @@ export async function listCourses(): Promise<CatalogCourse[]> {
       thumbnail
     `)
     .eq("status", "Published")
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .limit(500);
+    if (result.error) throw result.error;
+    return result;
+  }).catch((err) => ({ data: null, error: err }));
 
   if (error) {
     console.error("Gagal mengambil katalog kursus:", error);
