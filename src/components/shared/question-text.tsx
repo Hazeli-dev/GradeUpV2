@@ -1,0 +1,164 @@
+import { Fragment, type ReactNode } from "react";
+
+import { cn } from "@/lib/utils";
+
+/**
+ * Renderer teks soal/pilihan/pembahasan yang aman.
+ *
+ * Bank soal GradeUp menyimpan markdown ringan: **tebal**, *miring*,
+ * _miring_, `kode`, baris baru, dan daftar sederhana. Komponen ini
+ * mem-parsing subset itu menjadi elemen React — TIDAK pernah memakai
+ * HTML mentah dari database (anti-XSS), isi soal tidak diubah.
+ *
+ * Perlindungan matematika:
+ * - Tanda * untuk kali tidak dirusak: penanda miring/tebal hanya
+ *   dikenali bila pembuka tidak menempel huruf/angka sebelumnya dan
+ *   isinya tidak diawali/diakhiri spasi (mis. "3 * 4" dan "3*4*5"
+ *   tetap apa adanya).
+ * - Garis isian "____________" dan rumus ber-underscore tidak dirusak:
+ *   _miring_ hanya dikenali untuk satu underscore berpasangan dengan
+ *   isi tanpa underscore dan berbatas kata.
+ */
+
+const INLINE_PATTERN =
+  /`([^`\n]+)`|\*\*\*([^\s*](?:[^*\n]*[^\s*])?)\*\*\*|\*\*([^\s*](?:(?:[^*\n]|\*(?!\*))*[^\s*])?)\*\*|\*([^\s*](?:[^*\n]*[^\s*])?)\*|(?<![\p{L}\p{N}_])_([^\s_](?:[^_\n]*[^\s_])?)_(?![\p{L}\p{N}_])/gu;
+
+function renderInline(text: string, keyPrefix: string): ReactNode[] {
+  const nodes: ReactNode[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let counter = 0;
+
+  INLINE_PATTERN.lastIndex = 0;
+  while ((match = INLINE_PATTERN.exec(text)) !== null) {
+    const [full, code, boldItalic, bold, italicStar, italicUnderscore] =
+      match;
+    const start = match.index;
+
+    // Penanda bintang yang menempel huruf/angka sebelumnya adalah
+    // tanda kali (mis. "3*4"), bukan markdown — biarkan apa adanya.
+    if (full.startsWith("*") && start > 0 && /[\p{L}\p{N}]/u.test(text[start - 1])) {
+      continue;
+    }
+
+    if (start > lastIndex) {
+      nodes.push(
+        <Fragment key={`${keyPrefix}-t${counter++}`}>
+          {text.slice(lastIndex, start)}
+        </Fragment>,
+      );
+    }
+
+    const key = `${keyPrefix}-m${counter++}`;
+    if (code !== undefined) {
+      // Kode ditampilkan sebagai teks biasa tanpa backtick (angka dan
+      // rumus di bank soal dibungkus backtick), isinya tidak di-parse.
+      nodes.push(<span key={key}>{code}</span>);
+    } else if (boldItalic !== undefined) {
+      nodes.push(
+        <strong key={key} className="font-bold">
+          <em className="italic">{renderInline(boldItalic, key)}</em>
+        </strong>,
+      );
+    } else if (bold !== undefined) {
+      nodes.push(
+        <strong key={key} className="font-bold">
+          {renderInline(bold, key)}
+        </strong>,
+      );
+    } else {
+      const italic = italicStar ?? italicUnderscore ?? "";
+      nodes.push(
+        <em key={key} className="italic">
+          {renderInline(italic, key)}
+        </em>,
+      );
+    }
+
+    lastIndex = start + full.length;
+  }
+
+  if (lastIndex < text.length) {
+    nodes.push(
+      <Fragment key={`${keyPrefix}-t${counter++}`}>
+        {text.slice(lastIndex)}
+      </Fragment>,
+    );
+  }
+
+  return nodes;
+}
+
+function renderLines(lines: string[], keyPrefix: string): ReactNode[] {
+  return lines.flatMap((line, index) => {
+    const nodes = renderInline(line, `${keyPrefix}-l${index}`);
+    return index === 0
+      ? nodes
+      : [<br key={`${keyPrefix}-br${index}`} />, ...nodes];
+  });
+}
+
+const BULLET_PATTERN = /^\s*[-•]\s+(.*)$/;
+const NUMBERED_PATTERN = /^\s*\d+[.)]\s+(.*)$/;
+
+function renderBlock(block: string, keyPrefix: string): ReactNode {
+  const lines = block.split("\n");
+  const bulletItems = lines.map((line) => line.match(BULLET_PATTERN)?.[1]);
+  const numberedItems = lines.map(
+    (line) => line.match(NUMBERED_PATTERN)?.[1],
+  );
+
+  if (lines.length > 1 && bulletItems.every((item) => item !== undefined)) {
+    return (
+      <ul key={keyPrefix} className="list-disc space-y-1 pl-5">
+        {bulletItems.map((item, index) => (
+          <li key={index}>{renderInline(item ?? "", `${keyPrefix}-b${index}`)}</li>
+        ))}
+      </ul>
+    );
+  }
+
+  if (
+    lines.length > 1 &&
+    numberedItems.every((item) => item !== undefined)
+  ) {
+    return (
+      <ol key={keyPrefix} className="list-decimal space-y-1 pl-5">
+        {numberedItems.map((item, index) => (
+          <li key={index}>{renderInline(item ?? "", `${keyPrefix}-n${index}`)}</li>
+        ))}
+      </ol>
+    );
+  }
+
+  return <p key={keyPrefix}>{renderLines(lines, keyPrefix)}</p>;
+}
+
+export function QuestionText({
+  text,
+  className,
+  inline = false,
+}: {
+  text: string | null | undefined;
+  className?: string;
+  /** true untuk pilihan jawaban/label: tanpa paragraf, baris baru tetap. */
+  inline?: boolean;
+}) {
+  const value = (text ?? "").replace(/\r\n?/g, "\n");
+
+  if (inline) {
+    return (
+      <span className={className}>
+        {renderLines(value.split("\n"), "qi")}
+      </span>
+    );
+  }
+
+  const blocks = value.split(/\n{2,}/).filter((block) => block.trim() !== "");
+
+  return (
+    <div className={cn("[&>p+p]:mt-3 [&>ul]:mt-2 [&>ol]:mt-2", className)}>
+      {blocks.map((block, index) => renderBlock(block, `q${index}`))}
+    </div>
+  );
+}

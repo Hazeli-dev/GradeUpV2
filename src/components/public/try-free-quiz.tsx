@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, CheckCircle2, Gift, RotateCcw, Sparkles, XCircle } from "lucide-react";
 
 import { supabase } from "@/lib/supabase";
+import { QuestionText } from "@/components/shared/question-text";
 
 /**
  * Coba Soal Gratis di beranda.
@@ -204,9 +205,10 @@ export function TryFreeQuiz() {
           <div className="mt-3 h-2 overflow-hidden rounded-full bg-emerald-100 dark:bg-emerald-950">
             <div className="h-full rounded-full bg-teal-600 transition-all duration-500" style={{ width: `${progress}%` }} />
           </div>
-          <p className="mt-6 text-lg font-extrabold leading-relaxed text-slate-900 dark:text-white sm:text-xl">
-            {current.question}
-          </p>
+          <QuestionText
+            text={current.question}
+            className="mt-6 text-lg font-extrabold leading-relaxed text-slate-900 dark:text-white sm:text-xl"
+          />
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             {current.options.map((option, optionIndex) => {
               const isAnswer = optionIndex === current.answer;
@@ -229,7 +231,7 @@ export function TryFreeQuiz() {
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-700 text-xs font-black text-white">
                     {String.fromCharCode(65 + optionIndex)}
                   </span>
-                  {option}
+                  <QuestionText text={option} inline />
                   {picked !== null && isAnswer && <CheckCircle2 className="ml-auto h-5 w-5 text-emerald-600" />}
                   {picked !== null && isPicked && !isAnswer && <XCircle className="ml-auto h-5 w-5 text-rose-500" />}
                 </button>
@@ -239,7 +241,7 @@ export function TryFreeQuiz() {
           {picked !== null && (
             <div className={`mt-5 rounded-2xl px-5 py-4 text-sm leading-6 ${picked === current.answer ? "bg-emerald-50 text-emerald-950 dark:bg-emerald-950 dark:text-emerald-100" : "bg-amber-50 text-amber-950 dark:bg-amber-950/60 dark:text-amber-100"}`}>
               <p className="font-black">{picked === current.answer ? "Benar! 🎉" : "Belum tepat, tidak apa-apa."}</p>
-              <p className="mt-1">{current.explanation}</p>
+              <QuestionText text={current.explanation} className="mt-1" />
               <button
                 type="button"
                 onClick={next}

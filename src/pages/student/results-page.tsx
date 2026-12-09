@@ -44,6 +44,7 @@ import {
 } from "@/components/ui/tabs";
 
 import { PageHeader } from "@/components/shared/page-header";
+import { QuestionText } from "@/components/shared/question-text";
 import { SearchInput } from "@/components/shared/search-input";
 import { FilterSelect } from "@/components/shared/filter-select";
 import {
@@ -1224,7 +1225,11 @@ export default function ResultsPage() {
                             >
                               <div className="flex items-start justify-between gap-3">
                                 <p className="font-bold leading-relaxed text-foreground">
-                                  {index + 1}. {question.question_text}
+                                  {index + 1}.{" "}
+                                  <QuestionText
+                                    text={question.question_text}
+                                    inline
+                                  />
                                 </p>
 
                                 {isCorrect ? (
@@ -1280,7 +1285,10 @@ export default function ResultsPage() {
                                           <strong className="mr-1.5">
                                             {option.id}.
                                           </strong>
-                                          {option.text}
+                                          <QuestionText
+                                            text={option.text}
+                                            inline
+                                          />
                                         </span>
 
                                         <span className="flex shrink-0 items-center gap-1">
@@ -1306,10 +1314,17 @@ export default function ResultsPage() {
                                     Jawabanmu
                                   </p>
                                   <p className="mt-1 font-semibold text-foreground">
-                                    {hasAnswered
-                                      ? question.options[userIndex]?.text ||
-                                        "Tidak diketahui"
-                                      : "Tidak dijawab"}
+                                    {hasAnswered ? (
+                                      <QuestionText
+                                        text={
+                                          question.options[userIndex]?.text ||
+                                          "Tidak diketahui"
+                                        }
+                                        inline
+                                      />
+                                    ) : (
+                                      "Tidak dijawab"
+                                    )}
                                   </p>
                                 </div>
 
@@ -1318,9 +1333,16 @@ export default function ResultsPage() {
                                     Jawaban benar
                                   </p>
                                   <p className="mt-1 font-semibold text-emerald-700 dark:text-emerald-400">
-                                    {correctIndex >= 0
-                                      ? question.options[correctIndex]?.text
-                                      : "Belum dapat ditentukan"}
+                                    {correctIndex >= 0 ? (
+                                      <QuestionText
+                                        text={
+                                          question.options[correctIndex]?.text
+                                        }
+                                        inline
+                                      />
+                                    ) : (
+                                      "Belum dapat ditentukan"
+                                    )}
                                   </p>
                                 </div>
                               </div>
@@ -1387,7 +1409,11 @@ export default function ResultsPage() {
                           >
                             <div className="flex items-start justify-between gap-3">
                               <p className="text-xs font-bold leading-relaxed text-foreground">
-                                {index + 1}. {question.question_text}
+                                {index + 1}.{" "}
+                                  <QuestionText
+                                    text={question.question_text}
+                                    inline
+                                  />
                               </p>
 
                               {isCorrect ? (
@@ -1419,9 +1445,19 @@ export default function ResultsPage() {
                                 Jawaban yang benar
                               </p>
                               <p className="mt-1 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
-                                {correctIndex >= 0
-                                  ? `${question.options[correctIndex]?.id}. ${question.options[correctIndex]?.text}`
-                                  : "Jawaban benar belum dapat ditentukan."}
+                                {correctIndex >= 0 ? (
+                                  <>
+                                    {question.options[correctIndex]?.id}.{" "}
+                                    <QuestionText
+                                      text={
+                                        question.options[correctIndex]?.text
+                                      }
+                                      inline
+                                    />
+                                  </>
+                                ) : (
+                                  "Jawaban benar belum dapat ditentukan."
+                                )}
                               </p>
                             </div>
 
@@ -1430,9 +1466,17 @@ export default function ResultsPage() {
                                 Jawaban siswa
                               </p>
                               <p className="mt-1 text-xs font-medium text-foreground">
-                                {hasAnswered
-                                  ? `${question.options[userIndex]?.id}. ${question.options[userIndex]?.text}`
-                                  : "Soal ini tidak dijawab."}
+                                {hasAnswered ? (
+                                  <>
+                                    {question.options[userIndex]?.id}.{" "}
+                                    <QuestionText
+                                      text={question.options[userIndex]?.text}
+                                      inline
+                                    />
+                                  </>
+                                ) : (
+                                  "Soal ini tidak dijawab."
+                                )}
                               </p>
                             </div>
 
@@ -1442,11 +1486,14 @@ export default function ResultsPage() {
                                 Pembahasan
                               </p>
 
-                              <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-blue-900 dark:text-blue-200">
-                                {question.explanation?.trim()
-                                  ? question.explanation
-                                  : "Pembahasan untuk soal ini belum ditambahkan oleh pengajar."}
-                              </p>
+                              <QuestionText
+                                text={
+                                  question.explanation?.trim()
+                                    ? question.explanation
+                                    : "Pembahasan untuk soal ini belum ditambahkan oleh pengajar."
+                                }
+                                className="mt-2 text-xs leading-relaxed text-blue-900 dark:text-blue-200"
+                              />
                             </div>
                           </div>
                         );

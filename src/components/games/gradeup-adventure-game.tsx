@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { QuestionText } from "@/components/shared/question-text";
 import {
   ArrowRight,
   BookOpen,
@@ -398,7 +399,7 @@ export default function GradeUpAdventureGame() {
             </div>
 
             <h2 className="text-lg font-bold leading-relaxed text-gray-900 dark:text-white md:text-xl">
-              {currentQuestion.question_text}
+              <QuestionText text={currentQuestion.question_text} />
             </h2>
 
             {currentQuestion.image_url && (
@@ -442,9 +443,11 @@ export default function GradeUpAdventureGame() {
                       {option.id}
                     </span>
 
-                    <span className="flex-1 text-sm font-medium leading-relaxed">
-                      {option.text}
-                    </span>
+                    <QuestionText
+                      text={option.text}
+                      inline
+                      className="flex-1 text-sm font-medium leading-relaxed"
+                    />
 
                     {feedback && isCorrectOption && (
                       <CheckCircle2
@@ -505,9 +508,10 @@ export default function GradeUpAdventureGame() {
                     <p className="text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400">
                       Pembahasan
                     </p>
-                    <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-gray-700 dark:text-gray-200">
-                      {feedback.explanation}
-                    </p>
+                    <QuestionText
+                      text={feedback.explanation}
+                      className="mt-2 text-sm leading-relaxed text-gray-700 dark:text-gray-200"
+                    />
                   </div>
                 )}
               </div>
