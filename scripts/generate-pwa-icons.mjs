@@ -6,15 +6,17 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+// Nama keluaran berversi (-v2) agar ikon logo baru tidak tertahan cache
+// CDN/browser dari ikon lama; sumber base64 tetap nama semula.
 const icons = [
-  ["icon-192", 192],
-  ["icon-512", 512],
-  ["icon-maskable-512", 512],
-  ["apple-touch-icon", 180],
+  ["icon-192", "icon-192-v2", 192],
+  ["icon-512", "icon-512-v2", 512],
+  ["icon-maskable-512", "icon-maskable-512-v2", 512],
+  ["apple-touch-icon", "apple-touch-icon-v2", 180],
 ];
 mkdirSync(join(root, "public", "icons"), { recursive: true });
 const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
-for (const [name, size] of icons) {
+for (const [name, outputName, size] of icons) {
   const base64 = readFileSync(
     join(root, "scripts", `${name}.png.base64.txt`),
     "utf8",
@@ -28,6 +30,6 @@ for (const [name, size] of icons) {
   ) {
     throw new Error(`${name}.png.base64.txt bukan PNG ${size}x${size} valid.`);
   }
-  writeFileSync(join(root, "public", "icons", `${name}.png`), png);
-  console.log(`${name}.png dibuat (${png.length} byte, ${size}x${size}).`);
+  writeFileSync(join(root, "public", "icons", `${outputName}.png`), png);
+  console.log(`${outputName}.png dibuat (${png.length} byte, ${size}x${size}).`);
 }
