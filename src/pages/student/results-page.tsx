@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Award,
@@ -55,6 +55,11 @@ import {
 
 import { formatDate } from "@/utils/format";
 import { supabase } from "@/lib/supabase";
+import {
+  isLoadTimeout,
+  LOAD_TIMEOUT_MS,
+  withTimeout,
+} from "@/lib/with-timeout";
 import { cn } from "@/lib/utils";
 
 // =====================================================
@@ -269,7 +274,19 @@ export default function ResultsPage() {
   // FETCH EXAM RESULTS
   // ===================================================
 
+  // Sama seperti halaman Ulangi Soal yang Salah: panggilan
+  // Supabase tanpa batas waktu bisa menggantung selamanya dan
+  // skeleton tidak pernah mati. Tiap panggilan dibungkus
+  // withTimeout; hasil percobaan lama yang terlambat diabaikan.
+  const loadAttemptRef = useRef(0);
+
   const fetchResults = useCallback(async () => {
+    const attempt = ++loadAttemptRef.current;
+    const isCurrent = () => loadAttemptRef.current === attempt;
+    // Satu tenggat 15 detik untuk seluruh muat data, bukan per
+    // panggilan: sisa waktu diteruskan ke panggilan berikutnya.
+    const deadline = Date.now() + LOAD_TIMEOUT_MS;
+    const remaining = () => Math.max(1, deadline - Date.now());
     setLoading(true);
     setError(null);
 
@@ -277,8 +294,9 @@ export default function ResultsPage() {
       const {
         data: { user },
         error: authError,
-      } = await supabase.auth.getUser();
+      } = await withTimeout(supabase.auth.getUser(), remaining());
 
+      if (!isCurrent()) return;
       if (authError) throw authError;
 
       if (!user) {
@@ -287,15 +305,19 @@ export default function ResultsPage() {
       }
 
       const { data: attempts, error: attemptsError } =
-        await supabase
-          .from("exam_attempts")
-          .select(
-            "id, user_id, exam_id, score, status, created_at, correct_count, wrong_count, total_questions, is_passed, answers"
-          )
-          .eq("user_id", user.id)
-          .eq("status", "completed")
-          .order("created_at", { ascending: false });
+        await withTimeout(
+          supabase
+            .from("exam_attempts")
+            .select(
+              "id, user_id, exam_id, score, status, created_at, correct_count, wrong_count, total_questions, is_passed, answers"
+            )
+            .eq("user_id", user.id)
+            .eq("status", "completed")
+            .order("created_at", { ascending: false }),
+          remaining(),
+        );
 
+      if (!isCurrent()) return;
       if (attemptsError) throw attemptsError;
 
       const packageIds = [
@@ -317,11 +339,15 @@ export default function ResultsPage() {
 
       if (packageIds.length > 0) {
         const { data: packages, error: packagesError } =
-          await supabase
-            .from("exam_packages")
-            .select("id, title, category, passing_score")
-            .in("id", packageIds);
+          await withTimeout(
+            supabase
+              .from("exam_packages")
+              .select("id, title, category, passing_score")
+              .in("id", packageIds),
+            remaining(),
+          );
 
+        if (!isCurrent()) return;
         if (packagesError) throw packagesError;
 
         packageMap = new Map(
@@ -400,15 +426,19 @@ export default function ResultsPage() {
         }
       );
 
+      if (!isCurrent()) return;
       setData(mappedData);
     } catch (err: any) {
+      if (!isCurrent()) return;
       console.error("Gagal memuat hasil belajar:", err);
 
       setError(
-        err.message || "Gagal memuat hasil belajar dari database."
+        isLoadTimeout(err)
+          ? "Memuat hasil belajar terlalu lama dan dihentikan. Periksa koneksimu lalu tekan Coba Lagi."
+          : err.message || "Gagal memuat hasil belajar dari database."
       );
     } finally {
-      setLoading(false);
+      if (isCurrent()) setLoading(false);
     }
   }, []);
 
@@ -437,9 +467,11 @@ export default function ResultsPage() {
       // Tetap menggunakan RPC untuk menjaga keamanan.
       // Tidak ada SELECT langsung ke tabel questions.
       const { data: reviewData, error: reviewRpcError } =
-        await supabase.rpc("get_exam_attempt_review", {
-          p_attempt_id: item.id,
-        });
+        await withTimeout(
+          supabase.rpc("get_exam_attempt_review", {
+            p_attempt_id: item.id,
+          }),
+        );
 
       if (reviewRpcError) throw reviewRpcError;
 
@@ -469,7 +501,9 @@ export default function ResultsPage() {
       console.error("Gagal memuat tinjauan jawaban:", err);
 
       setReviewError(
-        err.message || "Tinjauan jawaban gagal dimuat."
+        isLoadTimeout(err)
+          ? "Memuat tinjauan terlalu lama dan dihentikan. Periksa koneksimu lalu coba lagi."
+          : err.message || "Tinjauan jawaban gagal dimuat."
       );
 
       setReviewQuestions([]);

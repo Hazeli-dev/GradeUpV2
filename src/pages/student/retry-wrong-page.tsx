@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -17,6 +17,11 @@ import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState, ErrorState, PageSkeleton } from "@/components/shared/states";
 import { supabase } from "@/lib/supabase";
+import {
+  isLoadTimeout,
+  LOAD_TIMEOUT_MS,
+  withTimeout,
+} from "@/lib/with-timeout";
 import { QuestionText } from "@/components/shared/question-text";
 import { cn } from "@/lib/utils";
 
@@ -98,22 +103,37 @@ export default function RetryWrongPage() {
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
 
+  // Penanda percobaan muat terakhir. Panggilan Supabase tidak punya
+  // batas waktu bawaan, jadi tiap panggilan dibungkus withTimeout:
+  // koneksi menggantung berubah jadi error jujur + Coba Lagi, bukan
+  // skeleton abadi. Hasil percobaan lama yang datang terlambat
+  // (setelah timeout / setelah Coba Lagi) diabaikan.
+  const loadAttemptRef = useRef(0);
+
   const load = useCallback(async () => {
+    const attempt = ++loadAttemptRef.current;
+    const isCurrent = () => loadAttemptRef.current === attempt;
+    // Satu tenggat 15 detik untuk seluruh muat data, bukan per
+    // panggilan: sisa waktu diteruskan ke panggilan berikutnya.
+    const deadline = Date.now() + LOAD_TIMEOUT_MS;
+    const remaining = () => Math.max(1, deadline - Date.now());
     setLoading(true);
     setError(null);
     try {
       const {
         data: { user },
-      } = await supabase.auth.getUser();
+      } = await withTimeout(supabase.auth.getUser(), remaining());
+      if (!isCurrent()) return;
       const uid = user?.id ?? null;
       setUserId(uid);
       const masteredNow = uid ? readMastered(uid) : new Set<string>();
       setMastered(masteredNow);
 
-      const { data, error: rpcError } = await supabase.rpc(
-        "get_my_wrong_questions",
-        { p_limit: SESSION_LIMIT },
+      const { data, error: rpcError } = await withTimeout(
+        supabase.rpc("get_my_wrong_questions", { p_limit: SESSION_LIMIT }),
+        remaining(),
       );
+      if (!isCurrent()) return;
       if (rpcError) throw rpcError;
 
       const loaded = data as WrongPayload;
@@ -128,12 +148,15 @@ export default function RetryWrongPage() {
       setScore(0);
       setFinished(false);
     } catch (err) {
+      if (!isCurrent()) return;
       console.error("Gagal memuat soal yang salah:", err);
       setError(
-        "Soal yang salah belum bisa dimuat. Periksa koneksimu lalu coba lagi.",
+        isLoadTimeout(err)
+          ? "Memuat soal terlalu lama dan dihentikan. Periksa koneksimu lalu tekan Coba Lagi."
+          : "Soal yang salah belum bisa dimuat. Periksa koneksimu lalu coba lagi.",
       );
     } finally {
-      setLoading(false);
+      if (isCurrent()) setLoading(false);
     }
   }, []);
 
