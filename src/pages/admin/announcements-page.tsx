@@ -242,7 +242,10 @@ export default function AdminAnnouncementsPage() {
       // Coba dengan kolom target dulu; bila SQL kelompok 3
       // belum diterapkan, ulangi tanpa kolom itu supaya
       // halaman tetap berfungsi seperti sebelumnya.
-      let result = await supabase
+      let result: {
+        data: unknown;
+        error: { message: string } | null;
+      } = await supabase
         .from("announcements")
         .select(
           `${baseColumns}, target_education_level, target_grade`

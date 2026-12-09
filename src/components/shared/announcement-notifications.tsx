@@ -81,7 +81,10 @@ export function AnnouncementNotifications() {
       // target jenjang/kelas; saringan di sini pertahanan
       // tambahan. Bila kolom target belum ada di database,
       // ulangi tanpa kolom itu (perilaku lama: semua siswa).
-      let announcementResult = await publishedQuery(
+      let announcementResult: {
+        data: unknown;
+        error: { message: string } | null;
+      } = await publishedQuery(
         `${baseColumns}, target_education_level, target_grade`
       );
       const targetColumnsAvailable = !announcementResult.error;
