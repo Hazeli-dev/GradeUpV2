@@ -1874,9 +1874,9 @@ export default function LessonLearningPage() {
         </div>
       </header>
 
-      <div className="w-full overflow-x-hidden px-2 py-4 sm:px-5 sm:py-7 lg:px-8 xl:px-10">
+      <div className="w-full overflow-x-hidden px-0 py-3 sm:px-5 sm:py-7 lg:px-8 xl:px-10">
         {/* BREADCRUMB */}
-        <nav className="mb-5 flex min-w-0 flex-wrap items-center gap-2 text-xs leading-relaxed text-muted-foreground sm:mb-7">
+        <nav className="mb-3 flex min-w-0 flex-wrap items-center gap-1.5 px-1 text-[11px] leading-relaxed text-muted-foreground sm:mb-7 sm:gap-2 sm:px-0 sm:text-xs">
           <span>{lesson.module.course.title}</span>
           <ChevronRight className="h-3 w-3 shrink-0" />
           <span>{lesson.module.title}</span>
@@ -2040,7 +2040,7 @@ export default function LessonLearningPage() {
           </aside>
 
           {/* MAIN CONTENT */}
-          <main className="min-w-0">
+          <main className="-mx-3 min-w-0 sm:mx-0">
             <section className={GLASS}>
               {/* LESSON HEADER */}
               <div className="relative overflow-hidden border-b border-emerald-900/10 p-4 dark:border-emerald-400/10 sm:p-7 lg:p-9">
