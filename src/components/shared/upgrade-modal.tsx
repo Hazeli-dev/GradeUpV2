@@ -24,6 +24,12 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/lib/supabase";
 import { formatRupiah } from "@/utils/format";
 import { discountPercent } from "@/utils/pricing";
+import {
+  CHEAP_PLAN_METHOD_NOTICE,
+  DEFAULT_CHEAP_PLAN_THRESHOLD_IDR,
+  isCheapPlanAmount,
+  isMethodAllowedForAmount,
+} from "@/utils/payment-methods";
 import { cn } from "@/lib/utils";
 
 interface PremiumPlan {
@@ -53,6 +59,9 @@ interface PaymentMethodsResponse {
   amount?: number;
   total?: number;
   payment_methods?: DuitkuPaymentMethod[];
+  cheap_threshold_idr?: number;
+  restricted?: boolean;
+  notice?: string | null;
   error?: string;
 }
 
@@ -102,6 +111,9 @@ export function UpgradeModal({
 
   const [methodsLoading, setMethodsLoading] = useState(false);
   const [methodsError, setMethodsError] = useState("");
+  const [cheapThreshold, setCheapThreshold] = useState(
+    DEFAULT_CHEAP_PLAN_THRESHOLD_IDR
+  );
 
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [invoice, setInvoice] = useState("");
@@ -231,6 +243,14 @@ export function UpgradeModal({
           );
         }
 
+        const threshold =
+          typeof result.cheap_threshold_idr === "number" &&
+          result.cheap_threshold_idr > 0
+            ? result.cheap_threshold_idr
+            : DEFAULT_CHEAP_PLAN_THRESHOLD_IDR;
+
+        // Server sudah menyaring; saring lagi di sini sebagai
+        // pengaman bila Edge Function lama masih terpasang.
         const availableMethods = (
           Array.isArray(result.payment_methods)
             ? result.payment_methods
@@ -240,11 +260,17 @@ export function UpgradeModal({
             typeof method.payment_method === "string" &&
             method.payment_method.trim() &&
             typeof method.payment_name === "string" &&
-            method.payment_name.trim()
+            method.payment_name.trim() &&
+            isMethodAllowedForAmount(
+              method.payment_method,
+              amount,
+              threshold
+            )
         );
 
         if (!active) return;
 
+        setCheapThreshold(threshold);
         setPaymentMethods(availableMethods);
 
         // Pilih metode pertama yang tersedia secara otomatis.
@@ -733,6 +759,15 @@ export function UpgradeModal({
                   <p className="mt-0.5 text-xs text-muted-foreground">
                     Pilih metode pembayaran yang tersedia.
                   </p>
+
+                  {isCheapPlanAmount(
+                    Math.round(Number(plan.price)),
+                    cheapThreshold
+                  ) && (
+                    <p className="mt-1 text-xs font-medium text-primary">
+                      {CHEAP_PLAN_METHOD_NOTICE}
+                    </p>
+                  )}
                 </div>
 
                 <Wallet className="h-5 w-5 text-primary" />

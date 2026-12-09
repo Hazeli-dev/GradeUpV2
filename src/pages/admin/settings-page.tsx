@@ -212,6 +212,11 @@ export default function AdminSettingsPage() {
   const [loadingInfo, setLoadingInfo] = useState(true);
   const [savingInfo, setSavingInfo] = useState(false);
 
+  // Ambang paket murah: di bawah nominal ini hanya QRIS/e-wallet
+  const [cheapThreshold, setCheapThreshold] = useState("20000");
+  const [cheapPolicyEnabled, setCheapPolicyEnabled] = useState(true);
+  const [savingCheapPolicy, setSavingCheapPolicy] = useState(false);
+
   // Konfigurasi Season
   const [seasonName, setSeasonName] = useState("Season 1");
   const [resetDateTime, setResetDateTime] = useState("");
@@ -265,6 +270,7 @@ export default function AdminSettingsPage() {
           seasonResult,
           contactResult,
           maintenanceResult,
+          paymentPolicyResult,
           logsResult,
         ] = await Promise.all([
             supabase
@@ -283,6 +289,12 @@ export default function AdminSettingsPage() {
               .from("system_settings")
               .select("value")
               .eq("key", "maintenance_notice")
+              .maybeSingle(),
+
+            supabase
+              .from("system_settings")
+              .select("value")
+              .eq("key", "payment_method_policy")
               .maybeSingle(),
 
             supabase.rpc("admin_get_season_reset_logs"),
@@ -340,6 +352,26 @@ export default function AdminSettingsPage() {
             value.message.trim()
           ) {
             setMaintenanceMessage(value.message.trim());
+          }
+        }
+
+        // Kebijakan metode pembayaran paket murah
+        if (paymentPolicyResult.error) {
+          console.error(
+            "Gagal mengambil kebijakan metode pembayaran:",
+            paymentPolicyResult.error,
+          );
+        } else if (paymentPolicyResult.data?.value) {
+          const value = paymentPolicyResult.data.value as {
+            enabled?: boolean;
+            cheap_threshold_idr?: number;
+          };
+          setCheapPolicyEnabled(value.enabled !== false);
+          if (
+            typeof value.cheap_threshold_idr === "number" &&
+            value.cheap_threshold_idr > 0
+          ) {
+            setCheapThreshold(String(value.cheap_threshold_idr));
           }
         }
 
@@ -541,6 +573,55 @@ export default function AdminSettingsPage() {
   };
 
   // Simpan informasi kontak platform.
+  const saveCheapPolicy = async () => {
+    const threshold = Number(cheapThreshold);
+
+    if (
+      !Number.isSafeInteger(threshold) ||
+      threshold < 0 ||
+      threshold > 1_000_000
+    ) {
+      toast.error(
+        "Ambang paket murah harus bilangan bulat Rp0–Rp1.000.000.",
+      );
+      return;
+    }
+
+    setSavingCheapPolicy(true);
+
+    try {
+      const { error } = await supabase
+        .from("system_settings")
+        .upsert(
+          {
+            key: "payment_method_policy",
+            value: {
+              enabled: cheapPolicyEnabled,
+              cheap_threshold_idr: threshold,
+            },
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "key" },
+        );
+
+      if (error) throw error;
+
+      toast.success("Kebijakan metode pembayaran disimpan!", {
+        description: cheapPolicyEnabled
+          ? `Paket di bawah Rp${threshold.toLocaleString("id-ID")} hanya QRIS/e-wallet.`
+          : "Pembatasan metode paket murah dimatikan.",
+      });
+    } catch (error: any) {
+      console.error("Gagal menyimpan kebijakan pembayaran:", error);
+      toast.error(
+        "Gagal menyimpan kebijakan pembayaran: " +
+          (error.message || "Terjadi kesalahan"),
+      );
+    } finally {
+      setSavingCheapPolicy(false);
+    }
+  };
+
   const saveInfo = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -1468,6 +1549,83 @@ export default function AdminSettingsPage() {
                   </div>
                 </form>
               )}
+            </CardContent>
+          </Card>
+
+          <Card className={cardGlass}>
+            <CardAccent via="via-amber-400/70" />
+
+            <CardHeader>
+              <CardTitle className={headingText}>
+                Metode Pembayaran Paket Murah
+              </CardTitle>
+
+              <CardDescription>
+                Paket dengan harga jual di bawah ambang hanya bisa
+                dibayar via QRIS/e-wallet, agar biaya tetap virtual
+                account/retail tidak memakan margin paket murah
+                (mis. Bulanan Rp10.000). Penegakan di server.
+              </CardDescription>
+            </CardHeader>
+
+            <CardContent className="grid max-w-2xl gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="cheap-threshold">
+                  Ambang Paket Murah (Rupiah)
+                </Label>
+
+                <Input
+                  id="cheap-threshold"
+                  type="number"
+                  min={0}
+                  max={1000000}
+                  step={1000}
+                  value={cheapThreshold}
+                  onChange={(event) =>
+                    setCheapThreshold(event.target.value)
+                  }
+                  disabled={!cheapPolicyEnabled}
+                  className={inputField}
+                />
+
+                <p className={`text-xs ${mutedSoft}`}>
+                  Bawaan Rp20.000: Bulanan Rp10.000 hanya
+                  QRIS/e-wallet, paket Rp25.000 ke atas semua metode.
+                </p>
+              </div>
+
+              <label className="flex items-center gap-3 text-sm">
+                <input
+                  type="checkbox"
+                  checked={cheapPolicyEnabled}
+                  onChange={(event) =>
+                    setCheapPolicyEnabled(event.target.checked)
+                  }
+                  className="h-4 w-4 accent-emerald-600"
+                />
+                Aktifkan pembatasan metode paket murah
+              </label>
+
+              <div>
+                <Button
+                  type="button"
+                  onClick={saveCheapPolicy}
+                  disabled={savingCheapPolicy}
+                  className={`gap-2 ${primaryBtn}`}
+                >
+                  {savingCheapPolicy ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Menyimpan...
+                    </>
+                  ) : (
+                    <>
+                      <Save className="h-4 w-4" />
+                      Simpan Kebijakan
+                    </>
+                  )}
+                </Button>
+              </div>
             </CardContent>
           </Card>
 
