@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="GradeUp — Materi, Latihan Soal, dan Try Out SD, SMP, SMA">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f3d29"/>
+      <stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="1080" cy="40" r="260" fill="#10b981" opacity="0.25"/>
+  <circle cx="90" cy="600" r="200" fill="#34d399" opacity="0.18"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="90" y="90" width="84" height="84" rx="22" fill="#34d399"/>
+    <path d="M112 142l30-38 30 38" fill="none" stroke="#0f3d29" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="198" y="152" font-size="54" font-weight="bold" fill="#ffffff">GradeUp</text>
+    <text x="90" y="300" font-size="64" font-weight="bold" fill="#ffffff">Materi, Latihan Soal,</text>
+    <text x="90" y="382" font-size="64" font-weight="bold" fill="#a7f3d0">dan Try Out SD · SMP · SMA</text>
+    <text x="90" y="462" font-size="32" fill="#d1fae5">Belajar terstruktur, berlatih soal, pantau progres belajarmu.</text>
+    <text x="90" y="545" font-size="30" font-weight="bold" fill="#ffffff">gradeup.web.id</text>
+  </g>
+</svg>

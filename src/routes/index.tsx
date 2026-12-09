@@ -322,9 +322,110 @@ function RouteLoading() {
   );
 }
 
+
+// Judul + meta description + canonical per halaman publik (SEO SPA ringan).
+// Halaman privat (dashboard/admin/auth/laporan) diberi noindex.
+const PAGE_META: Record<string, { title: string; description: string }> = {
+  "/": {
+    title: "GradeUp — Materi, Latihan Soal & Try Out SD, SMP, SMA",
+    description:
+      "GradeUp adalah platform belajar online untuk siswa SD, SMP, dan SMA: materi terstruktur, latihan soal, paket ujian dan try out, pembahasan, serta pantauan progres belajar. Daftar gratis dan coba soal gratis di gradeup.web.id.",
+  },
+  "/courses": {
+    title: "Katalog Materi Belajar SD, SMP, SMA — GradeUp",
+    description:
+      "Jelajahi katalog materi belajar GradeUp untuk siswa SD, SMP, dan SMA. Materi terstruktur per jenjang dan kelas, belajar bertahap sesuai kebutuhanmu.",
+  },
+  "/exams": {
+    title: "Paket Ujian, Latihan Soal & Try Out — GradeUp",
+    description:
+      "Latihan soal, paket ujian, dan try out online untuk siswa SD, SMP, dan SMA di GradeUp, lengkap dengan evaluasi hasil dan pembahasan soal.",
+  },
+  "/features": {
+    title: "Fitur GradeUp — Materi, Latihan Soal, dan Evaluasi Progres",
+    description:
+      "Fitur GradeUp: materi terstruktur, latihan dan simulasi ujian, target belajar mingguan, streak, XP dan badge, serta evaluasi progres belajar siswa.",
+  },
+  "/pricing": {
+    title: "Harga GradeUp — Mulai Gratis, Premium Terjangkau",
+    description:
+      "Lihat pilihan paket GradeUp mulai dari gratis. Bandingkan fitur akun Gratis dan Premium untuk belajar materi dan latihan soal SD, SMP, dan SMA.",
+  },
+  "/faq": {
+    title: "Tanya Jawab (FAQ) — GradeUp",
+    description:
+      "Pertanyaan yang sering diajukan tentang GradeUp: jenjang yang tersedia, cara belajar dan latihan soal, akun gratis, pembayaran, dan bantuan.",
+  },
+  "/about": {
+    title: "Tentang GradeUp — Platform Belajar Digital Indonesia",
+    description:
+      "GradeUp adalah platform belajar digital untuk siswa SD, SMP, dan SMA dengan materi terstruktur, latihan soal, try out, dan evaluasi progres belajar.",
+  },
+  "/contact": {
+    title: "Hubungi GradeUp — Kontak Resmi",
+    description:
+      "Hubungi tim GradeUp untuk pertanyaan seputar materi, latihan soal, akun, dan pembayaran melalui kontak resmi yang tercantum di halaman ini.",
+  },
+  "/syarat-ketentuan": {
+    title: "Syarat & Ketentuan — GradeUp",
+    description:
+      "Syarat dan ketentuan penggunaan platform belajar GradeUp, termasuk akun, layanan Premium, dan pembayaran.",
+  },
+  "/kebijakan-refund": {
+    title: "Kebijakan Refund — GradeUp",
+    description:
+      "Kebijakan pengembalian dana (refund) GradeUp untuk pembayaran Premium, syarat pengajuan, dan cara menghubunginya.",
+  },
+};
+
+function setMetaTag(selector: string, attr: string, value: string) {
+  let el = document.head.querySelector<HTMLMetaElement>(selector);
+  if (!el) {
+    el = document.createElement("meta");
+    const match = selector.match(/\[(\w+)="([^"]+)"\]/);
+    if (match) el.setAttribute(match[1], match[2]);
+    document.head.appendChild(el);
+  }
+  el.setAttribute(attr, value);
+}
+
+function PageMeta() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const meta = PAGE_META[pathname];
+    const isPrivate =
+      pathname.startsWith("/dashboard") ||
+      pathname.startsWith("/admin") ||
+      pathname.startsWith("/laporan/") ||
+      ["/login", "/register", "/forgot-password", "/reset-password", "/verify-email"].includes(pathname);
+    if (meta) {
+      document.title = meta.title;
+      setMetaTag('meta[name="description"]', "content", meta.description);
+      setMetaTag('meta[property="og:title"]', "content", meta.title);
+      setMetaTag('meta[property="og:description"]', "content", meta.description);
+      setMetaTag('meta[name="twitter:title"]', "content", meta.title);
+      setMetaTag('meta[name="twitter:description"]', "content", meta.description);
+      const url = `https://gradeup.web.id${pathname === "/" ? "/" : pathname}`;
+      setMetaTag('meta[property="og:url"]', "content", url);
+      let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+      if (!canonical) {
+        canonical = document.createElement("link");
+        canonical.setAttribute("rel", "canonical");
+        document.head.appendChild(canonical);
+      }
+      canonical.setAttribute("href", url);
+    } else {
+      document.title = "GradeUp — Materi, Latihan Soal & Try Out SD, SMP, SMA";
+    }
+    setMetaTag('meta[name="robots"]', "content", isPrivate ? "noindex, nofollow" : "index, follow");
+  }, [pathname]);
+  return null;
+}
+
 export function AppRoutes() {
   return (
     <Suspense fallback={<RouteLoading />}>
+      <PageMeta />
       <Routes>
         {/* Route Publik */}
         <Route element={<PublicLayout />}>
