@@ -6,6 +6,10 @@ import { supabase } from "@/lib/supabase";
 import { pricingPlans } from "@/data/marketing";
 import { formatRupiah } from "@/utils/format";
 import { discountPercent } from "@/utils/pricing";
+import {
+  CHEAP_PLAN_METHOD_NOTICE,
+  isCheapPlanAmount,
+} from "@/utils/payment-methods";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -193,7 +197,14 @@ export function PricingCards() {
         {
           body: {
             plan_id: plan.id,
-            payment_method: "VC", // Default Duitku hosted checkout
+            // Paket murah langsung QRIS (SP); paket lain kartu (VC)
+            // seperti sebelumnya. Server menolak metode berbiaya
+            // tetap untuk paket di bawah ambang.
+            payment_method: isCheapPlanAmount(
+              Math.round(Number(plan.price))
+            )
+              ? "SP"
+              : "VC",
           },
         }
       );
@@ -711,6 +722,14 @@ export function PricingCards() {
                     "Pilih Paket"
                   )}
                 </Button>
+
+                {isCheapPlanAmount(
+                  Math.round(Number(plan.price))
+                ) && (
+                  <p className="mt-3 text-center text-xs font-medium text-primary">
+                    {CHEAP_PLAN_METHOD_NOTICE}
+                  </p>
+                )}
               </div>
             );
           })}

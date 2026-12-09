@@ -1,4 +1,6 @@
 
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -66,6 +68,72 @@ async function createHmacSha256(
   return Array.from(new Uint8Array(signature))
     .map((byte) => byte.toString(16).padStart(2, "0"))
     .join("");
+}
+
+
+// =====================================================
+// KEBIJAKAN METODE PAKET MURAH
+// Paket di bawah ambang hanya QRIS/e-wallet berbiaya
+// persen/rendah; VA/retail/kartu berbiaya tetap ditolak.
+// Daftar kode sama dengan src/utils/payment-methods.ts.
+// Ambang dari system_settings "payment_method_policy",
+// bawaan Rp20.000 bila belum diatur admin.
+// =====================================================
+
+const DEFAULT_CHEAP_PLAN_THRESHOLD_IDR = 20_000;
+
+const CHEAP_PLAN_ALLOWED_METHODS = new Set([
+  "SP", "NQ", "SQ", "GQ", "DQ", "LQ", // QRIS
+  "OV", "SA", "DA", "LA", "SL", "OL", // e-wallet
+]);
+
+function isCheapPlanAmount(amount: number, threshold: number) {
+  return amount > 0 && threshold > 0 && amount < threshold;
+}
+
+function isMethodAllowedForAmount(
+  paymentMethod: string,
+  amount: number,
+  threshold: number,
+) {
+  if (!isCheapPlanAmount(amount, threshold)) return true;
+  return CHEAP_PLAN_ALLOWED_METHODS.has(
+    paymentMethod.trim().toUpperCase(),
+  );
+}
+
+async function getCheapPlanThreshold(
+  supabaseAdmin: {
+    from: (table: string) => {
+      select: (columns: string) => {
+        eq: (column: string, value: string) => {
+          maybeSingle: () => Promise<{
+            data: { value: unknown } | null;
+            error: unknown;
+          }>;
+        };
+      };
+    };
+  },
+): Promise<number> {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from("system_settings")
+      .select("value")
+      .eq("key", "payment_method_policy")
+      .maybeSingle();
+    if (error || !data?.value || typeof data.value !== "object") {
+      return DEFAULT_CHEAP_PLAN_THRESHOLD_IDR;
+    }
+    const value = data.value as Record<string, unknown>;
+    if (value.enabled === false) return 0;
+    const threshold = Number(value.cheap_threshold_idr);
+    return Number.isSafeInteger(threshold) && threshold > 0
+      ? threshold
+      : DEFAULT_CHEAP_PLAN_THRESHOLD_IDR;
+  } catch {
+    return DEFAULT_CHEAP_PLAN_THRESHOLD_IDR;
+  }
 }
 
 interface DuitkuPaymentMethod {
@@ -217,12 +285,28 @@ Deno.serve(async (req) => {
       );
     }
 
+    const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
+    const supabaseServiceKey =
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+    const cheapThreshold =
+      supabaseUrl && supabaseServiceKey
+        ? await getCheapPlanThreshold(
+            createClient(supabaseUrl, supabaseServiceKey),
+          )
+        : DEFAULT_CHEAP_PLAN_THRESHOLD_IDR;
+    const restricted = isCheapPlanAmount(amount, cheapThreshold);
+
     const paymentMethods = Array.isArray(result?.paymentFee)
   ? result.paymentFee
       .filter(
         (item: DuitkuPaymentMethod) =>
           typeof item.paymentMethod === "string" &&
-          typeof item.paymentName === "string",
+          typeof item.paymentName === "string" &&
+          isMethodAllowedForAmount(
+            item.paymentMethod,
+            amount,
+            cheapThreshold,
+          ),
       )
       .map((item: DuitkuPaymentMethod) => ({
         payment_method: item.paymentMethod,
@@ -243,6 +327,11 @@ Deno.serve(async (req) => {
       environment,
       amount,
       total: paymentMethods.length,
+      cheap_threshold_idr: cheapThreshold,
+      restricted,
+      notice: restricted
+        ? "Untuk paket ini pembayaran via QRIS/e-wallet."
+        : null,
       payment_methods: paymentMethods,
     });
   } catch (error) {

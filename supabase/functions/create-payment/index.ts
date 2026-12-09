@@ -136,6 +136,72 @@ function getPromoErrorResponse(errorMessage: string) {
   return null;
 }
 
+
+// =====================================================
+// KEBIJAKAN METODE PAKET MURAH
+// Paket di bawah ambang hanya QRIS/e-wallet berbiaya
+// persen/rendah; VA/retail/kartu berbiaya tetap ditolak.
+// Daftar kode sama dengan src/utils/payment-methods.ts.
+// Ambang dari system_settings "payment_method_policy",
+// bawaan Rp20.000 bila belum diatur admin.
+// =====================================================
+
+const DEFAULT_CHEAP_PLAN_THRESHOLD_IDR = 20_000;
+
+const CHEAP_PLAN_ALLOWED_METHODS = new Set([
+  "SP", "NQ", "SQ", "GQ", "DQ", "LQ", // QRIS
+  "OV", "SA", "DA", "LA", "SL", "OL", // e-wallet
+]);
+
+function isCheapPlanAmount(amount: number, threshold: number) {
+  return amount > 0 && threshold > 0 && amount < threshold;
+}
+
+function isMethodAllowedForAmount(
+  paymentMethod: string,
+  amount: number,
+  threshold: number,
+) {
+  if (!isCheapPlanAmount(amount, threshold)) return true;
+  return CHEAP_PLAN_ALLOWED_METHODS.has(
+    paymentMethod.trim().toUpperCase(),
+  );
+}
+
+async function getCheapPlanThreshold(
+  supabaseAdmin: {
+    from: (table: string) => {
+      select: (columns: string) => {
+        eq: (column: string, value: string) => {
+          maybeSingle: () => Promise<{
+            data: { value: unknown } | null;
+            error: unknown;
+          }>;
+        };
+      };
+    };
+  },
+): Promise<number> {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from("system_settings")
+      .select("value")
+      .eq("key", "payment_method_policy")
+      .maybeSingle();
+    if (error || !data?.value || typeof data.value !== "object") {
+      return DEFAULT_CHEAP_PLAN_THRESHOLD_IDR;
+    }
+    const value = data.value as Record<string, unknown>;
+    if (value.enabled === false) return 0;
+    const threshold = Number(value.cheap_threshold_idr);
+    return Number.isSafeInteger(threshold) && threshold > 0
+      ? threshold
+      : DEFAULT_CHEAP_PLAN_THRESHOLD_IDR;
+  } catch {
+    return DEFAULT_CHEAP_PLAN_THRESHOLD_IDR;
+  }
+}
+
 // =====================================================
 // REQUEST DUITKU PAYMENT METHODS
 // =====================================================
@@ -426,6 +492,26 @@ serve(async (req) => {
     // 5. VALIDASI METODE PEMBAYARAN DUITKU
     // =================================================
 
+    const cheapThreshold =
+      await getCheapPlanThreshold(supabaseAdmin);
+
+    if (
+      !isMethodAllowedForAmount(
+        paymentMethod,
+        originalPlanAmount,
+        cheapThreshold
+      )
+    ) {
+      return jsonResponse(
+        {
+          error:
+            "Untuk paket ini pembayaran via QRIS/e-wallet. Silakan pilih metode QRIS atau e-wallet.",
+          code: "PAYMENT_METHOD_RESTRICTED_CHEAP_PLAN",
+        },
+        400
+      );
+    }
+
     let methodResult;
 
     try {
@@ -611,6 +697,42 @@ serve(async (req) => {
           reservation_status: "pending",
         },
         500
+      );
+    }
+
+    // Kode promo bisa menurunkan nominal akhir ke bawah ambang;
+    // metode berbiaya tetap tetap ditolak dan reservasi dibatalkan
+    // agar kuota promo bebas kembali.
+    if (
+      !isMethodAllowedForAmount(
+        paymentMethod,
+        paymentAmount,
+        cheapThreshold
+      )
+    ) {
+      const { error: cancelError } = await supabaseAdmin.rpc(
+        "cancel_duitku_transaction_reservation",
+        {
+          p_user_id: user.id,
+          p_merchant_order_id: merchantOrderId,
+          p_failure_code: "PAYMENT_METHOD_RESTRICTED_CHEAP_PLAN",
+        }
+      );
+
+      if (cancelError) {
+        console.error("Failed to cancel restricted reservation:", {
+          merchantOrderId,
+          message: cancelError.message,
+        });
+      }
+
+      return jsonResponse(
+        {
+          error:
+            "Untuk nominal ini pembayaran via QRIS/e-wallet. Silakan pilih metode QRIS atau e-wallet.",
+          code: "PAYMENT_METHOD_RESTRICTED_CHEAP_PLAN",
+        },
+        400
       );
     }
 
