@@ -8,6 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/auth/password-input";
+import { First100PromoPublicBanner } from "@/components/public/first100-promo-public-banner";
 
 import {
   AuthHeading,
@@ -195,6 +196,8 @@ export function RegisterPage() {
           description="Mulai belajar dan berlatih hari ini."
         />
       </div>
+
+      <First100PromoPublicBanner compact />
 
       {serverError && (
         <FormAlert type="error">

@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { First100PromoPublicBanner } from "@/components/public/first100-promo-public-banner";
 import { faqs, features } from "@/data/marketing";
 import { useGuestGate } from "@/hooks/use-guest-gate";
 import { supabase } from "@/lib/supabase";
@@ -464,6 +465,8 @@ export default function HomePage() {
                 Coba Simulasi Ujian
               </Button>
             </div>
+
+            <First100PromoPublicBanner className="mx-auto mt-8 max-w-xl lg:mx-0" />
 
             <div className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-xs font-semibold text-slate-600 dark:text-slate-300 lg:justify-start">
               {[

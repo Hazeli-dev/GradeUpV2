@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Check, Minus } from "lucide-react";
 import { PricingCards } from "@/components/marketing/pricing-cards";
+import { First100PromoPublicBanner } from "@/components/public/first100-promo-public-banner";
 import { FaqAccordion } from "@/components/marketing/faq-accordion";
 import { faqs } from "@/data/marketing";
 
@@ -164,7 +165,9 @@ export default function PricingPage() {
             />
           </div>
 
-          <div className="relative mt-14">
+          <First100PromoPublicBanner className="relative mx-auto mt-10 max-w-3xl" />
+
+          <div className="relative mt-8">
             <PricingCards />
           </div>
 
