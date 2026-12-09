@@ -5,7 +5,7 @@
 // - Aset ber-hash /assets/* dan ikon: cache-first (nama berkas berubah
 //   tiap deploy untuk aset, ikon tetap).
 // - Permintaan lain (termasuk lintas origin): langsung ke jaringan.
-const VERSION = "gradeup-v1";
+const VERSION = "gradeup-v2";
 const STATIC_CACHE = `${VERSION}-static`;
 const ASSET_CACHE = `${VERSION}-assets`;
 const PRECACHE = [
@@ -77,4 +77,35 @@ self.addEventListener("fetch", (event) => {
     );
   }
   // Selain itu: jaringan langsung, tanpa cache.
+});
+
+// Notifikasi push: tampilkan payload, klik membuka halaman terkait.
+self.addEventListener("push", (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch { data = {}; }
+  const title = data.title || "GradeUp";
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: data.body || "Ada pengingat belajar untukmu.",
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      data: { url: data.url || "/dashboard" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || "/dashboard";
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const client of list) {
+        if (new URL(client.url).origin === self.location.origin && "focus" in client) {
+          client.navigate(url);
+          return client.focus();
+        }
+      }
+      return clients.openWindow(url);
+    }),
+  );
 });

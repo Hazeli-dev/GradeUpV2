@@ -51,6 +51,7 @@ import { PasswordInput } from "@/components/auth/password-input";
 import { FieldError } from "@/components/auth/auth-bits";
 import { ParentReportCard } from "@/components/student/parent-report-card";
 import { PaymentHistory } from "@/components/student/payment-history";
+import { PushNotificationSetting } from "@/components/student/push-notification-setting";
 
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
@@ -2212,6 +2213,8 @@ export default function StudentSettingsPage() {
                           }
                         />
                       ) : null}
+
+                      <PushNotificationSetting />
                     </div>
 
                     <div className="flex flex-col gap-3 border-t border-emerald-900/10 pt-5 dark:border-emerald-400/10 sm:flex-row sm:items-center sm:justify-between">

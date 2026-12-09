@@ -93,6 +93,25 @@ function stageText(reminder: DueReminder): { subject: string; opening: string } 
   }
 }
 
+
+// Push menggantikan email bila siswa mengaktifkannya (hemat kuota
+// Resend, tidak dobel). Gagal/tidak ada langganan -> email seperti biasa.
+async function tryPush(userId: string, title: string, body: string, url: string): Promise<boolean> {
+  const secret = Deno.env.get("PUSH_INTERNAL_SECRET") ?? "";
+  const base = Deno.env.get("SUPABASE_URL") ?? "";
+  if (!secret || !base) return false;
+  try {
+    const res = await fetch(`${base}/functions/v1/send-push`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-gradeup-push-secret": secret },
+      body: JSON.stringify({ user_id: userId, title, body, url }),
+    });
+    if (!res.ok) return false;
+    const data = await res.json().catch(() => ({}));
+    return Number(data.delivered ?? 0) >= 1;
+  } catch { return false; }
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") {
     return jsonResponse({ success: false, error: "Metode tidak diizinkan." }, 405);
@@ -193,7 +212,9 @@ Deno.serve(async (req) => {
       </div>`;
 
     let errorMessage: string | null = null;
+    const pushed = await tryPush(reminder.user_id, subject, opening, "/pricing");
     try {
+      if (!pushed) {
       const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
@@ -213,6 +234,7 @@ Deno.serve(async (req) => {
       if (!response.ok) {
         const detail = await response.text().catch(() => "");
         errorMessage = `Resend HTTP ${response.status}: ${detail.slice(0, 300)}`;
+      }
       }
     } catch (error) {
       errorMessage = error instanceof Error ? error.message : String(error);
