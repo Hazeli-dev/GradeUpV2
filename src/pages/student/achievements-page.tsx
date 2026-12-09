@@ -14,6 +14,11 @@ import {
   Flame,
   RefreshCw,
   AlertCircle,
+  Star,
+  CalendarDays,
+  Crown,
+  Gift,
+  Snowflake,
 } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
@@ -48,6 +53,19 @@ interface BadgeRow {
   rarity: string;
   xp_reward: number;
   required_value: number;
+  /** Kolom badge musiman; mungkin belum ada sebelum SQL diterapkan. */
+  is_seasonal?: boolean | null;
+}
+
+interface SeasonalBadgeRow extends BadgeRow {
+  requirement_type: "lessons" | "exams" | "streak";
+  starts_at: string;
+  ends_at: string;
+  is_active: boolean;
+  is_unlocked: boolean;
+  earned_at: string | null;
+  current: number;
+  status: "active" | "upcoming" | "ended" | "unlocked";
 }
 
 interface BadgeItem extends BadgeRow {
@@ -58,6 +76,9 @@ interface BadgeItem extends BadgeRow {
   current: number | null;
   target: number;
   progressLabel: string | null;
+  isSeasonal: boolean;
+  periodLabel: string | null;
+  seasonalStatus: SeasonalBadgeRow["status"] | null;
 }
 
 interface AchievementProgress {
@@ -133,6 +154,15 @@ function BadgeIcon({
   if (iconName === "zap") return <Zap className={className} />;
   if (iconName === "medal") return <Medal className={className} />;
   if (iconName === "award") return <Award className={className} />;
+  if (iconName === "flame") return <Flame className={className} />;
+  if (iconName === "star") return <Star className={className} />;
+  if (iconName === "calendar")
+    return <CalendarDays className={className} />;
+  if (iconName === "sparkles") return <Sparkles className={className} />;
+  if (iconName === "target") return <Target className={className} />;
+  if (iconName === "crown") return <Crown className={className} />;
+  if (iconName === "gift") return <Gift className={className} />;
+  if (iconName === "snowflake") return <Snowflake className={className} />;
   return <Trophy className={className} />;
 }
 
@@ -146,6 +176,23 @@ function formatDate(value: string | null): string | null {
     year: "numeric",
     timeZone: "Asia/Jakarta",
   });
+}
+
+function formatPeriod(startsAt: string, endsAt: string): string {
+  const start = formatDate(startsAt);
+  const end = formatDate(endsAt);
+  if (!start || !end) return "";
+  return start === end ? start : `${start} – ${end}`;
+}
+
+function seasonalProgressLabel(badge: SeasonalBadgeRow): string {
+  const target = Math.max(1, Number(badge.required_value ?? 1));
+  const current = Math.min(Number(badge.current ?? 0), target);
+  if (badge.requirement_type === "lessons")
+    return `${current} dari ${target} materi selesai dalam periode ini`;
+  if (badge.requirement_type === "exams")
+    return `${current} dari ${target} ujian selesai dalam periode ini`;
+  return `Streak terpanjang ${current} dari ${target} hari dalam periode ini`;
 }
 
 /**
@@ -221,8 +268,14 @@ export default function StudentAchievementsPage() {
         );
       }
 
-      const [profileRes, badgesRes, earnedRes, progressRes, streakRes] =
-        await Promise.all([
+      const [
+        profileRes,
+        badgesRes,
+        earnedRes,
+        progressRes,
+        streakRes,
+        seasonalRes,
+      ] = await Promise.all([
           supabase
             .from("profiles")
             .select("total_xp, level")
@@ -231,7 +284,7 @@ export default function StudentAchievementsPage() {
           supabase
             .from("badges")
             .select(
-              "id,title,description,icon_name,category,rarity,xp_reward,required_value",
+              "id,title,description,icon_name,category,rarity,xp_reward,required_value,is_seasonal",
             )
             .order("required_value", { ascending: true }),
           supabase
@@ -240,9 +293,22 @@ export default function StudentAchievementsPage() {
             .eq("user_id", user.id),
           supabase.rpc("get_my_achievement_progress"),
           supabase.rpc("get_learning_streak"),
+          supabase.rpc("get_my_seasonal_badges"),
         ]);
 
-      if (badgesRes.error) throw badgesRes.error;
+      // Bila kolom musiman belum diterapkan di database, katalog
+      // tetap dimuat dengan kolom lama (badge musiman belum tampil).
+      let catalogRows = (badgesRes.data ?? []) as BadgeRow[];
+      if (badgesRes.error) {
+        const fallback = await supabase
+          .from("badges")
+          .select(
+            "id,title,description,icon_name,category,rarity,xp_reward,required_value",
+          )
+          .order("required_value", { ascending: true });
+        if (fallback.error) throw fallback.error;
+        catalogRows = (fallback.data ?? []) as BadgeRow[];
+      }
       if (earnedRes.error) throw earnedRes.error;
 
       const earnedMap = new Map<string, string | null>(
@@ -277,9 +343,11 @@ export default function StudentAchievementsPage() {
             }
           : null;
 
-      const catalog = (badgesRes.data ?? []) as BadgeRow[];
-      setBadges(
-        catalog.map((badge) => {
+      // Badge tetap dari katalog; badge musiman dari RPC khusus
+      // (hanya yang aktif dalam periode + koleksi yang sudah terbuka).
+      const fixedBadges: BadgeItem[] = catalogRows
+        .filter((badge) => !badge.is_seasonal)
+        .map((badge) => {
           const p = badgeProgress(badge, progress);
           return {
             ...badge,
@@ -289,9 +357,30 @@ export default function StudentAchievementsPage() {
             current: p.current,
             target: p.target,
             progressLabel: p.label,
+            isSeasonal: false,
+            periodLabel: null,
+            seasonalStatus: null,
           };
-        }),
-      );
+        });
+
+      const seasonalRows: SeasonalBadgeRow[] =
+        !seasonalRes.error && Array.isArray(seasonalRes.data)
+          ? (seasonalRes.data as SeasonalBadgeRow[])
+          : [];
+      const seasonalBadges: BadgeItem[] = seasonalRows.map((badge) => ({
+        ...badge,
+        rarityKey: rarityKey(badge.rarity),
+        isUnlocked: badge.is_unlocked,
+        earnedAt: badge.earned_at,
+        current: Number(badge.current ?? 0),
+        target: Math.max(1, Number(badge.required_value ?? 1)),
+        progressLabel: seasonalProgressLabel(badge),
+        isSeasonal: true,
+        periodLabel: formatPeriod(badge.starts_at, badge.ends_at),
+        seasonalStatus: badge.status,
+      }));
+
+      setBadges([...seasonalBadges, ...fixedBadges]);
 
       setProfile(
         profileRes.data
@@ -330,7 +419,11 @@ export default function StudentAchievementsPage() {
   );
 
   const nextTarget = useMemo(() => {
-    const locked = badges.filter((badge) => !badge.isUnlocked);
+    const locked = badges.filter(
+      (badge) =>
+        !badge.isUnlocked &&
+        (!badge.isSeasonal || badge.seasonalStatus === "active"),
+    );
     if (locked.length === 0) return null;
     return [...locked].sort((a, b) => {
       const ratioA =
@@ -593,6 +686,14 @@ export default function StudentAchievementsPage() {
                             >
                               +{badge.xp_reward} XP
                             </Badge>
+                            {badge.isSeasonal && (
+                              <Badge
+                                variant="outline"
+                                className="border-orange-500/40 bg-orange-500/10 text-[11px] text-orange-700 dark:text-orange-300"
+                              >
+                                Musiman
+                              </Badge>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -600,6 +701,22 @@ export default function StudentAchievementsPage() {
                       <p className={cn("text-sm leading-6", mutedText)}>
                         {badge.description}
                       </p>
+
+                      {badge.isSeasonal && badge.periodLabel && (
+                        <p
+                          className={cn(
+                            "flex items-center gap-1.5 text-xs font-semibold",
+                            mutedText,
+                          )}
+                        >
+                          <CalendarDays className="h-3.5 w-3.5 shrink-0" />
+                          Periode {badge.periodLabel}
+                          {badge.seasonalStatus === "ended" &&
+                          !badge.isUnlocked
+                            ? " · periode berakhir"
+                            : ""}
+                        </p>
+                      )}
 
                       {badge.isUnlocked ? (
                         <p className="flex items-center gap-2 text-sm font-bold text-emerald-700 dark:text-emerald-300">
