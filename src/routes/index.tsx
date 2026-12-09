@@ -51,6 +51,9 @@ const ParentReportPage = lazy(
 const UnsubscribeLearningReminderPage = lazy(
   () => import("@/pages/public/unsubscribe-learning-reminder-page"),
 );
+const CertificateVerifyPage = lazy(
+  () => import("@/pages/public/certificate-verify-page"),
+);
 
 // Halaman Auth
 const LoginPage = lazy(() => import("@/pages/auth/login-page"));
@@ -402,6 +405,7 @@ function PageMeta() {
       pathname.startsWith("/admin") ||
       pathname.startsWith("/laporan/") ||
       pathname.startsWith("/berhenti-pengingat/") ||
+      pathname.startsWith("/verifikasi-sertifikat/") ||
       ["/login", "/register", "/forgot-password", "/reset-password", "/verify-email"].includes(pathname);
     if (meta) {
       document.title = meta.title;
@@ -450,6 +454,12 @@ export function AppRoutes() {
         <Route path="/laporan/:token" element={<ParentReportPage />} />
 
         {/* Berhenti pengingat belajar: publik lewat token email */}
+        {/* Verifikasi sertifikat: publik lewat QR di sertifikat */}
+        <Route
+          path="/verifikasi-sertifikat/:nomor"
+          element={<CertificateVerifyPage />}
+        />
+
         <Route
           path="/berhenti-pengingat/:token"
           element={<UnsubscribeLearningReminderPage />}
