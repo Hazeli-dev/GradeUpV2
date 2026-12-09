@@ -30,6 +30,10 @@ type Announcement = {
   category: string;
   published_at: string | null;
   created_at: string;
+  // Target penerima; null/kosong = semua siswa. Bisa belum
+  // ada sebelum SQL admin kelompok 3 diterapkan.
+  target_education_level?: string | null;
+  target_grade?: number | null;
 };
 
 export function AnnouncementNotifications() {
@@ -61,25 +65,67 @@ export function AnnouncementNotifications() {
         return;
       }
 
-      const [announcementResult, readResult] = await Promise.all([
+      const baseColumns =
+        "id, title, content, category, published_at, created_at";
+      const publishedQuery = (columns: string) =>
         supabase
           .from("announcements")
-          .select("id, title, content, category, published_at, created_at")
+          .select(columns)
           .eq("status", "Published")
           .not("published_at", "is", null)
           .lte("published_at", new Date().toISOString())
-          .order("published_at", { ascending: false }),
+          .order("published_at", { ascending: false })
+          .limit(50);
+
+      // RLS di server sudah menyaring pengumuman sesuai
+      // target jenjang/kelas; saringan di sini pertahanan
+      // tambahan. Bila kolom target belum ada di database,
+      // ulangi tanpa kolom itu (perilaku lama: semua siswa).
+      let announcementResult = await publishedQuery(
+        `${baseColumns}, target_education_level, target_grade`
+      );
+      const targetColumnsAvailable = !announcementResult.error;
+
+      if (announcementResult.error) {
+        announcementResult = await publishedQuery(baseColumns);
+      }
+
+      const [profileResult, readResult] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("education_level, grade")
+          .eq("id", user.id)
+          .maybeSingle(),
 
         supabase
           .from("announcement_reads")
           .select("announcement_id")
-          .eq("user_id", user.id),
+          .eq("user_id", user.id)
+          .limit(500),
       ]);
 
       if (announcementResult.error) throw announcementResult.error;
       if (readResult.error) throw readResult.error;
 
-      setAnnouncements((announcementResult.data ?? []) as Announcement[]);
+      const allAnnouncements = (announcementResult.data ??
+        []) as Announcement[];
+      const profile = profileResult.data as {
+        education_level: string | null;
+        grade: number | null;
+      } | null;
+
+      setAnnouncements(
+        targetColumnsAvailable
+          ? allAnnouncements.filter(
+              (item) =>
+                (!item.target_education_level ||
+                  item.target_education_level ===
+                    profile?.education_level) &&
+                (item.target_grade == null ||
+                  item.target_grade === profile?.grade)
+            )
+          : allAnnouncements
+      );
       setReadIds(
         (readResult.data ?? []).map((item) => item.announcement_id)
       );

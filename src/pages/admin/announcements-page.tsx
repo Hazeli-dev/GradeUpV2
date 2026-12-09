@@ -64,6 +64,10 @@ interface Announcement {
   created_by: string | null;
   created_at: string;
   updated_at: string;
+  // Target penerima; null/kosong = semua siswa. Kolom ini
+  // ditambahkan SQL admin kelompok 3, jadi bisa belum ada.
+  target_education_level?: string | null;
+  target_grade?: number | null;
 }
 
 interface AnnouncementDraft {
@@ -72,7 +76,31 @@ interface AnnouncementDraft {
   content: string;
   category: AnnouncementCategory;
   scheduledAt: string;
+  // "" = semua jenjang / semua kelas di jenjang itu.
+  targetEducationLevel: string;
+  targetGrade: string;
 }
+
+interface ReadStat {
+  readCount: number;
+  audienceCount: number;
+}
+
+// Jenjang dan kelas mengikuti pilihan profil siswa yang nyata
+// (settings-page siswa): SD 1-6, SMP 7-9, SMA/SMK 10-12.
+const EDUCATION_LEVELS = [
+  { value: "SD", label: "SD / MI", grades: [1, 2, 3, 4, 5, 6] },
+  { value: "SMP", label: "SMP / MTs", grades: [7, 8, 9] },
+  { value: "SMA", label: "SMA / MA", grades: [10, 11, 12] },
+  { value: "SMK", label: "SMK", grades: [10, 11, 12] },
+] as const;
+
+const targetLabel = (item: Announcement) => {
+  if (!item.target_education_level) return "Semua siswa";
+  return item.target_grade
+    ? `${item.target_education_level} kelas ${item.target_grade}`
+    : `Jenjang ${item.target_education_level}`;
+};
 
 const CATEGORIES: AnnouncementCategory[] = [
   "Umum",
@@ -193,23 +221,69 @@ export default function AdminAnnouncementsPage() {
   >("Semua");
 
   const [formError, setFormError] = useState("");
+  // Statistik dibaca per pengumuman dari RPC admin; null bila
+  // RPC belum diterapkan di database.
+  const [readStats, setReadStats] = useState<Record<
+    string,
+    ReadStat
+  > | null>(null);
+  // Kolom target sudah ada di database atau belum.
+  const [targetAvailable, setTargetAvailable] = useState(true);
 
-  // Mengambil seluruh pengumuman.
+  // Mengambil pengumuman terbaru (dibatasi) + statistik dibaca.
   const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
 
     try {
-      const { data, error: queryError } = await supabase
+      const baseColumns =
+        "id, title, content, category, status, published_at, created_by, created_at, updated_at";
+
+      // Coba dengan kolom target dulu; bila SQL kelompok 3
+      // belum diterapkan, ulangi tanpa kolom itu supaya
+      // halaman tetap berfungsi seperti sebelumnya.
+      let result = await supabase
         .from("announcements")
         .select(
-          "id, title, content, category, status, published_at, created_by, created_at, updated_at"
+          `${baseColumns}, target_education_level, target_grade`
         )
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(200);
 
-      if (queryError) throw queryError;
+      if (result.error) {
+        setTargetAvailable(false);
+        result = await supabase
+          .from("announcements")
+          .select(baseColumns)
+          .order("created_at", { ascending: false })
+          .limit(200);
+      } else {
+        setTargetAvailable(true);
+      }
 
-      setItems((data ?? []) as Announcement[]);
+      if (result.error) throw result.error;
+
+      setItems((result.data ?? []) as Announcement[]);
+
+      const { data: statsData, error: statsError } =
+        await supabase.rpc("get_admin_announcement_read_stats");
+
+      if (statsError || !Array.isArray(statsData)) {
+        setReadStats(null);
+      } else {
+        const map: Record<string, ReadStat> = {};
+        for (const row of statsData as Array<{
+          announcement_id: string;
+          read_count: number;
+          audience_count: number;
+        }>) {
+          map[row.announcement_id] = {
+            readCount: Number(row.read_count) || 0,
+            audienceCount: Number(row.audience_count) || 0,
+          };
+        }
+        setReadStats(map);
+      }
     } catch (err) {
       console.error("Fetch announcements error:", err);
       setError(getErrorMessage(err));
@@ -274,6 +348,8 @@ export default function AdminAnnouncementsPage() {
       content: "",
       category: "Umum",
       scheduledAt: "",
+      targetEducationLevel: "",
+      targetGrade: "",
     });
   };
 
@@ -287,6 +363,9 @@ export default function AdminAnnouncementsPage() {
       content: item.content,
       category: item.category,
       scheduledAt: toLocalDateTime(item.published_at),
+      targetEducationLevel: item.target_education_level ?? "",
+      targetGrade:
+        item.target_grade != null ? String(item.target_grade) : "",
     });
   };
 
@@ -362,7 +441,25 @@ export default function AdminAnnouncementsPage() {
       const targetStatus: AnnouncementStatus =
         mode === "Draft" ? "Draft" : "Published";
 
-      const payload = {
+      const targetEducationLevel =
+        draft.targetEducationLevel || null;
+      const targetGrade =
+        targetEducationLevel && draft.targetGrade
+          ? Number(draft.targetGrade)
+          : null;
+
+      if (
+        !targetAvailable &&
+        (targetEducationLevel || targetGrade)
+      ) {
+        setFormError(
+          "Target jenjang/kelas belum tersedia di database. Terapkan SQL admin kelompok 3 dulu, atau pilih target Semua siswa."
+        );
+        setSaving(false);
+        return;
+      }
+
+      const payload: Record<string, unknown> = {
         title,
         content,
         category: draft.category,
@@ -370,6 +467,14 @@ export default function AdminAnnouncementsPage() {
         published_at: publishedAt,
         updated_at: new Date().toISOString(),
       };
+
+      // Hanya kirim kolom target bila kolomnya sudah ada,
+      // supaya simpan pengumuman biasa tetap jalan sebelum
+      // SQL diterapkan.
+      if (targetAvailable) {
+        payload.target_education_level = targetEducationLevel;
+        payload.target_grade = targetGrade;
+      }
 
       if (draft.id) {
         const { error: updateError } = await supabase
@@ -393,7 +498,9 @@ export default function AdminAnnouncementsPage() {
         toast.success("Draft pengumuman berhasil disimpan.");
       } else if (mode === "Now") {
         toast.success(
-          "Pengumuman berhasil diterbitkan untuk semua siswa."
+          targetEducationLevel
+            ? `Pengumuman berhasil diterbitkan untuk ${targetEducationLevel}${targetGrade ? ` kelas ${targetGrade}` : ""}.`
+            : "Pengumuman berhasil diterbitkan untuk semua siswa."
         );
       } else {
         toast.success(
@@ -411,14 +518,19 @@ export default function AdminAnnouncementsPage() {
     }
   };
 
-  // Mengubah status pengumuman menjadi Draft.
+  // Menarik publikasi (Published -> Draft) atau menerbitkan
+  // draft sekarang (Draft -> Published).
   const changeStatus = async (item: Announcement) => {
+    const publishing = item.status === "Draft";
+
     try {
       const { error: updateError } = await supabase
         .from("announcements")
         .update({
-          status: "Draft",
-          published_at: null,
+          status: publishing ? "Published" : "Draft",
+          published_at: publishing
+            ? new Date().toISOString()
+            : null,
           updated_at: new Date().toISOString(),
         })
         .eq("id", item.id);
@@ -426,9 +538,11 @@ export default function AdminAnnouncementsPage() {
       if (updateError) throw updateError;
 
       toast.success(
-        isScheduled(item)
-          ? "Jadwal penerbitan berhasil dibatalkan."
-          : "Pengumuman berhasil ditarik dari publikasi."
+        publishing
+          ? `Pengumuman berhasil diterbitkan untuk ${targetLabel(item).toLowerCase()}.`
+          : isScheduled(item)
+            ? "Jadwal penerbitan berhasil dibatalkan."
+            : "Pengumuman berhasil ditarik dari publikasi."
       );
 
       await fetchData();
@@ -464,7 +578,7 @@ export default function AdminAnnouncementsPage() {
       {/* HEADER */}
       <PageHeader
         title="Manajemen Pengumuman"
-        description="Buat, terbitkan, dan jadwalkan informasi resmi GradeUp untuk seluruh siswa."
+        description="Buat, terbitkan, dan jadwalkan informasi resmi GradeUp untuk semua siswa atau jenjang/kelas tertentu."
         actions={
           <div className="flex flex-wrap gap-2">
             <Button
@@ -785,6 +899,11 @@ export default function AdminAnnouncementsPage() {
                           <div className="flex flex-wrap items-center gap-2">
                             <Badge variant="outline">{item.category}</Badge>
 
+                            <Badge variant="outline">
+                              <Bell className="mr-1 h-3 w-3" />
+                              {targetLabel(item)}
+                            </Badge>
+
                             {scheduled ? (
                               <Badge variant="outline" className="border-blue-500/30 text-blue-600 dark:text-blue-400">
                                 <CalendarClock className="mr-1 h-3 w-3" />
@@ -840,7 +959,21 @@ export default function AdminAnnouncementsPage() {
                     {isPublished && (
                       <div className="flex items-center gap-2 rounded-2xl bg-emerald-500/5 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-300">
                         <Bell className="h-4 w-4 shrink-0" />
-                        Pengumuman sudah tersedia untuk semua siswa.
+                        <span>
+                          Tersedia untuk {targetLabel(item).toLowerCase()}.
+                          {readStats?.[item.id]
+                            ? ` Dibaca ${readStats[item.id].readCount} dari ${readStats[item.id].audienceCount} siswa sasaran${
+                                readStats[item.id].audienceCount > 0
+                                  ? ` (${Math.round(
+                                      (readStats[item.id].readCount /
+                                        readStats[item.id]
+                                          .audienceCount) *
+                                        100
+                                    )}%)`
+                                  : ""
+                              }.`
+                            : " Statistik dibaca belum tersedia di database."}
+                        </span>
                       </div>
                     )}
 
@@ -921,8 +1054,8 @@ export default function AdminAnnouncementsPage() {
                 </DialogTitle>
 
                 <DialogDescription>
-                  Buat informasi untuk seluruh siswa dan tentukan kapan
-                  pengumuman akan tersedia.
+                  Buat informasi untuk siswa dan tentukan target serta
+                  kapan pengumuman akan tersedia.
                 </DialogDescription>
               </DialogHeader>
 
@@ -1062,22 +1195,102 @@ export default function AdminAnnouncementsPage() {
                   )}
                 </div>
 
-                {/* TARGET */}
-                <div className="flex items-start gap-3 rounded-2xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50/70 to-transparent p-3 dark:border-emerald-900/50 dark:from-emerald-950/30">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-teal-700 dark:text-emerald-300">
-                    <Bell className="h-4 w-4" />
+                {/* TARGET PENERIMA */}
+                <div className="space-y-3 rounded-2xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50/70 to-transparent p-4 dark:border-emerald-900/50 dark:from-emerald-950/30">
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-teal-700 dark:text-emerald-300">
+                      <Bell className="h-5 w-5" />
+                    </div>
+
+                    <div>
+                      <p className={`text-sm font-bold ${headingText}`}>
+                        Target Penerima
+                      </p>
+                      <p
+                        className={`mt-1 text-xs leading-relaxed ${mutedSoft}`}
+                      >
+                        Semua siswa, atau khusus jenjang dan kelas
+                        tertentu. Siswa yang jenjang/kelasnya belum
+                        diisi di profil hanya menerima pengumuman
+                        untuk semua siswa.
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="min-w-0">
-                    <p className={`text-xs font-bold ${headingText}`}>
-                      Target penerima: Semua siswa
+                  {!targetAvailable && (
+                    <p className="rounded-xl bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
+                      Target jenjang/kelas belum tersedia di
+                      database (SQL admin kelompok 3 belum
+                      diterapkan). Pengumuman saat ini hanya bisa
+                      untuk semua siswa.
                     </p>
-                    <p
-                      className={`mt-1 text-[11px] leading-relaxed ${mutedSoft}`}
-                    >
-                      Pengumuman yang sudah mencapai waktu penerbitan dapat
-                      dilihat oleh seluruh akun siswa yang login ke GradeUp.
-                    </p>
+                  )}
+
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="announcement-target-level">
+                        Jenjang
+                      </Label>
+                      <select
+                        id="announcement-target-level"
+                        value={draft.targetEducationLevel}
+                        onChange={(event) =>
+                          setDraft({
+                            ...draft,
+                            targetEducationLevel: event.target.value,
+                            targetGrade: "",
+                          })
+                        }
+                        disabled={saving || !targetAvailable}
+                        className={`h-11 w-full disabled:opacity-60 ${nativeField}`}
+                      >
+                        <option value="">Semua siswa</option>
+                        {EDUCATION_LEVELS.map((level) => (
+                          <option key={level.value} value={level.value}>
+                            {level.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="announcement-target-grade">
+                        Kelas
+                      </Label>
+                      <select
+                        id="announcement-target-grade"
+                        value={draft.targetGrade}
+                        onChange={(event) =>
+                          setDraft({
+                            ...draft,
+                            targetGrade: event.target.value,
+                          })
+                        }
+                        disabled={
+                          saving ||
+                          !targetAvailable ||
+                          !draft.targetEducationLevel
+                        }
+                        className={`h-11 w-full disabled:opacity-60 ${nativeField}`}
+                      >
+                        <option value="">
+                          {draft.targetEducationLevel
+                            ? `Semua kelas ${draft.targetEducationLevel}`
+                            : "Pilih jenjang dulu"}
+                        </option>
+                        {(
+                          EDUCATION_LEVELS.find(
+                            (level) =>
+                              level.value ===
+                              draft.targetEducationLevel
+                          )?.grades ?? []
+                        ).map((grade) => (
+                          <option key={grade} value={String(grade)}>
+                            Kelas {grade}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
                 </div>
 
