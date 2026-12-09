@@ -241,10 +241,12 @@ function CertificateSheet({
               Penyelenggara Pembelajaran
             </p>
 
-            {/* Stempel LULUS menimpa ringan area tanda tangan */}
+            {/* Stempel LULUS menimpa ringan area tanda tangan saja,
+                di sisi kiri kolom tanda tangan agar sama sekali tidak
+                menimpa QR verifikasi di kolom kanan. */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -right-16 -top-20 rotate-[-12deg] opacity-75 mix-blend-multiply"
+              className="pointer-events-none absolute -left-14 -top-24 rotate-[-12deg] opacity-75 mix-blend-multiply"
             >
               <div className="flex h-24 w-24 flex-col items-center justify-center rounded-full border-4 border-emerald-600/70 text-emerald-700">
                 <div className="flex h-[5.25rem] w-[5.25rem] flex-col items-center justify-center rounded-full border-2 border-emerald-600/60">
@@ -264,8 +266,9 @@ function CertificateSheet({
 
           {/* QR verifikasi */}
           <div className="flex flex-col items-center">
-            <div className="rounded-lg bg-white p-2 ring-1 ring-emerald-950/20">
-              <QRCode value={verifyUrl} size={76} fgColor="#052e22" />
+            {/* Zona tenang putih lebar di sekeliling QR agar mudah dipindai. */}
+            <div className="rounded-lg bg-white p-3.5 ring-1 ring-emerald-950/20">
+              <QRCode value={verifyUrl} size={88} fgColor="#052e22" bgColor="#ffffff" />
             </div>
             <p className="mt-2 text-[11px] font-semibold text-slate-500">
               Pindai QR untuk verifikasi sertifikat
