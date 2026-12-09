@@ -482,7 +482,7 @@ export default function StatisticsPage() {
 
           supabase
             .from("profiles")
-            .select("total_xp, level, total_articles_read")
+            .select("total_xp, level")
             .eq("id", user.id)
             .maybeSingle(),
 
@@ -525,11 +525,14 @@ export default function StatisticsPage() {
         if (!profileResult.error && profileResult.data) {
           const profile = profileResult.data;
 
-          setProfileStats({
+          // totalArticlesRead diisi dari hitungan nyata
+          // learning_activities di bawah, bukan kolom profiles lama
+          // yang tidak pernah ditulis.
+          setProfileStats((prev) => ({
+            ...prev,
             totalXP: safeNumber(profile.total_xp),
             level: Math.max(1, safeNumber(profile.level, 1)),
-            totalArticlesRead: safeNumber(profile.total_articles_read),
-          });
+          }));
         } else {
           setProfileStats(emptyProfileStatistics);
         }

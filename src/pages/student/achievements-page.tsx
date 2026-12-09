@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Trophy,
@@ -7,36 +7,19 @@ import {
   Medal,
   Sparkles,
   Award,
-  Search,
-  Timer,
   CheckCircle2,
-  HelpCircle,
   ArrowRight,
   BookOpen,
   Target,
-  ChevronDown,
-  TrendingUp,
+  Flame,
   RefreshCw,
   AlertCircle,
 } from "lucide-react";
 
-import {
-  Card,
-  CardContent,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
-
 import { PageSkeleton } from "@/components/shared/states";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
@@ -45,41 +28,56 @@ import { cn } from "@/lib/utils";
 
 /* =========================================================
    TYPES
+   Halaman ini hanya menampilkan badge ASLI dari database
+   (tabel badges + student_achievements) dan progres nyata
+   dari RPC get_my_achievement_progress — sumber hitungan
+   yang sama dengan check_and_unlock_achievements.
+   Badge tingkatan buatan klien dari kolom lama
+   total_articles_read/total_exams_passed sudah dihapus
+   karena kolom itu tidak pernah ditulis kode mana pun.
 ========================================================= */
 
-interface BadgeItem {
+type Rarity = "common" | "rare" | "epic" | "legendary";
+
+interface BadgeRow {
   id: string;
-  category: "Membaca Materi" | "Ulangan Harian";
-  tier: number;
   title: string;
   description: string;
-  targetCount: number;
-  currentCount: number;
-  rarity: "common" | "rare" | "epic" | "legendary";
+  icon_name: string;
+  category: string;
+  rarity: string;
   xp_reward: number;
-  isUnlocked: boolean;
+  required_value: number;
 }
 
+interface BadgeItem extends BadgeRow {
+  rarityKey: Rarity;
+  isUnlocked: boolean;
+  earnedAt: string | null;
+  /** Progres nyata menuju syarat; null bila belum bisa dipastikan. */
+  current: number | null;
+  target: number;
+  progressLabel: string | null;
+}
 
-type StatusFilter = "Semua" | "Terbuka" | "Terkunci";
-type CategoryFilter = "Semua" | BadgeItem["category"];
+interface AchievementProgress {
+  completed_lessons: number;
+  completed_exams: number;
+  best_score: number | null;
+}
 
-const PAGE_SIZE = 12;
-const XP_PER_LEVEL = 1500;
+interface ProfileSummary {
+  total_xp: number;
+  level: number;
+}
 
 /* =========================================================
    THEME
 ========================================================= */
 
 const RARITY_THEME: Record<
-  BadgeItem["rarity"],
-  {
-    label: string;
-    badge: string;
-    iconBox: string;
-    icon: string;
-    bar: string;
-  }
+  Rarity,
+  { label: string; badge: string; iconBox: string; icon: string }
 > = {
   common: {
     label: "Common",
@@ -87,7 +85,6 @@ const RARITY_THEME: Record<
       "border-slate-500/25 bg-slate-500/10 text-slate-600 dark:text-slate-400",
     iconBox: "border-slate-500/30 bg-slate-500/10",
     icon: "text-slate-500 dark:text-slate-400",
-    bar: "bg-slate-500",
   },
   rare: {
     label: "Rare",
@@ -95,7 +92,6 @@ const RARITY_THEME: Record<
       "border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400",
     iconBox: "border-blue-500/40 bg-blue-500/10",
     icon: "text-blue-500",
-    bar: "bg-blue-500",
   },
   epic: {
     label: "Epic",
@@ -103,7 +99,6 @@ const RARITY_THEME: Record<
       "border-purple-500/30 bg-purple-500/10 text-purple-600 dark:text-purple-400",
     iconBox: "border-purple-500/40 bg-purple-500/10",
     icon: "text-purple-500",
-    bar: "bg-purple-500",
   },
   legendary: {
     label: "Legendary",
@@ -111,1172 +106,528 @@ const RARITY_THEME: Record<
       "border-amber-500/40 bg-amber-500/15 text-amber-600 dark:text-amber-400",
     iconBox: "border-amber-500/50 bg-amber-500/15",
     icon: "text-amber-500",
-    bar: "bg-amber-500",
   },
 };
 
-/* Token gaya (disamakan dengan HomePage dan dashboard) */
-
 const headingText = "text-slate-950 dark:text-white";
-
 const mutedText = "text-slate-600 dark:text-slate-300";
-
 const cardSurface =
-  "border border-slate-200/80 bg-white/90 backdrop-blur-sm dark:border-slate-700/70 dark:bg-slate-900/85";
-
-const tileSurface =
-  "border border-emerald-100/80 bg-white/70 dark:border-slate-700/70 dark:bg-slate-900/60";
-
-
+  "border border-emerald-100 bg-white/90 backdrop-blur-sm dark:border-slate-700/70 dark:bg-slate-900/85";
 const progressBar =
   "[&>div]:bg-gradient-to-r [&>div]:from-teal-600 [&>div]:to-emerald-400";
 
-/* =========================================================
-   HELPERS
-========================================================= */
-
-function generateMultiTierBadges(
-  articlesRead: number,
-  examsPassed: number
-): BadgeItem[] {
-  const generated: BadgeItem[] = [];
-
-  for (let tier = 1; tier <= 50; tier++) {
-    const target = tier;
-    const isUnlocked = articlesRead >= target;
-
-    let rarity: BadgeItem["rarity"] = "common";
-
-    if (tier > 35) rarity = "legendary";
-    else if (tier > 20) rarity = "epic";
-    else if (tier > 10) rarity = "rare";
-
-    generated.push({
-      id: `reading-tier-${tier}`,
-      category: "Membaca Materi",
-      tier,
-      title: `Pembaca Setia Lv. ${tier}`,
-      description: `Selesaikan membaca total ${target} materi pelajaran di platform GradeUp.`,
-      targetCount: target,
-      currentCount: Math.min(articlesRead, target),
-      rarity,
-      xp_reward: tier * 50,
-      isUnlocked,
-    });
-  }
-
-  for (let tier = 1; tier <= 50; tier++) {
-    const target = tier;
-    const isUnlocked = examsPassed >= target;
-
-    let rarity: BadgeItem["rarity"] = "common";
-
-    if (tier > 35) rarity = "legendary";
-    else if (tier > 20) rarity = "epic";
-    else if (tier > 10) rarity = "rare";
-
-    generated.push({
-      id: `exam-tier-${tier}`,
-      category: "Ulangan Harian",
-      tier,
-      title: `Pejuang Ujian Lv. ${tier}`,
-      description: `Selesaikan total ${target} paket ulangan harian dengan nilai tuntas.`,
-      targetCount: target,
-      currentCount: Math.min(examsPassed, target),
-      rarity,
-      xp_reward: tier * 100,
-      isUnlocked,
-    });
-  }
-
-  return generated;
+function rarityKey(value: string): Rarity {
+  return value === "rare" || value === "epic" || value === "legendary"
+    ? value
+    : "common";
 }
 
-function formatNumber(value: number) {
-  return value.toLocaleString("id-ID");
-}
-
-
-function RarityTag({
-  rarity,
-}: {
-  rarity: BadgeItem["rarity"];
-}) {
-  const theme = RARITY_THEME[rarity];
-
-  return (
-    <Badge
-      variant="outline"
-      className={cn(
-        "shrink-0 text-[10px] font-semibold",
-        theme.badge
-      )}
-    >
-      {theme.label}
-    </Badge>
-  );
-}
-
-function CategoryIcon({
-  category,
+function BadgeIcon({
+  iconName,
   className,
 }: {
-  category: BadgeItem["category"];
+  iconName: string;
   className?: string;
 }) {
-  return category === "Membaca Materi" ? (
-    <BookOpen className={className} aria-hidden />
-  ) : (
-    <Zap className={cn("fill-current", className)} aria-hidden />
-  );
+  if (iconName === "book-open") return <BookOpen className={className} />;
+  if (iconName === "zap") return <Zap className={className} />;
+  if (iconName === "medal") return <Medal className={className} />;
+  if (iconName === "award") return <Award className={className} />;
+  return <Trophy className={className} />;
 }
 
-/* =========================================================
-   MAIN PAGE
-========================================================= */
+function formatDate(value: string | null): string | null {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Jakarta",
+  });
+}
+
+/**
+ * Progres jujur per badge dari hitungan nyata yang sama dengan
+ * fungsi pembuka badge di server. Badge tak dikenal tidak
+ * menampilkan angka karangan.
+ */
+function badgeProgress(
+  badge: BadgeRow,
+  progress: AchievementProgress | null,
+): { current: number | null; target: number; label: string | null } {
+  const target = Math.max(1, Number(badge.required_value ?? 1));
+  if (!progress) return { current: null, target, label: null };
+
+  if (badge.id.startsWith("read_")) {
+    const current = progress.completed_lessons;
+    return {
+      current,
+      target,
+      label: `${Math.min(current, target)} dari ${target} materi selesai`,
+    };
+  }
+  if (badge.id === "perfect_score") {
+    const current = progress.best_score;
+    return {
+      current,
+      target: 100,
+      label:
+        current === null
+          ? "Belum ada ujian selesai — skor terbaikmu akan tampil di sini"
+          : `Skor terbaikmu ${current} dari 100`,
+    };
+  }
+  if (badge.id.startsWith("exam_")) {
+    const current = progress.completed_exams;
+    return {
+      current,
+      target,
+      label: `${Math.min(current, target)} dari ${target} ujian selesai`,
+    };
+  }
+  return { current: null, target, label: null };
+}
 
 export default function StudentAchievementsPage() {
   const navigate = useNavigate();
-
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState("");
-
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [badges, setBadges] = useState<BadgeItem[]>([]);
+  const [profile, setProfile] = useState<ProfileSummary | null>(null);
+  const [streak, setStreak] = useState<number | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
-  const [totalXp, setTotalXp] = useState(0);
-  const [allTimeXp, setAllTimeXp] = useState(0);
-  const [currentLevel, setCurrentLevel] = useState(1);
-  const [xpToNextLevel, setXpToNextLevel] = useState(XP_PER_LEVEL);
-  const [levelProgress, setLevelProgress] = useState(0);
+  const load = useCallback(async () => {
+    setLoading(true);
+    setErrorMessage(null);
+    try {
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
+      if (userError) throw userError;
+      if (!user) throw new Error("Sesi pengguna tidak ditemukan.");
 
-  const [seasonName, setSeasonName] = useState("Season 1");
-  const [seasonDaysLeft, setSeasonDaysLeft] = useState(28);
+      // Periksa badge dulu supaya badge yang baru terbuka dan XP-nya
+      // langsung tercermin di daftar di bawah.
+      const newlyUnlocked = await checkAndUnlockAchievements();
+      if (newlyUnlocked > 0) {
+        toast.success(
+          newlyUnlocked === 1
+            ? "Selamat! Kamu membuka badge baru!"
+            : `Selamat! Kamu membuka ${newlyUnlocked} badge baru!`,
+        );
+      }
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] =
-    useState<StatusFilter>("Semua");
-  const [categoryFilter, setCategoryFilter] =
-    useState<CategoryFilter>("Semua");
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-
-  const [selectedBadge, setSelectedBadge] =
-    useState<BadgeItem | null>(null);
-  const [detailOpen, setDetailOpen] = useState(false);
-
-  /* =======================================================
-     FETCH DATA
-  ======================================================= */
-
-  useEffect(() => {
-    let active = true;
-
-    async function fetchAchievementsData() {
-      try {
-        setLoading(true);
-        setLoadError("");
-
-        const {
-          data: { user },
-          error: authError,
-        } = await supabase.auth.getUser();
-
-        if (authError) throw authError;
-        if (!user) {
-          if (active) setLoadError("Silakan masuk untuk melihat pencapaian.");
-          return;
-        }
-
-        // Periksa badge dulu supaya XP badge yang baru terbuka langsung
-        // ikut terhitung pada profil yang diambil setelah ini.
-        const newlyUnlocked = await checkAndUnlockAchievements();
-
-        if (newlyUnlocked > 0 && active) {
-          toast.success(
-            newlyUnlocked === 1
-              ? "Selamat! Kamu membuka badge baru!"
-              : `Selamat! Kamu membuka ${newlyUnlocked} badge baru!`
-          );
-        }
-
-        // Season check tetap dipertahankan.
-        try {
-          await supabase.rpc("check_and_auto_reset_season");
-        } catch (rpcError) {
-          console.warn("Auto-reset season notice:", rpcError);
-        }
-
-        const [profileRes, seasonConfigRes] = await Promise.all([
+      const [profileRes, badgesRes, earnedRes, progressRes, streakRes] =
+        await Promise.all([
           supabase
             .from("profiles")
-            .select(
-              "total_xp, all_time_xp, level, total_articles_read, total_exams_passed"
-            )
+            .select("total_xp, level")
             .eq("id", user.id)
-            .single(),
-
-          supabase
-            .from("system_settings")
-            .select("value")
-            .eq("key", "season_config")
             .maybeSingle(),
+          supabase
+            .from("badges")
+            .select(
+              "id,title,description,icon_name,category,rarity,xp_reward,required_value",
+            )
+            .order("required_value", { ascending: true }),
+          supabase
+            .from("student_achievements")
+            .select("badge_id,earned_at")
+            .eq("user_id", user.id),
+          supabase.rpc("get_my_achievement_progress"),
+          supabase.rpc("get_learning_streak"),
         ]);
 
-        if (profileRes.error) throw profileRes.error;
+      if (badgesRes.error) throw badgesRes.error;
+      if (earnedRes.error) throw earnedRes.error;
 
-        if (!active) return;
+      const earnedMap = new Map<string, string | null>(
+        (earnedRes.data ?? []).map((row) => [
+          row.badge_id as string,
+          (row.earned_at as string | null) ?? null,
+        ]),
+      );
 
-        /* XP DAN LEVEL */
+      // Progres bersifat pelengkap: bila RPC belum tersedia, badge
+      // tetap tampil tanpa angka progres karangan.
+      const progress: AchievementProgress | null =
+        !progressRes.error && progressRes.data
+          ? {
+              completed_lessons: Number(
+                (progressRes.data as AchievementProgress)
+                  .completed_lessons ?? 0,
+              ),
+              completed_exams: Number(
+                (progressRes.data as AchievementProgress).completed_exams ??
+                  0,
+              ),
+              best_score:
+                (progressRes.data as AchievementProgress).best_score ===
+                  null ||
+                (progressRes.data as AchievementProgress).best_score ===
+                  undefined
+                  ? null
+                  : Number(
+                      (progressRes.data as AchievementProgress).best_score,
+                    ),
+            }
+          : null;
 
-        const userTotalXp = Number(profileRes.data?.total_xp ?? 0);
-        const userAllTimeXp = Number(
-          profileRes.data?.all_time_xp ?? userTotalXp
-        );
+      const catalog = (badgesRes.data ?? []) as BadgeRow[];
+      setBadges(
+        catalog.map((badge) => {
+          const p = badgeProgress(badge, progress);
+          return {
+            ...badge,
+            rarityKey: rarityKey(badge.rarity),
+            isUnlocked: earnedMap.has(badge.id),
+            earnedAt: earnedMap.get(badge.id) ?? null,
+            current: p.current,
+            target: p.target,
+            progressLabel: p.label,
+          };
+        }),
+      );
 
-        setTotalXp(userTotalXp);
-        setAllTimeXp(userAllTimeXp);
+      setProfile(
+        profileRes.data
+          ? {
+              total_xp: Number(profileRes.data.total_xp ?? 0),
+              level: Math.max(1, Number(profileRes.data.level ?? 1)),
+            }
+          : null,
+      );
 
-        // Mempertahankan aturan level lama: 1.500 XP per level.
-        const calculatedLevel =
-          Math.floor(userTotalXp / XP_PER_LEVEL) + 1;
-
-        const currentLevelXp = userTotalXp % XP_PER_LEVEL;
-        const needed = XP_PER_LEVEL - currentLevelXp;
-
-        setCurrentLevel(calculatedLevel);
-        setXpToNextLevel(needed);
-        setLevelProgress(
-          (currentLevelXp / XP_PER_LEVEL) * 100
-        );
-
-        /* BADGES */
-
-        const articlesRead = Number(
-          profileRes.data?.total_articles_read ?? 0
-        );
-
-        const examsPassed = Number(
-          profileRes.data?.total_exams_passed ?? 0
-        );
-
-        setBadges(
-          generateMultiTierBadges(articlesRead, examsPassed)
-        );
-
-        /* SEASON */
-
-        if (seasonConfigRes.data?.value) {
-          const config = seasonConfigRes.data.value;
-
-          setSeasonName(config.season_name || "Season 1");
-
-          if (config.reset_at) {
-            const targetDate = new Date(
-              config.reset_at
-            ).getTime();
-
-            const now = Date.now();
-
-            const diffDays = Math.ceil(
-              (targetDate - now) / (1000 * 60 * 60 * 24)
-            );
-
-            setSeasonDaysLeft(
-              diffDays > 0 ? diffDays : 0
-            );
-          }
-        }
-      } catch (error) {
-        console.error(
-          "Gagal memuat data pencapaian:",
-          error
-        );
-
-        if (active) {
-          setLoadError(
-            "Data pencapaian belum dapat dimuat. Silakan coba kembali."
-          );
-        }
-      } finally {
-        if (active) setLoading(false);
-      }
+      setStreak(
+        !streakRes.error && streakRes.data
+          ? Number(
+              (streakRes.data as { current_streak?: number })
+                .current_streak ?? 0,
+            )
+          : null,
+      );
+    } catch (error) {
+      console.error("Gagal memuat pencapaian:", error);
+      setErrorMessage(
+        "Pencapaian belum dapat dimuat. Silakan coba muat ulang halaman.",
+      );
+    } finally {
+      setLoading(false);
     }
-
-    fetchAchievementsData();
-
-    return () => {
-      active = false;
-    };
   }, []);
 
-  /* =======================================================
-     DERIVED DATA
-  ======================================================= */
+  useEffect(() => {
+    void load();
+  }, [load, reloadKey]);
 
   const unlockedCount = useMemo(
     () => badges.filter((badge) => badge.isUnlocked).length,
-    [badges]
+    [badges],
   );
 
-  const totalBadges = badges.length;
-
-  const nextTargets = useMemo(
-    () =>
-      ([
-        "Membaca Materi",
-        "Ulangan Harian",
-      ] as const)
-        .map((category) =>
-          badges.find(
-            (badge) =>
-              badge.category === category &&
-              !badge.isUnlocked
-          )
-        )
-        .filter((badge): badge is BadgeItem =>
-          Boolean(badge)
-        ),
-    [badges]
-  );
-
-  const filteredBadges = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-
-    return badges.filter((badge) => {
-      const matchSearch =
-        !query ||
-        badge.title.toLowerCase().includes(query) ||
-        badge.description.toLowerCase().includes(query) ||
-        badge.category.toLowerCase().includes(query);
-
-      const matchStatus =
-        statusFilter === "Semua" ||
-        (statusFilter === "Terbuka"
-          ? badge.isUnlocked
-          : !badge.isUnlocked);
-
-      const matchCategory =
-        categoryFilter === "Semua" ||
-        badge.category === categoryFilter;
-
-      return (
-        matchSearch &&
-        matchStatus &&
-        matchCategory
-      );
-    });
-  }, [
-    badges,
-    searchQuery,
-    statusFilter,
-    categoryFilter,
-  ]);
+  const nextTarget = useMemo(() => {
+    const locked = badges.filter((badge) => !badge.isUnlocked);
+    if (locked.length === 0) return null;
+    return [...locked].sort((a, b) => {
+      const ratioA =
+        a.current === null ? -1 : Math.min(a.current, a.target) / a.target;
+      const ratioB =
+        b.current === null ? -1 : Math.min(b.current, b.target) / b.target;
+      return ratioB - ratioA;
+    })[0];
+  }, [badges]);
 
   if (loading) return <PageSkeleton />;
 
-  if (loadError) {
-    return (
-      <div className="mx-auto flex min-h-[55vh] w-full max-w-xl items-center justify-center px-4">
-        <Card
-          className={cn(
-            "w-full rounded-3xl shadow-[0_24px_60px_-34px_rgba(6,78,59,0.4)]",
-            cardSurface
-          )}
-        >
-          <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
-              <AlertCircle className="h-7 w-7" />
-            </div>
+  return (
+    <div className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6">
+      <header className="space-y-2">
+        <p className="text-xs font-bold uppercase tracking-widest text-teal-700 dark:text-emerald-300">
+          Student Achievement
+        </p>
+        <h1 className={cn("text-3xl font-black", headingText)}>
+          Pencapaian Kamu
+        </h1>
+        <p className={cn("max-w-2xl text-sm leading-6", mutedText)}>
+          Badge di halaman ini adalah badge asli GradeUp — terbuka
+          otomatis saat kamu menyelesaikan materi dan ujian, lengkap
+          dengan hadiah XP-nya.
+        </p>
+      </header>
 
-            <div>
-              <h2 className={cn("font-bold", headingText)}>
-                Pencapaian belum tersedia
-              </h2>
-              <p className={cn("mt-1 text-sm", mutedText)}>
-                {loadError}
-              </p>
-            </div>
-
+      {errorMessage ? (
+        <Card className={cardSurface}>
+          <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
+            <AlertCircle className="h-8 w-8 text-amber-500" />
+            <p className={cn("text-sm", mutedText)}>{errorMessage}</p>
             <Button
-              onClick={() => window.location.reload()}
-              className="gap-2 rounded-xl bg-teal-700 font-bold text-white shadow-lg shadow-teal-700/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-teal-800 motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+              size="sm"
+              onClick={() => setReloadKey((key) => key + 1)}
+              className="gap-2 rounded-xl bg-teal-700 font-bold text-white hover:bg-teal-800 dark:bg-emerald-500 dark:text-slate-950"
             >
               <RefreshCw className="h-4 w-4" />
-              Muat ulang
+              Muat Ulang
             </Button>
           </CardContent>
         </Card>
-      </div>
-    );
-  }
-
-  const shownBadges = filteredBadges.slice(
-    0,
-    visibleCount
-  );
-
-  const hasActiveFilter =
-    searchQuery !== "" ||
-    statusFilter !== "Semua" ||
-    categoryFilter !== "Semua";
-
-  const handleOpenDetail = (badge: BadgeItem) => {
-    setSelectedBadge(badge);
-    setDetailOpen(true);
-  };
-
-  const resetFilters = () => {
-    setSearchQuery("");
-    setStatusFilter("Semua");
-    setCategoryFilter("Semua");
-    setVisibleCount(PAGE_SIZE);
-  };
-
-  /* =======================================================
-     RENDER
-  ======================================================= */
-
-  return (
-    <div className="mx-auto w-full max-w-[1600px] space-y-6 px-1 pb-12 sm:px-2 sm:space-y-8">
-
-      {/* HEADER */}
-
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-teal-200/80 bg-teal-50 px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.16em] text-teal-800 dark:border-teal-800/70 dark:bg-teal-950/60 dark:text-teal-200 sm:text-[11px]">
-            <Trophy className="h-3.5 w-3.5 text-emerald-500" />
-            Student Achievement
-          </div>
-
-          <h1
-            className={cn(
-              "text-2xl font-black tracking-[-0.04em] sm:text-3xl",
-              headingText
-            )}
-          >
-            Pencapaian Saya
-          </h1>
-
-          <p className={cn("mt-1 text-sm", mutedText)}>
-            Terus belajar, kumpulkan XP, dan buka pencapaian baru.
-          </p>
-        </div>
-
-        <div
-          className="inline-flex items-center gap-2.5 self-start rounded-full border border-emerald-200/70 bg-white/80 px-4 py-2.5 text-xs font-semibold text-slate-600 shadow-sm backdrop-blur-sm dark:border-slate-700/70 dark:bg-slate-900/80 dark:text-slate-300 sm:self-auto"
-          role="status"
-        >
-          <Timer className="h-4 w-4 text-emerald-500" />
-          <span>
-            {seasonName} berakhir dalam{" "}
-            <strong
-              className={cn("text-sm tabular-nums", headingText)}
-            >
-              {seasonDaysLeft} hari
-            </strong>
-          </span>
-        </div>
-      </div>
-
-      {/* XP HERO */}
-
-      <Card className="relative isolate overflow-hidden rounded-3xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50 via-white to-teal-50/70 shadow-[0_24px_60px_-34px_rgba(6,78,59,0.45)] dark:border-emerald-900/50 dark:from-emerald-950/50 dark:via-slate-900 dark:to-slate-900">
-        {/* Dekorasi hero (tidak interaktif) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-        >
-          <div className="absolute -right-20 -top-24 h-64 w-64 rounded-full bg-emerald-400/30 blur-3xl dark:bg-emerald-500/15" />
-          <div className="absolute -bottom-28 -left-16 h-64 w-64 rounded-full bg-teal-300/30 blur-3xl dark:bg-teal-600/15" />
-          <div className="absolute inset-0 bg-[radial-gradient(rgba(5,150,105,0.18)_1px,transparent_1.5px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_70%_60%_at_80%_0%,#000_20%,transparent_100%)] [-webkit-mask-image:radial-gradient(ellipse_70%_60%_at_80%_0%,#000_20%,transparent_100%)] dark:bg-[radial-gradient(rgba(110,231,183,0.14)_1px,transparent_1.5px)]" />
-          <div className="absolute -right-10 top-8 h-44 w-44 rounded-full border border-emerald-400/40 dark:border-emerald-400/10" />
-          <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent dark:via-emerald-500/40" />
-        </div>
-
-        <CardContent className="relative space-y-6 p-5 sm:p-7">
-          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-            <div className="flex items-center gap-4">
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-700 to-emerald-600 text-white shadow-lg shadow-teal-700/25 ring-4 ring-emerald-100/80 dark:from-emerald-400 dark:to-teal-400 dark:text-[#123b29] dark:shadow-emerald-500/20 dark:ring-emerald-900/40 sm:h-20 sm:w-20">
-                <Trophy className="h-9 w-9 sm:h-10 sm:w-10" />
-              </div>
-
-              <div className="min-w-0">
-                <div className="mb-2 flex flex-wrap items-center gap-2">
-                  <Badge
-                    variant="outline"
-                    className="border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                  >
-                    <Sparkles className="mr-1 h-3 w-3" />
-                    Active Student
-                  </Badge>
-
-                </div>
-
-                <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                  Total XP kamu
-                </p>
-
-                <p
-                  className={cn(
-                    "text-3xl font-black tabular-nums tracking-tight sm:text-4xl",
-                    headingText
-                  )}
-                >
-                  {formatNumber(totalXp)}
-                  <span className="ml-2 text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
-                    XP
-                  </span>
-                </p>
-              </div>
-            </div>
-
-            <div
-              className={cn(
-                "w-full space-y-3 rounded-2xl p-4 shadow-sm md:max-w-xs",
-                tileSurface
-              )}
-            >
-              <div className="flex items-center justify-between">
+      ) : (
+        <>
+          {/* Ringkasan nyata */}
+          <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Card className={cardSurface}>
+              <CardContent className="flex items-center gap-4 py-5">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-700 text-white shadow-lg shadow-teal-700/25">
+                  <Trophy className="h-6 w-6" />
+                </span>
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-                    Level saat ini
+                  <p className={cn("text-2xl font-black", headingText)}>
+                    {unlockedCount}
+                    <span className="text-base font-bold text-slate-500">
+                      {" "}
+                      / {badges.length}
+                    </span>
                   </p>
-                  <p
+                  <p className={cn("text-xs font-semibold", mutedText)}>
+                    Badge terbuka
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className={cardSurface}>
+              <CardContent className="flex items-center gap-4 py-5">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-500 text-white shadow-lg shadow-emerald-500/25">
+                  <Zap className="h-6 w-6" />
+                </span>
+                <div>
+                  <p className={cn("text-2xl font-black", headingText)}>
+                    {profile
+                      ? profile.total_xp.toLocaleString("id-ID")
+                      : "—"}
+                  </p>
+                  <p className={cn("text-xs font-semibold", mutedText)}>
+                    XP musim ini
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className={cardSurface}>
+              <CardContent className="flex items-center gap-4 py-5">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-500 text-white shadow-lg shadow-amber-500/25">
+                  <Sparkles className="h-6 w-6" />
+                </span>
+                <div>
+                  <p className={cn("text-2xl font-black", headingText)}>
+                    {profile ? `Level ${profile.level}` : "—"}
+                  </p>
+                  <p className={cn("text-xs font-semibold", mutedText)}>
+                    Level kamu
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className={cardSurface}>
+              <CardContent className="flex items-center gap-4 py-5">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-orange-500 text-white shadow-lg shadow-orange-500/25">
+                  <Flame className="h-6 w-6" />
+                </span>
+                <div>
+                  <p className={cn("text-2xl font-black", headingText)}>
+                    {streak === null ? "—" : `${streak} hari`}
+                  </p>
+                  <p className={cn("text-xs font-semibold", mutedText)}>
+                    Streak belajar
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </section>
+
+          {badges.length > 0 && unlockedCount === 0 && (
+            <Card className="border border-emerald-200 bg-gradient-to-r from-emerald-50 via-[#fdf6e3] to-emerald-50 dark:border-emerald-900/60 dark:from-emerald-950/60 dark:via-slate-900 dark:to-emerald-950/60">
+              <CardContent className="flex flex-col items-start gap-3 py-6 sm:flex-row sm:items-center">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-700 text-white shadow-lg shadow-teal-700/25">
+                  <BookOpen className="h-6 w-6" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className={cn("font-black", headingText)}>
+                    Badge pertamamu tinggal selangkah lagi!
+                  </p>
+                  <p className={cn("text-sm leading-6", mutedText)}>
+                    Selesaikan 1 materi pelajaran untuk membuka badge
+                    Langkah Pertama dan hadiah 25 XP.
+                  </p>
+                </div>
+                <Button
+                  size="sm"
+                  onClick={() => navigate("/dashboard/courses")}
+                  className="gap-2 rounded-xl bg-teal-700 font-bold text-white shadow-lg shadow-teal-700/20 hover:bg-teal-800 dark:bg-emerald-500 dark:text-slate-950"
+                >
+                  Mulai Belajar
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </CardContent>
+            </Card>
+          )}
+
+          {nextTarget && unlockedCount > 0 && (
+            <Card className={cardSurface}>
+              <CardContent className="flex flex-col items-start gap-3 py-6 sm:flex-row sm:items-center">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-700 text-white shadow-lg shadow-teal-700/25">
+                  <Target className="h-6 w-6" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className={cn("font-black", headingText)}>
+                    Target berikutnya: {nextTarget.title}
+                  </p>
+                  <p className={cn("text-sm leading-6", mutedText)}>
+                    {nextTarget.description}
+                    {nextTarget.progressLabel
+                      ? ` Progresmu: ${nextTarget.progressLabel}.`
+                      : ""}
+                  </p>
+                </div>
+                <Button
+                  size="sm"
+                  onClick={() =>
+                    navigate(
+                      nextTarget.category === "Membaca Materi"
+                        ? "/dashboard/courses"
+                        : "/dashboard/exams",
+                    )
+                  }
+                  className="gap-2 rounded-xl bg-teal-700 font-bold text-white shadow-lg shadow-teal-700/20 hover:bg-teal-800 dark:bg-emerald-500 dark:text-slate-950"
+                >
+                  {nextTarget.category === "Membaca Materi"
+                    ? "Baca Materi"
+                    : "Kerjakan Ujian"}
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Daftar badge asli */}
+          {badges.length === 0 ? (
+            <Card className={cardSurface}>
+              <CardContent className="py-10 text-center">
+                <p className={cn("text-sm", mutedText)}>
+                  Katalog badge belum tersedia. Silakan coba lagi nanti.
+                </p>
+              </CardContent>
+            </Card>
+          ) : (
+            <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {badges.map((badge) => {
+                const theme = RARITY_THEME[badge.rarityKey];
+                const earnedDate = formatDate(badge.earnedAt);
+                const percent =
+                  badge.current === null
+                    ? null
+                    : Math.min(
+                        100,
+                        Math.round(
+                          (Math.min(badge.current, badge.target) /
+                            badge.target) *
+                            100,
+                        ),
+                      );
+                return (
+                  <Card
+                    key={badge.id}
                     className={cn(
-                      "text-2xl font-black",
-                      headingText
+                      cardSurface,
+                      !badge.isUnlocked && "opacity-90",
                     )}
                   >
-                    Level {currentLevel}
-                  </p>
-                </div>
-
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-teal-700 dark:bg-emerald-950 dark:text-emerald-300">
-                  <Medal className="h-6 w-6" />
-                </div>
-              </div>
-
-              <Progress
-                value={levelProgress}
-                className={cn(
-                  "h-2.5 rounded-full bg-emerald-100 dark:bg-slate-800",
-                  progressBar
-                )}
-                aria-label="Progres level"
-              />
-
-              <div className="flex justify-between gap-2 text-[11px]">
-                <span className="font-semibold text-slate-600 dark:text-slate-300">
-                  {formatNumber(totalXp % XP_PER_LEVEL)} /{" "}
-                  {formatNumber(XP_PER_LEVEL)} XP
-                </span>
-
-                <span className="font-bold text-teal-700 dark:text-emerald-400">
-                  {formatNumber(xpToNextLevel)} XP lagi
-                </span>
-              </div>
-
-              <p className="text-[11px] text-slate-600 dark:text-slate-300">
-                Menuju Level {currentLevel + 1}
-              </p>
-            </div>
-          </div>
-
-          {/* SUMMARY STATS */}
-
-          <div className="grid grid-cols-2 gap-3 border-t border-emerald-200/60 pt-5 dark:border-emerald-900/40">
-            <div className={cn("rounded-2xl p-3.5", tileSurface)}>
-              <div className="mb-2 flex items-center gap-2 text-teal-700 dark:text-emerald-400">
-                <Award className="h-4 w-4" />
-                <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-                  Badge terbuka
-                </span>
-              </div>
-              <p
-                className={cn(
-                  "text-xl font-black tabular-nums",
-                  headingText
-                )}
-              >
-                {unlockedCount}
-                <span className="ml-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
-                  / {totalBadges}
-                </span>
-              </p>
-            </div>
-
-            <div className={cn("rounded-2xl p-3.5", tileSurface)}>
-              <div className="mb-2 flex items-center gap-2 text-blue-500">
-                <TrendingUp className="h-4 w-4" />
-                <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-                  XP sepanjang waktu
-                </span>
-              </div>
-              <p
-                className={cn(
-                  "text-xl font-black tabular-nums",
-                  headingText
-                )}
-              >
-                {formatNumber(allTimeXp)}
-              </p>
-            </div>
-
-          </div>
-
-          {/* NEXT BADGE TARGETS */}
-
-          {nextTargets.length > 0 && (
-            <div className="space-y-3 border-t border-emerald-200/60 pt-5 dark:border-emerald-900/40">
-              <div className="flex items-center gap-2">
-                <Target className="h-4 w-4 text-emerald-500" />
-                <p className={cn("text-sm font-bold", headingText)}>
-                  Target pencapaian berikutnya
-                </p>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                {nextTargets.map((badge) => {
-                  const theme = RARITY_THEME[badge.rarity];
-
-                  return (
-                    <button
-                      key={badge.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedBadge(badge);
-                        setDetailOpen(true);
-                      }}
-                      className="flex items-center gap-3 rounded-2xl border border-emerald-100/80 bg-white/80 p-3.5 text-left shadow-sm backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-400/70 hover:shadow-[0_18px_40px_-24px_rgba(15,118,110,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-slate-700/70 dark:bg-slate-900/70 dark:hover:border-emerald-700/70"
-                    >
-                      <div
-                        className={cn(
-                          "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border",
-                          theme.iconBox
-                        )}
-                      >
-                        <CategoryIcon
-                          category={badge.category}
+                    <CardContent className="space-y-4 py-6">
+                      <div className="flex items-start gap-4">
+                        <span
                           className={cn(
-                            "h-5 w-5",
-                            theme.icon
+                            "relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border",
+                            theme.iconBox,
                           )}
-                        />
-                      </div>
-
-                      <div className="min-w-0 flex-1 space-y-2">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <span
+                        >
+                          <BadgeIcon
+                            iconName={badge.icon_name}
                             className={cn(
-                              "truncate text-sm font-bold",
-                              headingText
+                              "h-7 w-7",
+                              theme.icon,
+                              !badge.isUnlocked && "opacity-50",
+                            )}
+                          />
+                          {!badge.isUnlocked && (
+                            <span className="absolute -bottom-1.5 -right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-slate-700 text-white dark:bg-slate-600">
+                              <Lock className="h-3.5 w-3.5" />
+                            </span>
+                          )}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p
+                            className={cn(
+                              "truncate font-black",
+                              headingText,
                             )}
                           >
                             {badge.title}
-                          </span>
-
-                          <span className="shrink-0 text-xs font-semibold tabular-nums text-slate-600 dark:text-slate-300">
-                            {badge.currentCount}/{badge.targetCount}
-                          </span>
+                          </p>
+                          <p className={cn("text-xs font-semibold", mutedText)}>
+                            {badge.category}
+                          </p>
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            <Badge
+                              variant="outline"
+                              className={cn("text-[11px]", theme.badge)}
+                            >
+                              {theme.label}
+                            </Badge>
+                            <Badge
+                              variant="outline"
+                              className="border-emerald-500/30 bg-emerald-500/10 text-[11px] text-emerald-700 dark:text-emerald-300"
+                            >
+                              +{badge.xp_reward} XP
+                            </Badge>
+                          </div>
                         </div>
-
-                        <Progress
-                          value={
-                            (badge.currentCount /
-                              badge.targetCount) *
-                            100
-                          }
-                          className={cn(
-                            "h-1.5 bg-emerald-100 dark:bg-slate-800",
-                            progressBar
-                          )}
-                        />
                       </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
 
-      {/* DAFTAR BADGE */}
+                      <p className={cn("text-sm leading-6", mutedText)}>
+                        {badge.description}
+                      </p>
 
-      <div className="space-y-5">
-        <div className="space-y-4">
-          <div className="space-y-3">
-            <div className="relative w-full sm:max-w-sm">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
-
-              <Input
-                placeholder="Cari level atau badge..."
-                aria-label="Cari badge"
-                value={searchQuery}
-                onChange={(event) => {
-                  setSearchQuery(event.target.value);
-                  setVisibleCount(PAGE_SIZE);
-                }}
-                className="h-11 rounded-xl border-slate-200 bg-white/80 pl-10 text-sm text-slate-900 shadow-sm transition-all duration-300 placeholder:text-slate-400 hover:border-teal-300 focus-visible:border-emerald-500 focus-visible:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-900/80 dark:text-white dark:placeholder:text-slate-500 dark:hover:border-teal-700 dark:focus-visible:border-emerald-400 dark:focus-visible:ring-emerald-400/25"
-              />
-            </div>
-
-            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-              <div
-                role="group"
-                aria-label="Filter status"
-                className="flex gap-1.5 overflow-x-auto pb-1"
-              >
-                {(
-                  ["Semua", "Terbuka", "Terkunci"] as StatusFilter[]
-                ).map((status) => (
-                  <Button
-                    key={status}
-                    type="button"
-                    size="sm"
-                    variant={
-                      statusFilter === status
-                        ? "default"
-                        : "outline"
-                    }
-                    aria-pressed={statusFilter === status}
-                    onClick={() => {
-                      setStatusFilter(status);
-                      setVisibleCount(PAGE_SIZE);
-                    }}
-                    className={cn(
-                      "h-8 shrink-0 rounded-full px-3.5 text-xs font-bold transition-colors duration-300",
-                      statusFilter === status
-                        ? "bg-teal-700 text-white hover:bg-teal-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
-                        : "border-slate-300 bg-white/80 text-slate-700 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:border-teal-700 dark:hover:bg-slate-800"
-                    )}
-                  >
-                    {status}
-
-                    {status === "Terbuka" && (
-                      <span className="ml-1.5 opacity-80">
-                        {unlockedCount}
-                      </span>
-                    )}
-
-                    {status === "Terkunci" && (
-                      <span className="ml-1.5 opacity-80">
-                        {totalBadges - unlockedCount}
-                      </span>
-                    )}
-                  </Button>
-                ))}
-              </div>
-
-              <span className="hidden h-5 w-px bg-slate-200 dark:bg-slate-700 sm:block" />
-
-              <div
-                role="group"
-                aria-label="Filter kategori"
-                className="flex gap-1.5 overflow-x-auto pb-1"
-              >
-                {(
-                  [
-                    "Semua",
-                    "Membaca Materi",
-                    "Ulangan Harian",
-                  ] as CategoryFilter[]
-                ).map((category) => (
-                  <Button
-                    key={category}
-                    type="button"
-                    size="sm"
-                    variant={
-                      categoryFilter === category
-                        ? "soft"
-                        : "outline"
-                    }
-                    aria-pressed={categoryFilter === category}
-                    onClick={() => {
-                      setCategoryFilter(category);
-                      setVisibleCount(PAGE_SIZE);
-                    }}
-                    className={cn(
-                      "h-8 shrink-0 rounded-full px-3.5 text-xs font-bold transition-colors duration-300",
-                      categoryFilter === category
-                        ? "border border-teal-400/60 bg-teal-50 text-teal-900 dark:border-teal-700 dark:bg-teal-950 dark:text-teal-100"
-                        : "border-slate-300 bg-white/80 text-slate-700 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:border-teal-700 dark:hover:bg-slate-800"
-                    )}
-                  >
-                    {category}
-                  </Button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {filteredBadges.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white/50 p-10 text-center backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/40">
-              <Search className="mx-auto mb-3 h-8 w-8 text-slate-400" />
-
-              <p className={cn("text-sm font-semibold", headingText)}>
-                Badge tidak ditemukan
-              </p>
-
-              <p className={cn("mt-1 text-xs", mutedText)}>
-                Coba kata kunci atau filter yang lain.
-              </p>
-
-              {hasActiveFilter && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="mt-4 rounded-xl border-slate-300 bg-white/80 font-semibold text-slate-700 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:border-teal-700 dark:hover:bg-slate-800"
-                  onClick={resetFilters}
-                >
-                  Reset filter
-                </Button>
-              )}
-            </div>
-          ) : (
-            <>
-              <div className="flex items-center justify-between gap-3">
-                <p
-                  className={cn("text-xs", mutedText)}
-                  aria-live="polite"
-                >
-                  Menampilkan {shownBadges.length} dari{" "}
-                  {filteredBadges.length} badge
-                </p>
-
-                <span className="text-xs font-semibold text-teal-700 dark:text-emerald-400">
-                  {unlockedCount} terbuka
-                </span>
-              </div>
-
-              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {shownBadges.map((badge) => {
-                  const theme = RARITY_THEME[badge.rarity];
-
-                  const percentage =
-                    (badge.currentCount /
-                      badge.targetCount) *
-                    100;
-
-                  return (
-                    <li key={badge.id}>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleOpenDetail(badge)
-                        }
-                        aria-label={`${badge.title}, ${
-                          badge.isUnlocked
-                            ? "terbuka"
-                            : "terkunci"
-                        }. Lihat detail`}
-                        className={cn(
-                          "flex h-full w-full flex-col gap-4 rounded-2xl border p-4 text-left shadow-sm transition-all duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-5",
-                          badge.isUnlocked
-                            ? "border-emerald-300/60 bg-gradient-to-br from-white to-emerald-50/60 hover:border-emerald-500/70 hover:shadow-[0_18px_40px_-24px_rgba(15,118,110,0.45)] dark:border-emerald-700/50 dark:from-slate-900 dark:to-emerald-950/30"
-                            : "border-dashed border-slate-300 bg-slate-50/60 hover:border-slate-400 hover:bg-slate-50 hover:shadow-md dark:border-slate-700 dark:bg-slate-900/40 dark:hover:border-slate-500 dark:hover:bg-slate-900/60"
-                        )}
-                      >
-                        <div className="flex items-start gap-3">
-                          <div
-                            className={cn(
-                              "relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border",
-                              badge.isUnlocked
-                                ? theme.iconBox
-                                : "border-slate-300/60 bg-slate-100 dark:border-slate-700 dark:bg-slate-800"
-                            )}
-                          >
-                            <CategoryIcon
-                              category={badge.category}
-                              className={cn(
-                                "h-6 w-6",
-                                badge.isUnlocked
-                                  ? theme.icon
-                                  : "text-slate-400 dark:text-slate-500"
-                              )}
+                      {badge.isUnlocked ? (
+                        <p className="flex items-center gap-2 text-sm font-bold text-emerald-700 dark:text-emerald-300">
+                          <CheckCircle2 className="h-4 w-4 shrink-0" />
+                          Terbuka{earnedDate ? ` pada ${earnedDate}` : ""}
+                        </p>
+                      ) : (
+                        <div className="space-y-2">
+                          {percent !== null && (
+                            <Progress
+                              value={percent}
+                              className={cn("h-2.5", progressBar)}
                             />
-
-                            {!badge.isUnlocked && (
-                              <span className="absolute -bottom-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
-                                <Lock className="h-3 w-3 text-slate-500 dark:text-slate-400" />
-                              </span>
-                            )}
-                          </div>
-
-                          <div className="min-w-0 flex-1 space-y-1">
-                            <div className="flex items-start justify-between gap-2">
-                              <h4
-                                className={cn(
-                                  "text-sm font-bold leading-snug tracking-tight",
-                                  badge.isUnlocked
-                                    ? headingText
-                                    : "text-slate-500 dark:text-slate-400"
-                                )}
-                              >
-                                {badge.title}
-                              </h4>
-
-                              <RarityTag rarity={badge.rarity} />
-                            </div>
-
-                            <p
-                              className={cn(
-                                "line-clamp-2 text-xs leading-relaxed",
-                                mutedText
-                              )}
-                            >
-                              {badge.description}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="mt-auto space-y-3">
-                          {!badge.isUnlocked && (
-                            <div className="space-y-1.5">
-                              <div className="flex justify-between text-[11px] font-medium text-slate-600 dark:text-slate-300">
-                                <span>Progres</span>
-
-                                <span className="tabular-nums">
-                                  {badge.currentCount}/
-                                  {badge.targetCount}
-                                </span>
-                              </div>
-
-                              <div className="h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-                                <div
-                                  className={cn(
-                                    "h-full rounded-full transition-all",
-                                    theme.bar
-                                  )}
-                                  style={{
-                                    width: `${percentage}%`,
-                                  }}
-                                />
-                              </div>
-                            </div>
                           )}
-
-                          <div className="flex items-center justify-between border-t border-slate-200/70 pt-3 text-[11px] dark:border-slate-700/60">
-                            <span
-                              className={cn(
-                                "flex items-center gap-1 font-bold",
-                                badge.isUnlocked
-                                  ? "text-teal-700 dark:text-emerald-400"
-                                  : "text-slate-500 dark:text-slate-400"
-                              )}
-                            >
-                              <CategoryIcon
-                                category={badge.category}
-                                className="h-3.5 w-3.5"
-                              />
-                              Level {badge.tier}
-                            </span>
-
-                            {badge.isUnlocked ? (
-                              <span className="flex items-center gap-1 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
-                                <CheckCircle2 className="h-3 w-3" />
-                                Terbuka
-                              </span>
-                            ) : (
-                              <span className="flex items-center gap-1 text-slate-500 dark:text-slate-400">
-                                <Lock className="h-3 w-3" />
-                                Belum terbuka
-                              </span>
-                            )}
-                          </div>
+                          <p className={cn("text-xs font-semibold", mutedText)}>
+                            {badge.progressLabel ??
+                              "Selesaikan syaratnya untuk membuka badge ini."}
+                          </p>
                         </div>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-
-              {shownBadges.length < filteredBadges.length && (
-                <div className="flex justify-center pt-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() =>
-                      setVisibleCount(
-                        (count) => count + PAGE_SIZE
-                      )
-                    }
-                    className="gap-1.5 rounded-xl border-slate-300 bg-white/80 text-xs font-bold text-slate-700 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:border-teal-700 dark:hover:bg-slate-800"
-                  >
-                    Tampilkan lebih banyak
-                    <ChevronDown className="h-4 w-4" />
-                  </Button>
-                </div>
-              )}
-            </>
+                      )}
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </section>
           )}
-        </div>
-      </div>
-
-      {/* =====================================================
-          MODAL DETAIL BADGE
-      ===================================================== */}
-
-      <Dialog
-        open={detailOpen}
-        onOpenChange={setDetailOpen}
-      >
-        {selectedBadge && (
-          <DialogContent className="max-h-[90vh] overflow-y-auto rounded-2xl border border-emerald-200/70 p-5 shadow-[0_30px_80px_-40px_rgba(6,78,59,0.5)] dark:border-emerald-900/50 sm:max-w-md sm:p-6">
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/70 to-transparent"
-            />
-
-            <DialogHeader className="items-center text-center">
-              <div
-                className={cn(
-                  "mb-2 flex h-20 w-20 items-center justify-center rounded-3xl border-2 shadow-lg",
-                  selectedBadge.isUnlocked
-                    ? RARITY_THEME[selectedBadge.rarity].iconBox
-                    : "border-slate-300 bg-slate-100 dark:border-slate-700 dark:bg-slate-800"
-                )}
-              >
-                {selectedBadge.isUnlocked ? (
-                  <CategoryIcon
-                    category={selectedBadge.category}
-                    className={cn(
-                      "h-10 w-10",
-                      RARITY_THEME[selectedBadge.rarity].icon
-                    )}
-                  />
-                ) : (
-                  <Lock className="h-10 w-10 text-slate-400 dark:text-slate-500" />
-                )}
-              </div>
-
-              <div className="mb-1 flex items-center gap-2">
-                <RarityTag rarity={selectedBadge.rarity} />
-
-                <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
-                  Level {selectedBadge.tier}
-                </span>
-              </div>
-
-              <DialogTitle
-                className={cn("text-xl font-black", headingText)}
-              >
-                {selectedBadge.title}
-              </DialogTitle>
-
-              <DialogDescription
-                className={cn("pt-1 text-sm", mutedText)}
-              >
-                {selectedBadge.description}
-              </DialogDescription>
-            </DialogHeader>
-
-            <div className="my-2 space-y-3 border-y border-slate-200/70 py-4 text-xs dark:border-slate-700/60">
-              <div className="space-y-2 rounded-xl border border-emerald-100/80 bg-emerald-50/50 p-3 dark:border-slate-700/70 dark:bg-slate-900/50">
-                <div className="flex items-center justify-between text-xs font-bold">
-                  <span
-                    className={cn(
-                      "flex items-center gap-1.5",
-                      headingText
-                    )}
-                  >
-                    <HelpCircle className="h-4 w-4 text-emerald-500" />
-                    Progres pencapaian
-                  </span>
-
-                  <span className="tabular-nums text-teal-700 dark:text-emerald-400">
-                    {selectedBadge.currentCount} /{" "}
-                    {selectedBadge.targetCount}
-                  </span>
-                </div>
-
-                <Progress
-                  value={
-                    (selectedBadge.currentCount /
-                      selectedBadge.targetCount) *
-                    100
-                  }
-                  className={cn(
-                    "h-2.5 rounded-full bg-emerald-100 dark:bg-slate-800",
-                    progressBar
-                  )}
-                />
-
-                {!selectedBadge.isUnlocked && (
-                  <p className="pt-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-400">
-                    Tinggal{" "}
-                    {selectedBadge.targetCount -
-                      selectedBadge.currentCount}{" "}
-                    aktivitas lagi untuk membuka badge ini.
-                  </p>
-                )}
-
-                {selectedBadge.isUnlocked && (
-                  <p className="pt-0.5 text-[11px] font-semibold text-teal-700 dark:text-emerald-400">
-                    <CheckCircle2 className="mr-1 inline h-3.5 w-3.5" />
-                    Badge berhasil dibuka.
-                  </p>
-                )}
-              </div>
-
-              <div className="flex items-center justify-between px-1 text-[11px]">
-                <span className="font-semibold text-slate-600 dark:text-slate-300">
-                  Kategori
-                </span>
-
-                <span className={cn("font-bold", headingText)}>
-                  {selectedBadge.category}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between px-1 text-[11px]">
-                <span className="font-semibold text-slate-600 dark:text-slate-300">
-                  Tingkat badge
-                </span>
-
-                <span className={cn("font-bold", headingText)}>
-                  Level {selectedBadge.tier} dari 50
-                </span>
-              </div>
-            </div>
-
-            <DialogFooter className="gap-2 sm:justify-between">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setDetailOpen(false)}
-                className="w-full rounded-xl border-slate-300 bg-white/80 text-xs font-semibold text-slate-700 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-100 dark:hover:border-teal-700 dark:hover:bg-slate-800 sm:w-auto"
-              >
-                Tutup
-              </Button>
-
-              {!selectedBadge.isUnlocked && (
-                <Button
-                  size="sm"
-                  onClick={() => {
-                    setDetailOpen(false);
-
-                    navigate(
-                      selectedBadge.category ===
-                        "Membaca Materi"
-                        ? "/dashboard/courses"
-                        : "/dashboard/exams"
-                    );
-                  }}
-                  className="w-full gap-1 rounded-xl bg-teal-700 text-xs font-bold text-white shadow-lg shadow-teal-700/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-teal-800 motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 sm:w-auto"
-                >
-                  {selectedBadge.category ===
-                  "Membaca Materi"
-                    ? "Baca Materi Sekarang"
-                    : "Kerjakan Ujian Sekarang"}
-
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Button>
-              )}
-            </DialogFooter>
-          </DialogContent>
-        )}
-      </Dialog>
+        </>
+      )}
     </div>
   );
 }

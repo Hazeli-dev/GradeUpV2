@@ -68,7 +68,6 @@ interface StudentProfile {
   premium_until: string | null;
   target_exams: number;
   total_xp: number;
-  total_exams_passed: number;
 }
 
 interface BadgeItem {
@@ -557,7 +556,7 @@ export default function StudentOverviewPage() {
           supabase
             .from("profiles")
             .select(
-              "id,email,full_name,avatar_url,plan,is_premium,premium_until,target_exams,total_xp,total_exams_passed"
+              "id,email,full_name,avatar_url,plan,is_premium,premium_until,target_exams,total_xp"
             )
             .eq("id", user.id)
             .maybeSingle(),
@@ -672,10 +671,6 @@ export default function StudentOverviewPage() {
               total_xp:
                 Number(rawProfile.total_xp ?? 0),
 
-              total_exams_passed:
-                Number(
-                  rawProfile.total_exams_passed ?? 0
-                ),
             }
           : {
               id: user.id,
@@ -690,7 +685,6 @@ export default function StudentOverviewPage() {
               premium_until: null,
               target_exams: 10,
               total_xp: 0,
-              total_exams_passed: 0,
             };
 
         setProfile(nextProfile);
