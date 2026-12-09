@@ -520,7 +520,7 @@ useEffect(() => {
         <div className="grid lg:grid-cols-[1.05fr_0.95fr]">
           {/* THUMBNAIL */}
 
-          <div className="group relative min-h-[260px] overflow-hidden bg-brand-deep dark:bg-brand-deep-dark lg:min-h-[420px]">
+          <div className="group relative aspect-[16/10] overflow-hidden bg-brand-deep dark:bg-brand-deep-dark sm:aspect-[16/8] lg:aspect-auto lg:min-h-[420px]">
             {course.thumbnail ? (
               <img
                 src={course.thumbnail}
@@ -536,9 +536,9 @@ useEffect(() => {
               </div>
             )}
 
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-slate-950/10" />
+            <div className="absolute inset-0 hidden bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-slate-950/10 lg:block" />
 
-            <div className="absolute left-5 top-5 flex flex-wrap gap-2 sm:left-7 sm:top-7">
+            <div className="absolute left-5 top-5 hidden flex-wrap gap-2 sm:left-7 sm:top-7 lg:flex">
               <Badge className="border border-white/20 bg-white/95 text-teal-800 shadow-sm hover:bg-white">
                 {course.category || "Pembelajaran"}
               </Badge>
@@ -549,13 +549,13 @@ useEffect(() => {
             </div>
 
             {course.premium && (
-              <Badge className="absolute right-5 top-5 gap-1 border-0 bg-amber-400 text-amber-950 shadow-lg hover:bg-amber-400 sm:right-7 sm:top-7">
+              <Badge className="absolute right-5 top-5 hidden gap-1 border-0 bg-amber-400 text-amber-950 shadow-lg hover:bg-amber-400 sm:right-7 sm:top-7 lg:inline-flex">
                 <Sparkles className="h-3 w-3" />
                 Premium
               </Badge>
             )}
 
-            <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-7 lg:p-8">
+            <div className="absolute bottom-0 left-0 right-0 hidden p-5 sm:p-7 lg:block lg:p-8">
               <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-200">
                 <BookMarked className="h-4 w-4" />
                 GradeUp Learning
@@ -575,8 +575,34 @@ useEffect(() => {
 
           {/* COURSE INFORMATION */}
 
-          <div className="flex flex-col justify-between gap-6 p-5 sm:p-7 lg:p-8">
-            <div className="space-y-6">
+          <div className="flex flex-col justify-between gap-6 p-4 sm:p-7 lg:p-8">
+            <div className="space-y-5 sm:space-y-6">
+              <div className="lg:hidden">
+                <div className="mb-3 flex flex-wrap gap-2">
+                  <Badge className="border border-emerald-100 bg-emerald-50 text-teal-800 hover:bg-emerald-50">
+                    {course.category || "Pembelajaran"}
+                  </Badge>
+                  <Badge
+                    variant="outline"
+                    className="border-emerald-200 text-emerald-700"
+                  >
+                    {course.level || "Semua Jenjang"}
+                  </Badge>
+                  {course.premium && (
+                    <Badge className="gap-1 border-0 bg-amber-400 text-amber-950 hover:bg-amber-400">
+                      <Sparkles className="h-3 w-3" />
+                      Premium
+                    </Badge>
+                  )}
+                </div>
+                <h1 className="text-[22px] font-extrabold leading-snug tracking-tight sm:text-3xl">
+                  {course.title}
+                </h1>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                  Mulai perjalanan belajarmu, pahami setiap materi, dan
+                  tingkatkan kemampuan melalui pembelajaran interaktif.
+                </p>
+              </div>
               <div className="flex flex-wrap items-center gap-2">
                 {course.premium ? (
                   <Badge

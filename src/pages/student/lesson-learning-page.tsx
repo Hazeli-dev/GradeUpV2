@@ -280,6 +280,63 @@ const ParagraphLayout = Extension.create({
   },
 });
 
+
+// Sembunyikan pengulangan judul bagian di awal konten (tampilan saja,
+// data tidak diubah) agar judul tidak tampil dua kali.
+function extractNodeText(node: JSONContent): string {
+  if (node.type === "text") return node.text || "";
+  return (node.content || []).map(extractNodeText).join(" ");
+}
+
+function normalizeTitle(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function stripDuplicateSectionTitle(
+  content: JSONContent,
+  sectionTitle: string
+): JSONContent {
+  const target = normalizeTitle(sectionTitle);
+  if (!target || !content.content?.length) return content;
+
+  const isDuplicate = (node: JSONContent): boolean => {
+    const text = normalizeTitle(extractNodeText(node));
+    if (!text) return false;
+    return (
+      text === target ||
+      text.endsWith(target) ||
+      text === `yuk ${target}` ||
+      text.startsWith(`bagian `) && text.includes(target)
+    );
+  };
+
+  const nodes = [...content.content];
+  // Buang node judul/paragraf pembuka yang mengulang judul bagian.
+  while (
+    nodes.length > 1 &&
+    (nodes[0].type === "heading" || nodes[0].type === "paragraph") &&
+    isDuplicate(nodes[0])
+  ) {
+    nodes.shift();
+  }
+  // Judul dobel di dalam kotak sorotan (blockquote) pertama.
+  if (nodes[0]?.type === "blockquote" && nodes[0].content?.length) {
+    const inner = [...nodes[0].content];
+    while (
+      inner.length > 1 &&
+      (inner[0].type === "heading" || inner[0].type === "paragraph") &&
+      isDuplicate(inner[0])
+    ) {
+      inner.shift();
+    }
+    nodes[0] = { ...nodes[0], content: inner };
+  }
+  return { ...content, content: nodes };
+}
+
 // =====================================================
 // HELPERS
 // =====================================================
@@ -1044,10 +1101,13 @@ export default function LessonLearningPage() {
     if (!editor || !selectedSection) return;
 
     editor.commands.setContent(
-      selectedSection.content_json || {
-        type: "doc",
-        content: [{ type: "paragraph" }],
-      },
+      stripDuplicateSectionTitle(
+        selectedSection.content_json || {
+          type: "doc",
+          content: [{ type: "paragraph" }],
+        },
+        selectedSection.title
+      ),
       false
     );
   }, [editor, selectedSection]);
@@ -1814,9 +1874,9 @@ export default function LessonLearningPage() {
         </div>
       </header>
 
-      <div className="w-full overflow-x-hidden px-3 py-5 sm:px-5 sm:py-7 lg:px-8 xl:px-10">
+      <div className="w-full overflow-x-hidden px-0 py-3 sm:px-5 sm:py-7 lg:px-8 xl:px-10">
         {/* BREADCRUMB */}
-        <nav className="mb-5 flex min-w-0 flex-wrap items-center gap-2 text-xs leading-relaxed text-muted-foreground sm:mb-7">
+        <nav className="mb-3 flex min-w-0 flex-wrap items-center gap-1.5 px-1 text-[11px] leading-relaxed text-muted-foreground sm:mb-7 sm:gap-2 sm:px-0 sm:text-xs">
           <span>{lesson.module.course.title}</span>
           <ChevronRight className="h-3 w-3 shrink-0" />
           <span>{lesson.module.title}</span>
@@ -1980,10 +2040,10 @@ export default function LessonLearningPage() {
           </aside>
 
           {/* MAIN CONTENT */}
-          <main className="min-w-0">
+          <main className="-mx-3 min-w-0 sm:mx-0">
             <section className={GLASS}>
               {/* LESSON HEADER */}
-              <div className="relative overflow-hidden border-b border-emerald-900/10 p-5 dark:border-emerald-400/10 sm:p-7 lg:p-9">
+              <div className="relative overflow-hidden border-b border-emerald-900/10 p-4 dark:border-emerald-400/10 sm:p-7 lg:p-9">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0"
@@ -2008,7 +2068,7 @@ export default function LessonLearningPage() {
                     )}
                   </div>
 
-                  <h1 className="break-words text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl">
+                  <h1 className="break-words text-[22px] font-bold leading-snug tracking-tight sm:text-3xl lg:text-4xl">
                     {lesson.title}
                   </h1>
 
@@ -2070,13 +2130,13 @@ export default function LessonLearningPage() {
               {selectedSection ? (
                 <>
                   {/* SECTION TITLE */}
-                  <div className="px-5 pt-7 sm:px-7 lg:px-9 lg:pt-9">
+                  <div className="px-4 pt-5 sm:px-7 sm:pt-7 lg:px-9 lg:pt-9">
                     <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                       <FileText className="h-4 w-4" />
                       Bagian {selectedSectionIndex + 1}
                     </div>
 
-                    <h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
+                    <h2 className="mt-2 text-[21px] font-bold leading-snug tracking-tight sm:mt-3 sm:text-3xl">
                       {selectedSection.title}
                     </h2>
 
@@ -2084,8 +2144,8 @@ export default function LessonLearningPage() {
                   </div>
 
                   {/* LESSON CONTENT */}
-                  <div className="min-w-0 px-4 py-7 sm:px-7 sm:py-9 lg:px-9 lg:py-10">
-                    <div className="rounded-2xl border border-emerald-100/70 bg-white p-5 dark:border-emerald-400/10 dark:bg-slate-900/60 sm:p-7">
+                  <div className="min-w-0 px-4 py-5 sm:px-7 sm:py-9 lg:px-9 lg:py-10">
+                    <div className="sm:rounded-2xl sm:border sm:border-emerald-100/70 sm:bg-white sm:p-7 sm:dark:border-emerald-400/10 sm:dark:bg-slate-900/60">
                       <div className="gu-student-content min-w-0 max-w-full overflow-x-auto text-foreground">
                         <EditorContent editor={editor} />
                       </div>
