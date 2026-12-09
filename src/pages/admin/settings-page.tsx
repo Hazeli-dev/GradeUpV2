@@ -15,6 +15,7 @@ import {
   Users,
   Wrench,
   Trash2,
+  UserX,
   Clock,
   CheckCircle2,
 } from "lucide-react";
@@ -81,6 +82,31 @@ interface SeasonConfig {
 interface MaintenanceNotice {
   enabled: boolean;
   message: string;
+}
+
+interface InactiveCleanupCandidate {
+  display_name: string;
+  email: string | null;
+  registered_at: string | null;
+  last_seen_at: string | null;
+}
+
+interface InactiveCleanupStatus {
+  enabled: boolean;
+  months: number;
+  candidate_count: number;
+  candidates: InactiveCleanupCandidate[];
+}
+
+interface InactiveCleanupResult {
+  deleted_count: number;
+  deleted: Array<{
+    display_name: string;
+    email: string | null;
+    last_seen_at: string | null;
+  }>;
+  failed_count?: number;
+  skipped?: boolean;
 }
 
 const DEFAULT_MAINTENANCE_MESSAGE =
@@ -216,6 +242,19 @@ export default function AdminSettingsPage() {
   );
   const [loadingMaintenance, setLoadingMaintenance] = useState(true);
   const [savingMaintenance, setSavingMaintenance] = useState(false);
+
+  // Pembersihan siswa Free tidak aktif
+  const [cleanupEnabled, setCleanupEnabled] = useState(true);
+  const [cleanupMonths, setCleanupMonths] = useState("6");
+  const [cleanupStatus, setCleanupStatus] =
+    useState<InactiveCleanupStatus | null>(null);
+  const [cleanupUnavailable, setCleanupUnavailable] = useState(false);
+  const [loadingCleanup, setLoadingCleanup] = useState(true);
+  const [savingCleanup, setSavingCleanup] = useState(false);
+  const [cleanupConfirmOpen, setCleanupConfirmOpen] = useState(false);
+  const [runningCleanup, setRunningCleanup] = useState(false);
+  const [cleanupResult, setCleanupResult] =
+    useState<InactiveCleanupResult | null>(null);
 
   // Riwayat Season
   const [seasonLogs, setSeasonLogs] = useState<SeasonResetLog[]>([]);
@@ -644,6 +683,137 @@ export default function AdminSettingsPage() {
     }
   };
 
+  // Muat konfigurasi + status pembersihan pengguna tidak aktif.
+  const refreshCleanup = async () => {
+    setLoadingCleanup(true);
+
+    try {
+      const [configResult, statusResult] = await Promise.all([
+        supabase
+          .from("system_settings")
+          .select("value")
+          .eq("key", "inactive_cleanup_config")
+          .maybeSingle(),
+        supabase.rpc("get_inactive_cleanup_status"),
+      ]);
+
+      if (configResult.data?.value) {
+        const value = configResult.data.value as {
+          enabled?: boolean;
+          months?: number;
+        };
+        setCleanupEnabled(value.enabled !== false);
+        if (typeof value.months === "number") {
+          setCleanupMonths(String(value.months));
+        }
+      }
+
+      if (statusResult.error) {
+        // RPC belum diterapkan di database: tab tetap bisa
+        // dibuka dan konfigurasi tetap bisa disimpan.
+        setCleanupUnavailable(true);
+        setCleanupStatus(null);
+      } else {
+        const status = statusResult.data as InactiveCleanupStatus;
+        setCleanupUnavailable(false);
+        setCleanupStatus(status);
+        setCleanupEnabled(status.enabled);
+        setCleanupMonths(String(status.months));
+      }
+    } catch (error) {
+      console.error("Gagal memuat pembersihan pengguna:", error);
+      setCleanupUnavailable(true);
+      setCleanupStatus(null);
+    } finally {
+      setLoadingCleanup(false);
+    }
+  };
+
+  useEffect(() => {
+    refreshCleanup();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Simpan konfigurasi pembersihan pengguna tidak aktif.
+  const handleSaveCleanup = async () => {
+    const months = Number(cleanupMonths);
+
+    if (!Number.isInteger(months) || months < 1 || months > 24) {
+      toast.error("Batas tidak aktif harus bilangan bulat 1-24 bulan.");
+      return;
+    }
+
+    setSavingCleanup(true);
+
+    try {
+      const { error } = await supabase
+        .from("system_settings")
+        .upsert(
+          {
+            key: "inactive_cleanup_config",
+            value: { enabled: cleanupEnabled, months },
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "key" },
+        );
+
+      if (error) throw error;
+
+      toast.success(
+        cleanupEnabled
+          ? `Pembersihan aktif: siswa Free yang tidak terlihat ${months} bulan akan dihapus otomatis tiap Senin 03.00 WIB.`
+          : "Pembersihan pengguna tidak aktif dinonaktifkan.",
+      );
+
+      await refreshCleanup();
+    } catch (error: any) {
+      console.error("Gagal menyimpan pembersihan pengguna:", error);
+      toast.error(
+        "Gagal menyimpan pengaturan pembersihan: " +
+          (error.message || "Terjadi kesalahan"),
+      );
+    } finally {
+      setSavingCleanup(false);
+    }
+  };
+
+  // Jalankan pembersihan sekarang (setelah konfirmasi).
+  const handleRunCleanup = async () => {
+    setRunningCleanup(true);
+
+    try {
+      const { data, error } = await supabase.rpc(
+        "run_inactive_cleanup",
+      );
+
+      if (error) throw error;
+
+      const result = data as InactiveCleanupResult;
+      setCleanupResult(result);
+      setCleanupConfirmOpen(false);
+
+      if (result.skipped) {
+        toast.info(
+          "Pembersihan sedang nonaktif, tidak ada akun yang dihapus.",
+        );
+      } else {
+        toast.success(
+          `${result.deleted_count} akun siswa Free tidak aktif berhasil dihapus.`,
+        );
+      }
+
+      await refreshCleanup();
+    } catch (error: any) {
+      console.error("Gagal menjalankan pembersihan pengguna:", error);
+      toast.error(
+        "Gagal menjalankan pembersihan: " +
+          (error.message || "Terjadi kesalahan"),
+      );
+    } finally {
+      setRunningCleanup(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -681,6 +851,10 @@ export default function AdminSettingsPage() {
 
           <TabsTrigger value="maintenance" className={tabTrigger}>
             <Wrench /> Pemeliharaan
+          </TabsTrigger>
+
+          <TabsTrigger value="cleanup" className={tabTrigger}>
+            <UserX /> Pembersihan Pengguna
           </TabsTrigger>
         </TabsList>
 
@@ -1627,6 +1801,225 @@ export default function AdminSettingsPage() {
               </div>
             </CardContent>
           </Card>
+        </TabsContent>
+
+        {/* TAB PEMBERSIHAN PENGGUNA */}
+        <TabsContent value="cleanup">
+          <Card className={cardGlass}>
+            <CardAccent via="via-rose-400/70" />
+
+            <CardHeader>
+              <CardTitle className={headingText}>
+                Pembersihan Pengguna Tidak Aktif
+              </CardTitle>
+              <CardDescription>
+                Hapus otomatis akun siswa paket Free yang sudah lama
+                tidak terlihat, agar database tetap ramping. Berjalan
+                tiap Senin 03.00 WIB.
+              </CardDescription>
+            </CardHeader>
+
+            <CardContent className="max-w-2xl divide-y divide-slate-200/70 dark:divide-slate-800">
+              <SettingRow
+                id="c-enabled"
+                title="Aktifkan pembersihan otomatis"
+                description="Bila mati, tidak ada akun yang dihapus, termasuk lewat tombol Jalankan Sekarang."
+                checked={cleanupEnabled}
+                onChange={setCleanupEnabled}
+              />
+
+              <div className="space-y-2 py-5">
+                <Label htmlFor="c-months">
+                  Batas tidak aktif (bulan)
+                </Label>
+                <Input
+                  id="c-months"
+                  type="number"
+                  min={1}
+                  max={24}
+                  step={1}
+                  value={cleanupMonths}
+                  onChange={(event) =>
+                    setCleanupMonths(event.target.value)
+                  }
+                  className={`max-w-40 ${inputField}`}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Hanya siswa paket Free yang bisa terhapus. Siswa
+                  Premium tidak pernah dihapus walau lama tidak
+                  aktif; Premium yang sudah habis dihitung sebagai
+                  Free. Tidak aktif artinya tidak ada aktivitas
+                  belajar, ujian, maupun login selama batas ini.
+                  Akun yang baru daftar dihitung dari tanggal
+                  daftarnya. Catatan transaksi pembayaran tidak
+                  dihapus, hanya dilepas dari akunnya.
+                </p>
+              </div>
+
+              <div className="space-y-3 py-5">
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                  Kandidat saat ini
+                </p>
+
+                {loadingCleanup ? (
+                  <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Memuat daftar kandidat...
+                  </p>
+                ) : cleanupUnavailable ? (
+                  <p className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+                    Fitur pembersihan belum tersedia di database.
+                    Konfigurasi di atas tetap bisa disimpan dan akan
+                    berlaku begitu fitur diaktifkan.
+                  </p>
+                ) : cleanupStatus &&
+                  cleanupStatus.candidate_count === 0 ? (
+                  <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                    Tidak ada kandidat. Semua siswa Free masih dalam
+                    batas {cleanupStatus.months} bulan.
+                  </p>
+                ) : cleanupStatus ? (
+                  <>
+                    <p className="text-sm text-muted-foreground">
+                      {cleanupStatus.candidate_count} akun memenuhi
+                      syarat hapus
+                      {cleanupStatus.candidates.length <
+                      cleanupStatus.candidate_count
+                        ? ` (menampilkan ${cleanupStatus.candidates.length} terlama)`
+                        : ""}
+                      :
+                    </p>
+                    <ul className="space-y-2">
+                      {cleanupStatus.candidates.map(
+                        (candidate, index) => (
+                          <li
+                            key={`${candidate.email}-${index}`}
+                            className={subTile}
+                          >
+                            <p className="text-sm font-medium text-slate-900 dark:text-white">
+                              {candidate.display_name}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              {candidate.email || "-"} · daftar{" "}
+                              {formatDateTime(
+                                candidate.registered_at || undefined,
+                              )}{" "}
+                              · terakhir terlihat{" "}
+                              {formatDateTime(
+                                candidate.last_seen_at || undefined,
+                              )}
+                            </p>
+                          </li>
+                        ),
+                      )}
+                    </ul>
+                  </>
+                ) : null}
+
+                {cleanupResult && !cleanupResult.skipped ? (
+                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100">
+                    <p className="font-semibold">
+                      Hasil terakhir: {cleanupResult.deleted_count}{" "}
+                      akun dihapus
+                      {cleanupResult.failed_count
+                        ? `, ${cleanupResult.failed_count} gagal`
+                        : ""}
+                      .
+                    </p>
+                    {cleanupResult.deleted.length > 0 ? (
+                      <ul className="mt-1 list-disc pl-5 text-xs">
+                        {cleanupResult.deleted.map((item, index) => (
+                          <li key={`${item.email}-${index}`}>
+                            {item.display_name} ({item.email || "-"})
+                            · terakhir terlihat{" "}
+                            {formatDateTime(
+                              item.last_seen_at || undefined,
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
+
+              <div className="flex flex-wrap gap-3 pt-5">
+                <Button
+                  onClick={handleSaveCleanup}
+                  disabled={savingCleanup || loadingCleanup}
+                  className={`gap-2 ${primaryBtn}`}
+                >
+                  {savingCleanup ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Save className="h-4 w-4" />
+                  )}
+                  Simpan Pengaturan Pembersihan
+                </Button>
+
+                <Button
+                  variant="outline"
+                  onClick={() => setCleanupConfirmOpen(true)}
+                  disabled={
+                    loadingCleanup ||
+                    cleanupUnavailable ||
+                    !cleanupStatus ||
+                    cleanupStatus.candidate_count === 0
+                  }
+                  className={`gap-2 ${outlineBtn}`}
+                >
+                  <Trash2 className="h-4 w-4" />
+                  Jalankan Sekarang
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Dialog
+            open={cleanupConfirmOpen}
+            onOpenChange={setCleanupConfirmOpen}
+          >
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>
+                  Hapus {cleanupStatus?.candidate_count ?? 0} akun
+                  sekarang?
+                </DialogTitle>
+                <DialogDescription>
+                  {cleanupStatus?.candidate_count ?? 0} akun siswa
+                  Free yang tidak terlihat selama{" "}
+                  {cleanupStatus?.months ?? cleanupMonths} bulan akan
+                  dihapus permanen beserta data belajarnya. Tindakan
+                  ini tidak bisa dibatalkan. Catatan transaksi
+                  pembayaran tetap disimpan tanpa terhubung ke akun.
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <Button
+                  variant="outline"
+                  onClick={() => setCleanupConfirmOpen(false)}
+                  disabled={runningCleanup}
+                  className={outlineBtn}
+                >
+                  Batal
+                </Button>
+                <Button
+                  onClick={handleRunCleanup}
+                  disabled={runningCleanup}
+                  className="gap-2 rounded-xl bg-rose-600 font-bold text-white hover:bg-rose-700"
+                >
+                  {runningCleanup ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Trash2 className="h-4 w-4" />
+                  )}
+                  Ya, Hapus{" "}
+                  {cleanupStatus?.candidate_count ?? 0} Akun
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </TabsContent>
       </Tabs>
     </div>
