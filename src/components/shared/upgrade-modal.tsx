@@ -89,12 +89,31 @@ interface CheckoutResponse {
   error?: string;
 }
 
+// Pesan error Edge Function: isi respons server (Bahasa Indonesia)
+// yang ditampilkan; pesan mentah supabase-js seperti "Edge Function
+// returned a non-2xx status code" tidak pernah sampai ke siswa.
+async function edgeFunctionErrorMessage(
+  error: { message?: string; context?: Response },
+  fallback: string
+): Promise<string> {
+  const responseData = error.context
+    ? await error.context.json().catch(() => null)
+    : null;
+  if (typeof responseData?.error === "string" && responseData.error) {
+    return responseData.error;
+  }
+  return fallback;
+}
+
 export function UpgradeModal({
   open,
   onOpenChange,
+  initialPlanId,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Paket yang sudah dipilih (mis. dari kartu harga). */
+  initialPlanId?: string | null;
 }) {
   const [plans, setPlans] = useState<PremiumPlan[]>([]);
   const [selected, setSelected] = useState("");
@@ -170,7 +189,8 @@ export function UpgradeModal({
         setPlans(result);
 
         setSelected(
-          result.find((item) => item.code === "quarterly")?.id ??
+          result.find((item) => item.id === initialPlanId)?.id ??
+            result.find((item) => item.code === "quarterly")?.id ??
             result[0]?.id ??
             ""
         );
@@ -184,7 +204,7 @@ export function UpgradeModal({
     return () => {
       active = false;
     };
-  }, [open]);
+  }, [open, initialPlanId]);
 
   // =================================================
   // LOAD DUITKU PAYMENT METHODS
@@ -223,14 +243,11 @@ export function UpgradeModal({
         if (error) {
           console.error("Load Duitku payment methods:", error);
 
-          const responseData = error.context
-            ? await error.context.json().catch(() => null)
-            : null;
-
           throw new Error(
-            responseData?.error ||
-              error.message ||
-              "Gagal memuat metode pembayaran."
+            await edgeFunctionErrorMessage(
+              error,
+              "Gagal memuat metode pembayaran. Silakan coba lagi."
+            )
           );
         }
 
@@ -356,14 +373,11 @@ export function UpgradeModal({
       if (error) {
         console.error("Create payment error:", error);
 
-        const responseData = error.context
-          ? await error.context.json().catch(() => null)
-          : null;
-
         throw new Error(
-          responseData?.error ||
-            error.message ||
-            "Gagal membuat transaksi pembayaran Duitku."
+          await edgeFunctionErrorMessage(
+            error,
+            "Pembayaran belum dapat dibuat. Silakan coba lagi atau pilih metode pembayaran lain."
+          )
         );
       }
 
