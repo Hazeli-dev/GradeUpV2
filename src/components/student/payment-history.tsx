@@ -228,12 +228,15 @@ export function PaymentHistory() {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    void supabase
-      .rpc("get_my_payment_history", {
-        p_limit: PAGE_SIZE,
-        p_offset: page * PAGE_SIZE,
-      })
-      .then(({ data: result, error }) => {
+    void (async () => {
+      try {
+        const { data: result, error } = await supabase.rpc(
+          "get_my_payment_history",
+          {
+            p_limit: PAGE_SIZE,
+            p_offset: page * PAGE_SIZE,
+          },
+        );
         if (cancelled) return;
         if (error || !result) {
           console.error("Gagal mengambil riwayat pembayaran:", error);
@@ -242,10 +245,10 @@ export function PaymentHistory() {
         }
         setData(result as PaymentHistoryData);
         setUnavailable(false);
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    })();
     return () => {
       cancelled = true;
     };
