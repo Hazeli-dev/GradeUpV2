@@ -5,16 +5,16 @@
 // - Aset ber-hash /assets/* dan ikon: cache-first (nama berkas berubah
 //   tiap deploy untuk aset, ikon tetap).
 // - Permintaan lain (termasuk lintas origin): langsung ke jaringan.
-const VERSION = "gradeup-v2";
+const VERSION = "gradeup-v3";
 const STATIC_CACHE = `${VERSION}-static`;
 const ASSET_CACHE = `${VERSION}-assets`;
 const PRECACHE = [
   "/offline.html",
   "/manifest.webmanifest",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png",
-  "/icons/icon-maskable-512.png",
-  "/icons/apple-touch-icon.png",
+  "/icons/icon-192-v2.png",
+  "/icons/icon-512-v2.png",
+  "/icons/icon-maskable-512-v2.png",
+  "/icons/apple-touch-icon-v2.png",
 ];
 
 self.addEventListener("install", (event) => {
@@ -87,8 +87,8 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(title, {
       body: data.body || "Ada pengingat belajar untukmu.",
-      icon: "/icons/icon-192.png",
-      badge: "/icons/icon-192.png",
+      icon: "/icons/icon-192-v2.png",
+      badge: "/icons/icon-192-v2.png",
       data: { url: data.url || "/dashboard" },
     }),
   );

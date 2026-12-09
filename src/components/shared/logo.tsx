@@ -18,23 +18,22 @@ export function LogoMark({ className }: { className?: string }) {
       )}
     >
       <svg viewBox="0 0 64 64" className="h-full w-full" aria-hidden>
-        {/* Huruf G membulat */}
+        {/* Huruf G membulat (pusat 29,37, jari-jari 18, celah kanan-atas) */}
         <path
-          d="M46.5 20.5A17.5 17.5 0 1 0 49.5 38H36"
+          d="M43.2 25.9A18 18 0 1 0 46.7 40.1"
           fill="none"
           stroke="#046c4e"
-          strokeWidth="9.5"
+          strokeWidth="10.5"
           strokeLinecap="butt"
         />
-        {/* Panah oranye meluncur naik */}
+        <path d="M47 40H35" fill="none" stroke="#046c4e" strokeWidth="10.5" />
+        {/* Panah oranye satu batang utuh: ekor di dalam ruang G
+            kiri-bawah, batang diagonal melintas celah G, kepala
+            keluar kanan-atas — persis model gambar pilihan user. */}
         <g className="gradeup-logo-arrow">
-          <path
-            d="M25 43 L43.5 24.5 M35.5 20.5 H46 V31"
-            fill="none"
-            stroke="#f5a623"
-            strokeWidth="7"
-            strokeLinecap="square"
-            strokeLinejoin="miter"
+          <polygon
+            points="21.5,39.5 40.5,20.5 35.9,18.7 54,12 47.3,30.1 45.5,25.5 26.5,44.5"
+            fill="#f5a623"
           />
         </g>
       </svg>
