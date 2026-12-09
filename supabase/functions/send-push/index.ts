@@ -127,7 +127,9 @@ Deno.serve(async (req) => {
           "Content-Encoding": "aes128gcm",
           "Content-Type": "application/octet-stream",
           TTL: "86400",
-          Urgency: "normal",
+          // high: pengingat harus membangunkan perangkat tidur;
+          // normal dapat ditahan FCM sampai aplikasi dibuka.
+          Urgency: "high",
         },
         body: encrypted,
       });
