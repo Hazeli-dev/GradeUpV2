@@ -38,6 +38,12 @@ const PublicExamsPage = lazy(
 const PricingPage = lazy(() => import("@/pages/public/pricing-page"));
 const FaqPage = lazy(() => import("@/pages/public/faq-page"));
 const ContactPage = lazy(() => import("@/pages/public/contact-page"));
+const TermsPage = lazy(() =>
+  import("@/pages/public/legal-pages").then((m) => ({ default: m.TermsPage })),
+);
+const RefundPage = lazy(() =>
+  import("@/pages/public/legal-pages").then((m) => ({ default: m.RefundPage })),
+);
 const ParentReportPage = lazy(
   () => import("@/pages/public/parent-report-page"),
 );
@@ -326,6 +332,8 @@ export function AppRoutes() {
           <Route path="/pricing" element={<PricingPage />} />
           <Route path="/faq" element={<FaqPage />} />
           <Route path="/contact" element={<ContactPage />} />
+          <Route path="/syarat-ketentuan" element={<TermsPage />} />
+          <Route path="/kebijakan-refund" element={<RefundPage />} />
         </Route>
 
         {/* Laporan orang tua: publik lewat token, tanpa login/menu */}

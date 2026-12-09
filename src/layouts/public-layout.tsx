@@ -304,6 +304,8 @@ function Footer() {
         ["Tentang Kami", "/about"],
         ["FAQ", "/faq"],
         ["Kontak", "/contact"],
+        ["Syarat & Ketentuan", "/syarat-ketentuan"],
+        ["Kebijakan Refund", "/kebijakan-refund"],
       ],
     },
     {
