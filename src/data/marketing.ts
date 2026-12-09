@@ -433,10 +433,11 @@ export const pricingPlans: PricingPlan[] = [
     period: "selamanya",
     description: "Mulai belajar dan kenali fitur GradeUp tanpa biaya.",
     features: [
-      "Akses fitur dasar yang tersedia",
-      "Akses paket ujian gratis",
-      "Riwayat hasil pengerjaan",
-      "Evaluasi belajar sesuai fitur tersedia",
+      "Coba soal gratis, tanpa perlu daftar",
+      "Materi gratis untuk SD fase awal",
+      "Target belajar mingguan, streak, XP & badge",
+      "Game belajar & rekomendasi sesuai kelas",
+      "Sertifikat kursus & laporan untuk orang tua",
     ],
   },
 ];
