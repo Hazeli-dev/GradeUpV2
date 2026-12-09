@@ -33,9 +33,9 @@ import {
 export const APP_NAME = "GradeUp";
 
 export const CONTACT = {
-  email: "halo@gradeup.id",
-  phone: "+62 21 5000 1234",
-  address: "Jl. Jenderal Sudirman Kav. 52, Jakarta Selatan",
+  email: "zaqicemerlang@gmail.com",
+  phone: "+6281233773620",
+  address: "Jl. Prambon - Tanjunganom. Jogomerto Tanjunganom Nganjuk Jawa Timur",
 };
 
 // ==========================================
