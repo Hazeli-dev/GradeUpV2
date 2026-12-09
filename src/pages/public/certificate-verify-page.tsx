@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { BadgeCheck, ShieldAlert } from "lucide-react";
 
-import { LogoMark } from "@/components/shared/logo";
 import { supabase } from "@/lib/supabase";
 
 /**
@@ -77,7 +76,12 @@ export default function CertificateVerifyPage() {
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-amber-50 px-4 py-10">
       <div className="w-full max-w-md rounded-3xl bg-white p-8 text-center shadow-xl ring-1 ring-emerald-900/10">
         <div className="flex items-center justify-center gap-2.5">
-          <LogoMark className="h-11 w-11 rounded-xl" />
+          {/* Logo asli pilihan user, tidak digambar ulang. */}
+          <img
+            src="/icons/logo-asli-v1.png"
+            alt="Logo GradeUp"
+            className="h-11 w-11 rounded-xl object-cover"
+          />
           <span className="text-2xl font-extrabold tracking-tight text-emerald-900">
             Grade<span className="text-emerald-600">Up</span>
           </span>
