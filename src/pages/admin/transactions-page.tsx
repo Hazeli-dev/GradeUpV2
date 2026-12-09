@@ -1,6 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock3,
   CreditCard,
   Download,
@@ -41,7 +43,7 @@ import {
 } from "@/components/shared/states";
 import { PaymentBadge } from "@/components/admin/badges";
 import { useAsync } from "@/hooks/use-async";
-import { listTransactions } from "@/services/admin.service";
+import { listTransactionsPage } from "@/services/admin.service";
 import { formatDate, formatRupiah } from "@/utils/format";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
@@ -169,12 +171,37 @@ function StatCard({
   );
 }
 
-export default function AdminTransactionsPage() {
-  const { data, loading, error, reload } = useAsync(listTransactions);
+const PAGE_SIZE = 50;
 
+export default function AdminTransactionsPage() {
   const [q, setQ] = useState("");
+  const [debouncedQ, setDebouncedQ] = useState("");
   const [status, setStatus] = useState("all");
   const [plan, setPlan] = useState("all");
+  const [page, setPage] = useState(1);
+
+  // Pencarian diterapkan di server; jeda 300ms agar tidak
+  // menembak query pada setiap ketikan.
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQ(q.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [q]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedQ, status, plan]);
+
+  const { data, loading, error, reload } = useAsync(
+    () =>
+      listTransactionsPage({
+        page,
+        pageSize: PAGE_SIZE,
+        q: debouncedQ,
+        status,
+        plan,
+      }),
+    [page, debouncedQ, status, plan],
+  );
   const [detail, setDetail] = useState<Transaction | null>(null);
   const [exporting, setExporting] = useState(false);
   const [checkingId, setCheckingId] = useState<string | null>(null);
@@ -221,45 +248,11 @@ export default function AdminTransactionsPage() {
     }
   }
 
-  const transactions = data ?? [];
-
-  const plans = useMemo(
-    () =>
-      [...new Set(
-        transactions
-          .map((transaction) => transaction.plan)
-          .filter(Boolean)
-      )].sort(),
-    [transactions]
-  );
-
-  const filtered = useMemo(() => {
-    const keyword = q.trim().toLowerCase();
-
-    return transactions
-      .filter((transaction) => {
-        if (!keyword) return true;
-
-        const orderId = (transaction.merchant_order_id || transaction.invoice || "").toLowerCase();
-
-        return (
-          orderId.includes(keyword) ||
-          transaction.userName.toLowerCase().includes(keyword) ||
-          transaction.userEmail.toLowerCase().includes(keyword)
-        );
-      })
-      .filter((transaction) => {
-        if (status === "all") return true;
-        return (
-          transaction.status.toLowerCase() === status.toLowerCase()
-        );
-      })
-      .filter(
-        (transaction) =>
-          plan === "all" || transaction.plan === plan
-      );
-  }, [transactions, q, status, plan]);
-
+  const transactions = data?.rows ?? [];
+  const total = data?.total ?? 0;
+  const plans = data?.plans ?? [];
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const filtered = transactions;
 
   // Ekspor CSV transaksi: diambil bertahap 500/batch dari server,
   // hanya transaksi Production Duitku (sama seperti daftar), dan
@@ -363,27 +356,13 @@ export default function AdminTransactionsPage() {
     }
   };
 
-  const stats = useMemo(() => {
-    const isSuccessful = (s: string) => ["success", "berhasil", "settlement"].includes(s.toLowerCase());
-    const isPending = (s: string) => ["pending", "menunggu"].includes(s.toLowerCase());
-    const isFailed = (s: string) => ["failed", "gagal", "expired", "expire"].includes(s.toLowerCase());
-
-    const successful = transactions.filter((t) => isSuccessful(t.status));
-    const pending = transactions.filter((t) => isPending(t.status));
-    const failed = transactions.filter((t) => isFailed(t.status));
-
-    const revenue = successful.reduce(
-      (sum, transaction) => sum + transaction.amount,
-      0
-    );
-
-    return {
-      revenue,
-      successful: successful.length,
-      pending: pending.length,
-      failed: failed.length,
-    };
-  }, [transactions]);
+  const stats = data?.stats ?? {
+    revenue: 0,
+    successful: 0,
+    pending: 0,
+    failed: 0,
+    filteredRevenue: 0,
+  };
 
   return (
     <div className="relative isolate min-h-full">
@@ -536,23 +515,20 @@ export default function AdminTransactionsPage() {
             <p className="text-sm text-muted-foreground">
               Menampilkan{" "}
               <span className="font-bold text-foreground">
-                {filtered.length}
+                {total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1}–
+                {(page - 1) * PAGE_SIZE + filtered.length}
               </span>{" "}
               dari{" "}
               <span className="font-bold text-foreground">
-                {transactions.length}
+                {total.toLocaleString("id-ID")}
               </span>{" "}
-              transaksi
+              transaksi sesuai filter
             </p>
 
             <p className="text-sm text-muted-foreground">
               Pendapatan sesuai filter:{" "}
               <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                {formatRupiah(
-                  filtered
-                    .filter((t) => ["success", "berhasil", "settlement"].includes(t.status.toLowerCase()))
-                    .reduce((sum, t) => sum + t.amount, 0)
-                )}
+{formatRupiah(stats.filteredRevenue)}
               </span>
             </p>
           </div>
@@ -568,7 +544,7 @@ export default function AdminTransactionsPage() {
             </div>
           ) : filtered.length === 0 ? (
             <div className="relative px-5 py-12">
-              {transactions.length === 0 ? (
+              {total === 0 && !debouncedQ && status === "all" && plan === "all" ? (
                 <EmptyState
                   title="Belum ada transaksi"
                   description="Transaksi pembayaran Duitku akan muncul di halaman ini."
@@ -714,9 +690,33 @@ export default function AdminTransactionsPage() {
               <p className="text-xs text-muted-foreground">
                 Data tersinkronisasi otomatis dengan Duitku Payment Gateway.
               </p>
-              <p className="text-xs font-medium text-muted-foreground">
-                {filtered.length} transaksi ditampilkan
-              </p>
+              <div className="flex items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={page <= 1 || loading}
+                  onClick={() => setPage((current) => Math.max(1, current - 1))}
+                  className="gap-1 border-emerald-900/10 bg-white/60 hover:bg-emerald-500/10 dark:border-emerald-400/10 dark:bg-slate-950/40"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                  Sebelumnya
+                </Button>
+                <p className="text-xs font-medium text-muted-foreground">
+                  Halaman {page} dari {totalPages.toLocaleString("id-ID")}
+                </p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={page >= totalPages || loading}
+                  onClick={() =>
+                    setPage((current) => Math.min(totalPages, current + 1))
+                  }
+                  className="gap-1 border-emerald-900/10 bg-white/60 hover:bg-emerald-500/10 dark:border-emerald-400/10 dark:bg-slate-950/40"
+                >
+                  Berikutnya
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
           )}
         </Card>
