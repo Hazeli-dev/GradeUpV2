@@ -2100,3 +2100,54 @@ body {
     animation: none;
   }
 }
+
+/* Baca materi khusus HP: satu permukaan, mint selaras tema */
+@media (max-width: 767px) {
+  .gu-student-content .gu-prose {
+    min-height: 0;
+    font-size: 16.5px;
+    line-height: 1.8;
+  }
+  .gu-student-content .gu-prose h1 {
+    margin: 22px 0 12px;
+    font-size: 23px;
+    color: #065f46;
+  }
+  .gu-student-content .gu-prose h2 {
+    margin: 22px 0 10px;
+    font-size: 20px;
+    color: #047857;
+  }
+  .gu-student-content .gu-prose h3 {
+    margin: 18px 0 8px;
+    font-size: 18px;
+    color: #065f46;
+  }
+  .gu-student-content .gu-prose blockquote {
+    margin: 18px 0;
+    padding: 16px;
+    border-left: 4px solid #10b981;
+    border-radius: 14px;
+    background: #ecfdf5;
+    color: #1f3d36;
+  }
+  .gu-student-content .gu-prose blockquote h1,
+  .gu-student-content .gu-prose blockquote h2,
+  .gu-student-content .gu-prose blockquote h3 {
+    margin-top: 0;
+    color: #065f46;
+  }
+  .gu-student-content .gu-prose ul,
+  .gu-student-content .gu-prose ol {
+    padding-left: 22px;
+  }
+  .gu-student-content .gu-prose table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+@media (max-width: 767px) {
+  .gu-student-content .gu-prose span {
+    color: inherit !important;
+  }
+}
