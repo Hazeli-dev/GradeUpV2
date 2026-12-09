@@ -159,6 +159,8 @@ export function TryFreeQuiz() {
   }
 
   function next() {
+    // Pindah soal hanya sesudah pengunjung menjawab dan menekan tombol ini.
+    if (picked === null) return;
     if (index + 1 >= questions.length) {
       setFinished(true);
     } else {
@@ -194,7 +196,7 @@ export function TryFreeQuiz() {
       )}
 
       {group && !finished && current && (
-        <div>
+        <div key={`${index}-${current.question}`}>
           <div className="flex items-center justify-between text-xs font-bold text-teal-800 dark:text-emerald-200">
             <span>{group.label} · {current.subject}</span>
             <span>Soal {index + 1} dari {questions.length}</span>
@@ -218,7 +220,7 @@ export function TryFreeQuiz() {
                     : "border-slate-200 bg-white opacity-70 dark:border-slate-800 dark:bg-slate-900";
               return (
                 <button
-                  key={option}
+                  key={`${index}-${optionIndex}-${option}`}
                   type="button"
                   disabled={picked !== null}
                   onClick={() => choose(optionIndex)}

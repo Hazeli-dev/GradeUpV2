@@ -86,11 +86,16 @@ export default function RetryWrongPage() {
   const [payload, setPayload] = useState<WrongPayload | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [mastered, setMastered] = useState<Set<string>>(new Set());
+  // Daftar soal dibekukan selama satu sesi. Jangan diturunkan ulang
+  // dari `mastered`: jawaban benar menandai soal aktif sebagai tuntas,
+  // dan filter turunan akan membuang soal itu seketika sehingga soal
+  // berikutnya bergeser masuk dengan pilihan lama masih melekat
+  // (umpan balik hilang, soal berikutnya tampak sudah terjawab).
+  const [sessionQuestions, setSessionQuestions] = useState<WrongQuestion[]>([]);
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
-  const [showMastered, setShowMastered] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -101,7 +106,8 @@ export default function RetryWrongPage() {
       } = await supabase.auth.getUser();
       const uid = user?.id ?? null;
       setUserId(uid);
-      setMastered(uid ? readMastered(uid) : new Set());
+      const masteredNow = uid ? readMastered(uid) : new Set<string>();
+      setMastered(masteredNow);
 
       const { data, error: rpcError } = await supabase.rpc(
         "get_my_wrong_questions",
@@ -109,12 +115,17 @@ export default function RetryWrongPage() {
       );
       if (rpcError) throw rpcError;
 
-      setPayload(data as WrongPayload);
+      const loaded = data as WrongPayload;
+      setPayload(loaded);
+      setSessionQuestions(
+        loaded.questions.filter(
+          (question) => !masteredNow.has(question.question_id),
+        ),
+      );
       setIndex(0);
       setPicked(null);
       setScore(0);
       setFinished(false);
-      setShowMastered(false);
     } catch (err) {
       console.error("Gagal memuat soal yang salah:", err);
       setError(
@@ -128,13 +139,6 @@ export default function RetryWrongPage() {
   useEffect(() => {
     void load();
   }, [load]);
-
-  const sessionQuestions = useMemo(() => {
-    const all = payload?.questions ?? [];
-    return showMastered
-      ? all
-      : all.filter((question) => !mastered.has(question.question_id));
-  }, [payload, mastered, showMastered]);
 
   const current = sessionQuestions[index] ?? null;
   const masteredInSession = useMemo(
@@ -162,6 +166,8 @@ export default function RetryWrongPage() {
   };
 
   const next = () => {
+    // Pindah soal hanya sesudah siswa menjawab dan menekan tombol ini.
+    if (!picked) return;
     if (index + 1 >= sessionQuestions.length) {
       setFinished(true);
     } else {
@@ -171,7 +177,12 @@ export default function RetryWrongPage() {
   };
 
   const restart = (includeMastered: boolean) => {
-    setShowMastered(includeMastered);
+    const all = payload?.questions ?? [];
+    setSessionQuestions(
+      includeMastered
+        ? all
+        : all.filter((question) => !mastered.has(question.question_id)),
+    );
     setIndex(0);
     setPicked(null);
     setScore(0);
@@ -273,7 +284,7 @@ export default function RetryWrongPage() {
           </div>
         </Card>
       ) : current ? (
-        <Card className="rounded-3xl p-5 sm:p-7">
+        <Card key={current.question_id} className="rounded-3xl p-5 sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="outline">
@@ -324,7 +335,7 @@ export default function RetryWrongPage() {
               const isCorrect = option.id === current.correct_answer;
               return (
                 <button
-                  key={option.id}
+                  key={`${current.question_id}-${option.id}`}
                   type="button"
                   disabled={Boolean(picked)}
                   onClick={() => pick(option.id)}
