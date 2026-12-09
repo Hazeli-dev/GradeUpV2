@@ -867,7 +867,7 @@ export function GradeUpChatWidget() {
               ? `Buka bantuan GradeUp, ${unreadCount} balasan belum dibaca`
               : "Buka bantuan GradeUp"
           }
-          className="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-emerald-600 to-teal-600 text-white shadow-xl shadow-emerald-900/20 transition-all hover:scale-105 hover:shadow-2xl focus:outline-none focus:ring-4 focus:ring-emerald-500/30 sm:bottom-7 sm:right-7"
+          className="fixed bottom-4 right-4 z-50 flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-gradient-to-br from-emerald-600 to-teal-600 text-white shadow-xl shadow-emerald-900/20 transition-all hover:scale-105 hover:shadow-2xl focus:outline-none focus:ring-4 focus:ring-emerald-500/30 sm:bottom-7 sm:right-7"
         >
           <MessageCircle className="h-6 w-6" />
 
