@@ -3,6 +3,8 @@ import {
   CheckCircle2,
   Clock3,
   CreditCard,
+  Download,
+  Loader2,
   ExternalLink,
   Eye,
   ReceiptText,
@@ -42,6 +44,9 @@ import { useAsync } from "@/hooks/use-async";
 import { listTransactions } from "@/services/admin.service";
 import { formatDate, formatRupiah } from "@/utils/format";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/lib/supabase";
+import { csvDateStamp, downloadCsv } from "@/lib/csv-export";
+import { toast } from "sonner";
 import type { Transaction } from "@/types";
 
 const STATUS_OPTIONS = [
@@ -171,6 +176,7 @@ export default function AdminTransactionsPage() {
   const [status, setStatus] = useState("all");
   const [plan, setPlan] = useState("all");
   const [detail, setDetail] = useState<Transaction | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   const transactions = data ?? [];
 
@@ -210,6 +216,109 @@ export default function AdminTransactionsPage() {
           plan === "all" || transaction.plan === plan
       );
   }, [transactions, q, status, plan]);
+
+
+  // Ekspor CSV transaksi: diambil bertahap 500/batch dari server,
+  // hanya transaksi Production Duitku (sama seperti daftar), dan
+  // mengikuti filter pencarian/status/paket yang sedang tampil.
+  // Dibatasi 5.000 baris hasil ekspor dengan keterangan jujur.
+  const handleExportCsv = async () => {
+    setExporting(true);
+    try {
+      const batchSize = 500;
+      const maxRows = 5000;
+      const maxScan = 20000;
+      const keyword = q.trim().toLowerCase();
+      const normalize = (value: unknown) => {
+        const v = String(value ?? "").toLowerCase().trim();
+        if (["success", "paid", "settlement", "completed", "berhasil"].includes(v)) return "Berhasil";
+        if (["refund", "refunded", "partial_refund"].includes(v)) return "Refund";
+        if (["failed", "failure", "deny", "denied", "cancel", "cancelled", "canceled", "expire", "expired", "gagal"].includes(v)) return "Gagal";
+        return "Menunggu";
+      };
+      const rows: unknown[][] = [];
+      let scanned = 0;
+      let truncated = false;
+      for (let from = 0; from < maxScan && rows.length < maxRows; from += batchSize) {
+        const { data, error } = await supabase
+          .from("payment_transactions")
+          .select(
+            "id, user_id, merchant_order_id, amount, status, payment_method, reference, created_at, raw_response, premium_plans ( name )",
+          )
+          .order("created_at", { ascending: false })
+          .range(from, from + batchSize - 1);
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        scanned += data.length;
+
+        const production = (data as any[]).filter(
+          (tx) =>
+            String(tx?.raw_response?.merchantCode ?? "").trim().toUpperCase() ===
+            "D25895",
+        );
+        const userIds = [
+          ...new Set(production.map((tx) => tx.user_id).filter(Boolean)),
+        ];
+        const profilesById = new Map<string, any>();
+        if (userIds.length > 0) {
+          const { data: profiles, error: profileError } = await supabase
+            .from("profiles")
+            .select("id, email, full_name, name")
+            .in("id", userIds);
+          if (profileError) throw profileError;
+          for (const profile of profiles ?? []) {
+            profilesById.set(profile.id, profile);
+          }
+        }
+
+        for (const tx of production) {
+          const profile = tx.user_id ? profilesById.get(tx.user_id) : null;
+          const email = profile?.email || "";
+          const name = profile?.full_name || profile?.name || email || "Pengguna tidak diketahui";
+          const orderId = tx.merchant_order_id || `INV-${String(tx.id).slice(0, 8).toUpperCase()}`;
+          const planName = tx.premium_plans?.name || "Paket Premium";
+          const statusLabel = normalize(tx.status);
+          if (status !== "all" && statusLabel.toLowerCase() !== status.toLowerCase()) continue;
+          if (plan !== "all" && planName !== plan) continue;
+          if (
+            keyword &&
+            !(
+              orderId.toLowerCase().includes(keyword) ||
+              name.toLowerCase().includes(keyword) ||
+              email.toLowerCase().includes(keyword)
+            )
+          ) {
+            continue;
+          }
+          rows.push([
+            orderId, name, email, planName, Number(tx.amount ?? 0),
+            statusLabel, tx.payment_method || "", tx.reference || "",
+            tx.created_at || "",
+          ]);
+          if (rows.length >= maxRows) {
+            truncated = true;
+            break;
+          }
+        }
+        if (data.length < batchSize) break;
+        if (from + batchSize >= maxScan) truncated = true;
+      }
+      downloadCsv(
+        `gradeup-transaksi-${csvDateStamp()}.csv`,
+        ["Order ID", "Nama", "Email", "Paket", "Jumlah (Rp)", "Status", "Metode", "Referensi", "Tanggal"],
+        rows,
+      );
+      toast.success(
+        truncated
+          ? `CSV terunduh ${rows.length} transaksi sesuai filter (batas ekspor 5.000, dipindai ${scanned} baris). Persempit filter untuk sisanya.`
+          : `CSV ${rows.length} transaksi sesuai filter berhasil diunduh.`,
+      );
+    } catch (error: any) {
+      toast.error(`Gagal mengekspor CSV: ${error?.message || "Terjadi kesalahan"}`);
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const stats = useMemo(() => {
     const isSuccessful = (s: string) => ["success", "berhasil", "settlement"].includes(s.toLowerCase());
@@ -321,18 +430,34 @@ export default function AdminTransactionsPage() {
               </div>
             </div>
 
+            <div className="flex flex-wrap gap-2 self-start lg:self-auto">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void handleExportCsv()}
+              disabled={loading || exporting}
+              className="gap-2 border-emerald-900/10 bg-white/60 hover:bg-emerald-500/10 dark:border-emerald-400/10 dark:bg-slate-950/40"
+            >
+              {exporting ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Download className="h-4 w-4" />
+              )}
+              Ekspor CSV
+            </Button>
             <Button
               variant="outline"
               size="sm"
               onClick={() => reload()}
               disabled={loading}
-              className="gap-2 self-start border-emerald-900/10 bg-white/60 hover:bg-emerald-500/10 dark:border-emerald-400/10 dark:bg-slate-950/40 lg:self-auto"
+              className="gap-2 border-emerald-900/10 bg-white/60 hover:bg-emerald-500/10 dark:border-emerald-400/10 dark:bg-slate-950/40"
             >
               <RefreshCw
                 className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
               />
               Perbarui Data
             </Button>
+            </div>
           </div>
 
           {/* FILTERS */}

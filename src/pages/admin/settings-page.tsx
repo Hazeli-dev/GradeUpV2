@@ -14,6 +14,7 @@ import {
   Wrench,
   Trash2,
   UserX,
+  ScrollText,
   Clock,
   CheckCircle2,
 } from "lucide-react";
@@ -61,6 +62,7 @@ import { isLoadedSupabase } from "@/utils/settings-helpers";
 import { CONTACT } from "@/constants";
 import { isValidEmail } from "@/utils/format";
 import { supabase } from "@/lib/supabase";
+import { AuditLogPanel } from "@/components/admin/audit-log-panel";
 
 interface PlatformContact {
   name: string;
@@ -800,7 +802,7 @@ export default function AdminSettingsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Pengaturan Sistem"
-        description="Season, informasi platform, tampilan, pemeliharaan, dan pembersihan pengguna."
+        description="Season, informasi platform, tampilan, pemeliharaan, pembersihan pengguna, dan audit log."
       />
 
       <Tabs defaultValue="gamification">
@@ -823,6 +825,10 @@ export default function AdminSettingsPage() {
 
           <TabsTrigger value="cleanup" className={tabTrigger}>
             <UserX /> Pembersihan Pengguna
+          </TabsTrigger>
+
+          <TabsTrigger value="audit" className={tabTrigger}>
+            <ScrollText /> Audit
           </TabsTrigger>
         </TabsList>
 
@@ -1800,6 +1806,11 @@ export default function AdminSettingsPage() {
               </DialogFooter>
             </DialogContent>
           </Dialog>
+        </TabsContent>
+
+        {/* TAB AUDIT LOG */}
+        <TabsContent value="audit" className="space-y-6">
+          <AuditLogPanel />
         </TabsContent>
       </Tabs>
     </div>

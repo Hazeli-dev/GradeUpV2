@@ -17,6 +17,8 @@ import {
   Sparkles,
   Mail,
   ArrowUpRight,
+  Download,
+  Eye,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -46,6 +48,9 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/lib/supabase";
+import { StudentDetailDialog } from "@/components/admin/student-detail-dialog";
+import { csvDateStamp, downloadCsv } from "@/lib/csv-export";
+import { toast } from "sonner";
 
 interface UserProfile {
   id: string;
@@ -140,6 +145,8 @@ export function AdminUsersPage() {
     useState<UserProfile | null>(null);
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [detailUserId, setDetailUserId] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
   const [durationUnit, setDurationUnit] =
     useState<DurationUnit>("months");
   const [durationValue, setDurationValue] = useState(1);
@@ -296,6 +303,79 @@ export function AdminUsersPage() {
   // =====================================================
   // PENGATURAN PREMIUM
   // =====================================================
+
+
+  // Ekspor CSV pengguna: diambil bertahap 500/batch dari server
+  // mengikuti kata kunci pencarian yang sedang tampil, dibatasi
+  // 5.000 baris dengan keterangan jujur bila terpotong.
+  const handleExportCsv = async () => {
+    setExporting(true);
+    try {
+      const batchSize = 500;
+      const maxRows = 5000;
+      const rows: unknown[][] = [];
+      let total = 0;
+      for (let from = 0; from < maxRows; from += batchSize) {
+        let query = supabase
+          .from("profiles")
+          .select(
+            "id, email, full_name, name, role, plan, is_premium, premium_until, total_xp, all_time_xp, level, education_level, grade, class, school, created_at",
+            { count: "exact" },
+          )
+          .order("created_at", { ascending: false });
+        if (debouncedSearch) {
+          const keyword = debouncedSearch.replace(/[%_,()\\]/g, " ").trim();
+          if (keyword) {
+            query = query.or(
+              `full_name.ilike.%${keyword}%,email.ilike.%${keyword}%`,
+            );
+          }
+        }
+        const { data, count, error } = await query.range(
+          from,
+          from + batchSize - 1,
+        );
+        if (error) throw error;
+        total = count ?? total;
+        for (const user of data ?? []) {
+          rows.push([
+            user.full_name || user.name || "",
+            user.email || "",
+            user.role,
+            user.plan || "",
+            user.is_premium ? "ya" : "tidak",
+            user.premium_until || "",
+            user.total_xp ?? 0,
+            user.all_time_xp ?? 0,
+            user.level ?? "",
+            user.education_level || "",
+            user.grade ?? user.class ?? "",
+            user.school || "",
+            user.created_at || "",
+          ]);
+        }
+        if (!data || data.length < batchSize) break;
+      }
+      downloadCsv(
+        `gradeup-pengguna-${csvDateStamp()}.csv`,
+        [
+          "Nama", "Email", "Role", "Paket", "Premium", "Premium Sampai",
+          "XP Musim", "XP Sepanjang Masa", "Level", "Jenjang",
+          "Kelas", "Sekolah", "Terdaftar",
+        ],
+        rows,
+      );
+      toast.success(
+        total > rows.length
+          ? `CSV terunduh ${rows.length} dari ${total} pengguna (batas ekspor 5.000). Persempit pencarian untuk sisanya.`
+          : `CSV ${rows.length} pengguna berhasil diunduh.`,
+      );
+    } catch (error: any) {
+      toast.error(`Gagal mengekspor CSV: ${getErrorMessage(error)}`);
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const handleOpenSetting = (user: UserProfile) => {
     if (user.role === "admin") return;
@@ -661,11 +741,25 @@ export function AdminUsersPage() {
             </p>
           </div>
 
+          <div className="flex flex-wrap gap-2 self-start md:self-center">
+          <Button
+            variant="outline"
+            onClick={() => void handleExportCsv()}
+            disabled={loading || saving || exporting}
+            className="gap-2 rounded-xl border-emerald-300/40 bg-white/10 font-bold text-white transition-colors duration-300 hover:border-emerald-200/60 hover:bg-white/20 hover:text-white"
+          >
+            {exporting ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Download className="h-4 w-4" />
+            )}
+            Ekspor CSV
+          </Button>
           <Button
             variant="outline"
             onClick={() => void fetchUsers()}
             disabled={loading || saving}
-            className="gap-2 self-start rounded-xl border-emerald-300/40 bg-white/10 font-bold text-white transition-colors duration-300 hover:border-emerald-200/60 hover:bg-white/20 hover:text-white md:self-center"
+            className="gap-2 rounded-xl border-emerald-300/40 bg-white/10 font-bold text-white transition-colors duration-300 hover:border-emerald-200/60 hover:bg-white/20 hover:text-white"
           >
             <RefreshCw
               className={`h-4 w-4 ${
@@ -674,6 +768,7 @@ export function AdminUsersPage() {
             />
             Refresh Data
           </Button>
+          </div>
         </div>
       </section>
 
@@ -994,6 +1089,15 @@ export function AdminUsersPage() {
 
                       <TableCell className="pr-5">
                         <div className="flex min-w-[220px] flex-wrap justify-end gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setDetailUserId(user.id)}
+                            className={`gap-1.5 ${outlineBtn}`}
+                          >
+                            <Eye className="h-3.5 w-3.5" />
+                            Detail
+                          </Button>
                           {isCurrentUser ? (
                             <Badge variant="outline" className="text-xs">
                               Akun Anda
@@ -1078,6 +1182,14 @@ export function AdminUsersPage() {
           </div>
         )}
       </section>
+
+      <StudentDetailDialog
+        userId={detailUserId}
+        open={detailUserId !== null}
+        onOpenChange={(open) => {
+          if (!open) setDetailUserId(null);
+        }}
+      />
 
       {/* Dialog Premium */}
       <Dialog
