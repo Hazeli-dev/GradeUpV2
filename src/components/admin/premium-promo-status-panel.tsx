@@ -1,0 +1,359 @@
+import { useCallback, useEffect, useState } from "react";
+import {
+  AlertTriangle,
+  BellRing,
+  CalendarClock,
+  Gift,
+  RefreshCw,
+} from "lucide-react";
+import { Link } from "react-router-dom";
+
+import { supabase } from "@/lib/supabase";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+// Panel ringkas Promo 100 Pertama + Pengingat Premium di
+// Overview admin (dekat Status Sistem). Hanya membaca:
+// promo dari get_first100_promo_status(5, 0), pengingat dari
+// get_premium_reminder_status() — keduanya admin-only.
+// Nama saja yang ditampilkan, tanpa email/token/secret.
+// Gagal muat satu bagian tidak menyembunyikan bagian lain.
+
+interface PromoRecipient {
+  display_name: string;
+  claimed_at: string;
+  premium_until: string;
+}
+
+interface PromoStatus {
+  enabled: boolean;
+  quota: number;
+  days: number;
+  started_at: string | null;
+  claimed: number;
+  remaining: number;
+  recipients: PromoRecipient[];
+}
+
+interface DueStudent {
+  display_name: string;
+  premium_until: string;
+  days_left: number;
+}
+
+interface ReminderStatus {
+  sent_last_30_days: number;
+  sent_by_stage_last_30_days?: {
+    h7: number;
+    h3: number;
+    h1: number;
+    expired: number;
+  };
+  last_sent_at: string | null;
+  failed: number;
+  failed_retryable?: number;
+  failed_exhausted?: number;
+  claimed_pending?: number;
+  due_next_7_days: number;
+  due_next_7_days_list?: DueStudent[];
+  cron?: {
+    schedule: string;
+    active: boolean;
+    last_run_at: string | null;
+    last_status: string | null;
+  } | null;
+}
+
+function formatDate(value: string | null | undefined): string {
+  if (!value) return "-";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "-";
+  return date.toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Jakarta",
+  });
+}
+
+function formatDateTime(value: string | null | undefined): string {
+  if (!value) return "-";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "-";
+  return (
+    date.toLocaleString("id-ID", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "Asia/Jakarta",
+    }) + " WIB"
+  );
+}
+
+// Cron pengingat berjalan 02.00 UTC = 09.00 WIB setiap hari.
+function nextCronLabel(schedule: string | undefined): string | null {
+  if (schedule !== "0 2 * * *") return null;
+  const jakartaHour = Number(
+    new Intl.DateTimeFormat("en-GB", {
+      hour: "numeric",
+      hour12: false,
+      timeZone: "Asia/Jakarta",
+    }).format(new Date()),
+  );
+  return jakartaHour < 9
+    ? "berikutnya hari ini 09.00 WIB"
+    : "berikutnya besok 09.00 WIB";
+}
+
+const STAGE_LABELS: Array<{ key: "h7" | "h3" | "h1" | "expired"; label: string }> = [
+  { key: "h7", label: "H-7" },
+  { key: "h3", label: "H-3" },
+  { key: "h1", label: "H-1" },
+  { key: "expired", label: "Hari berakhir" },
+];
+
+export function PremiumPromoStatusPanel() {
+  const [promo, setPromo] = useState<PromoStatus | null>(null);
+  const [promoError, setPromoError] = useState<string | null>(null);
+  const [reminder, setReminder] = useState<ReminderStatus | null>(null);
+  const [reminderError, setReminderError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    const [promoRes, reminderRes] = await Promise.all([
+      supabase.rpc("get_first100_promo_status", { p_limit: 5, p_offset: 0 }),
+      supabase.rpc("get_premium_reminder_status"),
+    ]);
+
+    if (promoRes.error) {
+      setPromo(null);
+      setPromoError(`Gagal memuat status promo: ${promoRes.error.message}`);
+    } else {
+      setPromo(promoRes.data as PromoStatus);
+      setPromoError(null);
+    }
+
+    if (reminderRes.error) {
+      setReminder(null);
+      setReminderError(
+        `Gagal memuat status pengingat: ${reminderRes.error.message}`,
+      );
+    } else {
+      setReminder(reminderRes.data as ReminderStatus);
+      setReminderError(null);
+    }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const quotaPercent =
+    promo && promo.quota > 0
+      ? Math.min(100, Math.round((promo.claimed / promo.quota) * 100))
+      : 0;
+  const cronNext = nextCronLabel(reminder?.cron?.schedule);
+
+  return (
+    <Card className="relative overflow-hidden rounded-3xl border-slate-200/80 bg-white/85 shadow-[0_12px_36px_-24px_rgba(15,118,110,0.35)] backdrop-blur-sm dark:border-slate-700/70 dark:bg-slate-900/80">
+      <CardHeader className="flex flex-row items-center justify-between gap-3 pb-3">
+        <CardTitle className="flex items-center gap-2 text-base font-bold">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-teal-700 dark:bg-emerald-950 dark:text-emerald-300">
+            <BellRing className="h-4 w-4" />
+          </span>
+          Promo 100 Pertama &amp; Pengingat Premium
+        </CardTitle>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => void load()}
+          disabled={loading}
+          className="gap-2 rounded-xl"
+        >
+          <RefreshCw className={loading ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"} />
+          Muat Ulang
+        </Button>
+      </CardHeader>
+      <CardContent className="grid gap-6 lg:grid-cols-2">
+        {/* PROMO 100 PERTAMA */}
+        <section aria-label="Status promo 100 pendaftar pertama">
+          <div className="flex items-center gap-2">
+            <Gift className="h-4 w-4 text-teal-700 dark:text-emerald-300" />
+            <h3 className="text-sm font-bold">Promo 100 Pendaftar Pertama</h3>
+            {promo ? (
+              <Badge variant={promo.enabled ? "success" : "muted"}>
+                {promo.enabled ? "Aktif" : "Nonaktif"}
+              </Badge>
+            ) : null}
+          </div>
+
+          {promoError ? (
+            <p className="mt-3 flex items-start gap-2 text-sm text-red-600 dark:text-red-400">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              {promoError}
+            </p>
+          ) : !promo ? (
+            <p className="mt-3 text-sm text-slate-500">Memuat status promo…</p>
+          ) : (
+            <>
+              <p className="mt-3 text-2xl font-extrabold">
+                {promo.claimed} dari {promo.quota}
+                <span className="ml-2 text-sm font-semibold text-slate-500">
+                  terpakai · sisa {promo.remaining} kuota · Premium gratis{" "}
+                  {promo.days} hari
+                </span>
+              </p>
+              <div
+                className="mt-2 h-2.5 overflow-hidden rounded-full bg-emerald-100 dark:bg-emerald-950"
+                role="progressbar"
+                aria-valuenow={quotaPercent}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              >
+                <div
+                  className="h-full rounded-full bg-emerald-500 transition-all"
+                  style={{ width: `${quotaPercent}%` }}
+                />
+              </div>
+              {promo.remaining <= 10 && promo.enabled ? (
+                <p className="mt-2 flex items-start gap-2 text-sm font-semibold text-amber-700 dark:text-amber-400">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                  Kuota promo hampir habis — hentikan caption promo sebelum
+                  kuota benar-benar habis.
+                </p>
+              ) : null}
+              <h4 className="mt-4 text-xs font-bold uppercase tracking-wide text-slate-500">
+                Penerima terakhir
+              </h4>
+              {promo.recipients.length === 0 ? (
+                <p className="mt-1 text-sm text-slate-500">
+                  Belum ada penerima promo.
+                </p>
+              ) : (
+                <ul className="mt-1 space-y-1 text-sm">
+                  {promo.recipients.map((recipient, index) => (
+                    <li
+                      key={`${recipient.claimed_at}-${index}`}
+                      className="flex items-baseline justify-between gap-3"
+                    >
+                      <span className="font-medium">{recipient.display_name}</span>
+                      <span className="shrink-0 text-slate-500">
+                        {formatDate(recipient.claimed_at)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <Link
+                to="/admin/promos"
+                className="mt-3 inline-block text-sm font-semibold text-teal-700 underline-offset-2 hover:underline dark:text-emerald-300"
+              >
+                Kelola promo
+              </Link>
+            </>
+          )}
+        </section>
+
+        {/* PENGGINAT PREMIUM */}
+        <section aria-label="Status pengingat Premium">
+          <div className="flex items-center gap-2">
+            <CalendarClock className="h-4 w-4 text-teal-700 dark:text-emerald-300" />
+            <h3 className="text-sm font-bold">Pengingat Premium</h3>
+            {reminder?.cron ? (
+              <Badge variant={reminder.cron.active ? "success" : "danger"}>
+                {reminder.cron.active ? "Cron aktif" : "Cron mati"}
+              </Badge>
+            ) : null}
+          </div>
+
+          {reminderError ? (
+            <p className="mt-3 flex items-start gap-2 text-sm text-red-600 dark:text-red-400">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              {reminderError}
+            </p>
+          ) : !reminder ? (
+            <p className="mt-3 text-sm text-slate-500">
+              Memuat status pengingat…
+            </p>
+          ) : (
+            <>
+              <p className="mt-3 text-2xl font-extrabold">
+                {reminder.sent_last_30_days}
+                <span className="ml-2 text-sm font-semibold text-slate-500">
+                  email terkirim 30 hari terakhir
+                  {reminder.last_sent_at
+                    ? ` · terakhir ${formatDateTime(reminder.last_sent_at)}`
+                    : " · belum pernah terkirim"}
+                </span>
+              </p>
+              {reminder.sent_by_stage_last_30_days ? (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {STAGE_LABELS.map(({ key, label }) => (
+                    <Badge key={key} variant="muted">
+                      {label}: {reminder.sent_by_stage_last_30_days?.[key] ?? 0}
+                    </Badge>
+                  ))}
+                </div>
+              ) : null}
+              <p className="mt-3 text-sm">
+                Gagal:{" "}
+                <strong>{reminder.failed}</strong>
+                {reminder.failed_retryable !== undefined
+                  ? ` (${reminder.failed_retryable} menunggu coba lagi, ${reminder.failed_exhausted ?? 0} habis percobaan)`
+                  : ""}
+                {reminder.claimed_pending
+                  ? ` · ${reminder.claimed_pending} sedang diproses`
+                  : ""}
+              </p>
+              {reminder.cron ? (
+                <p className="mt-1 text-sm text-slate-500">
+                  Jadwal: setiap hari 09.00 WIB
+                  {cronNext ? `, ${cronNext}` : ""}
+                  {reminder.cron.last_run_at
+                    ? ` · jalan terakhir ${formatDateTime(reminder.cron.last_run_at)} (${reminder.cron.last_status ?? "-"})`
+                    : " · belum pernah jalan"}
+                </p>
+              ) : (
+                <p className="mt-1 text-sm font-semibold text-amber-700 dark:text-amber-400">
+                  Cron pengingat tidak ditemukan — periksa penjadwalan.
+                </p>
+              )}
+              <h4 className="mt-4 text-xs font-bold uppercase tracking-wide text-slate-500">
+                Jatuh tempo 7 hari ke depan ({reminder.due_next_7_days} siswa)
+              </h4>
+              {!reminder.due_next_7_days_list ||
+              reminder.due_next_7_days_list.length === 0 ? (
+                <p className="mt-1 text-sm text-slate-500">
+                  Tidak ada siswa Premium yang jatuh tempo dalam 7 hari.
+                </p>
+              ) : (
+                <ul className="mt-1 space-y-1 text-sm">
+                  {reminder.due_next_7_days_list.map((student, index) => (
+                    <li
+                      key={`${student.premium_until}-${index}`}
+                      className="flex items-baseline justify-between gap-3"
+                    >
+                      <span className="font-medium">{student.display_name}</span>
+                      <span className="shrink-0 text-slate-500">
+                        berakhir {formatDate(student.premium_until)} (
+                        {student.days_left === 0
+                          ? "hari ini"
+                          : `${student.days_left} hari lagi`}
+                        )
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          )}
+        </section>
+      </CardContent>
+    </Card>
+  );
+}

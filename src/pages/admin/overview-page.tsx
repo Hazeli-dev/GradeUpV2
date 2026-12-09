@@ -46,6 +46,7 @@ import {
 import { ErrorState, PageSkeleton } from "@/components/shared/states";
 import { PaymentBadge } from "@/components/admin/badges";
 import { SystemStatusPanel } from "@/components/admin/system-status-panel";
+import { PremiumPromoStatusPanel } from "@/components/admin/premium-promo-status-panel";
 import {
   formatDate,
   formatRupiah,
@@ -486,6 +487,9 @@ export default function AdminOverviewPage() {
 
       {/* STATUS SISTEM: database, backup, pembersihan, cron */}
       <SystemStatusPanel />
+
+      {/* PROMO 100 PERTAMA + PENGGINAT PREMIUM */}
+      <PremiumPromoStatusPanel />
 
       {/* GRAFIK PENDAFTAR DAN PENDAPATAN */}
 
