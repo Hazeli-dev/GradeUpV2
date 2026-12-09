@@ -23,6 +23,7 @@ import { Badge } from "@/components/ui/badge";
 
 import { supabase } from "@/lib/supabase";
 import { formatRupiah } from "@/utils/format";
+import { discountPercent } from "@/utils/pricing";
 import { cn } from "@/lib/utils";
 
 interface PremiumPlan {
@@ -31,6 +32,8 @@ interface PremiumPlan {
   name: string;
   description: string;
   price: number;
+  compare_at_price: number | null;
+  promo_label: string | null;
   duration_months: number;
   features: string[] | null;
   is_active: boolean;
@@ -137,7 +140,7 @@ export function UpgradeModal({
       const { data, error } = await supabase
         .from("premium_plans")
         .select(
-          "id, code, name, description, price, duration_months, features, is_active, sort_order"
+          "id, code, name, description, price, compare_at_price, promo_label, duration_months, features, is_active, sort_order"
         )
         .eq("is_active", true)
         .order("duration_months", { ascending: true })
@@ -631,6 +634,44 @@ export function UpgradeModal({
                   <p className="text-sm font-bold">
                     {item.name}
                   </p>
+
+                  {(discountPercent(item.price, item.compare_at_price) !==
+                    null ||
+                    item.promo_label?.trim()) && (
+                    <p className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                      {discountPercent(
+                        item.price,
+                        item.compare_at_price
+                      ) !== null && (
+                        <>
+                          <span className="text-xs font-medium text-muted-foreground line-through">
+                            {formatRupiah(
+                              Number(item.compare_at_price)
+                            )}
+                          </span>
+                          <Badge
+                            variant="solid"
+                            className="bg-emerald-600 px-1.5 py-0 text-[10px] font-bold text-white"
+                          >
+                            Hemat{" "}
+                            {discountPercent(
+                              item.price,
+                              item.compare_at_price
+                            )}
+                            %
+                          </Badge>
+                        </>
+                      )}
+                      {item.promo_label?.trim() && (
+                        <Badge
+                          variant="outline"
+                          className="border-amber-300 bg-amber-50 px-1.5 py-0 text-[10px] font-bold text-amber-700 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
+                        >
+                          {item.promo_label.trim()}
+                        </Badge>
+                      )}
+                    </p>
+                  )}
 
                   <p className="mt-1 text-xl font-extrabold">
                     {formatRupiah(Number(item.price))}

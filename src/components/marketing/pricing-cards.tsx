@@ -5,6 +5,7 @@ import { Check, Crown, Loader2, RefreshCw } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { pricingPlans } from "@/data/marketing";
 import { formatRupiah } from "@/utils/format";
+import { discountPercent } from "@/utils/pricing";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,8 @@ interface PremiumPlan {
   name: string;
   description: string;
   price: number;
+  compare_at_price: number | null;
+  promo_label: string | null;
   duration_months: number;
   features: string[] | null;
   is_active: boolean;
@@ -68,7 +71,7 @@ export function PricingCards() {
       const { data, error } = await supabase
         .from("premium_plans")
         .select(
-          "id, code, name, description, price, duration_months, features, is_active, sort_order"
+          "id, code, name, description, price, compare_at_price, promo_label, duration_months, features, is_active, sort_order"
         )
         .eq("is_active", true)
         .order("duration_months", { ascending: true })
@@ -255,6 +258,11 @@ export function PricingCards() {
   };
 
   const freePlan = pricingPlans.find((plan) => plan.price === 0);
+  const hasAnyPromo = plans.some(
+    (plan) =>
+      discountPercent(plan.price, plan.compare_at_price) !== null ||
+      Boolean(plan.promo_label?.trim())
+  );
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -430,6 +438,11 @@ export function PricingCards() {
                 )
               : [];
 
+            const hemat = discountPercent(
+              plan.price,
+              plan.compare_at_price
+            );
+            const promoLabel = plan.promo_label?.trim() || null;
             const isPopular = plan.code === "quarterly";
             const isSelected = selectedPlanId === plan.id;
             const isProcessing = checkoutPlanId === plan.id;
@@ -461,7 +474,38 @@ export function PricingCards() {
                   {plan.description}
                 </p>
 
-                <p className="mt-6 flex items-baseline gap-1">
+                {hasAnyPromo && (
+                  <div className="mt-5 flex min-h-6 flex-wrap items-center gap-2">
+                    {hemat !== null && (
+                      <>
+                        <span className="text-sm font-medium text-muted-foreground line-through">
+                          {formatRupiah(Number(plan.compare_at_price))}
+                        </span>
+                        <Badge
+                          variant="solid"
+                          className="bg-emerald-600 px-2 py-0.5 text-[11px] font-bold text-white"
+                        >
+                          Hemat {hemat}%
+                        </Badge>
+                      </>
+                    )}
+                    {promoLabel && (
+                      <Badge
+                        variant="outline"
+                        className="border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
+                      >
+                        {promoLabel}
+                      </Badge>
+                    )}
+                  </div>
+                )}
+
+                <p
+                  className={cn(
+                    "flex items-baseline gap-1",
+                    hasAnyPromo ? "mt-1" : "mt-6"
+                  )}
+                >
                   <span className="text-4xl font-extrabold tracking-tight">
                     {formatRupiah(Number(plan.price))}
                   </span>

@@ -53,6 +53,7 @@ import {
 } from "@/components/shared/states";
 
 import { supabase } from "@/lib/supabase";
+import { discountPercent } from "@/utils/pricing";
 
 interface PremiumPlan {
   id: string;
@@ -60,6 +61,8 @@ interface PremiumPlan {
   name: string;
   description: string | null;
   price: number | null;
+  compare_at_price: number | null;
+  promo_label: string | null;
   duration_months: number;
   features: string[];
   is_active: boolean;
@@ -74,6 +77,8 @@ interface PlanDraft {
   name: string;
   description: string;
   price: string;
+  compare_at_price: string;
+  promo_label: string;
   duration_months: number;
   features: string;
   is_active: boolean;
@@ -125,6 +130,8 @@ const emptyDraft = (): PlanDraft => ({
   name: "",
   description: "",
   price: "",
+  compare_at_price: "",
+  promo_label: "",
   duration_months: 1,
   features: "",
   is_active: false,
@@ -305,6 +312,11 @@ export default function AdminPremiumPlansPage() {
       name: item.name,
       description: item.description ?? "",
       price: item.price === null ? "" : String(item.price),
+      compare_at_price:
+        item.compare_at_price === null
+          ? ""
+          : String(item.compare_at_price),
+      promo_label: item.promo_label ?? "",
       duration_months: item.duration_months,
       features: item.features.join("\n"),
       is_active: item.is_active,
@@ -327,6 +339,10 @@ export default function AdminPremiumPlansPage() {
     const code = createCode(draft.code || name);
     const rawPrice = draft.price.trim();
     const parsedPrice = rawPrice === "" ? null : Number(rawPrice);
+    const rawCompareAtPrice = draft.compare_at_price.trim();
+    const parsedCompareAtPrice =
+      rawCompareAtPrice === "" ? null : Number(rawCompareAtPrice);
+    const promoLabel = draft.promo_label.trim();
 
     if (!name) {
       errors.name = "Nama paket wajib diisi.";
@@ -348,6 +364,25 @@ export default function AdminPremiumPlansPage() {
       (parsedPrice === null || parsedPrice <= 0)
     ) {
       errors.price = "Paket aktif wajib memiliki harga lebih dari Rp0.";
+    }
+
+    if (
+      parsedCompareAtPrice !== null &&
+      (!Number.isFinite(parsedCompareAtPrice) ||
+        parsedCompareAtPrice <= 0)
+    ) {
+      errors.compare_at_price =
+        "Harga coret harus berupa angka lebih dari Rp0, atau kosongkan.";
+    } else if (
+      parsedCompareAtPrice !== null &&
+      (parsedPrice === null || parsedCompareAtPrice <= parsedPrice)
+    ) {
+      errors.compare_at_price =
+        "Harga coret harus lebih besar dari harga jual. Contoh: harga jual Rp10.000, harga coret Rp15.000.";
+    }
+
+    if (promoLabel.length > 40) {
+      errors.promo_label = "Label promo maksimal 40 karakter.";
     }
 
     if (
@@ -385,6 +420,8 @@ export default function AdminPremiumPlansPage() {
       name,
       description: draft.description.trim() || null,
       price: parsedPrice,
+      compare_at_price: parsedCompareAtPrice,
+      promo_label: promoLabel || null,
       duration_months: draft.duration_months,
       features,
       is_active: draft.is_active,
@@ -847,6 +884,30 @@ export default function AdminPremiumPlansPage() {
                         <p className="whitespace-nowrap text-sm font-bold tabular-nums">
                           {formatRupiah(item.price)}
                         </p>
+                        {item.price !== null &&
+                          discountPercent(
+                            item.price,
+                            item.compare_at_price
+                          ) !== null && (
+                            <p className="mt-0.5 whitespace-nowrap text-[11px] text-muted-foreground">
+                              <span className="line-through">
+                                {formatRupiah(item.compare_at_price)}
+                              </span>{" "}
+                              <span className="font-bold text-emerald-600">
+                                Hemat{" "}
+                                {discountPercent(
+                                  item.price,
+                                  item.compare_at_price
+                                )}
+                                %
+                              </span>
+                            </p>
+                          )}
+                        {item.promo_label?.trim() && (
+                          <p className="mt-0.5 text-[11px] font-semibold text-amber-600">
+                            {item.promo_label.trim()}
+                          </p>
+                        )}
                         {item.price === null && (
                           <span className="text-[10px] text-amber-600">
                             Perlu ditentukan
@@ -955,6 +1016,30 @@ export default function AdminPremiumPlansPage() {
                       <p className="mt-1 text-sm font-bold">
                         {formatRupiah(item.price)}
                       </p>
+                      {item.price !== null &&
+                        discountPercent(
+                          item.price,
+                          item.compare_at_price
+                        ) !== null && (
+                          <p className="mt-0.5 text-[11px] text-muted-foreground">
+                            <span className="line-through">
+                              {formatRupiah(item.compare_at_price)}
+                            </span>{" "}
+                            <span className="font-bold text-emerald-600">
+                              Hemat{" "}
+                              {discountPercent(
+                                item.price,
+                                item.compare_at_price
+                              )}
+                              %
+                            </span>
+                          </p>
+                        )}
+                      {item.promo_label?.trim() && (
+                        <p className="mt-0.5 text-[11px] font-semibold text-amber-600">
+                          {item.promo_label.trim()}
+                        </p>
+                      )}
                     </div>
                     <div>
                       <p className="text-[10px] text-muted-foreground">
@@ -1170,7 +1255,7 @@ export default function AdminPremiumPlansPage() {
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
                       <Label htmlFor="plan-price">
-                        Harga (Rupiah){" "}
+                        Harga Jual (Rupiah){" "}
                         <span className="text-destructive">*</span>
                       </Label>
                       <div className="relative">
@@ -1222,6 +1307,91 @@ export default function AdminPremiumPlansPage() {
                       {validation.duration_months && (
                         <p className="text-xs text-destructive">
                           {validation.duration_months}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="plan-compare-at-price">
+                        Harga Coret (opsional)
+                      </Label>
+                      <div className="relative">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted-foreground">
+                          Rp
+                        </span>
+                        <Input
+                          id="plan-compare-at-price"
+                          type="number"
+                          min="0"
+                          step="1000"
+                          value={draft.compare_at_price}
+                          onChange={(event) => {
+                            updateDraft({
+                              compare_at_price: event.target.value,
+                            })
+                          }}
+                          placeholder="15000"
+                          className="pl-10"
+                          disabled={saving}
+                        />
+                      </div>
+                      {validation.compare_at_price ? (
+                        <p className="text-xs text-destructive">
+                          {validation.compare_at_price}
+                        </p>
+                      ) : (
+                        <p className="text-[11px] text-muted-foreground">
+                          Harga normal sebelum promo, ditampilkan
+                          dicoret di kartu harga. Harus lebih besar
+                          dari harga jual. Kosongkan bila tidak ada
+                          promo. Harga yang dibayar siswa tetap harga
+                          jual di atas.
+                          {(() => {
+                            const hemat = discountPercent(
+                              Number(draft.price),
+                              draft.compare_at_price.trim() === ""
+                                ? null
+                                : Number(draft.compare_at_price)
+                            );
+                            return hemat !== null ? (
+                              <span className="font-bold text-emerald-600">
+                                {" "}
+                                Kartu akan menampilkan badge Hemat{" "}
+                                {hemat}%.
+                              </span>
+                            ) : null;
+                          })()}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="plan-promo-label">
+                        Label Promo (opsional)
+                      </Label>
+                      <Input
+                        id="plan-promo-label"
+                        type="text"
+                        maxLength={40}
+                        value={draft.promo_label}
+                        onChange={(event) => {
+                          updateDraft({
+                            promo_label: event.target.value,
+                          })
+                        }}
+                        placeholder="Promo Pembukaan"
+                        disabled={saving}
+                      />
+                      {validation.promo_label ? (
+                        <p className="text-xs text-destructive">
+                          {validation.promo_label}
+                        </p>
+                      ) : (
+                        <p className="text-[11px] text-muted-foreground">
+                          Badge kecil di kartu harga, misalnya
+                          &quot;Promo Pembukaan&quot;. Maksimal 40
+                          karakter. Kosongkan bila tidak perlu.
                         </p>
                       )}
                     </div>
