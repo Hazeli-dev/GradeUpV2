@@ -14,6 +14,7 @@ import {
   ChevronsRight,
   Megaphone,
   Menu,
+  Search,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -132,6 +133,7 @@ export function SidebarShell({
   });
 
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
   const { isPremium } = useStudentMembership();
 
@@ -143,6 +145,10 @@ export function SidebarShell({
     useState<Announcement | null>(null);
 
   const location = useLocation();
+
+  useEffect(() => {
+    setMobileSearchOpen(false);
+  }, [location.pathname]);
 
   // ==========================================
   // NORMALISASI NAVIGASI
@@ -649,22 +655,40 @@ export function SidebarShell({
         <div className="sticky top-0 z-[50]">
           {topBanner}
 
-          <header className="flex h-16 items-center gap-3 border-b border-emerald-200/60 bg-background/80 px-4 shadow-sm shadow-emerald-900/[0.03] backdrop-blur-xl dark:border-emerald-900/40 sm:px-6">
+          <header className="flex h-16 items-center gap-1.5 border-b border-emerald-200/60 bg-background/80 px-3 shadow-sm shadow-emerald-900/[0.03] backdrop-blur-xl dark:border-emerald-900/40 sm:gap-3 sm:px-6">
           <Button
             variant="ghost"
             size="icon"
-            className="lg:hidden"
+            className="h-11 w-11 shrink-0 lg:hidden"
             onClick={() => setMobileOpen(true)}
             aria-label="Buka menu"
           >
             <Menu />
           </Button>
 
+          {/* Logo merek tetap tampil di HP (sidebar tersembunyi) */}
+          <Logo compact className="min-h-11 shrink-0 lg:hidden" />
+
           <div className="min-w-0 shrink">
-            <p className="truncate text-sm font-bold">
+            <p className="max-w-[76px] truncate text-[13px] font-bold min-[420px]:max-w-[120px] sm:max-w-none sm:text-sm">
               {current?.label ?? "Dashboard"}
             </p>
           </div>
+
+          <div className="flex-1 sm:hidden" />
+
+          {showGlobalSearch && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-11 w-11 shrink-0 sm:hidden"
+              onClick={() => setMobileSearchOpen((open) => !open)}
+              aria-label={mobileSearchOpen ? "Tutup pencarian" : "Cari materi atau paket ujian"}
+              aria-expanded={mobileSearchOpen}
+            >
+              {mobileSearchOpen ? <X /> : <Search />}
+            </Button>
+          )}
 
           {showGlobalSearch && (
             <GlobalSearch
@@ -693,7 +717,7 @@ export function SidebarShell({
                     ? `${unreadCount} pengumuman belum dibaca`
                     : "Notifikasi pengumuman"
                 }
-                className="relative"
+                className="relative h-11 w-11 shrink-0"
               >
                 <Bell className="h-[18px] w-[18px]" />
 
@@ -809,13 +833,22 @@ export function SidebarShell({
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <ThemeToggle />
+          {/* Mode gelap di HP pindah ke menu avatar; desktop tetap di header */}
+          <span className="hidden sm:block">
+            <ThemeToggle />
+          </span>
           {topbarRight}
           </header>
+
+          {showGlobalSearch && mobileSearchOpen && (
+            <div className="border-b border-emerald-200/60 bg-background/95 px-3 pb-3 pt-2 backdrop-blur-xl dark:border-emerald-900/40 sm:hidden">
+              <GlobalSearch variant="student" autoFocus className="w-full" />
+            </div>
+          )}
         </div>
 
         {/* Halaman */}
-        <main className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <main className="mx-auto w-full max-w-[1600px] px-4 pb-28 pt-6 sm:px-6 sm:py-8 lg:px-8">
           <Outlet />
 
           <footer className="mt-10 border-t border-slate-200/70 pt-4 text-center text-xs text-slate-400 dark:border-slate-800 dark:text-slate-500">

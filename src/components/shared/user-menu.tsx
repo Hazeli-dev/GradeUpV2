@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { ChevronDown, LogOut, Settings, User } from "lucide-react";
+import { ChevronDown, LogOut, Moon, Settings, Sun, User } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/lib/supabase";
@@ -18,6 +18,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { initials } from "@/utils/format";
+import { useTheme } from "@/utils/theme-provider";
 
 export function UserMenu({
   name,
@@ -31,6 +32,11 @@ export function UserMenu({
   settingsTo: string;
 }) {
   const navigate = useNavigate();
+  const { theme, setTheme } = useTheme();
+  const isDark =
+    theme === "dark" ||
+    (theme === "system" &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches);
   const avatarSrc = resolveAvatarSrc(avatarUrl);
 
   const handleLogout = async () => {
@@ -50,7 +56,7 @@ export function UserMenu({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex items-center gap-2 rounded-xl p-1 pr-2 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <DropdownMenuTrigger aria-label="Menu akun" className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl p-1 pr-2 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <Avatar className="h-9 w-9">
           {avatarSrc && (
             <AvatarImage src={avatarSrc} alt={name} />
@@ -83,6 +89,16 @@ export function UserMenu({
             <Settings />
             Pengaturan
           </Link>
+        </DropdownMenuItem>
+
+        <DropdownMenuItem
+          onSelect={(event) => {
+            event.preventDefault();
+            setTheme(isDark ? "light" : "dark");
+          }}
+        >
+          {isDark ? <Sun /> : <Moon />}
+          {isDark ? "Mode terang" : "Mode gelap"}
         </DropdownMenuItem>
 
         <DropdownMenuSeparator />
