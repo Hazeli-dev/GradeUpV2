@@ -11,6 +11,9 @@ import { supabase } from "@/lib/supabase";
  */
 interface VerifyResult {
   valid: boolean;
+  isSample?: boolean;
+  sampleLabel?: string | null;
+  note?: string | null;
   studentName?: string;
   courseTitle?: string;
   categoryName?: string | null;
@@ -50,6 +53,10 @@ export default function CertificateVerifyPage() {
         if (row.valid === true) {
           setResult({
             valid: true,
+            isSample: row.is_sample === true,
+            sampleLabel:
+              typeof row.sample_label === "string" ? row.sample_label : null,
+            note: typeof row.note === "string" ? row.note : null,
             studentName: String(row.student_name ?? "Siswa GradeUp"),
             courseTitle: String(row.course_title ?? "Kursus GradeUp"),
             categoryName:
@@ -105,8 +112,22 @@ export default function CertificateVerifyPage() {
               <BadgeCheck className="h-8 w-8" />
             </span>
             <p className="mt-4 text-xl font-extrabold text-emerald-800">
-              Sertifikat Sah
+              {result.isSample
+                ? (result.sampleLabel ??
+                  "Sertifikat Contoh Resmi GradeUp")
+                : "Sertifikat Sah"}
             </p>
+            {result.isSample && (
+              <>
+                <span className="mt-3 inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-amber-800 ring-1 ring-amber-300">
+                  Contoh Resmi
+                </span>
+                <p className="mt-3 rounded-2xl bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900 ring-1 ring-amber-200">
+                  {result.note ??
+                    "Ini adalah contoh tampilan sertifikat resmi GradeUp, bukan sertifikat milik siswa nyata."}
+                </p>
+              </>
+            )}
             <dl className="mt-6 space-y-3 text-left text-sm">
               <div>
                 <dt className="text-xs font-bold uppercase tracking-wider text-slate-400">
@@ -125,7 +146,7 @@ export default function CertificateVerifyPage() {
               </div>
               <div>
                 <dt className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                  Tanggal selesai
+                  {result.isSample ? "Tanggal contoh" : "Tanggal selesai"}
                 </dt>
                 <dd className="font-bold text-slate-900">
                   {formatDate(result.completedAt)}
