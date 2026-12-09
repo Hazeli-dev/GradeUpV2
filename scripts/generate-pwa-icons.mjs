@@ -13,6 +13,9 @@ const icons = [
   ["icon-512", "icon-512-v2", 512],
   ["icon-maskable-512", "icon-maskable-512-v2", 512],
   ["apple-touch-icon", "apple-touch-icon-v2", 180],
+  // Badge notifikasi: monokrom transparan (Android memakai alpha-nya;
+  // ikon berwarna penuh tampil sebagai kotak polos).
+  ["badge-96", "badge-96-v1", 96],
 ];
 mkdirSync(join(root, "public", "icons"), { recursive: true });
 const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];

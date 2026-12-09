@@ -5,7 +5,7 @@
 // - Aset ber-hash /assets/* dan ikon: cache-first (nama berkas berubah
 //   tiap deploy untuk aset, ikon tetap).
 // - Permintaan lain (termasuk lintas origin): langsung ke jaringan.
-const VERSION = "gradeup-v3";
+const VERSION = "gradeup-v4";
 const STATIC_CACHE = `${VERSION}-static`;
 const ASSET_CACHE = `${VERSION}-assets`;
 const PRECACHE = [
@@ -15,6 +15,7 @@ const PRECACHE = [
   "/icons/icon-512-v2.png",
   "/icons/icon-maskable-512-v2.png",
   "/icons/apple-touch-icon-v2.png",
+  "/icons/badge-96-v1.png",
 ];
 
 self.addEventListener("install", (event) => {
@@ -81,16 +82,45 @@ self.addEventListener("fetch", (event) => {
 
 // Notifikasi push: tampilkan payload, klik membuka halaman terkait.
 self.addEventListener("push", (event) => {
+  // SELALU tampilkan notifikasi untuk setiap push, apa pun payload-nya
+  // (kosong/rusak sekalipun): push tanpa notifikasi membuat Chrome
+  // menampilkan notifikasi bawaan dan dapat mencabut izin. Handler ini
+  // berjalan di service worker, tidak bergantung tab/aplikasi terbuka.
   let data = {};
-  try { data = event.data ? event.data.json() : {}; } catch { data = {}; }
-  const title = data.title || "GradeUp";
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    try { data = { body: event.data.text() }; } catch { data = {}; }
+  }
+  if (!data || typeof data !== "object") data = {};
+  const title = typeof data.title === "string" && data.title ? data.title : "GradeUp";
+  const body =
+    typeof data.body === "string" && data.body
+      ? data.body
+      : "Ada pengingat belajar untukmu.";
+  const url = typeof data.url === "string" && data.url.startsWith("/")
+    ? data.url
+    : "/dashboard";
   event.waitUntil(
-    self.registration.showNotification(title, {
-      body: data.body || "Ada pengingat belajar untukmu.",
-      icon: "/icons/icon-192-v2.png",
-      badge: "/icons/icon-192-v2.png",
-      data: { url: data.url || "/dashboard" },
-    }),
+    self.registration
+      .showNotification(title, {
+        body,
+        icon: "/icons/icon-192-v2.png",
+        // Badge WAJIB monokrom transparan: Android hanya memakai
+        // alpha-nya, ikon berwarna tampil sebagai kotak polos.
+        badge: "/icons/badge-96-v1.png",
+        tag: "gradeup-pengingat",
+        renotify: true,
+        data: { url },
+      })
+      .catch(() =>
+        self.registration.showNotification("GradeUp", {
+          body: "Ada pengingat belajar untukmu.",
+          icon: "/icons/icon-192-v2.png",
+          badge: "/icons/badge-96-v1.png",
+          data: { url: "/dashboard" },
+        }),
+      ),
   );
 });
 
