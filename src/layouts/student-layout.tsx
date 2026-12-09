@@ -4,6 +4,7 @@ import { GradeUpChatWidget } from "@/components/shared/gradeup-chat-widget";
 import { FloatingPromo } from "@/components/student/floating-promo";
 import { MaintenanceBanner } from "@/components/student/maintenance-banner";
 import { First100PromoBanner } from "@/components/student/first100-promo-banner";
+import { PremiumExpiryBanner } from "@/components/student/premium-expiry-banner";
 import { SidebarShell } from "@/layouts/sidebar-shell";
 import { STUDENT_NAV, UPGRADE_NAV } from "@/constants";
 import { useUpgradeModal } from "@/hooks/use-upgrade-modal";
@@ -27,6 +28,7 @@ export function StudentLayout() {
           <>
             <MaintenanceBanner />
             <First100PromoBanner />
+            <PremiumExpiryBanner />
           </>
         }
         topbarRight={
