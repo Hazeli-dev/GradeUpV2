@@ -12,6 +12,7 @@ import {
   RefreshCw,
   Search,
   TicketPercent,
+  Trash2,
   TrendingUp,
   Users,
   X,
@@ -389,6 +390,19 @@ export default function AdminPromoManagementPage() {
   const [campaignModal, setCampaignModal] = useState(false);
   const [promoModal, setPromoModal] = useState(false);
 
+  // Target hapus permanen (kode/kampanye) + penanda kode yang
+  // sudah pernah ditukar (tidak boleh dihapus, hanya nonaktif).
+  const [deleteTarget, setDeleteTarget] = useState<{
+    kind: "code" | "campaign";
+    id: string;
+    label: string;
+    detail: string;
+  } | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [redeemedCodeIds, setRedeemedCodeIds] = useState<Set<string>>(
+    new Set()
+  );
+
   const [editingCampaign, setEditingCampaign] =
     useState<PromoCampaign | null>(null);
 
@@ -434,6 +448,7 @@ export default function AdminPromoManagementPage() {
         activeCampaignsResult,
         usedResult,
         reservedResult,
+        redeemedIdsResult,
       ] = await Promise.all([
         supabase
           .from("promo_campaigns")
@@ -460,12 +475,26 @@ export default function AdminPromoManagementPage() {
         countOf("promo_redemptions", (q) =>
           q.eq("status", "reserved")
         ),
+
+        // Penanda kode yang sudah pernah ditukar (status apa
+        // pun): kode seperti ini tidak boleh dihapus permanen.
+        supabase
+          .from("promo_redemptions")
+          .select("promo_code_id")
+          .limit(10000),
       ]);
 
       if (campaignResult.error) throw campaignResult.error;
       if (promoResult.error) throw promoResult.error;
       if (redemptionResult.error) throw redemptionResult.error;
 
+      setRedeemedCodeIds(
+        new Set(
+          ((redeemedIdsResult.data || []) as { promo_code_id: string }[]).map(
+            (row) => row.promo_code_id
+          )
+        )
+      );
       setCampaigns((campaignResult.data || []) as PromoCampaign[]);
       setPromos((promoResult.data || []) as PromoCode[]);
       setRedemptions((redemptionResult.data || []) as PromoRedemption[]);
@@ -906,6 +935,68 @@ export default function AdminPromoManagementPage() {
     await fetchData();
   };
 
+  // Hapus permanen lewat RPC admin: server memeriksa syarat
+  // (belum pernah ditukar) dan mencatat audit log.
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+
+    setDeleting(true);
+    setMessage(null);
+
+    try {
+      const rpcName =
+        deleteTarget.kind === "code"
+          ? "admin_delete_promo_code"
+          : "admin_delete_promo_campaign";
+
+      const { data, error } = await supabase.rpc(
+        rpcName as never,
+        { p_id: deleteTarget.id } as never
+      );
+
+      if (error) {
+        const belumTersedia =
+          error.code === "PGRST202" ||
+          /function|schema cache/i.test(error.message || "");
+
+        setMessage({
+          type: "error",
+          text: belumTersedia
+            ? "Fitur hapus promo belum tersedia di database. Nonaktifkan saja untuk sementara."
+            : error.message,
+        });
+        return;
+      }
+
+      const result = (data || {}) as {
+        deleted?: boolean;
+        message?: string;
+      };
+
+      setMessage({
+        type: result.deleted ? "success" : "error",
+        text:
+          result.message ||
+          (result.deleted
+            ? "Berhasil dihapus permanen."
+            : "Tidak bisa dihapus. Nonaktifkan saja."),
+      });
+
+      setDeleteTarget(null);
+      await fetchData();
+    } catch (error) {
+      setMessage({
+        type: "error",
+        text:
+          error instanceof Error
+            ? error.message
+            : "Gagal menghapus. Coba lagi.",
+      });
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   const copyCode = async (code: string) => {
     try {
       await navigator.clipboard.writeText(code);
@@ -1292,6 +1383,32 @@ export default function AdminPromoManagementPage() {
                                 >
                                   {promo.is_active ? "Nonaktifkan" : "Aktifkan"}
                                 </button>
+
+                                <button
+                                  type="button"
+                                  disabled={redeemedCodeIds.has(promo.id)}
+                                  onClick={() =>
+                                    setDeleteTarget({
+                                      kind: "code",
+                                      id: promo.id,
+                                      label: promo.code,
+                                      detail: `Kode promo ${promo.code} akan dihapus permanen dan tidak bisa dipakai lagi. Tindakan ini tidak bisa dibatalkan.`,
+                                    })
+                                  }
+                                  title={
+                                    redeemedCodeIds.has(promo.id)
+                                      ? "Sudah pernah dipakai — tidak bisa dihapus, nonaktifkan saja"
+                                      : "Hapus kode promo permanen"
+                                  }
+                                  aria-label={
+                                    redeemedCodeIds.has(promo.id)
+                                      ? `Kode ${promo.code} sudah pernah dipakai, tidak bisa dihapus`
+                                      : `Hapus kode promo ${promo.code}`
+                                  }
+                                  className="rounded-lg border border-slate-200 p-2 text-red-600 transition-colors hover:border-red-300 hover:bg-red-50 disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:border-slate-200 disabled:hover:bg-transparent dark:border-slate-700 dark:text-red-400 dark:hover:border-red-800 dark:hover:bg-red-950/30 dark:disabled:text-slate-600 dark:disabled:hover:border-slate-700 dark:disabled:hover:bg-transparent"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </button>
                               </div>
                             </td>
                           </tr>
@@ -1336,6 +1453,9 @@ export default function AdminPromoManagementPage() {
                   {filteredCampaigns.map((campaign) => {
                     const campaignPromos = promos.filter(
                       (promo) => promo.campaign_id === campaign.id
+                    );
+                    const campaignHasRedeemed = campaignPromos.some(
+                      (promo) => redeemedCodeIds.has(promo.id)
                     );
 
                     return (
@@ -1400,6 +1520,35 @@ export default function AdminPromoManagementPage() {
                             }`}
                           >
                             {campaign.is_active ? "Nonaktifkan" : "Aktifkan"}
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={campaignHasRedeemed}
+                            onClick={() =>
+                              setDeleteTarget({
+                                kind: "campaign",
+                                id: campaign.id,
+                                label: campaign.name,
+                                detail:
+                                  campaignPromos.length > 0
+                                    ? `Kampanye ${campaign.name} akan dihapus permanen beserta ${campaignPromos.length} kode promo di dalamnya. Tindakan ini tidak bisa dibatalkan.`
+                                    : `Kampanye ${campaign.name} akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.`,
+                              })
+                            }
+                            title={
+                              campaignHasRedeemed
+                                ? "Ada kode yang sudah pernah dipakai — tidak bisa dihapus, nonaktifkan saja"
+                                : "Hapus kampanye permanen"
+                            }
+                            aria-label={
+                              campaignHasRedeemed
+                                ? `Kampanye ${campaign.name} tidak bisa dihapus karena ada kode yang sudah pernah dipakai`
+                                : `Hapus kampanye ${campaign.name}`
+                            }
+                            className="rounded-xl border border-slate-200 px-3 py-2 text-red-600 transition-colors hover:border-red-300 hover:bg-red-50 disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:border-slate-200 disabled:hover:bg-transparent dark:border-slate-700 dark:text-red-400 dark:hover:border-red-800 dark:hover:bg-red-950/30 dark:disabled:text-slate-600 dark:disabled:hover:border-slate-700 dark:disabled:hover:bg-transparent"
+                          >
+                            <Trash2 className="h-4 w-4" />
                           </button>
                         </div>
                       </div>
@@ -1872,6 +2021,53 @@ export default function AdminPromoManagementPage() {
               </button>
             </div>
           </form>
+        </Modal>
+      )}
+
+      {/* KONFIRMASI HAPUS PERMANEN */}
+      {deleteTarget && (
+        <Modal
+          title={
+            deleteTarget.kind === "code"
+              ? "Hapus Kode Promo?"
+              : "Hapus Kampanye Promo?"
+          }
+          description="Penghapusan permanen hanya untuk yang belum pernah ditukar siswa."
+          onClose={() => {
+            if (!deleting) setDeleteTarget(null);
+          }}
+        >
+          <div className="space-y-4">
+            <p className={`text-sm ${headingText}`}>{deleteTarget.detail}</p>
+
+            <p className={`text-sm ${mutedSoft}`}>
+              Bila ternyata sudah pernah dipakai, server akan menolak
+              penghapusan agar riwayat transaksi tetap utuh — gunakan
+              tombol Nonaktifkan untuk menghentikan pemakaiannya.
+            </p>
+
+            <div className="flex justify-end gap-2 border-t border-slate-200/70 pt-4 dark:border-slate-800">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setDeleteTarget(null)}
+                className={`${buttonClass} ${outlineButton}`}
+              >
+                Batal
+              </button>
+
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => void confirmDelete()}
+                className={`${buttonClass} bg-red-600 font-bold text-white shadow-md shadow-red-600/20 hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-400`}
+              >
+                {deleting && <Loader2 className="h-4 w-4 animate-spin" />}
+                <Trash2 className="h-4 w-4" />
+                Hapus Permanen
+              </button>
+            </div>
+          </div>
         </Modal>
       )}
     </div>
