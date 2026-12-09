@@ -177,6 +177,49 @@ export default function AdminTransactionsPage() {
   const [plan, setPlan] = useState("all");
   const [detail, setDetail] = useState<Transaction | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [checkingId, setCheckingId] = useState<string | null>(null);
+
+  // Rekonsiliasi: tanya status transaksi pending langsung ke
+  // Duitku lewat Edge Function admin-check-payment. Bila
+  // Duitku menyatakan lunas, Premium diaktifkan server lewat
+  // jalur resmi; hasil pemeriksaan ditampilkan apa adanya.
+  async function handleCheckDuitku(transaction: Transaction) {
+    const orderId = transaction.merchant_order_id || transaction.invoice;
+    if (!orderId || checkingId) return;
+    setCheckingId(transaction.id);
+    try {
+      const { data, error } = await supabase.functions.invoke(
+        "admin-check-payment",
+        { body: { merchant_order_id: orderId } },
+      );
+      if (error) {
+        let message = error.message;
+        try {
+          const context = (error as { context?: Response }).context;
+          const payload = context ? await context.clone().json() : null;
+          if (payload?.error) message = payload.error;
+        } catch {
+          // pesan bawaan tetap dipakai
+        }
+        toast.error(
+          /not found|404/i.test(message)
+            ? "Fungsi pemeriksaan Duitku belum terpasang di server. Hubungi pengembang untuk deploy admin-check-payment."
+            : `Pemeriksaan gagal: ${message}`,
+        );
+        return;
+      }
+      if (data?.success) {
+        toast.success(data.message || "Pemeriksaan selesai.");
+        reload();
+      } else {
+        toast.error(data?.error || "Pemeriksaan gagal.");
+      }
+    } catch {
+      toast.error("Tidak dapat menghubungi server pemeriksaan pembayaran.");
+    } finally {
+      setCheckingId(null);
+    }
+  }
 
   const transactions = data ?? [];
 
@@ -627,15 +670,35 @@ export default function AdminTransactionsPage() {
                         </TableCell>
 
                         <TableCell className="pr-5 text-right">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="gap-2 border-emerald-900/10 bg-white/60 hover:bg-emerald-500/10 dark:border-emerald-400/10 dark:bg-slate-950/40"
-                            onClick={() => setDetail(transaction)}
-                          >
-                            <Eye className="h-4 w-4" />
-                            Detail
-                          </Button>
+                          <div className="flex justify-end gap-2">
+                            {["pending", "menunggu"].includes(
+                              transaction.status.toLowerCase(),
+                            ) && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="gap-2 border-amber-600/30 bg-amber-50/70 text-amber-800 hover:bg-amber-100 dark:border-amber-400/20 dark:bg-amber-500/10 dark:text-amber-300"
+                                disabled={checkingId !== null}
+                                onClick={() => handleCheckDuitku(transaction)}
+                              >
+                                {checkingId === transaction.id ? (
+                                  <Loader2 className="h-4 w-4 animate-spin" />
+                                ) : (
+                                  <RefreshCw className="h-4 w-4" />
+                                )}
+                                Periksa ke Duitku
+                              </Button>
+                            )}
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="gap-2 border-emerald-900/10 bg-white/60 hover:bg-emerald-500/10 dark:border-emerald-400/10 dark:bg-slate-950/40"
+                              onClick={() => setDetail(transaction)}
+                            >
+                              <Eye className="h-4 w-4" />
+                              Detail
+                            </Button>
+                          </div>
                         </TableCell>
                       </TableRow>
                     );

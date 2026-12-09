@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { Check, Minus } from "lucide-react";
 import { PricingCards } from "@/components/marketing/pricing-cards";
 import { FaqAccordion } from "@/components/marketing/faq-accordion";
@@ -172,7 +173,22 @@ export default function PricingPage() {
           >
             Harga paket Premium mengikuti data resmi GradeUp dan dapat
             berubah sewaktu-waktu. Periksa kembali nominal sebelum
-            menyelesaikan pembayaran.
+            menyelesaikan pembayaran. Dengan membeli paket Premium, Anda
+            menyetujui{" "}
+            <Link
+              to="/syarat-ketentuan"
+              className="font-semibold text-emerald-700 underline-offset-4 hover:underline dark:text-emerald-400"
+            >
+              Syarat &amp; Ketentuan
+            </Link>{" "}
+            dan{" "}
+            <Link
+              to="/kebijakan-refund"
+              className="font-semibold text-emerald-700 underline-offset-4 hover:underline dark:text-emerald-400"
+            >
+              Kebijakan Refund
+            </Link>{" "}
+            GradeUp.
           </p>
         </div>
       </section>
