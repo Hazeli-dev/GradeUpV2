@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase";
+import { First100PromoPanel } from "@/components/admin/first100-promo-panel";
 
 // ==========================================
 // TYPES
@@ -981,6 +982,9 @@ export default function AdminPromoManagementPage() {
           </div>
         </div>
       </section>
+
+      {/* PROMO 100 PENDAFTAR PERTAMA */}
+      <First100PromoPanel />
 
       {/* ALERT */}
       {message && (
