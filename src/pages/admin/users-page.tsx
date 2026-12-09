@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Search,
   Shield,
@@ -125,6 +125,16 @@ export function AdminUsersPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 50;
+  const [totalCount, setTotalCount] = useState(0);
+  const [stats, setStats] = useState({
+    total: 0,
+    premium: 0,
+    free: 0,
+    admin: 0,
+  });
 
   const [selectedUser, setSelectedUser] =
     useState<UserProfile | null>(null);
@@ -137,8 +147,20 @@ export function AdminUsersPage() {
   const [errorMessage, setErrorMessage] = useState("");
 
   // =====================================================
-  // AMBIL DATA PENGGUNA
+  // AMBIL DATA PENGGUNA (paginasi + pencarian server)
   // =====================================================
+
+  useEffect(() => {
+    const timer = window.setTimeout(
+      () => setDebouncedSearch(search.trim()),
+      300
+    );
+    return () => window.clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedSearch]);
 
   const fetchUsers = useCallback(async () => {
     setLoading(true);
@@ -150,20 +172,12 @@ export function AdminUsersPage() {
         error: sessionError,
       } = await supabase.auth.getSession();
 
-      console.log("GRADEUP ADMIN SESSION:", {
-        hasSession: !!session,
-        userId: session?.user?.id ?? null,
-        email: session?.user?.email ?? null,
-        sessionError: sessionError?.message ?? null,
-      });
-
-      if (sessionError) {
-        throw sessionError;
-      }
+      if (sessionError) throw sessionError;
 
       if (!session) {
         setCurrentUserId(null);
         setUsers([]);
+        setTotalCount(0);
         setErrorMessage(
           "Sesi login tidak ditemukan. Silakan login kembali."
         );
@@ -172,7 +186,6 @@ export function AdminUsersPage() {
 
       setCurrentUserId(session.user.id);
 
-      // Pastikan akun yang login adalah admin.
       const { data: currentProfile, error: profileError } =
         await supabase
           .from("profiles")
@@ -180,100 +193,105 @@ export function AdminUsersPage() {
           .eq("id", session.user.id)
           .maybeSingle();
 
-      if (profileError) {
-        console.error("Gagal memeriksa role admin:", profileError);
-        throw profileError;
-      }
+      if (profileError) throw profileError;
 
       if (currentProfile?.role !== "admin") {
         setUsers([]);
+        setTotalCount(0);
         setErrorMessage(
           "Akun ini tidak memiliki hak akses administrator."
         );
         return;
       }
 
-      // Ambil seluruh profil pengguna.
-      const { data, error } = await supabase
+      const nowIso = new Date().toISOString();
+      const from = (currentPage - 1) * pageSize;
+
+      let pageQuery = supabase
         .from("profiles")
         .select(
-          "id, email, full_name, role, plan, is_premium, premium_until, created_at"
+          "id, email, full_name, role, plan, is_premium, premium_until, created_at",
+          { count: "exact" }
         )
         .order("created_at", { ascending: false });
 
-      if (error) {
-        console.error("DETAIL ERROR PENGAMBILAN PENGGUNA:", {
-          message: error.message,
-          code: error.code,
-          details: error.details,
-          hint: error.hint,
-        });
-
-        throw error;
+      if (debouncedSearch) {
+        const keyword = debouncedSearch.replace(/[%_,()\\]/g, " ").trim();
+        if (keyword) {
+          pageQuery = pageQuery.or(
+            `full_name.ilike.%${keyword}%,email.ilike.%${keyword}%`
+          );
+        }
       }
 
-      setUsers((data ?? []) as UserProfile[]);
-      setErrorMessage("");
+      const countQuery = (build: (q: any) => any) =>
+        build(
+          supabase
+            .from("profiles")
+            .select("id", { count: "exact", head: true })
+        );
 
-      console.log(
-        "GRADEUP: Data pengguna berhasil dimuat:",
-        data?.length ?? 0
-      );
-    } catch (error: any) {
-      console.error("GAGAL MENGAMBIL DATA PENGGUNA:", {
-        message: error?.message,
-        code: error?.code,
-        details: error?.details,
-        hint: error?.hint,
-        status: error?.status,
+      const [pageResult, totalResult, premiumResult, adminResult] =
+        await Promise.all([
+          pageQuery.range(from, from + pageSize - 1),
+          countQuery((q) => q),
+          countQuery((q) =>
+            q
+              .neq("role", "admin")
+              .eq("plan", "Premium")
+              .eq("is_premium", true)
+              .gt("premium_until", nowIso)
+          ),
+          countQuery((q) => q.eq("role", "admin")),
+        ]);
+
+      if (pageResult.error) throw pageResult.error;
+      if (totalResult.error) throw totalResult.error;
+      if (premiumResult.error) throw premiumResult.error;
+      if (adminResult.error) throw adminResult.error;
+
+      const total = totalResult.count ?? 0;
+      const premium = premiumResult.count ?? 0;
+      const admin = adminResult.count ?? 0;
+
+      setUsers((pageResult.data ?? []) as UserProfile[]);
+      setTotalCount(pageResult.count ?? 0);
+      setStats({
+        total,
+        premium,
+        // Gratis = bukan admin dan bukan Premium aktif.
+        free: Math.max(0, total - admin - premium),
+        admin,
       });
-
+      setErrorMessage("");
+    } catch (error: any) {
       setUsers([]);
+      setTotalCount(0);
       setErrorMessage(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [currentPage, debouncedSearch]);
 
   useEffect(() => {
     void fetchUsers();
   }, [fetchUsers]);
 
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+
+  useEffect(() => {
+    if (totalCount > 0 && currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalCount, totalPages]);
+
   // =====================================================
   // STATISTIK DAN PENCARIAN
   // =====================================================
 
-  const premiumUsers = useMemo(
-    () => users.filter(isPremiumActive),
-    [users]
-  );
-
-  const freeUsers = useMemo(
-    () =>
-      users.filter(
-        (user) =>
-          user.role !== "admin" && !isPremiumActive(user)
-      ),
-    [users]
-  );
-
-  const adminUsers = useMemo(
-    () => users.filter((user) => user.role === "admin"),
-    [users]
-  );
-
-  const filteredUsers = useMemo(() => {
-    const keyword = search.trim().toLowerCase();
-
-    if (!keyword) return users;
-
-    return users.filter((user) => {
-      return (
-        (user.full_name ?? "").toLowerCase().includes(keyword) ||
-        (user.email ?? "").toLowerCase().includes(keyword)
-      );
-    });
-  }, [users, search]);
+  // Baris halaman aktif dari server; angka ringkasan dari
+  // hitungan server (stats), bukan panjang array.
+  const filteredUsers = users;
 
   // =====================================================
   // PENGATURAN PREMIUM
@@ -697,7 +715,7 @@ export function AdminUsersPage() {
           <p
             className={`mt-1 text-2xl font-extrabold tabular-nums ${headingText}`}
           >
-            {users.length}
+            {stats.total}
           </p>
           <p className={`mt-1 text-xs ${mutedSoft}`}>
             Seluruh akun terdaftar
@@ -713,7 +731,7 @@ export function AdminUsersPage() {
             Premium Aktif
           </p>
           <p className="mt-1 text-2xl font-extrabold tabular-nums text-amber-600 dark:text-amber-400">
-            {premiumUsers.length}
+            {stats.premium}
           </p>
           <p className={`mt-1 text-xs ${mutedSoft}`}>
             Memiliki akses Premium
@@ -729,7 +747,7 @@ export function AdminUsersPage() {
             Pengguna Gratis
           </p>
           <p className="mt-1 text-2xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">
-            {freeUsers.length}
+            {stats.free}
           </p>
           <p className={`mt-1 text-xs ${mutedSoft}`}>
             Belum memiliki Premium aktif
@@ -747,7 +765,7 @@ export function AdminUsersPage() {
           <p
             className={`mt-1 text-2xl font-extrabold tabular-nums ${headingText}`}
           >
-            {adminUsers.length}
+            {stats.admin}
           </p>
           <p className={`mt-1 text-xs ${mutedSoft}`}>
             Akun dengan hak admin
@@ -765,7 +783,7 @@ export function AdminUsersPage() {
               Daftar Pengguna
             </h2>
             <p className={`mt-1 text-xs ${mutedSoft}`}>
-              {filteredUsers.length} dari {users.length} pengguna
+              {totalCount} pengguna sesuai pencarian dari {stats.total} pengguna
               ditampilkan
             </p>
           </div>
@@ -1017,12 +1035,41 @@ export function AdminUsersPage() {
           </Table>
         </div>
 
-        {!loading && users.length > 0 && (
+        {!loading && totalCount > 0 && (
           <div
             className={`flex flex-col gap-2 border-t border-slate-200/70 bg-emerald-50/40 px-5 py-3 text-xs dark:border-slate-800 dark:bg-slate-950/30 sm:flex-row sm:items-center sm:justify-between ${mutedSoft}`}
           >
             <span>
-              Menampilkan {filteredUsers.length} pengguna
+              Menampilkan {(currentPage - 1) * pageSize + 1}–
+              {Math.min(currentPage * pageSize, totalCount)} dari{" "}
+              {totalCount} pengguna
+            </span>
+            <span className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={currentPage === 1 || loading}
+                onClick={() =>
+                  setCurrentPage((page) => Math.max(1, page - 1))
+                }
+              >
+                Sebelumnya
+              </Button>
+              <span>
+                Halaman {currentPage} dari {totalPages}
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={currentPage >= totalPages || loading}
+                onClick={() =>
+                  setCurrentPage((page) =>
+                    Math.min(totalPages, page + 1)
+                  )
+                }
+              >
+                Berikutnya
+              </Button>
             </span>
             <span className="flex items-center gap-1.5">
               <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />

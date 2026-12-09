@@ -365,6 +365,13 @@ export default function AdminPromoManagementPage() {
   const [campaigns, setCampaigns] = useState<PromoCampaign[]>([]);
   const [promos, setPromos] = useState<PromoCode[]>([]);
   const [redemptions, setRedemptions] = useState<PromoRedemption[]>([]);
+  const [serverStats, setServerStats] = useState<{
+    totalPromos: number;
+    activePromos: number;
+    activeCampaigns: number;
+    used: number;
+    reserved: number;
+  } | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -402,24 +409,57 @@ export default function AdminPromoManagementPage() {
     setMessage(null);
 
     try {
-      const [campaignResult, promoResult, redemptionResult] =
-        await Promise.all([
-          supabase
-            .from("promo_campaigns")
-            .select("*")
-            .order("created_at", { ascending: false }),
+      const nowIso = new Date().toISOString();
+      const activeFilter = (query: any) =>
+        query
+          .eq("is_active", true)
+          .or(`starts_at.is.null,starts_at.lte.${nowIso}`)
+          .or(`ends_at.is.null,ends_at.gt.${nowIso}`);
+      const countOf = (table: string, build?: (q: any) => any) => {
+        const base = supabase
+          .from(table as never)
+          .select("id", { count: "exact", head: true });
+        return build ? build(base) : base;
+      };
 
-          supabase
-            .from("promo_codes")
-            .select("*")
-            .order("created_at", { ascending: false }),
+      // Daftar dibatasi; angka ringkasan dihitung server agar
+      // tidak mentok diam-diam saat data melewati batas daftar.
+      const [
+        campaignResult,
+        promoResult,
+        redemptionResult,
+        totalPromosResult,
+        activePromosResult,
+        activeCampaignsResult,
+        usedResult,
+        reservedResult,
+      ] = await Promise.all([
+        supabase
+          .from("promo_campaigns")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(200),
 
-          supabase
-            .from("promo_redemptions")
-            .select("*")
-            .order("created_at", { ascending: false })
-            .limit(500),
-        ]);
+        supabase
+          .from("promo_codes")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(500),
+
+        supabase
+          .from("promo_redemptions")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(500),
+
+        countOf("promo_codes"),
+        countOf("promo_codes", activeFilter),
+        countOf("promo_campaigns", activeFilter),
+        countOf("promo_redemptions", (q) => q.eq("status", "used")),
+        countOf("promo_redemptions", (q) =>
+          q.eq("status", "reserved")
+        ),
+      ]);
 
       if (campaignResult.error) throw campaignResult.error;
       if (promoResult.error) throw promoResult.error;
@@ -428,6 +468,13 @@ export default function AdminPromoManagementPage() {
       setCampaigns((campaignResult.data || []) as PromoCampaign[]);
       setPromos((promoResult.data || []) as PromoCode[]);
       setRedemptions((redemptionResult.data || []) as PromoRedemption[]);
+      setServerStats({
+        totalPromos: totalPromosResult.count ?? 0,
+        activePromos: activePromosResult.count ?? 0,
+        activeCampaigns: activeCampaignsResult.count ?? 0,
+        used: usedResult.count ?? 0,
+        reserved: reservedResult.count ?? 0,
+      });
     } catch (error) {
       console.error("Gagal memuat data promo:", error);
 
@@ -473,14 +520,14 @@ export default function AdminPromoManagementPage() {
       .reduce((total, item) => total + Number(item.discount_amount || 0), 0);
 
     return {
-      totalPromos: promos.length,
-      activePromos,
-      activeCampaigns,
-      used,
-      reserved,
+      totalPromos: serverStats?.totalPromos ?? promos.length,
+      activePromos: serverStats?.activePromos ?? activePromos,
+      activeCampaigns: serverStats?.activeCampaigns ?? activeCampaigns,
+      used: serverStats?.used ?? used,
+      reserved: serverStats?.reserved ?? reserved,
       totalDiscount,
     };
-  }, [promos, campaigns, redemptions]);
+  }, [promos, campaigns, redemptions, serverStats]);
 
   const redemptionCounts = useMemo(() => {
     const result: Record<string, number> = {};
@@ -991,7 +1038,7 @@ export default function AdminPromoManagementPage() {
         <StatCard
           title="Total Diskon"
           value={formatCurrency(stats.totalDiscount)}
-          description="Dari penukaran berstatus used"
+          description="Dari 500 penukaran terakhir berstatus used"
           icon={Gift}
           color="bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-300"
         />

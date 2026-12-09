@@ -422,6 +422,9 @@ export const faqs: FaqItem[] = [
 // PAKET HARGA PREMIUM
 // =====================================================
 
+// Hanya kartu Gratis yang statis. Paket Premium TIDAK ditulis
+// di sini: satu-satunya sumber kebenaran harga adalah tabel
+// premium_plans (diubah admin), dibaca PricingCards dari server.
 export const pricingPlans: PricingPlan[] = [
   {
     id: "free",
@@ -435,61 +438,5 @@ export const pricingPlans: PricingPlan[] = [
       "Riwayat hasil pengerjaan",
       "Evaluasi belajar sesuai fitur tersedia",
     ],
-  },
-  {
-    id: "monthly",
-    name: "Premium Bulanan",
-    price: 15000,
-    period: "/ bulan",
-    description: "Akses Premium untuk kebutuhan belajar satu bulan.",
-    features: [
-      "Akses paket dan fitur Premium",
-      "Pilihan latihan dan simulasi ujian Premium",
-      "Evaluasi hasil belajar sesuai paket",
-      "Pembahasan soal yang tersedia",
-    ],
-    popular: true,
-  },
-  {
-    id: "quarterly",
-    name: "Premium 3 Bulan",
-    price: 40000,
-    period: "/ 3 bulan",
-    description: "Pilihan belajar lebih panjang dengan satu kali pembelian.",
-    features: [
-      "Masa aktif selama 3 bulan",
-      "Akses paket dan fitur Premium",
-      "Pilihan latihan dan simulasi ujian Premium",
-      "Pembahasan soal yang tersedia",
-    ],
-    note: "Lebih hemat dibandingkan pembelian bulanan selama 3 bulan.",
-  },
-  {
-    id: "semiannual",
-    name: "Premium 6 Bulan",
-    price: 75000,
-    period: "/ 6 bulan",
-    description: "Dukungan belajar jangka menengah dengan harga lebih hemat.",
-    features: [
-      "Masa aktif selama 6 bulan",
-      "Akses paket dan fitur Premium",
-      "Pilihan latihan dan simulasi ujian Premium",
-      "Pembahasan soal yang tersedia",
-    ],
-    note: "Cocok untuk persiapan belajar selama satu semester.",
-  },
-  {
-    id: "yearly",
-    name: "Premium Tahunan",
-    price: 145000,
-    period: "/ tahun",
-    description: "Pilihan berlangganan untuk perjalanan belajar sepanjang tahun.",
-    features: [
-      "Masa aktif selama 12 bulan",
-      "Akses paket dan fitur Premium",
-      "Pilihan latihan dan simulasi ujian Premium",
-      "Pembahasan soal yang tersedia",
-    ],
-    note: "Pilihan paling hemat untuk penggunaan jangka panjang.",
   },
 ];

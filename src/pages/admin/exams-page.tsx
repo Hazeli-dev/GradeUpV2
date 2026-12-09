@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import * as XLSX from "xlsx";
 import {
   Plus,
@@ -636,6 +636,17 @@ export default function AdminExamsPage() {
   const [q, setQ] = useState("");
   const [level, setLevel] = useState("all");
   const [activeTab, setActiveTab] = useState("Aktif");
+  const [debouncedQ, setDebouncedQ] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 50;
+  const [totalCount, setTotalCount] = useState(0);
+  const [counts, setCounts] = useState({
+    aktif: 0,
+    akanDatang: 0,
+    draft: 0,
+    arsip: 0,
+    semua: 0,
+  });
 
   const [draft, setDraft] = useState<Draft | null>(null);
   const [errs, setErrs] = useState<Record<string, string>>({});
@@ -658,28 +669,140 @@ export default function AdminExamsPage() {
   // FETCH DATA
   // =====================================================
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedQ(q.trim()), 300);
+    return () => window.clearTimeout(timer);
+  }, [q]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedQ, level, activeTab]);
+
+  // Kategori dimuat sekali (daftar kecil, dibatasi eksplisit).
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      const { data, error: categoryError } = await supabase
+        .from("categories")
+        .select("id, name")
+        .order("name")
+        .limit(500);
+      if (!active) return;
+      if (categoryError) {
+        setError(categoryError.message);
+      } else {
+        setCategories(data ?? []);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Filter status turunan diterjemahkan ke query server yang
+  // setara dengan getExamStatus():
+  // Draft  = status Draft ATAU belum published
+  // Arsip  = published dan end_time sudah lewat
+  // Akan Datang = published, start_time di masa depan, belum arsip
+  // Aktif  = published, sudah mulai (atau tanpa start), belum arsip
+  const applyStatusFilter = (query: any, tab: string, nowIso: string) => {
+    if (tab === "Draft") {
+      return query.or(
+        "status.eq.Draft,is_published.is.null,is_published.eq.false"
+      );
+    }
+    if (tab === "all") return query;
+
+    const published = query
+      .eq("is_published", true)
+      .or("status.is.null,status.neq.Draft");
+
+    if (tab === "Arsip") return published.lt("end_time", nowIso);
+    if (tab === "Akan Datang") {
+      return published
+        .gt("start_time", nowIso)
+        .or(`end_time.is.null,end_time.gte.${nowIso}`);
+    }
+    // Aktif
+    return published
+      .or(`start_time.is.null,start_time.lte.${nowIso}`)
+      .or(`end_time.is.null,end_time.gte.${nowIso}`);
+  };
+
+  // Satu halaman paket + hitungan tab dari server.
   const fetchData = async () => {
     setLoading(true);
     setError(null);
 
     try {
-      const [categoryResult, examResult] = await Promise.all([
-        supabase
-          .from("categories")
-          .select("id, name")
-          .order("name"),
+      const nowIso = new Date().toISOString();
+      const from = (currentPage - 1) * pageSize;
 
-        supabase
-          .from("exam_packages")
-          .select("*")
-          .order("created_at", { ascending: false }),
+      let pageQuery = supabase
+        .from("exam_packages")
+        .select("*", { count: "exact" })
+        .order("created_at", { ascending: false });
+
+      pageQuery = applyStatusFilter(pageQuery, activeTab, nowIso);
+      if (level !== "all") pageQuery = pageQuery.eq("level", level);
+      if (debouncedQ) {
+        const keyword = debouncedQ.replace(/[%_,()\\]/g, " ").trim();
+        if (keyword) {
+          pageQuery = pageQuery.or(
+            [
+              `title.ilike.%${keyword}%`,
+              `subject.ilike.%${keyword}%`,
+              `type.ilike.%${keyword}%`,
+              `category.ilike.%${keyword}%`,
+              `level.ilike.%${keyword}%`,
+            ].join(",")
+          );
+        }
+      }
+
+      const countFor = (tab: string) =>
+        applyStatusFilter(
+          supabase
+            .from("exam_packages")
+            .select("id", { count: "exact", head: true }),
+          tab,
+          nowIso
+        );
+
+      const [
+        pageResult,
+        aktifResult,
+        akanResult,
+        draftResult,
+        arsipResult,
+        semuaResult,
+      ] = await Promise.all([
+        pageQuery.range(from, from + pageSize - 1),
+        countFor("Aktif"),
+        countFor("Akan Datang"),
+        countFor("Draft"),
+        countFor("Arsip"),
+        countFor("all"),
       ]);
 
-      if (categoryResult.error) throw categoryResult.error;
-      if (examResult.error) throw examResult.error;
+      const firstError =
+        pageResult.error ||
+        aktifResult.error ||
+        akanResult.error ||
+        draftResult.error ||
+        arsipResult.error ||
+        semuaResult.error;
+      if (firstError) throw firstError;
 
-      setCategories(categoryResult.data ?? []);
-      setItems((examResult.data ?? []) as ExamPackage[]);
+      setItems((pageResult.data ?? []) as ExamPackage[]);
+      setTotalCount(pageResult.count ?? 0);
+      setCounts({
+        aktif: aktifResult.count ?? 0,
+        akanDatang: akanResult.count ?? 0,
+        draft: draftResult.count ?? 0,
+        arsip: arsipResult.count ?? 0,
+        semua: semuaResult.count ?? 0,
+      });
     } catch (err: unknown) {
       setError(
         err instanceof Error
@@ -693,7 +816,17 @@ export default function AdminExamsPage() {
 
   useEffect(() => {
     void fetchData();
-  }, []);
+    // fetchData membaca state filter/halaman saat ini.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debouncedQ, level, activeTab, currentPage]);
+
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+
+  useEffect(() => {
+    if (totalCount > 0 && currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalCount, totalPages]);
 
   // =====================================================
   // RESET FORM
@@ -868,56 +1001,7 @@ export default function AdminExamsPage() {
   // STATISTIK
   // =====================================================
 
-  const counts = useMemo(() => {
-    const result = {
-      aktif: 0,
-      akanDatang: 0,
-      draft: 0,
-      arsip: 0,
-    };
-
-    items.forEach((item) => {
-      const status = getExamStatus(item);
-
-      if (status === "Aktif") result.aktif++;
-      else if (status === "Akan Datang") result.akanDatang++;
-      else if (status === "Draft") result.draft++;
-      else result.arsip++;
-    });
-
-    return result;
-  }, [items]);
-
-  // =====================================================
-  // FILTER
-  // =====================================================
-
-  const filtered = useMemo(() => {
-    return items.filter((exam) => {
-      const item = exam as any;
-      const keyword = q.toLocaleLowerCase("id-ID");
-
-      const searchableText = [
-        exam.title,
-        item.subject,
-        item.type,
-        exam.category,
-        exam.level,
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLocaleLowerCase("id-ID");
-
-      const matchQuery = searchableText.includes(keyword);
-      const matchLevel = level === "all" || exam.level === level;
-      const status = getExamStatus(exam);
-
-      const matchTab =
-        activeTab === "all" || status === activeTab;
-
-      return matchQuery && matchLevel && matchTab;
-    });
-  }, [items, q, level, activeTab]);
+  const filtered = items;
 
   // =====================================================
   // VALIDASI DATA PAKET
@@ -1424,7 +1508,8 @@ export default function AdminExamsPage() {
           "id, category, question_text, options, correct_answer, explanation, image_url"
         )
         .eq("exam_package_id", exam.id)
-        .order("created_at", { ascending: true });
+        .order("created_at", { ascending: true })
+        .limit(500);
 
       if (questionError) throw questionError;
 
@@ -1656,7 +1741,7 @@ export default function AdminExamsPage() {
             },
             { value: "Draft", label: "Draft", count: counts.draft },
             { value: "Arsip", label: "Arsip", count: counts.arsip },
-            { value: "all", label: "Semua", count: items.length },
+            { value: "all", label: "Semua", count: counts.semua },
           ].map((tab) => (
             <TabsTrigger
               key={tab.value}
@@ -1877,6 +1962,43 @@ export default function AdminExamsPage() {
                 })}
               </tbody>
             </table>
+          </div>
+        )}
+
+        {totalCount > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border p-4 text-sm text-muted-foreground">
+            <span>
+              Menampilkan {(currentPage - 1) * pageSize + 1}–
+              {Math.min(currentPage * pageSize, totalCount)} dari{" "}
+              {totalCount} paket
+            </span>
+            <span className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={currentPage === 1 || loading}
+                onClick={() =>
+                  setCurrentPage((page) => Math.max(1, page - 1))
+                }
+              >
+                Sebelumnya
+              </Button>
+              <span>
+                Halaman {currentPage} dari {totalPages}
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={currentPage >= totalPages || loading}
+                onClick={() =>
+                  setCurrentPage((page) =>
+                    Math.min(totalPages, page + 1)
+                  )
+                }
+              >
+                Berikutnya
+              </Button>
+            </span>
           </div>
         )}
       </Card>

@@ -170,8 +170,9 @@ export default function PricingPage() {
           <p
             className={`mt-8 text-center text-xs ${mutedText}`}
           >
-            Harga bersifat contoh. Pembayaran dan langganan belum aktif pada
-            versi kerangka ini.
+            Harga paket Premium mengikuti data resmi GradeUp dan dapat
+            berubah sewaktu-waktu. Periksa kembali nominal sebelum
+            menyelesaikan pembayaran.
           </p>
         </div>
       </section>
