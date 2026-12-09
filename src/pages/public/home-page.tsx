@@ -259,10 +259,12 @@ function EmptyState({
   icon: Icon,
   title,
   description,
+  action,
 }: {
   icon: typeof BookOpen;
   title: string;
   description: string;
+  action?: ReactNode;
 }) {
   return (
     <div
@@ -277,6 +279,7 @@ function EmptyState({
       <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-slate-500 dark:text-slate-400">
         {description}
       </p>
+      {action ? <div className="mt-5 flex justify-center">{action}</div> : null}
     </div>
   );
 }
@@ -289,6 +292,8 @@ export default function HomePage() {
   const [featuredCourses, setFeaturedCourses] = useState<FeaturedCourse[]>([]);
   const [featuredExams, setFeaturedExams] = useState<FeaturedExam[]>([]);
   const [loadingCourses, setLoadingCourses] = useState(true);
+  const [coursesError, setCoursesError] = useState(false);
+  const [retryTick, setRetryTick] = useState(0);
   const [loadingExams, setLoadingExams] = useState(true);
 
   /**
@@ -322,6 +327,9 @@ export default function HomePage() {
     let active = true;
 
     const loadHomepageData = async () => {
+      // Coba ulang terbatas: kegagalan transien tidak boleh tampil
+      // sebagai "materi kosong".
+      for (let attempt = 0; attempt < 3; attempt++) {
       try {
         const [courseResult, examResult] = await Promise.all([
           supabase
@@ -344,10 +352,16 @@ export default function HomePage() {
         ]);
 
         if (!active) return;
+        if (courseResult.error && attempt < 2) {
+          await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
+          continue;
+        }
 
         if (courseResult.error) {
           console.error("Gagal mengambil kursus:", courseResult.error);
+          setCoursesError(true);
         } else {
+          setCoursesError(false);
           setFeaturedCourses((courseResult.data ?? []) as FeaturedCourse[]);
         }
 
@@ -356,13 +370,21 @@ export default function HomePage() {
         } else {
           setFeaturedExams((examResult.data ?? []) as FeaturedExam[]);
         }
+        break;
       } catch (error) {
         console.error("Gagal memuat data homepage:", error);
+        if (attempt === 2 && active) setCoursesError(true);
+        if (attempt < 2) await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
       } finally {
-        if (active) {
+        if (active && attempt === 2) {
           setLoadingCourses(false);
           setLoadingExams(false);
         }
+      }
+      }
+      if (active) {
+        setLoadingCourses(false);
+        setLoadingExams(false);
       }
     };
 
@@ -395,6 +417,12 @@ export default function HomePage() {
       }, 100);
     }
 
+    if (retryTick > 0) {
+      setLoadingCourses(true);
+      setCoursesError(false);
+      void loadHomepageData();
+      return () => { active = false; };
+    }
     return () => {
       active = false;
       if (idleId !== undefined) {
@@ -404,7 +432,7 @@ export default function HomePage() {
         window.clearTimeout(fallbackTimer);
       }
     };
-  }, []);
+  }, [retryTick]);
 
   return (
     <>
@@ -831,6 +859,17 @@ export default function HomePage() {
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {loadingCourses ? (
               <LoadingState />
+            ) : coursesError ? (
+              <EmptyState
+                icon={BookOpen}
+                title="Materi gagal dimuat"
+                description="Koneksi ke server sedang bermasalah. Coba lagi sebentar lagi, atau lihat semua materi di katalog."
+                action={
+                  <Button variant="outline" onClick={() => setRetryTick((v) => v + 1)}>
+                    Coba lagi
+                  </Button>
+                }
+              />
             ) : featuredCourses.length === 0 ? (
               <EmptyState
                 icon={BookOpen}
