@@ -126,8 +126,13 @@ function InvoiceSheet({
     ["Tanggal bayar", formatDate(item.paid_at)],
     ["Premium aktif sampai", formatDate(premiumUntil)],
   ];
-  const gross = Number(item.gross_amount ?? item.amount ?? 0);
   const discount = Number(item.discount_amount ?? 0);
+  // Harga sebelum diskon diturunkan dari total dibayar + diskon.
+  // Kolom gross_amount tidak konsisten antar-era: transaksi lama
+  // menyimpannya sebagai harga sesudah diskon, transaksi baru
+  // sebagai harga sebelum diskon. Turunan ini selalu konsisten:
+  // harga paket − diskon = total dibayar.
+  const originalPrice = Number(item.amount ?? 0) + discount;
 
   return (
     <div className="invoice-print-area relative overflow-hidden rounded-3xl bg-white text-slate-900 shadow-xl ring-1 ring-emerald-900/10">
@@ -178,7 +183,7 @@ function InvoiceSheet({
                       Harga paket
                     </td>
                     <td className="px-4 py-2.5 font-semibold text-slate-800">
-                      {formatRupiah(gross)}
+                      {formatRupiah(originalPrice)}
                     </td>
                   </tr>
                   <tr className="border-b border-emerald-50">
