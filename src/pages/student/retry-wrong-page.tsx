@@ -17,6 +17,7 @@ import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState, ErrorState, PageSkeleton } from "@/components/shared/states";
 import { supabase } from "@/lib/supabase";
+import { QuestionText } from "@/components/shared/question-text";
 import { cn } from "@/lib/utils";
 
 /**
@@ -316,9 +317,10 @@ export default function RetryWrongPage() {
             />
           </div>
 
-          <p className="mt-6 whitespace-pre-wrap text-base font-bold leading-relaxed sm:text-lg">
-            {current.question_text}
-          </p>
+          <QuestionText
+            text={current.question_text}
+            className="mt-6 text-base font-bold leading-relaxed sm:text-lg"
+          />
 
           {current.image_url && (
             <img
@@ -359,7 +361,7 @@ export default function RetryWrongPage() {
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-xs font-black text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
                     {option.id}
                   </span>
-                  <span className="whitespace-pre-wrap">{option.text}</span>
+                  <QuestionText text={option.text} inline />
                   {picked && isCorrect && (
                     <CheckCircle2 className="ml-auto h-5 w-5 shrink-0 text-emerald-600" />
                   )}
@@ -388,9 +390,7 @@ export default function RetryWrongPage() {
               {current.explanation && (
                 <p className="mt-1 flex gap-2">
                   <Lightbulb className="mt-1 h-4 w-4 shrink-0" />
-                  <span className="whitespace-pre-wrap">
-                    {current.explanation}
-                  </span>
+                  <QuestionText text={current.explanation} />
                 </p>
               )}
               <Button className="mt-4" onClick={next}>

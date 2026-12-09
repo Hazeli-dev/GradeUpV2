@@ -45,6 +45,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase";
+import { QuestionText } from "@/components/shared/question-text";
 import { CodePreviewBlock } from "@/components/course/CodePreviewBlock";
 
 // =====================================================
@@ -1586,7 +1587,7 @@ export default function LessonLearningPage() {
                   </div>
 
                   <h2 className="text-lg font-bold leading-relaxed md:text-xl">
-                    {currentQuestion.question_text}
+                    <QuestionText text={currentQuestion.question_text} />
                   </h2>
 
                   <div className="mt-6 grid gap-3">
@@ -1619,9 +1620,11 @@ export default function LessonLearningPage() {
                             {option.id}
                           </span>
 
-                          <span className="min-w-0 flex-1 pt-1 text-sm leading-relaxed text-foreground md:text-base">
-                            {option.text}
-                          </span>
+                          <QuestionText
+                            text={option.text}
+                            inline
+                            className="min-w-0 flex-1 pt-1 text-sm leading-relaxed text-foreground md:text-base"
+                          />
 
                           {isSelected && (
                             <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
@@ -1674,9 +1677,10 @@ export default function LessonLearningPage() {
                               Pembahasan
                             </p>
 
-                            <p className="text-sm leading-relaxed text-emerald-800 dark:text-emerald-100">
-                              {answerFeedback.explanation}
-                            </p>
+                            <QuestionText
+                              text={answerFeedback.explanation}
+                              className="text-sm leading-relaxed text-emerald-800 dark:text-emerald-100"
+                            />
                           </div>
                         )}
 

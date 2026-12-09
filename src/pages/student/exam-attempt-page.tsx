@@ -17,7 +17,7 @@ import {
   ImageOff,
 } from "lucide-react";
 import { toast } from "sonner";
-import ReactMarkdown from "react-markdown";
+import { QuestionText } from "@/components/shared/question-text";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -822,15 +822,10 @@ export default function ExamAttemptPage() {
             </CardHeader>
 
             <CardContent className="space-y-6 px-5 py-6 sm:px-7 sm:py-8">
-              <div className="text-base font-semibold leading-[1.85] text-foreground sm:text-lg [&_p]:mb-3 [&_p:last-child]:mb-0 [&_em]:italic [&_strong]:font-bold">
-  <ReactMarkdown
-  components={{
-    code: ({ children }) => <>{children}</>,
-  }}
->
-  {currentQuestion.question_text}
-</ReactMarkdown>
-</div>
+              <QuestionText
+                text={currentQuestion.question_text}
+                className="text-base font-semibold leading-[1.85] text-foreground sm:text-lg"
+              />
 
               {/* Gambar soal */}
               {currentQuestion.image_url && (
@@ -876,22 +871,16 @@ export default function ExamAttemptPage() {
                         {option.id || String.fromCharCode(65 + index)}
                       </span>
 
-                      <div
-  className={cn(
-    "flex-1 pt-1 text-sm leading-relaxed sm:pt-0 sm:text-base [&_p]:mb-2 [&_p:last-child]:mb-0 [&_em]:italic [&_strong]:font-bold",
-    selected
-      ? "font-semibold text-foreground"
-      : "font-medium text-foreground/85"
-  )}
->
-  <ReactMarkdown
-  components={{
-    code: ({ children }) => <>{children}</>,
-  }}
->
-  {option.text}
-</ReactMarkdown>
-</div>
+                      <QuestionText
+                        text={option.text}
+                        inline
+                        className={cn(
+                          "flex-1 pt-1 text-sm leading-relaxed sm:pt-0 sm:text-base",
+                          selected
+                            ? "font-semibold text-foreground"
+                            : "font-medium text-foreground/85",
+                        )}
+                      />
 
                       {selected && (
                         <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-primary sm:mt-0" />

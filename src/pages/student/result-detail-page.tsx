@@ -28,6 +28,7 @@ import { formatDate } from "@/utils/format";
 import { CHART_COLORS } from "@/constants";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
+import { QuestionText } from "@/components/shared/question-text";
 import { checkAndUnlockAchievements } from "@/services/achievement.service";
 
 interface QuestionItem {
@@ -589,7 +590,7 @@ export default function ResultDetailPage() {
                           </span>
 
                           <CardTitle className="text-sm leading-relaxed">
-                            {question.text}
+                            <QuestionText text={question.text} />
                           </CardTitle>
                         </CardHeader>
 
@@ -615,7 +616,7 @@ export default function ResultDetailPage() {
                                   {String.fromCharCode(65 + optionIndex)}.
                                 </span>
 
-                                <span className="flex-1">{option}</span>
+                                <QuestionText text={option} inline className="flex-1" />
 
                                 {isCorrect && (
                                   <CheckCircle2 className="h-4 w-4 text-emerald-600" />
@@ -665,7 +666,7 @@ export default function ResultDetailPage() {
                         </span>
 
                         <CardTitle className="text-base font-semibold leading-relaxed text-foreground">
-                          {question.text}
+                          <QuestionText text={question.text} />
                         </CardTitle>
                       </CardHeader>
 
@@ -689,7 +690,7 @@ export default function ResultDetailPage() {
                                   {String.fromCharCode(65 + optionIndex)}.
                                 </span>
 
-                                <span className="flex-1">{option}</span>
+                                <QuestionText text={option} inline className="flex-1" />
 
                                 {isCorrect && (
                                   <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
@@ -710,9 +711,10 @@ export default function ResultDetailPage() {
                             Pembahasan:
                           </p>
 
-                          <p className="relative text-sm font-normal leading-relaxed text-foreground">
-                            {question.explanation}
-                          </p>
+                          <QuestionText
+                            text={question.explanation}
+                            className="relative text-sm font-normal leading-relaxed text-foreground"
+                          />
 
                           <div className="relative pt-1">
                             <Badge
