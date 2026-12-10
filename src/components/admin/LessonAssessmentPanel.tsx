@@ -27,6 +27,10 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SymbolWarning } from "@/components/admin/symbol-warning";
+import {
+  filledOptions,
+  validateQuestionOptions,
+} from "@/components/admin/question-validation";
 
 type AssessmentType = "checkpoint" | "final";
 
@@ -843,17 +847,20 @@ export default function LessonAssessmentPanel({
       return;
     }
 
-    if (draft.options.some((option) => !option.text.trim())) {
-      toast.error("Semua pilihan jawaban A–D wajib diisi.");
-      return;
-    }
+    // Validasi pilihan bersama: minimal 3 terisi, tidak ada duplikat
+    // persis, dan kunci wajib menunjuk pilihan yang terisi.
+    const { optionsError, correctAnswerError } =
+      validateQuestionOptions(
+        draft.options,
+        draft.correct_answer
+      );
 
-    if (
-      !draft.options.some(
-        (option) => option.id === draft.correct_answer
-      )
-    ) {
-      toast.error("Pilih kunci jawaban yang benar.");
+    if (optionsError || correctAnswerError) {
+      toast.error(
+        [optionsError, correctAnswerError]
+          .filter(Boolean)
+          .join(" ")
+      );
       return;
     }
 
@@ -863,7 +870,9 @@ export default function LessonAssessmentPanel({
       const payload = {
         assessment_id: assessment.id,
         question_text: questionText,
-        options: draft.options.map((option) => ({
+        // Pilihan kosong tidak ikut disimpan agar siswa tidak
+        // melihat pilihan blank.
+        options: filledOptions(draft.options).map((option) => ({
           id: option.id,
           text: option.text.trim(),
         })),
@@ -921,7 +930,20 @@ export default function LessonAssessmentPanel({
       id: question.id,
       question_text: question.question_text,
       options: Array.isArray(question.options)
-        ? question.options.map((option) => ({
+        ? [
+            ...DEFAULT_OPTIONS.map(
+              (slot) =>
+                question.options.find(
+                  (option) => option.id === slot.id
+                ) ?? { ...slot }
+            ),
+            ...question.options.filter(
+              (option) =>
+                !DEFAULT_OPTIONS.some(
+                  (slot) => slot.id === option.id
+                )
+            ),
+          ].map((option) => ({
             id: option.id,
             text: option.text,
           }))

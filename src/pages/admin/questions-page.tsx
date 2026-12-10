@@ -63,6 +63,10 @@ import {
 } from "@/components/shared/states";
 import { FieldError } from "@/components/auth/auth-bits";
 import { SymbolWarning } from "@/components/admin/symbol-warning";
+import {
+  filledOptions,
+  validateQuestionOptions,
+} from "@/components/admin/question-validation";
 import { supabase } from "@/lib/supabase";
 import {
   downloadQuestionTemplate,
@@ -493,10 +497,21 @@ export default function AdminQuestionsPage() {
       e.question_text = "Pertanyaan wajib diisi.";
     }
 
-    if (!draft.optionA.trim()) e.optionA = "Opsi A wajib diisi.";
-    if (!draft.optionB.trim()) e.optionB = "Opsi B wajib diisi.";
-    if (!draft.optionC.trim()) e.optionC = "Opsi C wajib diisi.";
-    if (!draft.optionD.trim()) e.optionD = "Opsi D wajib diisi.";
+    // Validasi pilihan bersama: minimal 3 terisi, tidak ada duplikat
+    // persis, dan kunci wajib menunjuk pilihan yang terisi.
+    const { optionsError, correctAnswerError } =
+      validateQuestionOptions(
+        [
+          { id: "A", text: draft.optionA },
+          { id: "B", text: draft.optionB },
+          { id: "C", text: draft.optionC },
+          { id: "D", text: draft.optionD },
+        ],
+        draft.correct_answer
+      );
+
+    if (optionsError) e.options = optionsError;
+    if (correctAnswerError) e.correct_answer = correctAnswerError;
 
     setErrs(e);
 
@@ -504,12 +519,14 @@ export default function AdminQuestionsPage() {
 
     setSaving(true);
 
-    const optionsPayload = [
+    // Pilihan kosong tidak ikut disimpan agar siswa tidak melihat
+    // pilihan blank; huruf pilihan yang terisi tetap dipertahankan.
+    const optionsPayload = filledOptions([
       { id: "A", text: draft.optionA.trim() },
       { id: "B", text: draft.optionB.trim() },
       { id: "C", text: draft.optionC.trim() },
       { id: "D", text: draft.optionD.trim() },
-    ];
+    ]);
 
     const payload = {
       category: draft.category,
@@ -920,10 +937,22 @@ export default function AdminQuestionsPage() {
                                 id: item.id,
                                 category: item.category,
                                 question_text: item.question_text,
-                                optionA: item.options?.[0]?.text || "",
-                                optionB: item.options?.[1]?.text || "",
-                                optionC: item.options?.[2]?.text || "",
-                                optionD: item.options?.[3]?.text || "",
+                                optionA:
+                                  item.options?.find(
+                                    (option) => option.id === "A"
+                                  )?.text || "",
+                                optionB:
+                                  item.options?.find(
+                                    (option) => option.id === "B"
+                                  )?.text || "",
+                                optionC:
+                                  item.options?.find(
+                                    (option) => option.id === "C"
+                                  )?.text || "",
+                                optionD:
+                                  item.options?.find(
+                                    (option) => option.id === "D"
+                                  )?.text || "",
                                 correct_answer: item.correct_answer || "A",
                                 explanation: item.explanation || "",
                               });
@@ -1119,6 +1148,8 @@ export default function AdminQuestionsPage() {
                   </div>
                 </div>
 
+                <FieldError message={errs.options} />
+
                 <SymbolWarning
                   values={[
                     draft.optionA,
@@ -1148,6 +1179,8 @@ export default function AdminQuestionsPage() {
                       <SelectItem value="D">Opsi D</SelectItem>
                     </SelectContent>
                   </Select>
+
+                  <FieldError message={errs.correct_answer} />
                 </div>
 
                 <div className="space-y-2">
