@@ -293,11 +293,7 @@ export default function StudentExamDetailPage() {
         Number(data.duration ?? data.duration_minutes) || 30;
 
       const questionCount =
-        Number(
-          data.question_count ??
-            data.total_questions ??
-            data.questionCount
-        ) || 0;
+        Number(data.question_count ?? data.total_questions) || 0;
 
       const safeExam: ExamPackage = {
         id: data.id,
@@ -309,7 +305,8 @@ export default function StudentExamDetailPage() {
         difficulty: data.difficulty || "Sedang",
         duration,
         questionCount,
-        participants: Number(data.participants) || 0,
+        // Kolom participants tidak ada di exam_packages; selalu 0.
+        participants: 0,
         premium: Boolean(data.premium),
         status: data.status || "Published",
         questionIds: [],
