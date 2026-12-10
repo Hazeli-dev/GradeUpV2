@@ -90,6 +90,7 @@ type ServerAnswers = Record<string, string | null>;
 // Timer terisolasi: hitung mundur tiap detik hanya me-render lencana ini,
 // bukan seluruh halaman soal.
 function TimerBadge({ expiresAt }: { expiresAt: string | null }) {
+  const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
 
   useEffect(() => {
     if (!expiresAt) return;
