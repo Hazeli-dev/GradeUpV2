@@ -189,9 +189,20 @@ export async function getCourseById(
 
 /**
  * Mengambil paket ujian yang aktif dan sudah diterbitkan.
+ *
+ * Filter jenjang/kesulitan diterapkan di server dan hasilnya dibatasi
+ * (bawaan 10, sesuai yang dirender katalog publik) agar seluruh katalog
+ * tidak diunduh hanya untuk menampilkan sepuluh kartu pertama.
+ * Semantik filter sama persis dengan filter klien sebelumnya: level
+ * kosong tampil sebagai "Umum" dan kesulitan kosong sebagai "Sedang",
+ * jadi keduanya ikut cocok saat filter itu dipilih.
  */
-export async function listExams(): Promise<ExamPackage[]> {
-  const { data, error } = await supabase
+export async function listExams(params?: {
+  level?: string;
+  difficulty?: string;
+  limit?: number;
+}): Promise<ExamPackage[]> {
+  let query: any = supabase
     .from("exam_packages")
     .select(`
       id,
@@ -208,8 +219,25 @@ export async function listExams(): Promise<ExamPackage[]> {
     `)
     .eq("is_active", true)
     .eq("is_published", true)
-    .eq("status", "Published")
-    .order("created_at", { ascending: false });
+    .eq("status", "Published");
+
+  if (params?.level && params.level !== "all") {
+    query =
+      params.level === "Umum"
+        ? query.or('level.eq.Umum,level.is.null,level.eq.""')
+        : query.eq("level", params.level);
+  }
+
+  if (params?.difficulty && params.difficulty !== "all") {
+    query =
+      params.difficulty === "Sedang"
+        ? query.or('difficulty.eq.Sedang,difficulty.is.null,difficulty.eq.""')
+        : query.eq("difficulty", params.difficulty);
+  }
+
+  const { data, error } = await query
+    .order("created_at", { ascending: false })
+    .limit(params?.limit ?? 10);
 
   if (error) {
     console.error("Gagal mengambil katalog ujian:", error);

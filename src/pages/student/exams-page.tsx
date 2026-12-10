@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Trophy,
@@ -58,6 +58,33 @@ interface StudentExamResult {
   status: StudentExamResultStatus;
   score: number;
   passingScore: number;
+}
+
+/**
+ * Baris ramping seluruh paket terbit: hanya untuk opsi filter dan
+ * hitungan ringkasan (status/hasil), tanpa judul & deskripsi panjang.
+ */
+interface ExamFacetItem {
+  id: string;
+  subject: string;
+  category: string;
+  education_level: string;
+  grade: number | null;
+  status: ExamStatus;
+  passing_score: number;
+}
+
+interface CompletedAttempt {
+  exam_id: string;
+  score: number;
+  created_at: string;
+}
+
+interface ExamFilters {
+  level: string;
+  grade: string;
+  subject: string;
+  type: string;
 }
 
 const STATUS_ORDER: ExamStatus[] = ["Tersedia", "Akan Dimulai", "Berakhir"];
@@ -237,6 +264,170 @@ function getLevelLabel(level: string) {
   return labels[level] || level || "Semua Jenjang";
 }
 
+/**
+ * Status paket dari jadwalnya. start_time = tanggal rilis; end_time
+ * kosong berarti tersedia tanpa kedaluwarsa, bukan "sedang aktif".
+ */
+function getExamStatus(
+  startTime: string | null | undefined,
+  endTime: string | null | undefined,
+  createdAt: string | null | undefined,
+  now: number
+): ExamStatus {
+  const startDate = startTime
+    ? new Date(startTime)
+    : new Date(createdAt || now);
+  const endDate = endTime ? new Date(endTime) : null;
+
+  if (startDate.getTime() > now) return "Akan Dimulai";
+  if (endDate && now > endDate.getTime()) return "Berakhir";
+  return "Tersedia";
+}
+
+function formatExamPackage(pkg: any, now: number): ExamPackageItem {
+  const startDate = pkg.start_time
+    ? new Date(pkg.start_time)
+    : new Date(pkg.created_at || now);
+  const endDate = pkg.end_time ? new Date(pkg.end_time) : null;
+  const status = getExamStatus(
+    pkg.start_time,
+    pkg.end_time,
+    pkg.created_at,
+    now
+  );
+
+  let daysLeft: number | undefined;
+  let timeProgress: number | undefined;
+
+  if (status === "Tersedia" && endDate) {
+    const diffMs = endDate.getTime() - now;
+
+    daysLeft = Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+
+    const total = endDate.getTime() - startDate.getTime();
+
+    if (total > 0) {
+      timeProgress = Math.min(
+        100,
+        Math.max(0, ((now - startDate.getTime()) / total) * 100)
+      );
+    }
+  }
+
+  const packageLevel = normalizeLevel(pkg.level);
+  const packageGrade =
+    pkg.grade != null && Number.isFinite(Number(pkg.grade))
+      ? Number(pkg.grade)
+      : null;
+
+  return {
+    id: pkg.id,
+    title: pkg.title || "Paket Ujian",
+    subject: pkg.category || "Belum ditentukan",
+    category: pkg.type || "Ujian",
+    education_level: packageLevel,
+    grade: packageGrade,
+    class_info: packageLevel
+      ? `${getLevelLabel(packageLevel)}${
+          packageGrade != null ? ` • Kelas ${packageGrade}` : ""
+        }`
+      : "Semua Jenjang",
+    bab_info: pkg.description || "Materi Ujian",
+    start_time: pkg.start_time,
+    end_time: pkg.end_time,
+    status,
+    days_left: daysLeft,
+    time_progress: timeProgress,
+    premium: Boolean(pkg.premium),
+    passing_score:
+      pkg.passing_score != null &&
+      Number.isFinite(Number(pkg.passing_score))
+        ? Number(pkg.passing_score)
+        : DEFAULT_PASSING_SCORE,
+    start_date_str: formatDate(pkg.start_time || pkg.created_at),
+  };
+}
+
+/** Varian penulisan jenjang yang dinormalisasi ke jenjang yang sama. */
+const LEVEL_SERVER_VARIANTS: Record<string, string[]> = {
+  SD: ["SD", "MI"],
+  SMP: ["SMP", "MTS"],
+  SMA: ["SMA", "MA"],
+  SMK: ["SMK"],
+};
+
+/**
+ * Mengambil paket sesuai filter jenjang/kelas/mapel/jenis di server,
+ * bukan seluruh katalog. Syarat server sengaja berupa superset
+ * (mis. jenjang dicocokkan "mengandung" variannya): filter klien yang
+ * sudah ada tetap menjadi penentu akhir, jadi hasil yang tampil sama
+ * persis seperti sebelumnya, termasuk pencarian teks yang bekerja di
+ * atas subset ini. Tanpa range/limit: pengelompokan status, urutan
+ * sisa hari, dan total hasil membutuhkan seluruh subset terfilter.
+ */
+async function fetchFilteredPackages(
+  filters: ExamFilters
+): Promise<ExamPackageItem[]> {
+  let query: any = supabase
+    .from("exam_packages")
+    .select(
+      "id, title, description, category, type, level, grade, premium, passing_score, start_time, end_time, created_at"
+    )
+    .eq("is_active", true)
+    .eq("is_published", true)
+    .eq("status", "Published");
+
+  if (filters.level !== ALL) {
+    const variants = LEVEL_SERVER_VARIANTS[filters.level];
+    if (variants) {
+      query = query.or(
+        variants.map((variant) => `level.ilike.%${variant}%`).join(",")
+      );
+    } else if (!/[,()"\\%_]/.test(filters.level)) {
+      // Jenjang di luar daftar baku: cocokkan longgar per kata agar
+      // perbedaan spasi/kapital di data tidak menghilangkan paket.
+      const pattern = filters.level.split(" ").join("%");
+      query = query.ilike("level", `%${pattern}%`);
+    }
+    // Jenjang dengan karakter khusus: tanpa syarat server,
+    // filter klien tetap menyaring dengan benar.
+  }
+
+  if (filters.grade !== ALL) {
+    query = query.eq("grade", Number(filters.grade));
+  }
+
+  if (filters.subject !== ALL) {
+    // subject tampil = category; "Belum ditentukan" tidak pernah
+    // menjadi opsi, jadi pencocokan persis ini aman.
+    query = query.eq("category", filters.subject);
+  }
+
+  if (filters.type !== ALL && filters.type !== "Ujian") {
+    // Jenis tampil = type, atau "Ujian" bila type kosong; untuk
+    // "Ujian" syarat server dilewati (superset) dan klien menyaring.
+    query = query.eq("type", filters.type);
+  }
+
+  const { data, error } = await query.order("created_at", {
+    ascending: false,
+  });
+
+  if (error) throw error;
+
+  const now = Date.now();
+  return (data ?? []).map((pkg: any) => formatExamPackage(pkg, now));
+}
+
+function examFilterKey(filters: ExamFilters) {
+  return JSON.stringify([
+    filters.level,
+    filters.grade,
+    filters.subject,
+    filters.type,
+  ]);
+}
+
 export default function StudentExamsPage() {
   const navigate = useNavigate();
 
@@ -245,9 +436,21 @@ export default function StudentExamsPage() {
   const [errorMessage, setErrorMessage] = useState("");
 
   const [examPackages, setExamPackages] = useState<ExamPackageItem[]>([]);
-  const [examResults, setExamResults] = useState<
-    Record<string, StudentExamResult>
-  >({});
+  const [facetPackages, setFacetPackages] = useState<ExamFacetItem[]>([]);
+  const [completedAttempts, setCompletedAttempts] = useState<
+    CompletedAttempt[]
+  >([]);
+  // Filter yang sesuai dengan examPackages saat ini; selama paket
+  // filter baru dimuat, daftar lama tetap tampil apa adanya.
+  const [loadedFilters, setLoadedFilters] = useState<ExamFilters>({
+    level: ALL,
+    grade: ALL,
+    subject: ALL,
+    type: ALL,
+  });
+  const initializedRef = useRef(false);
+  const lastFilterKeyRef = useRef("");
+  const requestSeqRef = useRef(0);
 
   const [studentName, setStudentName] = useState("Siswa");
   const [userClass, setUserClass] = useState("Profil belum dilengkapi");
@@ -284,6 +487,9 @@ export default function StudentExamsPage() {
     };
 
     try {
+      initializedRef.current = false;
+      // Batalkan hasil ambil-subset filter yang masih berjalan.
+      requestSeqRef.current += 1;
       setLoading(true);
       setLoadError(false);
       setErrorMessage("");
@@ -304,18 +510,45 @@ export default function StudentExamsPage() {
         throw new Error("Sesi login tidak ditemukan. Silakan login kembali.");
       }
 
-      // 2. Ambil profil siswa
+      // 2. Profil, baris ramping seluruh paket (opsi filter +
+      // hitungan), dan riwayat selesai siswa: paralel, saling bebas.
+      // Riwayat cukup user_id + status; tanpa .in(daftar id paket)
+      // yang membuat URL query puluhan KB.
       currentStep = "Mengambil profil siswa";
 
-      const { data: profile, error: profileError } = await supabase
-        .from("profiles")
-        .select("full_name, name, total_xp, level, education_level, grade")
-        .eq("id", user.id)
-        .maybeSingle();
+      const [profileResult, facetResult, attemptsResult] =
+        await Promise.all([
+          supabase
+            .from("profiles")
+            .select("full_name, name, total_xp, level, education_level, grade")
+            .eq("id", user.id)
+            .maybeSingle(),
+          supabase
+            .from("exam_packages")
+            .select(
+              "id, category, type, level, grade, passing_score, start_time, end_time, created_at"
+            )
+            .eq("is_active", true)
+            .eq("is_published", true)
+            .eq("status", "Published")
+            .order("created_at", { ascending: false }),
+          supabase
+            .from("exam_attempts")
+            .select("exam_id, score, created_at")
+            .eq("user_id", user.id)
+            .eq("status", "completed")
+            .not("exam_id", "is", null)
+            .order("created_at", { ascending: false }),
+        ]);
+
+      const { data: profile, error: profileError } = profileResult;
 
       if (profileError) {
         logError("Profil siswa gagal dimuat", profileError);
       }
+
+      let initialLevel = ALL;
+      let initialGrade = ALL;
 
       if (profile) {
         setStudentName(
@@ -334,10 +567,8 @@ export default function StudentExamsPage() {
         setProfileLevel(educationLevel);
         setProfileGrade(grade);
 
-        setSelectedLevel(educationLevel || ALL);
-        setSelectedGrade(grade != null ? String(grade) : ALL);
-        setSelectedSubject(ALL);
-        setSelectedExamType(ALL);
+        initialLevel = educationLevel || ALL;
+        initialGrade = grade != null ? String(grade) : ALL;
 
         setUserClass(
           educationLevel
@@ -355,192 +586,86 @@ export default function StudentExamsPage() {
         setStudentName(user.email?.split("@")[0] || "Siswa GradeUp");
         setProfileLevel("");
         setProfileGrade(null);
-        setSelectedLevel(ALL);
-        setSelectedGrade(ALL);
-        setSelectedSubject(ALL);
-        setSelectedExamType(ALL);
         setUserClass("Profil pendidikan belum dilengkapi");
       }
 
-      // 3. Ambil paket ujian
+      setSelectedLevel(initialLevel);
+      setSelectedGrade(initialGrade);
+      setSelectedSubject(ALL);
+      setSelectedExamType(ALL);
+
+      // Baris ramping seluruh paket: kegagalannya sama fatalnya
+      // dengan kegagalan daftar paket sebelumnya.
       currentStep = "Mengambil data paket ujian";
 
-      const { data: packages, error: packagesError } = await supabase
-        .from("exam_packages")
-        .select(
-          "id, title, description, category, type, level, grade, premium, passing_score, start_time, end_time, created_at"
-        )
-        .eq("is_active", true)
-        .eq("is_published", true)
-        .eq("status", "Published")
-        .order("created_at", { ascending: false });
-
-      if (packagesError) {
-        logError("Paket ujian gagal dimuat", packagesError);
-        throw packagesError;
+      if (facetResult.error) {
+        logError("Paket ujian gagal dimuat", facetResult.error);
+        throw facetResult.error;
       }
 
       const now = Date.now();
+      const formattedFacets: ExamFacetItem[] = (
+        facetResult.data ?? []
+      ).map((pkg: any) => ({
+        id: pkg.id,
+        subject: pkg.category || "Belum ditentukan",
+        category: pkg.type || "Ujian",
+        education_level: normalizeLevel(pkg.level),
+        grade:
+          pkg.grade != null && Number.isFinite(Number(pkg.grade))
+            ? Number(pkg.grade)
+            : null,
+        status: getExamStatus(
+          pkg.start_time,
+          pkg.end_time,
+          pkg.created_at,
+          now
+        ),
+        passing_score:
+          pkg.passing_score != null &&
+          Number.isFinite(Number(pkg.passing_score))
+            ? Number(pkg.passing_score)
+            : DEFAULT_PASSING_SCORE,
+      }));
 
-      const formattedPackages: ExamPackageItem[] = packages.map(
-        (pkg: any) => {
-          const startDate = pkg.start_time
-            ? new Date(pkg.start_time)
-            : new Date(pkg.created_at || Date.now());
+      setFacetPackages(formattedFacets);
 
-          const endDate = pkg.end_time ? new Date(pkg.end_time) : null;
-
-          // start_time = tanggal rilis; end_time kosong berarti
-          // tersedia tanpa kedaluwarsa, bukan "sedang aktif".
-          let status: ExamStatus = "Tersedia";
-          let daysLeft: number | undefined;
-          let timeProgress: number | undefined;
-
-          if (startDate.getTime() > now) {
-            status = "Akan Dimulai";
-          } else if (endDate && now > endDate.getTime()) {
-            status = "Berakhir";
-          } else {
-            status = "Tersedia";
-
-            if (endDate) {
-              const diffMs = endDate.getTime() - now;
-
-              daysLeft = Math.max(
-                1,
-                Math.ceil(diffMs / (1000 * 60 * 60 * 24))
-              );
-
-              const total = endDate.getTime() - startDate.getTime();
-
-              if (total > 0) {
-                timeProgress = Math.min(
-                  100,
-                  Math.max(
-                    0,
-                    ((now - startDate.getTime()) / total) * 100
-                  )
-                );
-              }
-            }
-          }
-
-          const packageLevel = normalizeLevel(pkg.level);
-
-          const packageGrade =
-            pkg.grade != null && Number.isFinite(Number(pkg.grade))
-              ? Number(pkg.grade)
-              : null;
-
-          return {
-            id: pkg.id,
-            title: pkg.title || "Paket Ujian",
-            subject: pkg.category || "Belum ditentukan",
-            category: pkg.type || "Ujian",
-            education_level: packageLevel,
-            grade: packageGrade,
-            class_info: packageLevel
-              ? `${getLevelLabel(packageLevel)}${
-                  packageGrade != null ? ` • Kelas ${packageGrade}` : ""
-                }`
-              : "Semua Jenjang",
-            bab_info: pkg.description || "Materi Ujian",
-            start_time: pkg.start_time,
-            end_time: pkg.end_time,
-            status,
-            days_left: daysLeft,
-            time_progress: timeProgress,
-            premium: Boolean(pkg.premium),
-            passing_score:
-              pkg.passing_score != null &&
-              Number.isFinite(Number(pkg.passing_score))
-                ? Number(pkg.passing_score)
-                : DEFAULT_PASSING_SCORE,
-            start_date_str: formatDate(pkg.start_time || pkg.created_at),
-          };
-        }
-      );
-
-      // Tampilkan paket terlebih dahulu.
-      // Riwayat ujian tidak boleh menggagalkan daftar paket.
-      setExamPackages(formattedPackages);
-
-      // 4. Ambil riwayat ujian secara terpisah
-      const resultsMap: Record<string, StudentExamResult> = {};
-      const packageIds = formattedPackages.map((pkg) => pkg.id);
-
-      if (packageIds.length > 0) {
-        currentStep = "Mengambil riwayat ujian";
-
-        try {
-          const {
-            data: completedAttempts,
-            error: attemptsError,
-          } = await supabase
-            .from("exam_attempts")
-            .select("exam_id, score, created_at")
-            .eq("user_id", user.id)
-            .eq("status", "completed")
-            .not("exam_id", "is", null)
-            .in("exam_id", packageIds)
-            .order("created_at", { ascending: false });
-
-          if (attemptsError) {
-            logError("Riwayat ujian gagal dimuat", attemptsError);
-          } else {
-            const attemptsByExam: Record<
-              string,
-              { score: number; createdAt: string }[]
-            > = {};
-
-            (completedAttempts || []).forEach((attempt) => {
-              if (!attempt.exam_id) return;
-
-              if (!attemptsByExam[attempt.exam_id]) {
-                attemptsByExam[attempt.exam_id] = [];
-              }
-
-              attemptsByExam[attempt.exam_id].push({
-                score: Number(attempt.score ?? 0),
-                createdAt: attempt.created_at || "",
-              });
-            });
-
-            formattedPackages.forEach((pkg) => {
-              const attempts = attemptsByExam[pkg.id] || [];
-
-              if (attempts.length === 0) return;
-
-              const passingScore = pkg.passing_score;
-              const latestAttempt = attempts[0];
-
-              const passedAttempt = attempts.find(
-                (attempt) => attempt.score >= passingScore
-              );
-
-              resultsMap[pkg.id] = passedAttempt
-                ? {
-                    status: "LULUS",
-                    score: passedAttempt.score,
-                    passingScore,
-                  }
-                : {
-                    status: "BELUM LULUS",
-                    score: latestAttempt.score,
-                    passingScore,
-                  };
-            });
-          }
-        } catch (attemptError) {
-          logError("Kesalahan mengambil riwayat ujian", attemptError);
-        }
+      // Riwayat tidak boleh menggagalkan daftar paket.
+      if (attemptsResult.error) {
+        logError("Riwayat ujian gagal dimuat", attemptsResult.error);
+        setCompletedAttempts([]);
+      } else {
+        setCompletedAttempts(
+          (attemptsResult.data ?? [])
+            .filter((attempt: any) => attempt.exam_id)
+            .map((attempt: any) => ({
+              exam_id: attempt.exam_id,
+              score: Number(attempt.score ?? 0),
+              created_at: attempt.created_at || "",
+            }))
+        );
       }
 
-      setExamResults(resultsMap);
+      // 3. Paket lengkap hanya untuk filter awal (jenjang/kelas
+      // profil), disaring di server.
+      const initialFilters: ExamFilters = {
+        level: initialLevel,
+        grade: initialGrade,
+        subject: ALL,
+        type: ALL,
+      };
+
+      const formattedPackages =
+        await fetchFilteredPackages(initialFilters);
+
+      setExamPackages(formattedPackages);
+      setLoadedFilters(initialFilters);
+      lastFilterKeyRef.current = examFilterKey(initialFilters);
+      initializedRef.current = true;
 
       console.log("[GradeUp] Data ujian berhasil dimuat", {
-        totalPackages: formattedPackages.length,
-        totalResults: Object.keys(resultsMap).length,
+        totalPackages: formattedFacets.length,
+        loadedPackages: formattedPackages.length,
       });
     } catch (error: any) {
       logError(`Gagal pada tahap: ${currentStep}`, error);
@@ -561,9 +686,98 @@ export default function StudentExamsPage() {
     fetchExamsData();
   }, [fetchExamsData]);
 
+  // Ganti filter jenjang/kelas/mapel/jenis: ambil subset baru dari
+  // server. Pencarian teks tetap di klien atas subset yang termuat.
+  useEffect(() => {
+    if (!initializedRef.current) return;
+
+    const filters: ExamFilters = {
+      level: selectedLevel,
+      grade: selectedGrade,
+      subject: selectedSubject,
+      type: selectedExamType,
+    };
+    const key = examFilterKey(filters);
+
+    if (key === lastFilterKeyRef.current) return;
+    lastFilterKeyRef.current = key;
+
+    const seq = ++requestSeqRef.current;
+
+    fetchFilteredPackages(filters)
+      .then((packages) => {
+        if (seq !== requestSeqRef.current) return;
+        setExamPackages(packages);
+        setLoadedFilters(filters);
+        setLoadError(false);
+        setErrorMessage("");
+      })
+      .catch((error: any) => {
+        if (seq !== requestSeqRef.current) return;
+        console.error("[GradeUp] Paket ujian gagal dimuat", error);
+        setLoadError(true);
+        setErrorMessage(
+          `Mengambil data paket ujian: ${
+            error?.message || "Terjadi kesalahan saat mengambil data."
+          }${error?.code ? ` (Kode: ${error.code})` : ""}`
+        );
+      });
+  }, [selectedLevel, selectedGrade, selectedSubject, selectedExamType]);
+
+  // Hasil per paket dari riwayat selesai siswa, dicocokkan ke
+  // seluruh paket terbit (baris ramping), sama seperti sebelumnya.
+  const examResults = useMemo<
+    Record<string, StudentExamResult>
+  >(() => {
+    const attemptsByExam: Record<
+      string,
+      { score: number; createdAt: string }[]
+    > = {};
+
+    completedAttempts.forEach((attempt) => {
+      if (!attemptsByExam[attempt.exam_id]) {
+        attemptsByExam[attempt.exam_id] = [];
+      }
+
+      attemptsByExam[attempt.exam_id].push({
+        score: attempt.score,
+        createdAt: attempt.created_at,
+      });
+    });
+
+    const resultsMap: Record<string, StudentExamResult> = {};
+
+    facetPackages.forEach((pkg) => {
+      const attempts = attemptsByExam[pkg.id] || [];
+
+      if (attempts.length === 0) return;
+
+      const passingScore = pkg.passing_score;
+      const latestAttempt = attempts[0];
+
+      const passedAttempt = attempts.find(
+        (attempt) => attempt.score >= passingScore
+      );
+
+      resultsMap[pkg.id] = passedAttempt
+        ? {
+            status: "LULUS",
+            score: passedAttempt.score,
+            passingScore,
+          }
+        : {
+            status: "BELUM LULUS",
+            score: latestAttempt.score,
+            passingScore,
+          };
+    });
+
+    return resultsMap;
+  }, [facetPackages, completedAttempts]);
+
   const availableLevels = useMemo(() => {
     const levels = new Set(
-      examPackages
+      facetPackages
         .map((item) => item.education_level)
         .filter(Boolean)
     );
@@ -574,14 +788,14 @@ export default function StudentExamsPage() {
         (item) => !EDUCATION_LEVELS.includes(item)
       ),
     ];
-  }, [examPackages]);
+  }, [facetPackages]);
 
   const availableGrades = useMemo(() => {
     if (selectedLevel === ALL) return [];
 
     const configuredGrades = GRADES_BY_LEVEL[selectedLevel] || [];
 
-    const packageGrades = examPackages
+    const packageGrades = facetPackages
       .filter((item) => item.education_level === selectedLevel)
       .map((item) => item.grade)
       .filter((grade): grade is number => grade != null);
@@ -589,10 +803,10 @@ export default function StudentExamsPage() {
     return Array.from(new Set([...configuredGrades, ...packageGrades])).sort(
       (a, b) => a - b
     );
-  }, [examPackages, selectedLevel]);
+  }, [facetPackages, selectedLevel]);
 
   const availableSubjects = useMemo(() => {
-    const subjects = examPackages
+    const subjects = facetPackages
       .filter((item) => {
         const matchLevel =
           selectedLevel === ALL ||
@@ -612,10 +826,10 @@ export default function StudentExamsPage() {
     return Array.from(new Set(subjects)).sort((a, b) =>
       a.localeCompare(b, "id")
     );
-  }, [examPackages, selectedLevel, selectedGrade]);
+  }, [facetPackages, selectedLevel, selectedGrade]);
 
   const availableExamTypes = useMemo(() => {
-    const types = examPackages
+    const types = facetPackages
       .filter((item) => {
         const matchLevel =
           selectedLevel === ALL ||
@@ -633,17 +847,17 @@ export default function StudentExamsPage() {
     return Array.from(new Set(types)).sort((a, b) =>
       a.localeCompare(b, "id")
     );
-  }, [examPackages, selectedLevel, selectedGrade]);
+  }, [facetPackages, selectedLevel, selectedGrade]);
 
   const statusCounts = useMemo(
     () => ({
-      Tersedia: examPackages.filter((item) => item.status === "Tersedia").length,
-      "Akan Dimulai": examPackages.filter(
+      Tersedia: facetPackages.filter((item) => item.status === "Tersedia").length,
+      "Akan Dimulai": facetPackages.filter(
         (item) => item.status === "Akan Dimulai"
       ).length,
-      Berakhir: examPackages.filter((item) => item.status === "Berakhir").length,
+      Berakhir: facetPackages.filter((item) => item.status === "Berakhir").length,
     }),
-    [examPackages]
+    [facetPackages]
   );
 
   const resultCounts = useMemo(() => {
@@ -654,9 +868,9 @@ export default function StudentExamsPage() {
       failed: results.filter(
         (result) => result.status === "BELUM LULUS"
       ).length,
-      new: Math.max(0, examPackages.length - results.length),
+      new: Math.max(0, facetPackages.length - results.length),
     };
-  }, [examPackages, examResults]);
+  }, [facetPackages, examResults]);
 
   const resetToProfile = () => {
     setSelectedLevel(profileLevel || ALL);
@@ -678,23 +892,25 @@ export default function StudentExamsPage() {
     const query = searchQuery.trim().toLowerCase();
 
     const filtered = examPackages.filter((pkg) => {
-      // Filter jenjang.
+      // Filter jenjang. Memakai filter yang paketnya sudah termuat
+      // agar daftar lama tidak kosong sesaat selama subset baru
+      // diambil dari server; hasil akhirnya sama persis.
       const matchLevel =
-        selectedLevel === ALL ||
-        pkg.education_level === selectedLevel;
+        loadedFilters.level === ALL ||
+        pkg.education_level === loadedFilters.level;
 
       // Filter kelas individual, bukan fase.
       const matchGrade =
-        selectedGrade === ALL ||
-        pkg.grade === Number(selectedGrade);
+        loadedFilters.grade === ALL ||
+        pkg.grade === Number(loadedFilters.grade);
 
       const matchSubject =
-        selectedSubject === ALL ||
-        pkg.subject === selectedSubject;
+        loadedFilters.subject === ALL ||
+        pkg.subject === loadedFilters.subject;
 
       const matchExamType =
-        selectedExamType === ALL ||
-        pkg.category === selectedExamType;
+        loadedFilters.type === ALL ||
+        pkg.category === loadedFilters.type;
 
       const matchSearch =
         !query ||
@@ -723,14 +939,7 @@ export default function StudentExamsPage() {
             : 0
         ),
     })).filter((group) => group.items.length > 0);
-  }, [
-    examPackages,
-    selectedLevel,
-    selectedGrade,
-    selectedSubject,
-    selectedExamType,
-    searchQuery,
-  ]);
+  }, [examPackages, loadedFilters, searchQuery]);
 
   useEffect(() => {
     setVisibleCount(24);
