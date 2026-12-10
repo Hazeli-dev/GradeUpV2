@@ -1,37 +1,44 @@
 {
-  "name": "GradeUp — Materi, Latihan Soal & Try Out",
-  "short_name": "GradeUp",
-  "description": "Platform belajar online SD, SMP, dan SMA: materi terstruktur, latihan soal, paket ujian dan try out, serta pantauan progres belajar.",
-  "lang": "id",
-  "dir": "ltr",
-  "id": "/dashboard",
-  "start_url": "/dashboard",
-  "scope": "/",
-  "display": "standalone",
-  "orientation": "portrait",
-  "theme_color": "#0f3d29",
   "background_color": "#fef4e8",
   "categories": [
     "education"
   ],
+  "description": "Platform belajar online SD, SMP, dan SMA: materi terstruktur, latihan soal, paket ujian dan try out, serta pantauan progres belajar.",
+  "dir": "ltr",
+  "display": "standalone",
   "icons": [
     {
-      "src": "/icons/icon-192-v2.png",
+      "purpose": "any",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "src": "/icons/icon-192-v2.png",
+      "type": "image/png"
     },
     {
+      "purpose": "any",
+      "sizes": "512x512",
       "src": "/icons/icon-512-v2.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     },
     {
-      "src": "/icons/icon-maskable-512-v2.png",
+      "purpose": "maskable",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "src": "/icons/icon-maskable-512-v2.png",
+      "type": "image/png"
     }
-  ]
+  ],
+  "id": "/dashboard",
+  "lang": "id",
+  "name": "GradeUp — Materi, Latihan Soal & Try Out",
+  "orientation": "portrait",
+  "prefer_related_applications": false,
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://gradeup.web.id/manifest.webmanifest"
+    }
+  ],
+  "scope": "/",
+  "short_name": "GradeUp",
+  "start_url": "/dashboard",
+  "theme_color": "#0f3d29"
 }
