@@ -260,6 +260,7 @@ export default function StudentExamsPage() {
   const [selectedSubject, setSelectedSubject] = useState(ALL);
   const [selectedExamType, setSelectedExamType] = useState(ALL);
   const [searchQuery, setSearchQuery] = useState("");
+  const [visibleCount, setVisibleCount] = useState(24);
 
   const [level, setLevel] = useState(1);
   const [currentXp, setCurrentXp] = useState(10);
@@ -366,7 +367,9 @@ export default function StudentExamsPage() {
 
       const { data: packages, error: packagesError } = await supabase
         .from("exam_packages")
-        .select("*")
+        .select(
+          "id, title, description, category, type, level, grade, premium, passing_score, start_time, end_time, created_at"
+        )
         .eq("is_active", true)
         .eq("is_published", true)
         .eq("status", "Published")
@@ -728,6 +731,10 @@ export default function StudentExamsPage() {
     selectedExamType,
     searchQuery,
   ]);
+
+  useEffect(() => {
+    setVisibleCount(24);
+  }, [selectedLevel, selectedGrade, selectedSubject, selectedExamType, searchQuery]);
 
   const totalShown = groupedPackages.reduce(
     (sum, group) => sum + group.items.length,
@@ -1317,7 +1324,13 @@ export default function StudentExamsPage() {
                 </Button>
               </div>
             ) : (
-              groupedPackages.map(({ status, items }) => {
+              <>
+              {(() => {
+                let remaining = visibleCount;
+                return groupedPackages.map(({ status, items: allItems }) => {
+                const items = allItems.slice(0, Math.max(0, remaining));
+                remaining -= items.length;
+                if (items.length === 0) return null;
                 const config = STATUS_CONFIG[status];
                 const StatusIcon = config.icon;
 
@@ -1341,7 +1354,7 @@ export default function StudentExamsPage() {
                             {config.title}
                           </h3>
                           <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-black text-emerald-700 dark:text-emerald-300">
-                            {items.length} paket
+                            {allItems.length} paket
                           </span>
                         </div>
                         <p className="mt-0.5 text-xs text-muted-foreground">
@@ -1595,7 +1608,20 @@ export default function StudentExamsPage() {
                     </div>
                   </section>
                 );
-              })
+                });
+              })()}
+              {totalShown > visibleCount && (
+                <div className="flex justify-center pt-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => setVisibleCount((count) => count + 24)}
+                    className="rounded-xl"
+                  >
+                    Tampilkan lebih banyak ({totalShown - visibleCount} paket lagi)
+                  </Button>
+                </div>
+              )}
+            </>
             )}
           </div>
         )}

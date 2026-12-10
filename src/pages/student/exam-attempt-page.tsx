@@ -86,6 +86,44 @@ interface SubmitExamResponse {
 type LocalAnswers = Record<string, number>;
 type ServerAnswers = Record<string, string | null>;
 
+
+// Timer terisolasi: hitung mundur tiap detik hanya me-render lencana ini,
+// bukan seluruh halaman soal.
+function TimerBadge({ expiresAt }: { expiresAt: string | null }) {
+
+  useEffect(() => {
+    if (!expiresAt) return;
+    const update = () =>
+      setSecondsLeft(
+        Math.max(0, Math.ceil((new Date(expiresAt).getTime() - Date.now()) / 1000))
+      );
+    update();
+    const id = window.setInterval(update, 1000);
+    return () => window.clearInterval(id);
+  }, [expiresAt]);
+
+  const timeLow = (secondsLeft ?? 0) <= 60;
+  const timeCritical = (secondsLeft ?? 0) <= 15;
+
+  return (
+    <div
+      className={cn(
+        "flex min-w-[112px] items-center justify-center gap-2 rounded-xl border px-3 py-2 font-mono text-sm font-extrabold tabular-nums transition-colors sm:min-w-[132px] sm:px-4",
+        timeCritical
+          ? "animate-pulse border-red-500/50 bg-red-500/15 text-red-600 dark:text-red-400"
+          : timeLow
+            ? "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+            : "border-border bg-card text-foreground"
+      )}
+      role="timer"
+      aria-label="Sisa waktu"
+    >
+      <Timer className="h-4 w-4" />
+      {formatTimer(secondsLeft ?? 0)}
+    </div>
+  );
+}
+
 export default function ExamAttemptPage() {
   const { examId } = useParams();
   const navigate = useNavigate();
@@ -103,7 +141,6 @@ export default function ExamAttemptPage() {
   const [answers, setAnswers] = useState<LocalAnswers>({});
   const [flagged, setFlagged] = useState<Set<string>>(new Set());
 
-  const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
 
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -194,7 +231,6 @@ export default function ExamAttemptPage() {
     setAnswers({});
     setCurrent(0);
     setFlagged(new Set());
-    setSecondsLeft(null);
     setExpiresAt(null);
     setFinalPassed(false);
 
@@ -351,12 +387,6 @@ export default function ExamAttemptPage() {
       setAnswers(restoredAnswers);
       setExpiresAt(session.expires_at);
 
-      const remainingSeconds = Math.max(
-        0,
-        Math.ceil((expiryTimestamp - Date.now()) / 1000)
-      );
-
-      setSecondsLeft(remainingSeconds);
 
       if (session.resumed) {
         toast.info("Sesi ujian sebelumnya berhasil dipulihkan.");
@@ -512,39 +542,13 @@ export default function ExamAttemptPage() {
     ]
   );
 
-  // 5. Timer mengikuti waktu kedaluwarsa server.
+  // 5. Otomatis mengumpulkan tepat saat waktu kedaluwarsa server.
   useEffect(() => {
-    if (!expiresAt || submitted || submitting) return;
-
-    const updateTimer = () => {
-      const remaining = Math.max(
-        0,
-        Math.ceil(
-          (new Date(expiresAt).getTime() - Date.now()) / 1000
-        )
-      );
-
-      setSecondsLeft(remaining);
-    };
-
-    updateTimer();
-
-    const timerId = window.setInterval(updateTimer, 1000);
-
-    return () => window.clearInterval(timerId);
-  }, [expiresAt, submitted, submitting]);
-
-  // 6. Otomatis mengumpulkan saat waktu habis.
-  useEffect(() => {
-    if (
-      secondsLeft === 0 &&
-      !submitted &&
-      !submitting &&
-      attemptId
-    ) {
-      void submit(true);
-    }
-  }, [secondsLeft, submitted, submitting, attemptId, submit]);
+    if (!expiresAt || submitted || submitting || !attemptId) return;
+    const delay = new Date(expiresAt).getTime() - Date.now();
+    const id = window.setTimeout(() => void submit(true), Math.max(0, delay));
+    return () => window.clearTimeout(id);
+  }, [expiresAt, submitted, submitting, attemptId, submit]);
 
   // 7. Statistik jawaban.
   const answeredCount = useMemo(
@@ -560,8 +564,6 @@ export default function ExamAttemptPage() {
     questions.length > 0 ? (answeredCount / questions.length) * 100 : 0;
 
   const currentQuestion = questions[current];
-  const timeLow = (secondsLeft ?? 0) <= 60;
-  const timeCritical = (secondsLeft ?? 0) <= 15;
 
   const toggleFlag = () => {
     if (!currentQuestion) return;
@@ -764,21 +766,7 @@ export default function ExamAttemptPage() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <div
-              className={cn(
-                "flex min-w-[112px] items-center justify-center gap-2 rounded-xl border px-3 py-2 font-mono text-sm font-extrabold tabular-nums transition-colors sm:min-w-[132px] sm:px-4",
-                timeCritical
-                  ? "animate-pulse border-red-500/50 bg-red-500/15 text-red-600 dark:text-red-400"
-                  : timeLow
-                    ? "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300"
-                    : "border-border bg-card text-foreground"
-              )}
-              role="timer"
-              aria-label="Sisa waktu"
-            >
-              <Timer className="h-4 w-4" />
-              {formatTimer(secondsLeft ?? 0)}
-            </div>
+            <TimerBadge expiresAt={expiresAt} />
 
             <ThemeToggle />
 
