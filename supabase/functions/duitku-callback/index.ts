@@ -1,5 +1,6 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { notifyTransactionSuccessBestEffort } from "../_shared/transaction-push.ts";
 
 // =====================================================
 // DUITKU HMAC-SHA256 SIGNATURE
@@ -304,6 +305,7 @@ Deno.serve(async (req) => {
     if (resultCode === "00") {
       await sendReceiptBestEffort(supabaseUrl, serviceRoleKey, merchantOrderId);
     }
+      await notifyTransactionSuccessBestEffort(supabaseAdmin, supabaseUrl, merchantOrderId);
 
     console.log("Duitku callback processed:", {
       merchantOrderId,

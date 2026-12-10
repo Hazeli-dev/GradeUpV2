@@ -3,40 +3,60 @@ import { Bell, BellOff } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { PushPermissionDialog } from "@/components/shared/push-permission-dialog";
 import {
   disablePush,
-  enablePush,
   getPushStatus,
+  syncPushSubscription,
+  type PushRole,
   type PushStatus,
 } from "@/lib/push-notifications";
 
-const TEXT: Record<PushStatus, string> = {
-  unsupported:
-    "Browser ini belum mendukung notifikasi push. Di iPhone/iPad, instal GradeUp ke Layar Utama dulu, lalu buka dari ikonnya.",
-  denied:
-    "Izin notifikasi ditolak browser. Aktifkan lewat pengaturan situs di browser, lalu kembali ke sini.",
-  active:
-    "Aktif di perangkat ini. Pengingat belajar dan Premium berakhir dikirim lewat notifikasi (maksimal sekali seminggu untuk pengingat belajar).",
-  inactive:
-    "Belum aktif. Bila diaktifkan, pengingat belajar dikirim lewat notifikasi perangkat ini menggantikan email.",
+const TEXT: Record<PushRole, Record<PushStatus, string>> = {
+  student: {
+    unsupported:
+      "Browser ini belum mendukung notifikasi push. Di iPhone/iPad, instal GradeUp ke Layar Utama dulu, lalu buka dari ikonnya.",
+    denied:
+      "Izin notifikasi ditolak/diblokir. Buka Pengaturan HP → Aplikasi → browser/GradeUp → Notifikasi → Izinkan, atau ikon gembok di kolom alamat browser → Izin situs → Notifikasi → Izinkan, lalu kembali ke sini.",
+    active:
+      "Aktif untuk akun siswa ini di perangkat ini: pengingat belajar, Premium berakhir, dan transaksi berhasil.",
+    inactive:
+      "Belum aktif untuk akun ini. Bila diaktifkan, notifikasi siswa dikirim ke perangkat ini.",
+  },
+  admin: {
+    unsupported:
+      "Browser ini belum mendukung notifikasi push. Di iPhone/iPad, instal GradeUp ke Layar Utama dulu, lalu buka dari ikonnya.",
+    denied:
+      "Izin notifikasi ditolak/diblokir. Buka Pengaturan HP → Aplikasi → browser/GradeUp → Notifikasi → Izinkan, atau ikon gembok di kolom alamat browser → Izin situs → Notifikasi → Izinkan, lalu kembali ke sini.",
+    active:
+      "Aktif untuk akun admin ini di perangkat ini: chat murid, pengguna baru mendaftar, dan transaksi berhasil.",
+    inactive:
+      "Belum aktif untuk akun admin ini. Bila diaktifkan, notifikasi kebutuhan admin dikirim ke perangkat ini.",
+  },
 };
 
-export function PushNotificationSetting() {
+export function PushNotificationSetting({
+  role = "student",
+}: {
+  role?: PushRole;
+}) {
   const [status, setStatus] = useState<PushStatus | null>(null);
   const [busy, setBusy] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
 
   useEffect(() => {
-    getPushStatus().then(setStatus).catch(() => setStatus("unsupported"));
+    // Samakan ikatan perangkat dengan akun yang sedang login.
+    syncPushSubscription()
+      .then(setStatus)
+      .catch(() => getPushStatus().then(setStatus).catch(() => setStatus("unsupported")));
   }, []);
 
-  async function toggle() {
-    if (!status || busy) return;
+  async function turnOff() {
+    if (busy) return;
     setBusy(true);
     try {
-      const next = status === "active" ? await disablePush() : await enablePush();
-      setStatus(next);
-      if (next === "active") toast.success("Notifikasi push diaktifkan.");
-      if (next === "inactive") toast.success("Notifikasi push dimatikan.");
+      setStatus(await disablePush());
+      toast.success("Notifikasi dimatikan di perangkat ini.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Terjadi kesalahan.");
     } finally {
@@ -45,7 +65,6 @@ export function PushNotificationSetting() {
   }
 
   if (status === null) return null;
-  const canToggle = status === "active" || status === "inactive";
   return (
     <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-start gap-3">
@@ -55,15 +74,25 @@ export function PushNotificationSetting() {
           <BellOff className="mt-0.5 h-5 w-5 text-muted-foreground" />
         )}
         <div>
-          <p className="font-medium">Notifikasi push di perangkat ini</p>
-          <p className="text-sm text-muted-foreground">{TEXT[status]}</p>
+          <p className="font-medium">Notifikasi di perangkat ini</p>
+          <p className="text-sm text-muted-foreground">{TEXT[role][status]}</p>
         </div>
       </div>
-      {canToggle ? (
-        <Button type="button" variant="outline" disabled={busy} onClick={() => void toggle()}>
-          {busy ? "Memproses..." : status === "active" ? "Matikan" : "Aktifkan"}
+      {status === "active" ? (
+        <Button type="button" variant="outline" disabled={busy} onClick={() => void turnOff()}>
+          {busy ? "Memproses..." : "Matikan"}
+        </Button>
+      ) : status === "inactive" || status === "denied" ? (
+        <Button type="button" variant="outline" onClick={() => setDialogOpen(true)}>
+          Aktifkan
         </Button>
       ) : null}
+      <PushPermissionDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        role={role}
+        onStatus={setStatus}
+      />
     </div>
   );
 }

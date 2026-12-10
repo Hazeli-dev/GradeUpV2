@@ -1,5 +1,6 @@
 
 import { UserMenu } from "@/components/shared/user-menu";
+import { AdminNotificationBell } from "@/components/admin/admin-notification-bell";
 import { SidebarShell } from "@/layouts/sidebar-shell";
 import { ADMIN_NAV } from "@/constants";
 import { useStudentProfile } from "@/hooks/use-student-profile";
@@ -21,12 +22,15 @@ export function AdminLayout() {
       showAnnouncements={false}
       logoTo="/admin"
       topbarRight={
-        <UserMenu
-          name={name || "Admin"}
-          email={email}
-          avatarUrl={avatarUrl}
-          settingsTo="/admin/settings"
-        />
+        <>
+          <AdminNotificationBell />
+          <UserMenu
+            name={name || "Admin"}
+            email={email}
+            avatarUrl={avatarUrl}
+            settingsTo="/admin/settings"
+          />
+        </>
       }
     />
   );

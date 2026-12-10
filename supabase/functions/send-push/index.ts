@@ -102,20 +102,41 @@ Deno.serve(async (req) => {
   const userId = typeof body.user_id === "string" ? body.user_id : "";
   const title = String(body.title ?? "GradeUp").slice(0, 80);
   const text = String(body.body ?? "").slice(0, 240);
-  const url = String(body.url ?? "/dashboard").slice(0, 300);
+  const rawUrl = String(body.url ?? "/dashboard").slice(0, 300);
+  const url = rawUrl.startsWith("/") && !rawUrl.startsWith("//") ? rawUrl : "/dashboard";
+  const tag = /^[a-z0-9-]{1,80}$/i.test(String(body.tag ?? ""))
+    ? String(body.tag)
+    : "gradeup-pengingat";
+  const ttl = Math.min(86400, Math.max(60, Number(body.ttl) || 86400));
+  // Peran yang dituju kejadian ini; langganan peran lain di
+  // perangkat bersama tidak boleh menerima notifikasi ini.
+  const expectedRole = body.expected_role === "admin" || body.expected_role === "student"
+    ? body.expected_role
+    : null;
   if (!userId) return json({ success: false, error: "user_id wajib." }, 400);
 
   const supabase = createClient(Deno.env.get("SUPABASE_URL") ?? "",
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     { auth: { persistSession: false } });
-  const { data: subs, error } = await supabase
+  if (expectedRole) {
+    const { data: profile } = await supabase
+      .from("profiles").select("role").eq("id", userId).maybeSingle();
+    const actualRole = profile?.role === "admin" ? "admin" : "student";
+    if (!profile || actualRole !== expectedRole) {
+      return json({ success: true, delivered: 0, subscriptions: 0, skipped: "role" }, 200);
+    }
+  }
+  let subsQuery = supabase
     .from("push_subscriptions")
     .select("id, endpoint, p256dh, auth")
-    .eq("user_id", userId).limit(5);
+    .eq("user_id", userId);
+  if (expectedRole) subsQuery = subsQuery.eq("role", expectedRole);
+  const { data: subs, error } = await subsQuery
+    .order("last_seen_at", { ascending: false }).limit(5);
   if (error) return json({ success: false, error: "Gagal membaca langganan." }, 500);
   if (!subs?.length) return json({ success: true, delivered: 0, subscriptions: 0 }, 200);
 
-  const payload = new TextEncoder().encode(JSON.stringify({ title, body: text, url }));
+  const payload = new TextEncoder().encode(JSON.stringify({ title, body: text, url, tag }));
   let delivered = 0;
   for (const sub of subs as Sub[]) {
     try {
@@ -126,7 +147,7 @@ Deno.serve(async (req) => {
           Authorization: await vapidHeader(sub.endpoint),
           "Content-Encoding": "aes128gcm",
           "Content-Type": "application/octet-stream",
-          TTL: "86400",
+          TTL: String(ttl),
           // high: pengingat harus membangunkan perangkat tidur;
           // normal dapat ditahan FCM sampai aplikasi dibuka.
           Urgency: "high",

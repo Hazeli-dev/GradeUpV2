@@ -19,6 +19,7 @@
 // create-payment: DUITKU_MERCHANT_CODE, DUITKU_API_KEY,
 // DUITKU_ENV. Nilainya tidak pernah dikembalikan ke klien.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { notifyTransactionSuccessBestEffort } from "../_shared/transaction-push.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -291,6 +292,7 @@ Deno.serve(async (req) => {
       }
 
       await sendReceiptBestEffort(supabaseUrl, serviceRoleKey, merchantOrderId);
+      await notifyTransactionSuccessBestEffort(adminClient, supabaseUrl, merchantOrderId);
 
       return jsonResponse({
         success: true,
