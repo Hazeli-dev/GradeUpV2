@@ -20,30 +20,44 @@ import {
 import { Input } from "@/components/ui/input";
 import {
   createReportLink,
-  fetchMyReportToken,
+  fetchMyReportLink,
   reportUrl,
   revokeReportLinks,
+  type MyReportLink,
 } from "@/services/parent-report.service";
 import { cn } from "@/lib/utils";
 
 /**
  * Kartu "Laporan untuk Orang Tua" di Pengaturan > Akun.
  * Siswa membuat tautan rahasia; orang tua membuka tautan itu tanpa
- * login untuk melihat ringkasan belajar. Tautan bisa diganti atau
- * dimatikan kapan saja.
+ * login untuk melihat ringkasan belajar. Tautan berlaku 90 hari,
+ * bisa diganti atau dimatikan kapan saja.
  */
+
+function formatExpiry(value: string | null): string | null {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString("id-ID", {
+    timeZone: "Asia/Jakarta",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
 export function ParentReportCard() {
-  const [token, setToken] = useState<string | null>(null);
+  const [link, setLink] = useState<MyReportLink | null>(null);
+  const token = link && !link.expired ? link.token : null;
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    void fetchMyReportToken()
-      .then((activeToken) => {
+    void fetchMyReportLink()
+      .then((myLink) => {
         if (cancelled) return;
-        setToken(activeToken);
+        setLink(myLink);
       })
       .catch((err) => {
         console.error("Gagal mengambil tautan laporan:", err);
@@ -60,10 +74,10 @@ export function ParentReportCard() {
   async function handleCreate() {
     setWorking(true);
     try {
-      const newToken = await createReportLink();
-      setToken(newToken);
+      const newLink = await createReportLink();
+      setLink(newLink);
       toast.success(
-        token
+        link
           ? "Tautan baru dibuat. Tautan lama sudah tidak berlaku."
           : "Tautan laporan orang tua berhasil dibuat."
       );
@@ -79,7 +93,7 @@ export function ParentReportCard() {
     setWorking(true);
     try {
       await revokeReportLinks();
-      setToken(null);
+      setLink(null);
       toast.success("Tautan laporan dimatikan.");
     } catch (err) {
       console.error("Gagal mematikan tautan laporan:", err);
@@ -110,7 +124,7 @@ export function ParentReportCard() {
             <CardTitle>Laporan untuk Orang Tua</CardTitle>
             <CardDescription className="mt-1">
               Buat tautan khusus agar orang tuamu bisa melihat ringkasan
-              belajarmu tanpa perlu login.
+              belajarmu tanpa perlu login. Tautan berlaku 90 hari.
             </CardDescription>
           </div>
         </div>
@@ -137,8 +151,33 @@ export function ParentReportCard() {
             Fitur laporan orang tua belum tersedia saat ini. Coba lagi
             nanti.
           </p>
+        ) : link?.expired ? (
+          <>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Tautan laporanmu sudah kedaluwarsa
+              {formatExpiry(link.expiresAt)
+                ? ` pada ${formatExpiry(link.expiresAt)}`
+                : ""}
+              . Buat tautan baru lalu kirimkan lagi ke orang tuamu;
+              tautan baru berlaku 90 hari.
+            </p>
+            <Button type="button" onClick={handleCreate} disabled={working}>
+              <Link2 className="mr-2 h-4 w-4" />
+              {working ? "Membuat tautan..." : "Buat Tautan Baru"}
+            </Button>
+          </>
         ) : token ? (
           <>
+            {formatExpiry(link?.expiresAt ?? null) && (
+              <p className="text-sm text-muted-foreground">
+                Tautan ini berlaku sampai{" "}
+                <span className="font-semibold text-foreground">
+                  {formatExpiry(link?.expiresAt ?? null)}
+                </span>
+                . Setelah itu buat tautan baru dan kirimkan lagi ke
+                orang tuamu.
+              </p>
+            )}
             <div className="flex flex-col gap-2 sm:flex-row">
               <Input
                 readOnly

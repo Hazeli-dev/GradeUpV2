@@ -4,7 +4,9 @@ import { supabase } from "@/lib/supabase";
  * Laporan orang tua lewat tautan aman.
  * Siswa membuat token acak panjang; orang tua membuka
  * /laporan/<token> tanpa login dan hanya melihat ringkasan belajar.
- * Token bisa diganti/dimatikan kapan saja oleh siswa.
+ * Token bisa diganti/dimatikan kapan saja oleh siswa, dan berlaku
+ * 90 hari sejak dibuat (ditegakkan server); lewat itu tautan
+ * kedaluwarsa dan siswa membuat tautan baru.
  */
 
 export interface ParentReportExam {
@@ -27,6 +29,18 @@ export interface ParentReport {
   recentExams: ParentReportExam[];
   badges: string[];
   lastActivityAt: string | null;
+  expiresAt: string | null;
+}
+
+export type ParentReportResult =
+  | { status: "ok"; report: ParentReport }
+  | { status: "expired"; expiresAt: string | null }
+  | { status: "invalid" };
+
+export interface MyReportLink {
+  token: string;
+  expiresAt: string | null;
+  expired: boolean;
 }
 
 function toNumber(value: unknown): number {
@@ -34,22 +48,34 @@ function toNumber(value: unknown): number {
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
 }
 
-/** Ambil laporan untuk halaman publik; null bila token tidak valid. */
+/**
+ * Ambil laporan untuk halaman publik. Token kedaluwarsa dibedakan
+ * dari token tidak valid agar halaman bisa memberi arahan yang tepat.
+ */
 export async function fetchParentReport(
   token: string
-): Promise<ParentReport | null> {
+): Promise<ParentReportResult> {
   try {
     const { data, error } = await supabase.rpc("get_parent_report", {
       p_token: token,
     });
     if (error) throw error;
-    if (!data || typeof data !== "object") return null;
+    if (!data || typeof data !== "object") return { status: "invalid" };
 
     const row = data as Record<string, unknown>;
+    if (row.error === "expired") {
+      return {
+        status: "expired",
+        expiresAt:
+          typeof row.expires_at === "string" ? row.expires_at : null,
+      };
+    }
     const rawExams = Array.isArray(row.recent_exams) ? row.recent_exams : [];
     const rawBadges = Array.isArray(row.badges) ? row.badges : [];
 
     return {
+      status: "ok",
+      report: {
       displayName:
         typeof row.display_name === "string" && row.display_name
           ? row.display_name
@@ -92,10 +118,13 @@ export async function fetchParentReport(
         typeof row.last_activity_at === "string"
           ? row.last_activity_at
           : null,
+      expiresAt:
+        typeof row.expires_at === "string" ? row.expires_at : null,
+      },
     };
   } catch (err) {
     console.error("Gagal mengambil laporan orang tua:", err);
-    return null;
+    return { status: "invalid" };
   }
 }
 
@@ -108,25 +137,32 @@ function generateToken(): string {
   ).join("");
 }
 
-/** Tautan aktif milik siswa yang sedang login, bila ada. */
-export async function fetchMyReportToken(): Promise<string | null> {
+/** Tautan milik siswa yang sedang login (termasuk yang kedaluwarsa). */
+export async function fetchMyReportLink(): Promise<MyReportLink | null> {
   const { data, error } = await supabase
     .from("parent_report_links")
-    .select("token")
+    .select("token, expires_at")
     .is("revoked_at", null)
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
 
   if (error) throw error;
-  return data?.token ?? null;
+  if (!data) return null;
+  const expiresAt =
+    typeof data.expires_at === "string" ? data.expires_at : null;
+  return {
+    token: data.token,
+    expiresAt,
+    expired: expiresAt !== null && new Date(expiresAt).getTime() <= Date.now(),
+  };
 }
 
 /**
  * Buat tautan baru. Tautan aktif lama dicabut dulu, jadi tombol ini
  * juga berfungsi sebagai "Ganti Tautan".
  */
-export async function createReportLink(): Promise<string> {
+export async function createReportLink(): Promise<MyReportLink> {
   const {
     data: { user },
     error: userError,
@@ -142,12 +178,19 @@ export async function createReportLink(): Promise<string> {
   if (revokeError) throw revokeError;
 
   const token = generateToken();
-  const { error: insertError } = await supabase
+  const { data: inserted, error: insertError } = await supabase
     .from("parent_report_links")
-    .insert({ user_id: user.id, token });
+    .insert({ user_id: user.id, token })
+    .select("token, expires_at")
+    .single();
   if (insertError) throw insertError;
 
-  return token;
+  return {
+    token: inserted.token,
+    expiresAt:
+      typeof inserted.expires_at === "string" ? inserted.expires_at : null,
+    expired: false,
+  };
 }
 
 /** Matikan semua tautan aktif milik siswa yang sedang login. */

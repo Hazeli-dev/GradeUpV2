@@ -147,6 +147,7 @@ interface ParentLinkRow {
   student_name: string;
   student_email: string | null;
   created_at: string;
+  expires_at?: string | null;
   token_prefix: string;
   last_accessed_at: string | null;
 }
@@ -592,8 +593,11 @@ export default function AdminGamificationPage() {
                       </span>
                       <span className="block truncate text-xs text-muted-foreground">
                         {link.student_email || "-"} · dibuat{" "}
-                        {formatDate(link.created_at)} · token{" "}
-                        {link.token_prefix}
+                        {formatDate(link.created_at)}
+                        {link.expires_at
+                          ? ` · kedaluwarsa ${formatDate(link.expires_at)}`
+                          : ""}{" "}
+                        · token {link.token_prefix}
                       </span>
                     </span>
                     <Button
