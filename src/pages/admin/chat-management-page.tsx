@@ -34,6 +34,12 @@ import { toast } from "sonner";
 
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@/components/ui/avatar";
+import { resolveAvatarSrc } from "@/data/avatar-options";
 
 type ChatStatus = "waiting" | "in_progress" | "resolved";
 type SenderType = "student" | "admin" | "system";
@@ -127,6 +133,35 @@ const getStudentName = (profile?: StudentProfile) => {
 const getStudentInitial = (profile?: StudentProfile) => {
   const name = getStudentName(profile);
   return name.charAt(0).toUpperCase();
+};
+
+/**
+ * Avatar siswa: profiles.avatar_url menyimpan id avatar bawaan
+ * (mis. "avatar-07"), bukan alamat gambar, jadi harus diterjemahkan
+ * lewat resolveAvatarSrc seperti halaman lain. Tanpa avatar yang
+ * valid tampil inisial nama.
+ */
+const StudentAvatar = ({
+  profile,
+  sizeClass,
+}: {
+  profile?: StudentProfile;
+  sizeClass: string;
+}) => {
+  const src = resolveAvatarSrc(profile?.avatar_url);
+  return (
+    <Avatar
+      className={cn(
+        "shrink-0 border-2 border-white shadow-sm dark:border-slate-800",
+        sizeClass
+      )}
+    >
+      {src && <AvatarImage src={src} alt={getStudentName(profile)} />}
+      <AvatarFallback className="bg-gradient-to-br from-emerald-400 to-teal-500 font-bold text-white">
+        {getStudentInitial(profile)}
+      </AvatarFallback>
+    </Avatar>
+  );
 };
 
 /* ------------------------------------------------------------------ */
@@ -935,17 +970,10 @@ export default function ChatManagementPage() {
                       )}
                     >
                       <div className="flex items-start gap-3">
-                        {profile?.avatar_url ? (
-                          <img
-                            src={profile.avatar_url}
-                            alt={getStudentName(profile)}
-                            className="h-10 w-10 shrink-0 rounded-full border-2 border-white object-cover shadow-sm dark:border-slate-800"
-                          />
-                        ) : (
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 font-bold text-white shadow-sm">
-                            {getStudentInitial(profile)}
-                          </div>
-                        )}
+                        <StudentAvatar
+                          profile={profile}
+                          sizeClass="h-10 w-10"
+                        />
 
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-2">
@@ -1021,17 +1049,10 @@ export default function ChatManagementPage() {
                 {/* HEADER DETAIL */}
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-100 bg-card/80 p-4 backdrop-blur dark:border-emerald-900/30">
                   <div className="flex min-w-0 items-center gap-3">
-                    {selectedStudent?.avatar_url ? (
-                      <img
-                        src={selectedStudent.avatar_url}
-                        alt={getStudentName(selectedStudent)}
-                        className="h-11 w-11 shrink-0 rounded-full border-2 border-white object-cover shadow-sm dark:border-slate-800"
-                      />
-                    ) : (
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 font-bold text-white shadow-sm">
-                        {getStudentInitial(selectedStudent)}
-                      </div>
-                    )}
+                    <StudentAvatar
+                      profile={selectedStudent}
+                      sizeClass="h-11 w-11"
+                    />
 
                     <div className="min-w-0">
                       <p className="truncate text-sm font-bold">
