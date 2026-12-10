@@ -9,7 +9,59 @@
       "destination": "/index.html"
     },
     {
-      "source": "/(about|features|courses|exams|pricing|faq|contact|syarat-ketentuan|kebijakan-refund|login|register|forgot-password|reset-password|verify-email)/?",
+      "source": "/about",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/features",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/courses",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/exams",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/pricing",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/faq",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/syarat-ketentuan",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/kebijakan-refund",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/register",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/forgot-password",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/reset-password",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/verify-email",
       "destination": "/index.html"
     },
     {
