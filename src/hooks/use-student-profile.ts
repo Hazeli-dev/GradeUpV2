@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
 type StudentProfileInfo = {
@@ -34,9 +34,11 @@ export function useStudentProfile(): StudentProfileInfo {
   const [avatarUrl, setAvatarUrl] = useState<string | null>(
     null
   );
+  const lastLoadRef = useRef(0);
 
   const loadProfile = useCallback(
     async (sessionUser?: AuthUserLike | null) => {
+      lastLoadRef.current = Date.now();
       try {
         let user: AuthUserLike | null;
 
@@ -91,12 +93,20 @@ export function useStudentProfile(): StudentProfileInfo {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      // Sesi awal sudah dimuat loadProfile() di atas;
+      // INITIAL_SESSION hanya akan mengulang query yang sama.
+      if (event === "INITIAL_SESSION") return;
       void loadProfile(session?.user ?? null);
     });
 
     const handleVisibilityChange = () => {
-      if (document.visibilityState === "visible") {
+      // Hanya muat ulang bila sudah lewat 5 menit sejak
+      // pemuatan terakhir, bukan setiap kembali ke tab.
+      if (
+        document.visibilityState === "visible" &&
+        Date.now() - lastLoadRef.current > 5 * 60_000
+      ) {
         void loadProfile();
       }
     };

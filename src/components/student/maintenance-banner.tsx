@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Wrench } from "lucide-react";
 
 import { supabase } from "@/lib/supabase";
@@ -48,10 +48,19 @@ async function fetchMaintenanceNotice(): Promise<MaintenanceNotice> {
  */
 export function MaintenanceBanner() {
   const [notice, setNotice] = useState<MaintenanceNotice | null>(null);
+  const lastRefreshRef = useRef(0);
 
   const refresh = useCallback(async () => {
+    lastRefreshRef.current = Date.now();
     try {
-      setNotice(await fetchMaintenanceNotice());
+      const next = await fetchMaintenanceNotice();
+      setNotice((previous) =>
+        previous &&
+        previous.enabled === next.enabled &&
+        previous.message === next.message
+          ? previous
+          : next
+      );
     } catch (error) {
       console.error(
         "Gagal memuat pemberitahuan pemeliharaan:",
@@ -80,15 +89,20 @@ export function MaintenanceBanner() {
       )
       .subscribe();
 
-    // Cadangan bila Realtime tidak aktif untuk tabel ini: polling + refetch saat fokus.
+    // Cadangan bila Realtime tidak aktif untuk tabel ini: polling
+    // 5 menit (Realtime jalur utama) + refetch saat fokus yang
+    // dijeda minimal 60 detik agar bolak-balik aplikasi di HP
+    // tidak menembak query terus-menerus.
     const interval = window.setInterval(() => {
       if (document.visibilityState === "visible") {
         void refresh();
       }
-    }, 60000);
+    }, 5 * 60_000);
 
     const handleFocus = () => {
-      void refresh();
+      if (Date.now() - lastRefreshRef.current > 60_000) {
+        void refresh();
+      }
     };
     window.addEventListener("focus", handleFocus);
 

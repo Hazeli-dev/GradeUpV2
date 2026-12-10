@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
 type MembershipStatus = {
@@ -12,9 +12,11 @@ export function useStudentMembership(): MembershipStatus {
   const [isPremium, setIsPremium] = useState<boolean | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [userId, setUserId] = useState<string | null>(null);
+  const lastCheckRef = useRef(0);
 
   const checkMembership = useCallback(
     async (currentUserId: string | null | undefined = undefined) => {
+      lastCheckRef.current = Date.now();
       try {
         let id: string | null = null;
 
@@ -72,13 +74,21 @@ export function useStudentMembership(): MembershipStatus {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      // Sesi awal sudah diperiksa checkMembership() di atas;
+      // INITIAL_SESSION hanya akan mengulang query yang sama.
+      if (event === "INITIAL_SESSION") return;
       setIsLoading(true);
       void checkMembership(session?.user?.id ?? null);
     });
 
     const handleVisibilityChange = () => {
-      if (document.visibilityState === "visible") {
+      // Bolak-balik aplikasi di HP tidak perlu query ulang:
+      // hanya periksa lagi bila sudah lewat 5 menit.
+      if (
+        document.visibilityState === "visible" &&
+        Date.now() - lastCheckRef.current > 5 * 60_000
+      ) {
         setIsLoading(true);
         void checkMembership();
       }

@@ -64,14 +64,29 @@ export function PremiumExpiryBanner() {
   const { openUpgrade } = useUpgradeModal();
   const [banner, setBanner] = useState<BannerState | null>(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (
+    currentUserId: string | null | undefined = undefined
+  ) => {
     try {
-      const {
-        data: { user },
-        error: userError,
-      } = await supabase.auth.getUser();
+      let userId: string | null;
 
-      if (userError || !user) {
+      if (currentUserId === undefined) {
+        const {
+          data: { user },
+          error: userError,
+        } = await supabase.auth.getUser();
+
+        if (userError || !user) {
+          setBanner(null);
+          return;
+        }
+
+        userId = user.id;
+      } else {
+        userId = currentUserId;
+      }
+
+      if (!userId) {
         setBanner(null);
         return;
       }
@@ -79,7 +94,7 @@ export function PremiumExpiryBanner() {
       const { data, error } = await supabase
         .from("profiles")
         .select("id, plan, is_premium, premium_until")
-        .eq("id", user.id)
+        .eq("id", userId)
         .maybeSingle();
 
       if (error || !data) {
@@ -151,8 +166,11 @@ export function PremiumExpiryBanner() {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(() => {
-      void load();
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      // Sesi awal sudah dimuat load() di atas; INITIAL_SESSION
+      // hanya akan mengulang getUser + query yang sama.
+      if (event === "INITIAL_SESSION") return;
+      void load(session?.user?.id ?? null);
     });
 
     return () => {

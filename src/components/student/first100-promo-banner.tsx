@@ -34,14 +34,29 @@ function formatDate(value: string): string {
 export function First100PromoBanner() {
   const [claim, setClaim] = useState<First100Claim | null>(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (
+    currentUserId: string | null | undefined = undefined
+  ) => {
     try {
-      const {
-        data: { user },
-        error: userError,
-      } = await supabase.auth.getUser();
+      let userId: string | null;
 
-      if (userError || !user) {
+      if (currentUserId === undefined) {
+        const {
+          data: { user },
+          error: userError,
+        } = await supabase.auth.getUser();
+
+        if (userError || !user) {
+          setClaim(null);
+          return;
+        }
+
+        userId = user.id;
+      } else {
+        userId = currentUserId;
+      }
+
+      if (!userId) {
         setClaim(null);
         return;
       }
@@ -49,7 +64,7 @@ export function First100PromoBanner() {
       const { data, error } = await supabase
         .from("first100_promo_claims")
         .select("user_id, claimed_at, premium_until")
-        .eq("user_id", user.id)
+        .eq("user_id", userId)
         .maybeSingle();
 
       if (error || !data) {
@@ -85,8 +100,11 @@ export function First100PromoBanner() {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(() => {
-      void load();
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      // Sesi awal sudah dimuat load() di atas; INITIAL_SESSION
+      // hanya akan mengulang getUser + query yang sama.
+      if (event === "INITIAL_SESSION") return;
+      void load(session?.user?.id ?? null);
     });
 
     return () => {

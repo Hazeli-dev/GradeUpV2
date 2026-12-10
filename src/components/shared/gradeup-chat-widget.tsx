@@ -63,10 +63,11 @@ type FAQCategory = {
   matches: (value: string) => boolean;
 };
 
-// Polling hanya cadangan bila Realtime terputus/belum aktif.
-const NOTIFICATION_POLL_INTERVAL = 60_000;
-const MESSAGE_POLL_INTERVAL = 30_000;
-const STATUS_POLL_INTERVAL = 30_000;
+// Polling hanya cadangan bila Realtime terputus/belum aktif;
+// Realtime adalah jalur utama, jadi cadangannya cukup 5 menit.
+const NOTIFICATION_POLL_INTERVAL = 5 * 60_000;
+const MESSAGE_POLL_INTERVAL = 5 * 60_000;
+const STATUS_POLL_INTERVAL = 5 * 60_000;
 
 const FAQ_CATEGORIES: FAQCategory[] = [
   {
@@ -445,7 +446,7 @@ export function GradeUpChatWidget() {
     };
   }, [loadUser, loadUnreadCount]);
 
-  // Polling cadangan notifikasi: setiap 60 detik.
+  // Polling cadangan notifikasi: setiap 5 menit.
   // Dihentikan sementara ketika tab tidak aktif.
   useEffect(() => {
     if (!userId) return;
@@ -524,7 +525,7 @@ export function GradeUpChatWidget() {
     void loadMessages(conversation.id);
   }, [isOpen, conversation?.id, loadMessages]);
 
-  // Polling cadangan pesan: setiap 30 detik.
+  // Polling cadangan pesan: setiap 5 menit.
   useEffect(() => {
     if (!isOpen || !conversation?.id) return;
 
@@ -553,7 +554,7 @@ export function GradeUpChatWidget() {
     };
   }, [isOpen, conversation?.id, loadMessages]);
 
-  // Polling cadangan status: setiap 30 detik.
+  // Polling cadangan status: setiap 5 menit.
   useEffect(() => {
     if (!isOpen || !conversation?.id) return;
 

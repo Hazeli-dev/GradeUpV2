@@ -39,7 +39,6 @@ import {
 } from "@/components/ui/dialog";
 
 import { supabase } from "@/lib/supabase";
-import { useStudentMembership } from "@/hooks/use-student-membership";
 import { cn } from "@/lib/utils";
 import type { NavItem, NavGroup } from "@/constants";
 
@@ -47,6 +46,12 @@ import type { NavItem, NavGroup } from "@/constants";
 type SidebarNav = NavItem[] | NavGroup[];
 
 interface SidebarShellProps {
+  /**
+   * Status Premium dari satu-satunya useStudentMembership di
+   * StudentLayout. Admin tidak mengopernya (null): menu Upgrade
+   * Premium memang tidak ada di navigasi admin.
+   */
+  isPremium?: boolean | null;
   nav: SidebarNav;
   compactMenu?: boolean;
   areaLabel?: string;
@@ -118,6 +123,7 @@ function ContentDecor() {
 
 /** Cangkang dashboard dengan sidebar responsif dan navigasi kategori. */
 export function SidebarShell({
+  isPremium = null,
   nav,
   compactMenu = false,
   areaLabel,
@@ -140,8 +146,6 @@ export function SidebarShell({
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
-
-  const { isPremium } = useStudentMembership();
 
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [readIds, setReadIds] = useState<string[]>([]);
@@ -246,45 +250,89 @@ export function SidebarShell({
     }
 
     try {
+      // getSession membaca cache lokal (tanpa request jaringan).
+      // Keamanan tetap di RLS: query di bawah berjalan dengan JWT
+      // sesi ini dan hanya bisa membaca data yang diizinkan.
       const {
-        data: { user },
+        data: { session },
         error: authError,
-      } = await supabase.auth.getUser();
+      } = await supabase.auth.getSession();
 
       if (authError) throw authError;
 
+      const user = session?.user;
+
       if (!user) {
-        setAnnouncements([]);
-        setReadIds([]);
+        setAnnouncements((previous) =>
+          previous.length === 0 ? previous : []
+        );
+        setReadIds((previous) =>
+          previous.length === 0 ? previous : []
+        );
         return;
       }
 
-      const [announcementResult, readResult] = await Promise.all([
-        supabase
-          .from("announcements")
-          .select(
-            "id, title, content, category, published_at, created_at"
-          )
-          .eq("status", "Published")
-          .not("published_at", "is", null)
-          .lte("published_at", new Date().toISOString())
-          .order("published_at", { ascending: false }),
-
-        supabase
-          .from("announcement_reads")
-          .select("announcement_id")
-          .eq("user_id", user.id),
-      ]);
+      const announcementResult = await supabase
+        .from("announcements")
+        .select(
+          "id, title, content, category, published_at, created_at"
+        )
+        .eq("status", "Published")
+        .not("published_at", "is", null)
+        .lte("published_at", new Date().toISOString())
+        .order("published_at", { ascending: false })
+        .limit(20);
 
       if (announcementResult.error) throw announcementResult.error;
-      if (readResult.error) throw readResult.error;
 
-      setAnnouncements(
-        (announcementResult.data ?? []) as Announcement[]
+      const nextAnnouncements = (announcementResult.data ??
+        []) as Announcement[];
+
+      // Status baca hanya untuk 20 pengumuman yang ditampilkan,
+      // bukan seluruh riwayat baca siswa.
+      let nextReadIds: string[] = [];
+
+      if (nextAnnouncements.length > 0) {
+        const readResult = await supabase
+          .from("announcement_reads")
+          .select("announcement_id")
+          .eq("user_id", user.id)
+          .in(
+            "announcement_id",
+            nextAnnouncements.map((item) => item.id)
+          );
+
+        if (readResult.error) throw readResult.error;
+
+        nextReadIds = (readResult.data ?? []).map(
+          (item) => item.announcement_id
+        );
+      }
+
+      // Bandingkan dulu: polling yang tidak menemukan perubahan
+      // tidak boleh me-render ulang seluruh sidebar.
+      setAnnouncements((previous) =>
+        previous.length === nextAnnouncements.length &&
+        previous.every((item, index) => {
+          const next = nextAnnouncements[index];
+          return (
+            item.id === next.id &&
+            item.title === next.title &&
+            item.content === next.content &&
+            item.category === next.category &&
+            item.published_at === next.published_at &&
+            item.created_at === next.created_at
+          );
+        })
+          ? previous
+          : nextAnnouncements
       );
 
-      setReadIds(
-        (readResult.data ?? []).map((item) => item.announcement_id)
+      setReadIds((previous) =>
+        previous.length === nextReadIds.length &&
+        previous.every((id) => nextReadIds.includes(id))
+          ? previous
+          : nextReadIds
       );
     } catch (error) {
       console.error("Gagal memuat pengumuman:", error);
@@ -303,14 +351,16 @@ export function SidebarShell({
     if (showAnnouncements) void loadAnnouncements();
   }, [loadAnnouncements, showAnnouncements]);
 
-  // Pemeriksaan pengumuman otomatis setiap 30 detik.
+  // Pemeriksaan pengumuman otomatis setiap 3 menit. Pengumuman
+  // tidak butuh ketepatan detik; interval lama (30 detik) membuang
+  // request dan baterai di semua halaman siswa.
   useEffect(() => {
     if (!showAnnouncements) return;
     const notificationInterval = window.setInterval(() => {
       if (document.visibilityState === "visible") {
         void loadAnnouncements(false);
       }
-    }, 30000);
+    }, 3 * 60_000);
 
     return () => {
       window.clearInterval(notificationInterval);
