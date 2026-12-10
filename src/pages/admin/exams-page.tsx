@@ -791,7 +791,7 @@ export default function AdminExamsPage() {
       );
       if (pageResult.error) throw pageResult.error;
 
-      setItems((pageResult.data ?? []) as ExamPackage[]);
+      setItems((pageResult.data ?? []) as unknown as ExamPackage[]);
       setTotalCount(pageResult.count ?? 0);
 
       if (loadCounts) {
