@@ -520,11 +520,11 @@ export function SidebarShell({
           {/* Logo */}
           <div
             className={cn(
-              "relative flex h-16 shrink-0 items-center border-b border-emerald-200/60 bg-white/50 px-4 backdrop-blur-sm dark:border-white/10 dark:bg-white/[0.06]",
+              "relative flex h-16 shrink-0 items-center border-b border-white/10 bg-white/[0.04] px-4 backdrop-blur-sm",
               collapsed && "justify-center px-0"
             )}
           >
-            <Logo compact={collapsed} to={logoTo} />
+            <Logo compact={collapsed} to={logoTo} variant="dark" />
 
             <span
               aria-hidden="true"
@@ -609,8 +609,8 @@ export function SidebarShell({
             <div className="dark relative flex h-full w-full flex-col">
               <SidebarDecor />
 
-              <div className="relative flex h-16 shrink-0 items-center justify-between border-b border-emerald-200/60 bg-white/50 px-4 backdrop-blur-sm dark:border-white/10 dark:bg-white/[0.06]">
-                <Logo to={logoTo} />
+              <div className="relative flex h-16 shrink-0 items-center justify-between border-b border-white/10 bg-white/[0.04] px-4 backdrop-blur-sm">
+                <Logo to={logoTo} variant="dark" />
 
                 <Button
                   variant="ghost"

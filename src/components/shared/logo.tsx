@@ -38,13 +38,25 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ to = "/", compact = false, className }: { to?: string; compact?: boolean; className?: string }) {
+export function Logo({
+  to = "/",
+  compact = false,
+  variant = "light",
+  className,
+}: {
+  to?: string;
+  compact?: boolean;
+  /** "dark" untuk latar gelap (sidebar hijau tua): tulisan krem terang. */
+  variant?: "light" | "dark";
+  className?: string;
+}) {
   return (
     <Link to={to} className={cn("group flex items-center gap-2.5 font-extrabold tracking-tight", className)} aria-label="GradeUp">
       <LogoMark />
       {!compact && (
-        <span className="text-lg">
-          Grade<span className="text-gradient">Up</span>
+        <span className={cn("text-lg", variant === "dark" && "text-[#fef4e8]")}>
+          Grade
+          <span className={variant === "dark" ? "text-emerald-300" : "text-gradient"}>Up</span>
         </span>
       )}
     </Link>
