@@ -63,6 +63,7 @@ import { CONTACT } from "@/constants";
 import { isValidEmail } from "@/utils/format";
 import { supabase } from "@/lib/supabase";
 import { AuditLogPanel } from "@/components/admin/audit-log-panel";
+import { PushNotificationSetting } from "@/components/student/push-notification-setting";
 
 interface PlatformContact {
   name: string;
@@ -1675,12 +1676,15 @@ export default function AdminSettingsPage() {
             <CardHeader>
               <CardTitle className={headingText}>Tampilan</CardTitle>
               <CardDescription>
-                Mode terang atau gelap untuk perangkat ini.
+                Mode terang atau gelap dan notifikasi push admin untuk perangkat ini.
               </CardDescription>
             </CardHeader>
 
             <CardContent className="max-w-2xl">
               <ThemePicker />
+              <div className="mt-4 border-t border-slate-200/70 dark:border-slate-700/70">
+                <PushNotificationSetting role="admin" />
+              </div>
             </CardContent>
           </Card>
         </TabsContent>

@@ -5,7 +5,7 @@
 // - Aset ber-hash /assets/* dan ikon: cache-first (nama berkas berubah
 //   tiap deploy untuk aset, ikon tetap).
 // - Permintaan lain (termasuk lintas origin): langsung ke jaringan.
-const VERSION = "gradeup-v5";
+const VERSION = "gradeup-v6";
 const STATIC_CACHE = `${VERSION}-static`;
 const ASSET_CACHE = `${VERSION}-assets`;
 const PRECACHE = [
@@ -112,6 +112,12 @@ self.addEventListener("push", (event) => {
   const url = typeof data.url === "string" && data.url.startsWith("/")
     ? data.url
     : "/dashboard";
+  // Tag per jenis/kejadian agar chat, pendaftaran, transaksi, dan
+  // pengingat tidak saling menimpa di baki notifikasi.
+  const tag =
+    typeof data.tag === "string" && /^[a-z0-9-]{1,80}$/i.test(data.tag)
+      ? data.tag
+      : "gradeup-pengingat";
   event.waitUntil(
     self.registration
       .showNotification(title, {
@@ -120,7 +126,7 @@ self.addEventListener("push", (event) => {
         // Badge WAJIB monokrom transparan: Android hanya memakai
         // alpha-nya, ikon berwarna tampil sebagai kotak polos.
         badge: "/icons/badge-96-v1.png",
-        tag: "gradeup-pengingat",
+        tag,
         renotify: true,
         data: { url },
       })
