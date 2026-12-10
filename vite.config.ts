@@ -17,14 +17,23 @@ export default defineConfig({
         // Vendor stabil antar-deploy: hash-nya tidak berubah saat
         // kode aplikasi berubah, jadi HP pengunjung lama tidak
         // mengunduh ulang React/Supabase (±192 KB) tiap deploy.
-        manualChunks: {
-          "vendor-react": ["react", "react-dom", "react-router-dom"],
-          "vendor-supabase": ["@supabase/supabase-js"],
-          // Recharts (±410 kB, gzip ±114 kB) hanya dipakai halaman
-          // grafik lazy (overview/laporan admin, statistik siswa).
-          // Chunk vendor terpisah membuat hash-nya stabil antar-deploy
-          // sehingga tidak diunduh ulang saat kode aplikasi berubah.
-          "vendor-recharts": ["recharts"],
+        // Bentuk fungsi (bukan objek): bentuk objek membuat Vite
+        // mem-modulepreload SEMUA chunk manual di index.html, termasuk
+        // vendor-recharts (±113 KB transfer) di beranda yang tidak
+        // memakai grafik sama sekali — itu membebani LCP mobile.
+        // Dengan fungsi, recharts hanya dimuat halaman grafik lazy,
+        // sedangkan react/supabase tetap chunk vendor stabil antar-deploy.
+        manualChunks(id: string) {
+          if (id.includes("node_modules/recharts")) return "vendor-recharts";
+          if (id.includes("node_modules/@supabase")) return "vendor-supabase";
+          if (
+            id.includes("node_modules/react/") ||
+            id.includes("node_modules/react-dom/") ||
+            id.includes("node_modules/react-router") ||
+            id.includes("node_modules/scheduler/")
+          )
+            return "vendor-react";
+          return undefined;
         },
       },
     },
