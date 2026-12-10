@@ -5,7 +5,7 @@ import {
   type ChangeEvent,
   type ReactNode,
 } from "react";
-import * as XLSX from "xlsx";
+import { loadXlsx } from "@/lib/xlsx-lazy";
 import {
   Download,
   MoreHorizontal,
@@ -361,6 +361,8 @@ export default function AdminQuestionsPage() {
     }
 
     setDownloading(true);
+    // Chunk Excel dimuat sejajar dengan pengambilan baris ekspor.
+    const xlsxPromise = loadXlsx();
     try {
       const rows: QuestionItem[] = [];
       const batchSize = 500;
@@ -389,6 +391,7 @@ export default function AdminQuestionsPage() {
           : "",
       }));
 
+      const XLSX = await xlsxPromise;
       const worksheet = XLSX.utils.json_to_sheet(data);
       worksheet["!cols"] = [
         { wch: 7 },

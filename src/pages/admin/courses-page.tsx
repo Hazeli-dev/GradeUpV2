@@ -6,7 +6,7 @@ import {
   useState,
 } from "react";
 
-import * as XLSX from "xlsx";
+import { loadXlsx } from "@/lib/xlsx-lazy";
 
 import {
   MoreHorizontal,
@@ -282,7 +282,8 @@ const getExcelValue = (
   return "";
 };
 
-const downloadCourseTemplate = () => {
+const downloadCourseTemplate = async () => {
+  const XLSX = await loadXlsx();
   const headers = [
     "title",
     "description",
@@ -388,7 +389,10 @@ const parseCourseExcel = async (
   file: File,
   availableCategories: { id: string; name: string }[]
 ): Promise<BulkCourse[]> => {
-  const buffer = await file.arrayBuffer();
+  const [buffer, XLSX] = await Promise.all([
+    file.arrayBuffer(),
+    loadXlsx(),
+  ]);
 
   const workbook = XLSX.read(buffer, {
     type: "array",
@@ -2511,7 +2515,11 @@ export default function AdminCoursesPage() {
 
               <Button
                 variant="outline"
-                onClick={downloadCourseTemplate}
+                onClick={() =>
+                  void downloadCourseTemplate().catch(() =>
+                    toast.error("Gagal memuat modul Excel. Periksa koneksi lalu coba lagi.")
+                  )
+                }
                 disabled={studioLoading || lifecycleLoading}
                 className="gap-2 rounded-xl border-slate-300 bg-white/80 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900/80 dark:hover:border-teal-700 dark:hover:bg-slate-800"
               >
@@ -2932,7 +2940,11 @@ export default function AdminCoursesPage() {
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={downloadCourseTemplate}
+                onClick={() =>
+                  void downloadCourseTemplate().catch(() =>
+                    toast.error("Gagal memuat modul Excel. Periksa koneksi lalu coba lagi.")
+                  )
+                }
                 className="gap-2 rounded-xl border-slate-300 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:hover:border-teal-700 dark:hover:bg-slate-800"
               >
                 <Download className="h-4 w-4" />

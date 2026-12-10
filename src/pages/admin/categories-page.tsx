@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import * as XLSX from "xlsx";
+import { loadXlsx } from "@/lib/xlsx-lazy";
 import {
   Pencil,
   Plus,
@@ -462,7 +462,8 @@ export default function AdminCategoriesPage() {
   };
 
   // Mengunduh template Excel.
-  const downloadCategoryTemplate = () => {
+  const downloadCategoryTemplate = async () => {
+    const XLSX = await loadXlsx();
     const data = [
       ["name", "description", "color"],
       [
@@ -552,7 +553,10 @@ export default function AdminCategoriesPage() {
         return;
       }
 
-      const buffer = await file.arrayBuffer();
+      const [buffer, XLSX] = await Promise.all([
+        file.arrayBuffer(),
+        loadXlsx(),
+      ]);
       const workbook = XLSX.read(buffer, { type: "array" });
       const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
 
@@ -766,7 +770,11 @@ export default function AdminCategoriesPage() {
 
               <Button
                 variant="outline"
-                onClick={downloadCategoryTemplate}
+                onClick={() =>
+                  void downloadCategoryTemplate().catch(() =>
+                    toast.error("Gagal memuat modul Excel. Periksa koneksi lalu coba lagi.")
+                  )
+                }
                 className="h-9 gap-2 rounded-xl border-slate-300 bg-white/80 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900/80 dark:hover:border-teal-700 dark:hover:bg-slate-800"
               >
                 <Download className="h-4 w-4" />
@@ -1367,7 +1375,11 @@ export default function AdminCategoriesPage() {
                 type="button"
                 variant="link"
                 size="sm"
-                onClick={downloadCategoryTemplate}
+                onClick={() =>
+                  void downloadCategoryTemplate().catch(() =>
+                    toast.error("Gagal memuat modul Excel. Periksa koneksi lalu coba lagi.")
+                  )
+                }
                 className="mt-2 gap-1"
               >
                 <Download className="h-3.5 w-3.5" />
