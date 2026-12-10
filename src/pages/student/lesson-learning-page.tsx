@@ -508,6 +508,47 @@ export default function LessonLearningPage() {
   const [assessmentError, setAssessmentError] = useState("");
   const [showOutline, setShowOutline] = useState(true);
   const [navOpen, setNavOpen] = useState(false);
+  const sectionTitleRef = useRef<HTMLDivElement | null>(null);
+
+  // Pindah bagian (dari drawer daftar bagian maupun tombol
+  // sebelumnya/berikutnya) harus menggulir ke awal bagian baru:
+  // tanpa ini viewport tertinggal di posisi gulir bagian lama.
+  const goToSection = useCallback((index: number) => {
+    setSelectedSectionIndex(index);
+    setNavOpen(false);
+    requestAnimationFrame(() => {
+      sectionTitleRef.current?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+          .matches
+          ? "auto"
+          : "smooth",
+        block: "start",
+      });
+    });
+  }, []);
+
+  // Drawer daftar bagian (< 2xl): Escape menutup, latar tidak ikut
+  // bergulir di belakang drawer. Di >= 2xl aside tampil menetap,
+  // jadi kunci gulir tidak berlaku (dicek ulang saat resize).
+  useEffect(() => {
+    if (!navOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setNavOpen(false);
+    };
+    const previousOverflow = document.body.style.overflow;
+    const applyScrollLock = () => {
+      document.body.style.overflow =
+        window.innerWidth < 1536 ? "hidden" : previousOverflow;
+    };
+    applyScrollLock();
+    document.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", applyScrollLock);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", applyScrollLock);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [navOpen]);
 
   // ===================================================
   // FULLSCREEN MODE
@@ -1819,6 +1860,8 @@ export default function LessonLearningPage() {
             type="button"
             onClick={() => setNavOpen(true)}
             aria-label="Buka daftar bagian"
+            aria-expanded={navOpen}
+            aria-controls="daftar-bagian"
             className="inline-flex shrink-0 items-center justify-center rounded-xl border border-emerald-900/10 bg-white/60 p-2.5 text-muted-foreground transition hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 motion-reduce:transition-none dark:border-emerald-400/10 dark:bg-slate-950/40 2xl:hidden"
           >
             <List className="h-4 w-4" />
@@ -1892,12 +1935,13 @@ export default function LessonLearningPage() {
             <div
               aria-hidden="true"
               onClick={() => setNavOpen(false)}
-              className="fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-[2px] 2xl:hidden"
+              className="fixed inset-0 z-[60] bg-slate-950/40 backdrop-blur-[2px] 2xl:hidden"
             />
           )}
 
           <aside
-            className={`fixed inset-y-0 left-0 z-50 w-[300px] max-w-[85vw] transition-[transform,visibility] duration-300 motion-reduce:transition-none ${
+            id="daftar-bagian"
+            className={`fixed inset-y-0 left-0 z-[70] w-[300px] max-w-[85vw] transition-[transform,visibility] duration-300 motion-reduce:transition-none ${
               navOpen ? "visible translate-x-0" : "invisible -translate-x-full"
             } 2xl:visible 2xl:sticky 2xl:top-24 2xl:bottom-auto 2xl:z-auto 2xl:h-auto 2xl:w-auto 2xl:max-w-none 2xl:translate-x-0`}
           >
@@ -1957,10 +2001,7 @@ export default function LessonLearningPage() {
                     <button
                       key={section.section_id}
                       disabled={!accessible}
-                      onClick={() => {
-                        setSelectedSectionIndex(index);
-                        setNavOpen(false);
-                      }}
+                      onClick={() => goToSection(index)}
                       className={`mb-1 flex w-full items-start gap-3 rounded-xl border p-3.5 text-left transition motion-reduce:transition-none ${
                         active
                           ? "border-emerald-500/30 bg-emerald-500/10 shadow-sm"
@@ -2130,7 +2171,10 @@ export default function LessonLearningPage() {
               {selectedSection ? (
                 <>
                   {/* SECTION TITLE */}
-                  <div className="px-4 pt-5 sm:px-7 sm:pt-7 lg:px-9 lg:pt-9">
+                  <div
+                    ref={sectionTitleRef}
+                    className="scroll-mt-40 px-4 pt-5 sm:px-7 sm:pt-7 lg:px-9 lg:pt-9"
+                  >
                     <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                       <FileText className="h-4 w-4" />
                       Bagian {selectedSectionIndex + 1}
@@ -2299,8 +2343,8 @@ export default function LessonLearningPage() {
                               <button
                                 disabled={selectedSectionIndex === 0}
                                 onClick={() =>
-                                  setSelectedSectionIndex((index) =>
-                                    Math.max(0, index - 1)
+                                  goToSection(
+                                    Math.max(0, selectedSectionIndex - 1)
                                   )
                                 }
                                 className="inline-flex items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50/50 px-4 py-2.5 text-sm font-semibold text-muted-foreground transition hover:bg-emerald-500/10 disabled:cursor-not-allowed disabled:opacity-40 dark:border-emerald-400/10 dark:bg-slate-950/40 motion-reduce:transition-none"
@@ -2315,8 +2359,11 @@ export default function LessonLearningPage() {
                                     !isSectionAccessible(selectedSectionIndex + 1)
                                   }
                                   onClick={() =>
-                                    setSelectedSectionIndex((index) =>
-                                      Math.min(sections.length - 1, index + 1)
+                                    goToSection(
+                                      Math.min(
+                                        sections.length - 1,
+                                        selectedSectionIndex + 1
+                                      )
                                     )
                                   }
                                   className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${BTN_PRIMARY}`}

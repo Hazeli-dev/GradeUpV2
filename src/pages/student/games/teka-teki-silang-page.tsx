@@ -1450,7 +1450,7 @@ export default function TekaTekiSilangPage() {
   const checkedWrong = checkedEntries.length - checkedCorrect;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-6">
+    <div className="mx-auto max-w-6xl space-y-6 px-0 py-4 sm:p-4 md:p-6">
       {/* Kembali ke hub */}
       <Link
         to="/dashboard/games"
@@ -1571,12 +1571,12 @@ export default function TekaTekiSilangPage() {
           <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6">
             <div className="space-y-5">
               {/* Grid */}
-              <div className="rounded-3xl border border-emerald-900/10 bg-white/90 p-4 shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80 md:p-5">
+              <div className="rounded-3xl border border-emerald-900/10 bg-white/90 p-2 shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80 sm:p-4 md:p-5">
                 <div className="overflow-x-auto pb-1">
                   <div
                     className="mx-auto grid w-full max-w-[540px] gap-[3px]"
                     style={{
-                      gridTemplateColumns: `repeat(${puzzle.cols}, minmax(2.25rem, 1fr))`,
+                      gridTemplateColumns: `repeat(${puzzle.cols}, minmax(0, 1fr))`,
                     }}
                     role="grid"
                     aria-label="Grid teka-teki silang"
