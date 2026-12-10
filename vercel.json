@@ -5,7 +5,39 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/(about|features|courses|exams|pricing|faq|contact|syarat-ketentuan|kebijakan-refund|login|register|forgot-password|reset-password|verify-email)/?",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/dashboard/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/laporan/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/berhenti-pengingat/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/verifikasi-sertifikat/:path*",
       "destination": "/index.html"
     }
   ],
@@ -74,6 +106,15 @@
     },
     {
       "source": "/offline.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/404.html",
       "headers": [
         {
           "key": "Cache-Control",

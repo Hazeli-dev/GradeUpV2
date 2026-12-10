@@ -424,10 +424,15 @@ function PageMeta() {
         document.head.appendChild(canonical);
       }
       canonical.setAttribute("href", url);
+    } else if (!isPrivate) {
+      // Alamat tidak dikenal (halaman 404 di dalam aplikasi).
+      document.title = "Halaman tidak ditemukan — GradeUp";
     } else {
       document.title = "GradeUp — Materi, Latihan Soal & Try Out SD, SMP, SMA";
     }
-    setMetaTag('meta[name="robots"]', "content", isPrivate ? "noindex, nofollow" : "index, follow");
+    // Hanya halaman publik yang dikenal (ada di PAGE_META) yang boleh
+    // diindeks; halaman privat dan alamat tidak dikenal noindex.
+    setMetaTag('meta[name="robots"]', "content", meta ? "index, follow" : "noindex, nofollow");
   }, [pathname]);
   return null;
 }

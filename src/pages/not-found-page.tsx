@@ -11,8 +11,9 @@ export default function NotFoundPage() {
         <h1 className="text-2xl font-extrabold">Halaman tidak ditemukan</h1>
         <p className="max-w-md text-muted-foreground">Alamat yang Anda tuju tidak tersedia atau sudah dipindahkan.</p>
       </div>
-      <div className="flex gap-3">
+      <div className="flex flex-wrap justify-center gap-3">
         <Button asChild><Link to="/">Ke Beranda</Link></Button>
+        <Button asChild variant="outline"><Link to="/courses">Katalog Materi</Link></Button>
         <Button asChild variant="outline"><Link to="/dashboard">Ke Dashboard</Link></Button>
       </div>
     </div>
