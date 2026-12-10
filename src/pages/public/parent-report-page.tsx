@@ -78,6 +78,7 @@ function StatCard({
 export default function ParentReportPage() {
   const { token } = useParams<{ token: string }>();
   const [report, setReport] = useState<ParentReport | null>(null);
+  const [expiredAt, setExpiredAt] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -88,7 +89,11 @@ export default function ParentReportPage() {
     }
     void fetchParentReport(token).then((result) => {
       if (cancelled) return;
-      setReport(result);
+      if (result.status === "ok") {
+        setReport(result.report);
+      } else if (result.status === "expired") {
+        setExpiredAt(result.expiresAt ?? "");
+      }
       setLoading(false);
     });
     return () => {
@@ -132,12 +137,18 @@ export default function ParentReportPage() {
                 <Link2Off className="h-6 w-6" />
               </span>
               <h1 className="text-lg font-extrabold text-slate-900 dark:text-white">
-                Tautan laporan tidak ditemukan atau sudah dimatikan
+                {expiredAt !== null
+                  ? "Tautan laporan ini sudah kedaluwarsa"
+                  : "Tautan laporan tidak ditemukan atau sudah dimatikan"}
               </h1>
               <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-                Periksa kembali tautan yang dibagikan anak Anda, atau minta
-                anak Anda membuat tautan laporan baru dari menu Pengaturan
-                di akun GradeUp-nya.
+                {expiredAt !== null
+                  ? `Tautan laporan berlaku 90 hari${
+                      formatDate(expiredAt)
+                        ? ` dan berakhir pada ${formatDate(expiredAt)}`
+                        : ""
+                    }. Minta anak Anda membuat tautan laporan baru dari menu Pengaturan di akun GradeUp-nya, lalu kirimkan tautan baru itu kepada Anda.`
+                  : "Periksa kembali tautan yang dibagikan anak Anda, atau minta anak Anda membuat tautan laporan baru dari menu Pengaturan di akun GradeUp-nya."}
               </p>
               <Button asChild className="mt-6">
                 <Link to="/">Ke Beranda GradeUp</Link>
