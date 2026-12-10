@@ -160,6 +160,57 @@ export default function StudentExamDetailPage() {
   const [agreed, setAgreed] = useState(false);
 
   // =========================================================
+  // FETCH RIWAYAT PENGERJAAN
+  // =========================================================
+
+  const fetchHistory = useCallback(async (userId: string) => {
+    if (!examId) {
+      setHistory([]);
+      setHistoryLoading(false);
+      return;
+    }
+
+    setHistoryLoading(true);
+    setHistoryError(null);
+
+    try {
+      const { data, error: attemptError } = await supabase
+        .from("exam_attempts")
+        .select("id, exam_id, score, created_at")
+        .eq("exam_id", examId)
+        .eq("user_id", userId)
+        .eq("status", "completed")
+        .order("created_at", { ascending: false })
+        // Cukup 10 hasil terakhir yang ditampilkan.
+        .limit(10);
+
+      if (attemptError) throw attemptError;
+
+      const formattedHistory: ExamResultHistory[] = (data || []).map(
+        (item) => ({
+          id: item.id,
+          examId: item.exam_id,
+          score: Number(item.score ?? 0),
+          date: item.created_at,
+        })
+      );
+
+      setHistory(formattedHistory);
+    } catch (err: unknown) {
+      console.error("Gagal memuat riwayat ujian:", err);
+
+      setHistory([]);
+      setHistoryError(
+        err instanceof Error
+          ? err.message
+          : "Terjadi kesalahan saat memuat riwayat ujian."
+      );
+    } finally {
+      setHistoryLoading(false);
+    }
+  }, [examId]);
+
+  // =========================================================
   // FETCH DETAIL PAKET DAN STATUS PREMIUM
   // =========================================================
 
@@ -189,15 +240,34 @@ export default function StudentExamDetailPage() {
         );
       }
 
+      // Riwayat tidak bergantung pada profil/paket: mulai sekarang,
+      // berjalan paralel. Kegagalannya ditangani di fetchHistory
+      // sendiri (historyError), tidak menggagalkan detail.
+      void fetchHistory(user.id);
+
       // -------------------------------------------------------
-      // CEK STATUS PREMIUM SISWA
+      // CEK STATUS PREMIUM SISWA + DETAIL PAKET (paralel)
       // -------------------------------------------------------
 
-      const { data: profile, error: profileError } = await supabase
-        .from("profiles")
-        .select("plan, is_premium, premium_until")
-        .eq("id", user.id)
-        .maybeSingle();
+      const [
+        { data: profile, error: profileError },
+        { data, error: examError },
+      ] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("plan, is_premium, premium_until")
+          .eq("id", user.id)
+          .maybeSingle(),
+        supabase
+          .from("exam_packages")
+          // Kolom eksplisit yang benar-benar dipakai halaman ini,
+          // bukan select("*") seluruh kolom paket.
+          .select(
+            "id, title, description, category, level, difficulty, duration, duration_minutes, question_count, total_questions, premium, status"
+          )
+          .eq("id", examId)
+          .maybeSingle(),
+      ]);
 
       if (profileError) throw profileError;
 
@@ -212,16 +282,6 @@ export default function StudentExamDetailPage() {
         premiumUntil > Date.now();
 
       setIsPremium(premiumActive);
-
-      // -------------------------------------------------------
-      // AMBIL DETAIL PAKET UJIAN
-      // -------------------------------------------------------
-
-      const { data, error: examError } = await supabase
-        .from("exam_packages")
-        .select("*")
-        .eq("id", examId)
-        .maybeSingle();
 
       if (examError) throw examError;
 
@@ -271,56 +331,7 @@ export default function StudentExamDetailPage() {
     } finally {
       setLoading(false);
     }
-  }, [examId]);
-
-  // =========================================================
-  // FETCH RIWAYAT PENGERJAAN
-  // =========================================================
-
-  const fetchHistory = useCallback(async (userId: string) => {
-    if (!examId) {
-      setHistory([]);
-      setHistoryLoading(false);
-      return;
-    }
-
-    setHistoryLoading(true);
-    setHistoryError(null);
-
-    try {
-      const { data, error: attemptError } = await supabase
-        .from("exam_attempts")
-        .select("id, exam_id, score, created_at")
-        .eq("exam_id", examId)
-        .eq("user_id", userId)
-        .eq("status", "completed")
-        .order("created_at", { ascending: false });
-
-      if (attemptError) throw attemptError;
-
-      const formattedHistory: ExamResultHistory[] = (data || []).map(
-        (item) => ({
-          id: item.id,
-          examId: item.exam_id,
-          score: Number(item.score ?? 0),
-          date: item.created_at,
-        })
-      );
-
-      setHistory(formattedHistory);
-    } catch (err: unknown) {
-      console.error("Gagal memuat riwayat ujian:", err);
-
-      setHistory([]);
-      setHistoryError(
-        err instanceof Error
-          ? err.message
-          : "Terjadi kesalahan saat memuat riwayat ujian."
-      );
-    } finally {
-      setHistoryLoading(false);
-    }
-  }, [examId]);
+  }, [examId, fetchHistory]);
 
   // =========================================================
   // LOAD DATA
@@ -334,12 +345,10 @@ export default function StudentExamDetailPage() {
     const user = await fetchExamDetail();
 
     if (!user) {
+      // Riwayat hanya dimulai bila sesi valid (di fetchExamDetail).
       setHistoryLoading(false);
-      return;
     }
-
-    await fetchHistory(user.id);
-  }, [fetchExamDetail, fetchHistory]);
+  }, [fetchExamDetail]);
 
   useEffect(() => {
     void fetchData();

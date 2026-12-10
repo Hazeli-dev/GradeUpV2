@@ -86,12 +86,17 @@ function DecorLayer({ children }: { children: ReactNode }) {
 
 export default function PublicExamsPage() {
   const { requireLogin } = useGuestGate();
-  const { data, loading, error, reload } = useAsync(listExams);
 
   const [searchParams] = useSearchParams();
   const [q, setQ] = useState(searchParams.get("q") ?? "");
   const [level, setLevel] = useState("all");
   const [difficulty, setDifficulty] = useState("all");
+
+  // Filter jenjang/kesulitan di server, cukup 10 paket yang dirender.
+  const { data, loading, error, reload } = useAsync(
+    () => listExams({ level, difficulty, limit: 10 }),
+    [level, difficulty]
+  );
   const [searchResult, setSearchResult] = useState<{
     exams: ExamPackage[];
     total: number;
