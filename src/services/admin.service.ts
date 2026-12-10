@@ -112,8 +112,11 @@ export async function listUsers(): Promise<ProfileRecord[]> {
 
   const { data, error } = await supabase
     .from("profiles")
-    .select("*")
-    .order("created_at", { ascending: false });
+    .select(
+      "id, email, full_name, name, role, plan, level, created_at"
+    )
+    .order("created_at", { ascending: false })
+    .limit(1000);
 
   if (error) {
     console.error("Gagal mengambil data pengguna:", error.message);
@@ -181,6 +184,26 @@ function escapeLike(value: string): string {
   return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
 }
 
+// Nama paket untuk filter: daftar kecil yang jarang berubah.
+// Cache 60 detik agar ganti halaman/filter transaksi tidak
+// menembak query yang sama berulang-ulang.
+let planNamesCache: { at: number; names: string[] } | null = null;
+
+async function listPlanNames(): Promise<string[]> {
+  if (planNamesCache && Date.now() - planNamesCache.at < 60_000) {
+    return planNamesCache.names;
+  }
+  const { data } = await supabase
+    .from("premium_plans")
+    .select("name")
+    .order("name");
+  const names = (data ?? [])
+    .map((row: any) => row.name)
+    .filter(Boolean);
+  planNamesCache = { at: Date.now(), names };
+  return names;
+}
+
 /**
  * Daftar transaksi admin berpaginasi server (50/halaman):
  * filter pencarian/status/paket diterapkan di query Supabase,
@@ -218,9 +241,11 @@ export async function listTransactionsPage(
     // Join dalam hanya saat filter paket aktif, agar transaksi
     // tanpa paket tetap tampil pada daftar tanpa filter.
     .select(
+      // Kolom yang dipakai daftar saja. raw_response (JSON Duitku,
+      // rata-rata ±378 byte/baris) tidak ikut diunduh 50 baris.
       plan !== "all"
-        ? "*, premium_plans!inner ( name )"
-        : "*, premium_plans ( name )",
+        ? "id, user_id, merchant_order_id, amount, status, payment_method, payment_url, reference, created_at, premium_plans!inner ( name )"
+        : "id, user_id, merchant_order_id, amount, status, payment_method, payment_url, reference, created_at, premium_plans ( name )",
       { count: "exact" },
     )
     // Hanya transaksi Merchant Code Production, sama seperti sebelumnya.
@@ -259,7 +284,7 @@ export async function listTransactionsPage(
       p_status: status,
       p_plan: plan,
     }),
-    supabase.from("premium_plans").select("name").order("name"),
+    listPlanNames(),
   ]);
 
   if (pageResult.error) {
@@ -340,9 +365,7 @@ export async function listTransactionsPage(
   return {
     rows,
     total: pageResult.count ?? rows.length,
-    plans: (plansResult.data ?? [])
-      .map((row: any) => row.name)
-      .filter(Boolean),
+    plans: plansResult,
     stats: {
       revenue: Number(summary.revenue ?? 0),
       successful: Number(summary.successful ?? 0),
@@ -440,8 +463,11 @@ export async function listExamPackages(): Promise<ExamPackageRecord[]> {
 
   const { data, error } = await supabase
     .from("exam_packages")
-    .select("*")
-    .order("created_at", { ascending: false });
+    .select(
+      "id, title, description, price, duration_minutes, total_questions, category, is_active, created_at"
+    )
+    .order("created_at", { ascending: false })
+    .limit(1000);
 
   if (error) {
     console.error(
