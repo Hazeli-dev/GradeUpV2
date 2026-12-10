@@ -96,6 +96,9 @@ export default function PublicCoursesPage() {
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchError, setSearchError] = useState(false);
   const [searchNonce, setSearchNonce] = useState(0);
+  // HP RAM kecil: render bertahap, jangan 177 kartu sekaligus.
+  const [visibleCount, setVisibleCount] = useState(24);
+  useEffect(() => { setVisibleCount(24); }, [q, category, level]);
 
   const searching = q.trim().length >= 2;
 
@@ -196,10 +199,17 @@ export default function PublicCoursesPage() {
                   : `${filtered.length} materi ditemukan`}
               </p>
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {filtered.map((c) => (
+                {filtered.slice(0, visibleCount).map((c) => (
                   <CourseCard key={c.id} course={c} onClick={() => requireLogin(`mempelajari materi "${c.title}"`)} />
                 ))}
               </div>
+              {visibleCount < filtered.length && (
+                <div className="mt-8 text-center">
+                  <Button variant="outline" onClick={() => setVisibleCount((n) => n + 24)}>
+                    Tampilkan lebih banyak ({filtered.length - visibleCount} lagi)
+                  </Button>
+                </div>
+              )}
             </>
           )}
         </div>
