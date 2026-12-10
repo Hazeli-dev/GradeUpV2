@@ -54,6 +54,10 @@ interface SidebarShellProps {
   topbarRight: ReactNode;
   /** Tampilkan pencarian global materi+ujian di topbar (area siswa). */
   showGlobalSearch?: boolean;
+  /** Lonceng pengumuman untuk siswa; admin tidak menerimanya. */
+  showAnnouncements?: boolean;
+  /** Tujuan klik logo (admin: /admin, bukan beranda publik). */
+  logoTo?: string;
   /** Konten opsional di atas topbar, ikut menempel saat scroll (mis. banner pemeliharaan siswa). */
   topBanner?: ReactNode;
   sidebarFooter?: ReactNode;
@@ -120,6 +124,8 @@ export function SidebarShell({
   storageKey,
   topbarRight,
   showGlobalSearch = false,
+  showAnnouncements = true,
+  logoTo = "/",
   topBanner,
   sidebarFooter,
   actionItem,
@@ -294,11 +300,12 @@ export function SidebarShell({
   }, []);
 
   useEffect(() => {
-    void loadAnnouncements();
-  }, [loadAnnouncements]);
+    if (showAnnouncements) void loadAnnouncements();
+  }, [loadAnnouncements, showAnnouncements]);
 
   // Pemeriksaan pengumuman otomatis setiap 30 detik.
   useEffect(() => {
+    if (!showAnnouncements) return;
     const notificationInterval = window.setInterval(() => {
       if (document.visibilityState === "visible") {
         void loadAnnouncements(false);
@@ -308,7 +315,7 @@ export function SidebarShell({
     return () => {
       window.clearInterval(notificationInterval);
     };
-  }, [loadAnnouncements]);
+  }, [loadAnnouncements, showAnnouncements]);
 
   const markAsRead = async (announcementId: string) => {
     if (readIds.includes(announcementId)) return;
@@ -517,7 +524,7 @@ export function SidebarShell({
               collapsed && "justify-center px-0"
             )}
           >
-            <Logo compact={collapsed} />
+            <Logo compact={collapsed} to={logoTo} />
 
             <span
               aria-hidden="true"
@@ -603,7 +610,7 @@ export function SidebarShell({
               <SidebarDecor />
 
               <div className="relative flex h-16 shrink-0 items-center justify-between border-b border-emerald-200/60 bg-white/50 px-4 backdrop-blur-sm dark:border-white/10 dark:bg-white/[0.06]">
-                <Logo />
+                <Logo to={logoTo} />
 
                 <Button
                   variant="ghost"
@@ -667,7 +674,7 @@ export function SidebarShell({
           </Button>
 
           {/* Logo merek tetap tampil di HP (sidebar tersembunyi) */}
-          <Logo compact className="min-h-11 shrink-0 lg:hidden" />
+          <Logo compact to={logoTo} className="min-h-11 shrink-0 lg:hidden" />
 
           <div className="min-w-0 shrink">
             <p className="max-w-[76px] truncate text-[13px] font-bold min-[420px]:max-w-[120px] sm:max-w-none sm:text-sm">
@@ -675,7 +682,8 @@ export function SidebarShell({
             </p>
           </div>
 
-          <div className="flex-1 sm:hidden" />
+          {!showGlobalSearch && <div className="flex-1" />}
+          {showGlobalSearch && <div className="flex-1 sm:hidden" />}
 
           {showGlobalSearch && (
             <Button
@@ -697,7 +705,8 @@ export function SidebarShell({
             />
           )}
 
-          {/* Notifikasi pengumuman */}
+          {/* Notifikasi pengumuman (siswa saja) */}
+          {showAnnouncements && (
           <DropdownMenu
             open={notificationsOpen}
             onOpenChange={(open) => {
@@ -832,6 +841,7 @@ export function SidebarShell({
               </div>
             </DropdownMenuContent>
           </DropdownMenu>
+          )}
 
           {/* Mode gelap di HP pindah ke menu avatar; desktop tetap di header */}
           <span className="hidden sm:block">

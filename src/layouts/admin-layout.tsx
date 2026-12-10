@@ -18,6 +18,8 @@ export function AdminLayout() {
       compactMenu
       areaLabel="Admin Panel"
       storageKey="gradeup-admin-sidebar"
+      showAnnouncements={false}
+      logoTo="/admin"
       topbarRight={
         <UserMenu
           name={name || "Admin"}
