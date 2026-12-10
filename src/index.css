@@ -2151,3 +2151,25 @@ body {
     color: inherit !important;
   }
 }
+
+/* HP RAM/GPU kecil: dekorasi bergerak dan blur kaca adalah beban
+   paint terbesar (bola blur 352-480px beranimasi infinite, header
+   sticky backdrop-blur selebar layar). Di layar kecil matikan
+   gerakan dekoratif dan backdrop-blur; warna latar komponen sudah
+   cukup opaque (/70-/95) sehingga tetap terbaca. Desktop identik. */
+@media (max-width: 767px) {
+  .gu-drift,
+  .gu-drift-rev,
+  [class*="gu-float"],
+  [class*="animate-[drift"],
+  [class*="animate-[float"] {
+    animation: none !important;
+  }
+  [class*="backdrop-blur"] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .blur-3xl {
+    filter: blur(32px) !important;
+  }
+}
