@@ -27,8 +27,10 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SymbolWarning } from "@/components/admin/symbol-warning";
+import { ExcelImportReport } from "@/components/admin/excel-import-report";
 import {
   filledOptions,
+  validateImportedQuestionRow,
   validateQuestionOptions,
 } from "@/components/admin/question-validation";
 
@@ -152,6 +154,7 @@ export default function LessonAssessmentPanel({
   >([]);
 
   const [importErrors, setImportErrors] = useState<string[]>([]);
+  const [importWarnings, setImportWarnings] = useState<string[]>([]);
   const [importFileName, setImportFileName] = useState("");
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -166,6 +169,7 @@ export default function LessonAssessmentPanel({
   const clearImportPreview = useCallback(() => {
     setImportPreview([]);
     setImportErrors([]);
+    setImportWarnings([]);
     setImportFileName("");
 
     if (fileInputRef.current) {
@@ -366,12 +370,17 @@ export default function LessonAssessmentPanel({
         ["PETUNJUK PENGISIAN TEMPLATE GRADEUP"],
         ["1. Satu baris digunakan untuk satu soal."],
         ["2. Kolom Pertanyaan wajib diisi."],
-        ["3. Opsi A, B, C, dan D wajib diisi."],
+        [
+          "3. Minimal 3 opsi terisi, tidak boleh ada opsi yang sama persis, dan kunci harus menunjuk opsi yang terisi.",
+        ],
         ["4. Kolom Kunci diisi huruf A, B, C, atau D."],
-        ["5. Kolom Pembahasan berisi penjelasan jawaban."],
-        ["6. Baris contoh dapat dihapus atau diganti."],
-        ["7. Jangan mengubah nama kolom pada baris pertama."],
-        ["8. Maksimal 500 soal dalam satu kali import."],
+        [
+          "5. Pakai simbol asli seperti ² × ÷ √. Simbol mentah (^, $...$, &lt;) tampil apa adanya ke siswa dan hanya diberi peringatan, barisnya tetap diimpor.",
+        ],
+        ["6. Kolom Pembahasan berisi penjelasan jawaban."],
+        ["7. Baris contoh dapat dihapus atau diganti."],
+        ["8. Jangan mengubah nama kolom pada baris pertama."],
+        ["9. Maksimal 500 soal dalam satu kali import."],
       ];
 
       const instructionSheet =
@@ -491,6 +500,7 @@ export default function LessonAssessmentPanel({
       }
 
       const errors: string[] = [];
+      const warnings: string[] = [];
       const validQuestions: ImportQuestion[] = [];
       const seenQuestions = new Set<string>();
 
@@ -524,10 +534,6 @@ export default function LessonAssessmentPanel({
 
         const rowErrors: string[] = [];
 
-        if (!questionText) {
-          rowErrors.push("Pertanyaan kosong");
-        }
-
         const options = [
           { id: "A", text: optionA },
           { id: "B", text: optionB },
@@ -535,15 +541,18 @@ export default function LessonAssessmentPanel({
           { id: "D", text: optionD },
         ];
 
-        if (options.some((option) => !option.text)) {
-          rowErrors.push("Pilihan A–D harus lengkap");
-        }
-
         const correctAnswer = correctAnswerRaw.toUpperCase();
 
-        if (!["A", "B", "C", "D"].includes(correctAnswer)) {
-          rowErrors.push("Kunci harus A, B, C, atau D");
-        }
+        // Validasi yang sama dengan form: kunci tidak menunjuk
+        // pilihan kosong, minimal 3 pilihan terisi, tidak ada
+        // pilihan duplikat persis; peringatan simbol tidak
+        // memblokir baris yang lolos.
+        const validation = validateImportedQuestionRow(rowNumber, {
+          questionText,
+          options,
+          correctAnswer,
+          explanation,
+        });
 
         const normalizedQuestion = normalizeText(questionText);
 
@@ -567,17 +576,25 @@ export default function LessonAssessmentPanel({
           seenQuestions.add(normalizedQuestion);
         }
 
-        if (rowErrors.length > 0) {
-          errors.push(
-            `Baris ${rowNumber}: ${rowErrors.join("; ")}.`
-          );
+        if (validation.errors.length > 0 || rowErrors.length > 0) {
+          errors.push(...validation.errors);
+
+          if (rowErrors.length > 0) {
+            errors.push(
+              `Baris ${rowNumber}: ${rowErrors.join("; ")}.`
+            );
+          }
+
           return;
         }
+
+        warnings.push(...validation.warnings);
 
         validQuestions.push({
           rowNumber,
           question_text: questionText,
-          options,
+          // Pilihan kosong tidak ikut disimpan, sama seperti form.
+          options: filledOptions(options),
           correct_answer: correctAnswer,
           explanation,
         });
@@ -589,10 +606,16 @@ export default function LessonAssessmentPanel({
 
       setImportPreview(validQuestions);
       setImportErrors(errors);
+      setImportWarnings(warnings);
 
-      if (errors.length > 0) {
+      if (validQuestions.length === 0) {
         toast.error(
-          `Ditemukan ${errors.length} masalah pada file Excel.`
+          "Tidak ada soal yang dapat diimpor. Semua baris ditolak, lihat laporan impor di bawah."
+        );
+      } else if (errors.length > 0 || warnings.length > 0) {
+        toast.warning(
+          `${validQuestions.length} soal siap diperiksa. ` +
+            "Ada baris yang ditolak atau peringatan simbol, lihat laporan impor di bawah."
         );
       } else {
         toast.success(
@@ -603,6 +626,7 @@ export default function LessonAssessmentPanel({
       console.error("Excel upload error:", error);
 
       setImportPreview([]);
+      setImportWarnings([]);
 
       setImportErrors([
         error instanceof Error
@@ -623,11 +647,6 @@ export default function LessonAssessmentPanel({
 
     if (importPreview.length === 0) {
       toast.error("Tidak ada soal yang siap diimport.");
-      return;
-    }
-
-    if (importErrors.length > 0) {
-      toast.error("Perbaiki semua kesalahan sebelum import.");
       return;
     }
 
@@ -1341,24 +1360,10 @@ export default function LessonAssessmentPanel({
                   </div>
                 )}
 
-                {importErrors.length > 0 && (
-                  <div className="space-y-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3">
-                    <div className="flex items-center gap-2 font-semibold text-destructive">
-                      <AlertCircle className="h-4 w-4" />
-                      Ditemukan {importErrors.length} kesalahan
-                    </div>
-
-                    <div className="max-h-48 space-y-1 overflow-y-auto text-sm">
-                      {importErrors.map((error, index) => (
-                        <p key={index}>{error}</p>
-                      ))}
-                    </div>
-
-                    <p className="text-xs text-muted-foreground">
-                      Perbaiki file Excel, kemudian pilih kembali file yang sudah diperbaiki.
-                    </p>
-                  </div>
-                )}
+                <ExcelImportReport
+                  errors={importErrors}
+                  warnings={importWarnings}
+                />
 
                 {importPreview.length > 0 && (
                   <div className="space-y-3 rounded-lg border bg-background p-3">
@@ -1381,8 +1386,9 @@ export default function LessonAssessmentPanel({
                         Semua soal lolos validasi.
                       </p>
                     ) : (
-                      <p className="text-sm text-destructive">
-                        Perbaiki kesalahan sebelum melakukan import.
+                      <p className="text-sm text-amber-700 dark:text-amber-300">
+                        Soal yang lolos di bawah tetap dapat diimpor;
+                        baris yang ditolak tidak ikut masuk.
                       </p>
                     )}
 
@@ -1437,9 +1443,7 @@ export default function LessonAssessmentPanel({
 
                     <div className="flex flex-col gap-2 border-t pt-3 sm:flex-row sm:items-center sm:justify-between">
                       <p className="text-xs text-muted-foreground">
-                        {importErrors.length > 0
-                          ? "Import belum dapat dilakukan."
-                          : `${importPreview.length} soal akan ditambahkan ke evaluasi ini.`}
+                        {`${importPreview.length} soal akan ditambahkan ke evaluasi ini.`}
                       </p>
 
                       <Button
@@ -1447,7 +1451,6 @@ export default function LessonAssessmentPanel({
                         onClick={() => void importExcelQuestions()}
                         disabled={
                           importing ||
-                          importErrors.length > 0 ||
                           importPreview.length === 0 ||
                           !!draft
                         }
