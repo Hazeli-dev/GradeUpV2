@@ -62,6 +62,7 @@ import {
   TableSkeleton,
 } from "@/components/shared/states";
 import { FieldError } from "@/components/auth/auth-bits";
+import { SymbolWarning } from "@/components/admin/symbol-warning";
 import { supabase } from "@/lib/supabase";
 import {
   downloadQuestionTemplate,
@@ -1065,6 +1066,7 @@ export default function AdminQuestionsPage() {
                   />
 
                   <FieldError message={errs.question_text} />
+                  <SymbolWarning values={[draft.question_text]} />
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -1117,6 +1119,15 @@ export default function AdminQuestionsPage() {
                   </div>
                 </div>
 
+                <SymbolWarning
+                  values={[
+                    draft.optionA,
+                    draft.optionB,
+                    draft.optionC,
+                    draft.optionD,
+                  ]}
+                />
+
                 <div className="space-y-2">
                   <Label>Kunci Jawaban Benar</Label>
 
@@ -1154,6 +1165,7 @@ export default function AdminQuestionsPage() {
                       })
                     }
                   />
+                  <SymbolWarning values={[draft.explanation]} />
                 </div>
               </div>
 
