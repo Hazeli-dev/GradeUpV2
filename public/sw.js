@@ -5,7 +5,7 @@
 // - Aset ber-hash /assets/* dan ikon: cache-first (nama berkas berubah
 //   tiap deploy untuk aset, ikon tetap).
 // - Permintaan lain (termasuk lintas origin): langsung ke jaringan.
-const VERSION = "gradeup-v4";
+const VERSION = "gradeup-v5";
 const STATIC_CACHE = `${VERSION}-static`;
 const ASSET_CACHE = `${VERSION}-assets`;
 const PRECACHE = [
@@ -38,6 +38,16 @@ self.addEventListener("activate", (event) => {
             .map((key) => caches.delete(key)),
         ),
       )
+      .then(async () => {
+        // Batasi cache aset: chunk lama deploy sebelumnya jangan
+        // menumpuk selamanya di penyimpanan HP kecil.
+        const cache = await caches.open(ASSET_CACHE);
+        const keys = await cache.keys();
+        const MAX_ASSETS = 80;
+        await Promise.all(
+          keys.slice(0, Math.max(0, keys.length - MAX_ASSETS)).map((k) => cache.delete(k)),
+        );
+      })
       .then(() => self.clients.claim()),
   );
 });
@@ -59,7 +69,8 @@ self.addEventListener("fetch", (event) => {
   }
 
   const isHashedAsset = url.pathname.startsWith("/assets/");
-  const isIcon = url.pathname.startsWith("/icons/");
+  const isIcon =
+    url.pathname.startsWith("/icons/") || url.pathname.startsWith("/avatars/");
   if (isHashedAsset || isIcon) {
     event.respondWith(
       caches.match(request).then(
