@@ -20,6 +20,11 @@ export default defineConfig({
         manualChunks: {
           "vendor-react": ["react", "react-dom", "react-router-dom"],
           "vendor-supabase": ["@supabase/supabase-js"],
+          // Recharts (±410 kB, gzip ±114 kB) hanya dipakai halaman
+          // grafik lazy (overview/laporan admin, statistik siswa).
+          // Chunk vendor terpisah membuat hash-nya stabil antar-deploy
+          // sehingga tidak diunduh ulang saat kode aplikasi berubah.
+          "vendor-recharts": ["recharts"],
         },
       },
     },
