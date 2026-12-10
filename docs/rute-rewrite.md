@@ -8,3 +8,7 @@ menjawab 404 sungguhan.
 WAJIB ditambah juga ke daftar `rewrites` di `vercel.json`. Kalau lupa, halaman
 baru akan menjawab 404 saat dibuka langsung atau di-refresh, walaupun
 navigasi dari dalam aplikasi tetap jalan.
+
+Daftar rute yang dikenal saat ini ada di `vercel.json` bagian `rewrites`
+(beranda, halaman publik, `/dashboard/*`, `/admin/*`, `/laporan/*`,
+`/berhenti-pengingat/*`, `/verifikasi-sertifikat/*`).
