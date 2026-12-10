@@ -1,3 +1,5 @@
+import { hasRawSymbol } from "./symbol-warning";
+
 /**
  * Validasi pilihan jawaban soal untuk form admin.
  *
@@ -80,4 +82,84 @@ export function validateQuestionOptions(
         : undefined,
     correctAnswerError,
   };
+}
+
+export interface ImportedQuestionRowInput {
+  questionText: string;
+  options: ValidatableOption[];
+  correctAnswer: string;
+  explanation?: string | null;
+}
+
+export interface ImportedQuestionRowValidation {
+  /** Alasan baris ditolak; setiap pesan diawali nomor baris Excel. */
+  errors: string[];
+  /**
+   * Peringatan simbol mentah. Sama seperti form, peringatan ini
+   * tidak memblokir: pemanggil hanya menampilkannya untuk baris
+   * yang lolos dan tetap mengimpor baris tersebut.
+   */
+  warnings: string[];
+}
+
+/**
+ * Validasi satu baris soal hasil impor Excel dengan aturan yang
+ * sama persis dengan form admin: validateQuestionOptions (kunci
+ * tidak menunjuk pilihan kosong, minimal 3 pilihan terisi, tidak
+ * ada pilihan duplikat persis) ditambah peringatan simbol mentah
+ * (^, $...$, &lt;) yang tidak memblokir.
+ */
+export function validateImportedQuestionRow(
+  rowNumber: number,
+  { questionText, options, correctAnswer, explanation }: ImportedQuestionRowInput
+): ImportedQuestionRowValidation {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  const prefix = `Baris ${rowNumber}: `;
+
+  if (!questionText.trim()) {
+    errors.push(`${prefix}Pertanyaan masih kosong.`);
+  }
+
+  const { optionsError, correctAnswerError } = validateQuestionOptions(
+    options,
+    correctAnswer
+  );
+
+  if (optionsError) {
+    errors.push(`${prefix}${optionsError}`);
+  }
+
+  if (!options.some((option) => option.id === correctAnswer)) {
+    errors.push(
+      correctAnswer
+        ? `${prefix}Kunci jawaban harus A, B, C, atau D (saat ini "${correctAnswer}").`
+        : `${prefix}Kunci jawaban masih kosong. Isi A, B, C, atau D.`
+    );
+  } else if (correctAnswerError) {
+    errors.push(`${prefix}${correctAnswerError}`);
+  }
+
+  const symbolFields: string[] = [];
+
+  if (hasRawSymbol(questionText)) symbolFields.push("pertanyaan");
+
+  options.forEach((option) => {
+    if (hasRawSymbol(option.text)) {
+      symbolFields.push(`pilihan ${option.id}`);
+    }
+  });
+
+  if (hasRawSymbol(explanation)) symbolFields.push("pembahasan");
+
+  if (symbolFields.length > 0) {
+    warnings.push(
+      `${prefix}Simbol mentah pada ${symbolFields.join(", ")} ` +
+        "(^, $...$, atau &lt;) akan tampil apa adanya ke siswa, " +
+        "pakai simbol asli seperti ² × ÷ √. " +
+        "Peringatan ini tidak memblokir impor baris tersebut."
+    );
+  }
+
+  return { errors, warnings };
 }

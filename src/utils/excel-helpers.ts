@@ -1,6 +1,11 @@
 
 import * as XLSX from "xlsx";
 
+import {
+  filledOptions,
+  validateImportedQuestionRow,
+} from "../components/admin/question-validation";
+
 export interface ExcelQuestionRow {
   category?: string;
   question_text: string;
@@ -110,12 +115,48 @@ export const downloadQuestionTemplate = () => {
   XLSX.writeFile(workbook, "Template_Import_Soal_GradeUp.xlsx");
 };
 
-// Parser bank soal lama.
-// Dipertahankan agar questions-page.tsx tetap kompatibel.
-export const parseQuestionsExcel = async (file: File): Promise<any[]> => {
-  const rows = await readExcelRows(file);
+export interface ParsedBankQuestion {
+  category: string;
+  question_text: string;
+  options: { id: string; text: string }[];
+  correct_answer: string;
+  explanation: string | null;
+}
 
-  return rows.map((row, index) => {
+/**
+ * Hasil impor Excel soal. Baris cacat ditolak satu per satu dan
+ * dilaporkan di `errors` (per baris, Bahasa Indonesia), baris yang
+ * baik tetap masuk di `questions`; satu baris cacat tidak lagi
+ * menggagalkan seluruh berkas. `warnings` berisi peringatan simbol
+ * mentah untuk baris yang lolos dan tidak memblokir, sama seperti
+ * peringatan simbol di form.
+ */
+export interface ExcelQuestionImportResult<T> {
+  questions: T[];
+  errors: string[];
+  warnings: string[];
+}
+
+interface ParsedQuestionRow {
+  category: string;
+  question_text: string;
+  options: { id: string; text: string }[];
+  correct_answer: string;
+  explanation: string | null;
+}
+
+// Validasi bersama semua baris dengan aturan form admin
+// (validateImportedQuestionRow). Pilihan kosong tidak ikut
+// disimpan, sama seperti simpan dari form.
+const parseQuestionRows = (
+  rows: ExcelQuestionRow[],
+  category?: string
+): ExcelQuestionImportResult<ParsedQuestionRow> => {
+  const questions: ParsedQuestionRow[] = [];
+  const errors: string[] = [];
+  const warnings: string[] = [];
+
+  rows.forEach((row, index) => {
     const questionText = normalize(row.question_text);
 
     const options = [
@@ -126,78 +167,78 @@ export const parseQuestionsExcel = async (file: File): Promise<any[]> => {
     ];
 
     const correctAnswer = normalize(row.correct_answer).toUpperCase();
+    const explanation = normalize(row.explanation) || null;
 
+    // Baris yang seluruhnya kosong dilewati, bukan dianggap cacat.
     if (
-      !questionText ||
-      options.some((option) => !option.text) ||
-      !["A", "B", "C", "D"].includes(correctAnswer)
+      !questionText &&
+      options.every((option) => !option.text) &&
+      !correctAnswer &&
+      !explanation
     ) {
-      throw new Error(
-        `Data soal pada baris ${index + 2} tidak lengkap atau kunci jawaban tidak valid.`
-      );
+      return;
     }
 
-    return {
-      category: normalize(row.category) || "Umum",
-      question_text: questionText,
+    const validation = validateImportedQuestionRow(index + 2, {
+      questionText,
       options,
+      correctAnswer,
+      explanation,
+    });
+
+    if (validation.errors.length > 0) {
+      errors.push(...validation.errors);
+      return;
+    }
+
+    warnings.push(...validation.warnings);
+
+    questions.push({
+      category: category || normalize(row.category) || "Umum",
+      question_text: questionText,
+      options: filledOptions(options),
       correct_answer: correctAnswer,
-      explanation: normalize(row.explanation) || null,
-    };
+      explanation,
+    });
   });
+
+  if (questions.length === 0 && errors.length === 0) {
+    errors.push("File Excel belum berisi soal yang dapat diimpor.");
+  }
+
+  return { questions, errors, warnings };
+};
+
+// Parser bank soal.
+export const parseQuestionsExcel = async (
+  file: File
+): Promise<ExcelQuestionImportResult<ParsedBankQuestion>> => {
+  const rows = await readExcelRows(file);
+
+  return parseQuestionRows(rows);
 };
 
 // Parser untuk preview sebelum soal disimpan ke database.
 export const parseQuestionsExcelPreview = async (
   file: File,
   category: string
-): Promise<ExamQuestionPreview[]> => {
+): Promise<ExcelQuestionImportResult<ExamQuestionPreview>> => {
   const rows = await readExcelRows(file);
+  const result = parseQuestionRows(rows, category);
 
-  return rows.map((row, index) => {
-    const questionText = normalize(row.question_text);
-
-    const options = [
-      { id: "A", text: normalize(row.option_a) },
-      { id: "B", text: normalize(row.option_b) },
-      { id: "C", text: normalize(row.option_c) },
-      { id: "D", text: normalize(row.option_d) },
-    ];
-
-    const correctAnswer = normalize(row.correct_answer).toUpperCase();
-
-    if (!questionText) {
-      throw new Error(`Pertanyaan pada baris ${index + 2} masih kosong.`);
-    }
-
-    const missingOption = options.find((option) => !option.text);
-
-    if (missingOption) {
-      throw new Error(
-        `Pilihan ${missingOption.id} pada baris ${index + 2} masih kosong.`
-      );
-    }
-
-    if (!["A", "B", "C", "D"].includes(correctAnswer)) {
-      throw new Error(
-        `Kunci jawaban pada baris ${index + 2} harus A, B, C, atau D.`
-      );
-    }
-
-    return {
-      category: category || normalize(row.category) || "Umum",
-      question_text: questionText,
-      options,
-      correct_answer: correctAnswer,
-      explanation: normalize(row.explanation) || null,
+  return {
+    ...result,
+    questions: result.questions.map((question) => ({
+      ...question,
       image_url: null,
       image_enabled: false,
-    };
-  });
+    })),
+  };
 };
 
 // Parser khusus paket ujian.
-// Tetap tersedia untuk kompatibilitas dengan pemanggil lama.
+// Tetap tersedia untuk kompatibilitas dengan pemanggil lama;
+// hanya mengembalikan baris yang lolos validasi.
 export const parseQuestionsExcelForExam = async (
   file: File,
   examPackageId: string,
@@ -207,9 +248,9 @@ export const parseQuestionsExcelForExam = async (
     throw new Error("ID paket ujian tidak ditemukan.");
   }
 
-  const previewQuestions = await parseQuestionsExcelPreview(file, category);
+  const { questions } = await parseQuestionsExcelPreview(file, category);
 
-  return previewQuestions.map((question) => ({
+  return questions.map((question) => ({
     exam_package_id: examPackageId,
     category: question.category,
     question_text: question.question_text,

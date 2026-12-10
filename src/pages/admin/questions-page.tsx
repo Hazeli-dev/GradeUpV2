@@ -64,6 +64,7 @@ import {
 } from "@/components/shared/states";
 import { FieldError } from "@/components/auth/auth-bits";
 import { SymbolWarning } from "@/components/admin/symbol-warning";
+import { ExcelImportReport } from "@/components/admin/excel-import-report";
 import {
   filledOptions,
   validateQuestionOptions,
@@ -195,6 +196,11 @@ export default function AdminQuestionsPage() {
   const [grandTotal, setGrandTotal] = useState(0);
   const [debouncedQ, setDebouncedQ] = useState("");
   const [downloading, setDownloading] = useState(false);
+  // Laporan impor Excel terakhir: baris ditolak + peringatan simbol.
+  const [importReport, setImportReport] = useState<{
+    errors: string[];
+    warnings: string[];
+  } | null>(null);
 
   const [draft, setDraft] = useState<Draft | null>(null);
   const [errs, setErrs] = useState<Record<string, string>>({});
@@ -470,10 +476,21 @@ export default function AdminQuestionsPage() {
     setLoading(true);
 
     try {
-      const parsedQuestions = await parseQuestionsExcel(file);
+      const {
+        questions: parsedQuestions,
+        errors: importErrors,
+        warnings: importWarnings,
+      } = await parseQuestionsExcel(file);
+
+      setImportReport({
+        errors: importErrors,
+        warnings: importWarnings,
+      });
 
       if (parsedQuestions.length === 0) {
-        toast.error("File Excel tidak berisi data soal yang valid.");
+        toast.error(
+          "Tidak ada soal yang diimpor. Semua baris ditolak, lihat laporan impor di bawah."
+        );
         return;
       }
 
@@ -483,9 +500,16 @@ export default function AdminQuestionsPage() {
 
       if (err) throw err;
 
-      toast.success(
-        `Berhasil mengimpor ${parsedQuestions.length} soal ke Bank Soal!`
-      );
+      if (importErrors.length > 0 || importWarnings.length > 0) {
+        toast.warning(
+          `Berhasil mengimpor ${parsedQuestions.length} soal ke Bank Soal. ` +
+            "Ada baris yang ditolak atau peringatan simbol, lihat laporan impor di bawah."
+        );
+      } else {
+        toast.success(
+          `Berhasil mengimpor ${parsedQuestions.length} soal ke Bank Soal!`
+        );
+      }
 
       setSelectedIds([]);
       await fetchData(true);
@@ -719,6 +743,13 @@ export default function AdminQuestionsPage() {
           />
         </div>
       </div>
+
+      {importReport && (
+        <ExcelImportReport
+          errors={importReport.errors}
+          warnings={importReport.warnings}
+        />
+      )}
 
       {/* FILTER */}
       <Card className={`space-y-4 p-4 ${panelSurface}`}>

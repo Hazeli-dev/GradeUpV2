@@ -62,6 +62,7 @@ import {
 } from "@/components/shared/states";
 import { FieldError } from "@/components/auth/auth-bits";
 import { SymbolWarning } from "@/components/admin/symbol-warning";
+import { ExcelImportReport } from "@/components/admin/excel-import-report";
 import {
   filledOptions,
   validateQuestionOptions,
@@ -669,6 +670,11 @@ export default function AdminExamsPage() {
   >([]);
 
   const [parsingExcel, setParsingExcel] = useState(false);
+  // Laporan impor Excel soal terakhir: baris ditolak + peringatan simbol.
+  const [excelImportReport, setExcelImportReport] = useState<{
+    errors: string[];
+    warnings: string[];
+  } | null>(null);
   // Hitungan tab bersifat global (tidak tergantung halaman/filter),
   // jadi cukup dimuat sekali lalu disegarkan setelah perubahan data.
   const countsLoadedRef = useRef(false);
@@ -865,6 +871,7 @@ export default function AdminExamsPage() {
   const resetForm = () => {
     setDraft(null);
     setQuestionPreview([]);
+    setExcelImportReport(null);
     setErrs({});
     setParsingExcel(false);
     setLoadingQuestions(false);
@@ -959,13 +966,22 @@ export default function AdminExamsPage() {
     setErrs({});
 
     try {
-      const parsed = await parseQuestionsExcelPreview(
-        file,
-        draft.category
-      );
+      const {
+        questions: parsed,
+        errors: importErrors,
+        warnings: importWarnings,
+      } = await parseQuestionsExcelPreview(file, draft.category);
 
-      if (!parsed || parsed.length === 0) {
-        throw new Error("File Excel tidak menghasilkan soal.");
+      setExcelImportReport({
+        errors: importErrors,
+        warnings: importWarnings,
+      });
+
+      if (parsed.length === 0) {
+        toast.error(
+          "Tidak ada soal yang ditambahkan. Semua baris ditolak, lihat laporan impor di bawah."
+        );
+        return;
       }
 
       const newQuestions: EditableQuestion[] = parsed.map(
@@ -982,9 +998,17 @@ export default function AdminExamsPage() {
         ...newQuestions,
       ]);
 
-      toast.success(
-        `${parsed.length} soal berhasil ditambahkan ke preview. Simpan perubahan untuk memasukkannya ke database.`
-      );
+      if (importErrors.length > 0 || importWarnings.length > 0) {
+        toast.warning(
+          `${parsed.length} soal berhasil ditambahkan ke preview. ` +
+            "Ada baris yang ditolak atau peringatan simbol, lihat laporan impor di bawah. " +
+            "Simpan perubahan untuk memasukkannya ke database."
+        );
+      } else {
+        toast.success(
+          `${parsed.length} soal berhasil ditambahkan ke preview. Simpan perubahan untuk memasukkannya ke database.`
+        );
+      }
     } catch (err: unknown) {
       toast.error(
         err instanceof Error
@@ -1500,6 +1524,7 @@ export default function AdminExamsPage() {
 
     setErrs({});
     setQuestionPreview([]);
+    setExcelImportReport(null);
     setLoadingQuestions(true);
 
     setDraft({
@@ -1598,6 +1623,7 @@ export default function AdminExamsPage() {
   const openCreate = () => {
     setErrs({});
     setQuestionPreview([]);
+    setExcelImportReport(null);
     setDraft({ ...emptyDraft });
   };
 
@@ -2812,6 +2838,13 @@ export default function AdminExamsPage() {
                           <Loader2 className="h-4 w-4 animate-spin" />
                           Membaca Excel soal...
                         </div>
+                      )}
+
+                      {excelImportReport && (
+                        <ExcelImportReport
+                          errors={excelImportReport.errors}
+                          warnings={excelImportReport.warnings}
+                        />
                       )}
                     </div>
 
