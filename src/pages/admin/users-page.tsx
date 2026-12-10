@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import {
   Search,
   Shield,
@@ -50,7 +50,14 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/lib/supabase";
-import { StudentDetailDialog } from "@/components/admin/student-detail-dialog";
+import { lazyWithReload } from "@/lib/chunk-reload";
+
+// Dialog detail hanya dimuat saat admin membuka detail siswa.
+const StudentDetailDialog = lazyWithReload(() =>
+  import("@/components/admin/student-detail-dialog").then((m) => ({
+    default: m.StudentDetailDialog,
+  }))
+);
 import { csvDateStamp, downloadCsv } from "@/lib/csv-export";
 import { toast } from "sonner";
 
@@ -1293,13 +1300,17 @@ export function AdminUsersPage() {
         )}
       </section>
 
-      <StudentDetailDialog
-        userId={detailUserId}
-        open={detailUserId !== null}
-        onOpenChange={(open) => {
-          if (!open) setDetailUserId(null);
-        }}
-      />
+      {detailUserId !== null && (
+        <Suspense fallback={null}>
+          <StudentDetailDialog
+            userId={detailUserId}
+            open={detailUserId !== null}
+            onOpenChange={(open) => {
+              if (!open) setDetailUserId(null);
+            }}
+          />
+        </Suspense>
+      )}
 
       {/* Dialog Hapus Pengguna */}
       <Dialog

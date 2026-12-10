@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import * as XLSX from "xlsx";
+import { loadXlsx } from "@/lib/xlsx-lazy";
 import {
   Plus,
   Search,
@@ -281,7 +281,10 @@ const parseBoolean = (value: unknown) => {
   return ["true", "1", "ya", "yes", "premium"].includes(normalized);
 };
 
-const parseExcelDate = (value: unknown): string | null => {
+const parseExcelDate = (
+  value: unknown,
+  XLSX: typeof import("xlsx")
+): string | null => {
   if (!value) return null;
 
   if (value instanceof Date && !Number.isNaN(value.getTime())) {
@@ -347,7 +350,8 @@ const createBlankQuestion = (
 // TEMPLATE EXCEL PAKET
 // =====================================================
 
-const downloadPackageTemplate = () => {
+const downloadPackageTemplate = async () => {
+  const XLSX = await loadXlsx();
   const headers = [
     "title",
     "description",
@@ -446,7 +450,10 @@ const downloadPackageTemplate = () => {
 const parsePackageExcel = async (
   file: File
 ): Promise<BulkPackage[]> => {
-  const buffer = await file.arrayBuffer();
+  const [buffer, XLSX] = await Promise.all([
+    file.arrayBuffer(),
+    loadXlsx(),
+  ]);
 
   const workbook = XLSX.read(buffer, {
     type: "array",
@@ -547,10 +554,10 @@ const parsePackageExcel = async (
     );
 
     const startTime = startRaw
-      ? parseExcelDate(startRaw)
+      ? parseExcelDate(startRaw, XLSX)
       : new Date().toISOString();
 
-    const endTime = endRaw ? parseExcelDate(endRaw) : null;
+    const endTime = endRaw ? parseExcelDate(endRaw, XLSX) : null;
 
     const errors: string[] = [];
 
@@ -1662,7 +1669,11 @@ export default function AdminExamsPage() {
 
           <Button
             variant="outline"
-            onClick={downloadPackageTemplate}
+            onClick={() =>
+                  void downloadPackageTemplate().catch(() =>
+                    toast.error("Gagal memuat modul Excel. Periksa koneksi lalu coba lagi.")
+                  )
+                }
             className="h-10 gap-2 rounded-xl text-xs font-bold"
           >
             <FileSpreadsheet className="h-4 w-4" />
@@ -2093,7 +2104,11 @@ export default function AdminExamsPage() {
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={downloadPackageTemplate}
+                onClick={() =>
+                  void downloadPackageTemplate().catch(() =>
+                    toast.error("Gagal memuat modul Excel. Periksa koneksi lalu coba lagi.")
+                  )
+                }
                 className="rounded-lg"
               >
                 <Download className="mr-2 h-4 w-4" />
