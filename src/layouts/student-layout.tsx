@@ -23,6 +23,7 @@ export function StudentLayout() {
   return (
     <>
       <SidebarShell
+        isPremium={isPremium}
         nav={STUDENT_NAV}
         storageKey="gradeup-student-sidebar"
         showGlobalSearch

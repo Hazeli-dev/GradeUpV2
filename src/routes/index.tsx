@@ -237,9 +237,12 @@ function ProtectedRoute({
     }
 
     // Dengarkan perubahan sesi login dan logout.
+    // INITIAL_SESSION diabaikan: sesi awal sudah diperiksa lewat
+    // getSession() di bawah, jadi query role tidak jalan dua kali.
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "INITIAL_SESSION") return;
       void checkAccess(session);
     });
 
