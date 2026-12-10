@@ -62,6 +62,10 @@ import {
 } from "@/components/shared/states";
 import { FieldError } from "@/components/auth/auth-bits";
 import { SymbolWarning } from "@/components/admin/symbol-warning";
+import {
+  filledOptions,
+  validateQuestionOptions,
+} from "@/components/admin/question-validation";
 
 import { DIFFICULTIES, LEVELS } from "@/constants";
 import { supabase } from "@/lib/supabase";
@@ -1074,24 +1078,22 @@ export default function AdminExamsPage() {
           `Pertanyaan nomor ${index + 1} belum diisi.`;
       }
 
-      if (
-        !Array.isArray(question.options) ||
-        question.options.length < 2
-      ) {
+      // Validasi pilihan bersama: minimal 3 terisi, tidak ada
+      // duplikat persis, dan kunci wajib menunjuk pilihan terisi.
+      const { optionsError, correctAnswerError } =
+        validateQuestionOptions(
+          Array.isArray(question.options) ? question.options : [],
+          question.correct_answer
+        );
+
+      if (optionsError) {
         validation[`options_${index}`] =
-          `Soal nomor ${index + 1} minimal memiliki 2 pilihan jawaban.`;
-      } else if (
-        question.options.some((option) => !option.text.trim())
-      ) {
-        validation[`options_${index}`] =
-          `Lengkapi pilihan jawaban soal nomor ${index + 1}.`;
+          `Soal nomor ${index + 1}: ${optionsError}`;
       }
 
-      const optionIds = question.options.map((option) => option.id);
-
-      if (!optionIds.includes(question.correct_answer)) {
+      if (correctAnswerError) {
         validation[`answer_${index}`] =
-          `Kunci jawaban soal nomor ${index + 1} tidak valid.`;
+          `Soal nomor ${index + 1}: ${correctAnswerError}`;
       }
 
       if (question.image_enabled) {
@@ -1229,7 +1231,9 @@ export default function AdminExamsPage() {
             grade: Number(draft.grade),
             category: question.category || draft.category,
             question_text: question.question_text.trim(),
-            options: question.options,
+            // Pilihan kosong tidak ikut disimpan agar siswa tidak
+            // melihat pilihan blank.
+            options: filledOptions(question.options),
             correct_answer: question.correct_answer,
             explanation: question.explanation?.trim() || null,
             image_url:
@@ -1253,7 +1257,7 @@ export default function AdminExamsPage() {
             grade: Number(draft.grade),
             category: question.category || draft.category,
             question_text: question.question_text.trim(),
-            options: question.options,
+            options: filledOptions(question.options),
             correct_answer: question.correct_answer,
             explanation: question.explanation?.trim() || null,
             image_url:
@@ -1524,7 +1528,20 @@ export default function AdminExamsPage() {
           isExisting: true,
           category: question.category || exam.category || "Umum",
           question_text: question.question_text || "",
-          options: normalizeOptions(question.options),
+          options: (() => {
+            const stored = normalizeOptions(question.options);
+            const slots = ["A", "B", "C", "D"].map(
+              (id) =>
+                stored.find((option) => option.id === id) ?? {
+                  id,
+                  text: "",
+                }
+            );
+            const extras = stored.filter(
+              (option) => !["A", "B", "C", "D"].includes(option.id)
+            );
+            return [...slots, ...extras];
+          })(),
           correct_answer: question.correct_answer || "A",
           explanation: question.explanation || "",
           image_url: imageUrl || null,
