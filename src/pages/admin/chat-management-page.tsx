@@ -250,6 +250,10 @@ export default function ChatManagementPage() {
   const [sending, setSending] = useState(false);
 
   const [search, setSearch] = useState("");
+  // Render bertahap: daftar bisa berisi 100 percakapan / 200 FAQ,
+  // tampilkan 30 dulu agar HP tidak menggambar semuanya sekaligus.
+  const [visibleConversations, setVisibleConversations] = useState(30);
+  const [visibleFaqs, setVisibleFaqs] = useState(30);
   const [statusFilter, setStatusFilter] = useState<"all" | ChatStatus>(
     "all"
   );
@@ -453,6 +457,10 @@ export default function ChatManagementPage() {
     void loadConversations(true);
     void loadFaqs();
   }, [loadConversations, loadFaqs]);
+
+  useEffect(() => {
+    setVisibleConversations(30);
+  }, [search, statusFilter]);
 
   useEffect(() => {
     if (!selectedId) {
@@ -953,7 +961,10 @@ export default function ChatManagementPage() {
                   </p>
                 </div>
               ) : (
-                filteredConversations.map((conversation) => {
+                <>
+                  {filteredConversations
+                    .slice(0, visibleConversations)
+                    .map((conversation) => {
                   const active = selectedId === conversation.id;
                   const profile =
                     studentProfiles[conversation.student_id];
@@ -1016,7 +1027,23 @@ export default function ChatManagementPage() {
                       </div>
                     </button>
                   );
-                })
+                    })}
+                  {filteredConversations.length >
+                    visibleConversations && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setVisibleConversations((v) => v + 30)
+                      }
+                      className="w-full p-4 text-center text-sm font-semibold text-teal-700 transition hover:bg-emerald-50/70 dark:text-emerald-300 dark:hover:bg-emerald-950/25"
+                    >
+                      Tampilkan lagi (
+                      {filteredConversations.length -
+                        visibleConversations}{" "}
+                      percakapan)
+                    </button>
+                  )}
+                </>
               )}
             </div>
           </section>
@@ -1439,7 +1466,7 @@ export default function ChatManagementPage() {
             </div>
           ) : (
             <div className="space-y-3">
-              {faqs.map((faq) => (
+              {faqs.slice(0, visibleFaqs).map((faq) => (
                 <article
                   key={faq.id}
                   className={`group relative overflow-hidden rounded-2xl p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-400/60 hover:shadow-[0_24px_50px_-28px_rgba(15,118,110,0.5)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-5 ${panelSurface}`}
@@ -1524,6 +1551,15 @@ export default function ChatManagementPage() {
                   </div>
                 </article>
               ))}
+              {faqs.length > visibleFaqs && (
+                <button
+                  type="button"
+                  onClick={() => setVisibleFaqs((v) => v + 30)}
+                  className={`w-full rounded-2xl p-4 text-center text-sm font-semibold text-teal-700 transition hover:bg-emerald-50/70 dark:text-emerald-300 dark:hover:bg-emerald-950/25 ${panelSurface}`}
+                >
+                  Tampilkan lagi ({faqs.length - visibleFaqs} FAQ)
+                </button>
+              )}
             </div>
           )}
         </section>
