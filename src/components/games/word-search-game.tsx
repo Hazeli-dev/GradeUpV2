@@ -335,6 +335,42 @@ function getSelectionPath(
   }));
 }
 
+// Jam terisolasi (pola TimerBadge ujian): tick 1 detik hanya me-render
+// angka waktu ini, bukan grid 144 sel di komponen induk. Nilai detik
+// dicatat ke secondsRef milik induk untuk pesan selesai; resetKey
+// berubah setiap permainan dimulai ulang agar tampilan kembali 00:00.
+function PlayTimer({
+  running,
+  resetKey,
+  secondsRef,
+}: {
+  running: boolean;
+  resetKey: number;
+  secondsRef: { current: number };
+}) {
+  const [seconds, setSeconds] = useState(0);
+
+  useEffect(() => {
+    secondsRef.current = 0;
+    setSeconds(0);
+  }, [resetKey, secondsRef]);
+
+  useEffect(() => {
+    if (!running) return undefined;
+    const timer = window.setInterval(() => {
+      secondsRef.current += 1;
+      setSeconds(secondsRef.current);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [running, secondsRef]);
+
+  return (
+    <p className="mt-2 text-xl font-bold tabular-nums sm:text-2xl">
+      {formatTime(seconds)}
+    </p>
+  );
+}
+
 export default function WordSearchGame() {
   const [theme, setTheme] = useState("Negara");
   const [puzzle, setPuzzle] = useState<Puzzle>(() =>
@@ -343,28 +379,20 @@ export default function WordSearchGame() {
   const [foundWords, setFoundWords] = useState<string[]>([]);
   const [start, setStart] = useState<Position | null>(null);
   const [end, setEnd] = useState<Position | null>(null);
-  const [seconds, setSeconds] = useState(0);
+  // Penanda mulai ulang untuk PlayTimer; detik berjalan di sana.
+  const [timerResetKey, setTimerResetKey] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [message, setMessage] = useState(
     "Pilih huruf pertama, lalu geser ke huruf terakhir.",
   );
 
   const gridRef = useRef<HTMLDivElement>(null);
+  const secondsRef = useRef(0);
   const isSelectingRef = useRef(false);
 
   const isComplete =
     puzzle.words.length > 0 &&
     foundWords.length === puzzle.words.length;
-
-  useEffect(() => {
-    if (!isPlaying || isComplete) return;
-
-    const timer = window.setInterval(() => {
-      setSeconds((current) => current + 1);
-    }, 1000);
-
-    return () => window.clearInterval(timer);
-  }, [isPlaying, isComplete]);
 
   useEffect(() => {
     if (isComplete) {
@@ -411,7 +439,8 @@ export default function WordSearchGame() {
     setFoundWords([]);
     setStart(null);
     setEnd(null);
-    setSeconds(0);
+    secondsRef.current = 0;
+    setTimerResetKey((current) => current + 1);
     setIsPlaying(true);
     isSelectingRef.current = false;
     setMessage(
@@ -584,9 +613,11 @@ export default function WordSearchGame() {
             Waktu bermain
           </div>
 
-          <p className="mt-2 text-xl font-bold tabular-nums sm:text-2xl">
-            {formatTime(seconds)}
-          </p>
+          <PlayTimer
+            running={isPlaying && !isComplete}
+            resetKey={timerResetKey}
+            secondsRef={secondsRef}
+          />
         </div>
 
         <div className="col-span-2 min-w-0 rounded-xl border bg-card p-3 sm:col-span-1 sm:p-4">
@@ -780,7 +811,7 @@ export default function WordSearchGame() {
 
           <p className="mt-2 text-sm text-muted-foreground">
             Kamu berhasil menemukan semua {puzzle.words.length} kata
-            dalam waktu {formatTime(seconds)}.
+            dalam waktu {formatTime(secondsRef.current)}.
           </p>
 
           <button

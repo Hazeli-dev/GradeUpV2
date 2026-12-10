@@ -273,6 +273,97 @@ function nextQuestion(level: Level, seen: Set<string>): Question {
   return question;
 }
 
+// Timer terisolasi (pola TimerBadge ujian): hitung mundur 100 ms hanya
+// me-render kartu statistik + bilah waktu ini, bukan soal dan pilihan
+// jawaban di halaman induk. Skor/streak masuk sebagai props, jadi kartu
+// ikut segar setiap jawaban tanpa render ulang per tick di induk.
+function RoundStatsTimer({
+  score,
+  streak,
+  onExpire,
+}: {
+  score: number;
+  streak: number;
+  onExpire: () => void;
+}) {
+  const [timeLeft, setTimeLeft] = useState(ROUND_SECONDS);
+  const onExpireRef = useRef(onExpire);
+
+  useEffect(() => {
+    onExpireRef.current = onExpire;
+  });
+
+  // Hitung mundur selama komponen terpasang (layar bermain); habis
+  // waktu -> induk menyelesaikan ronde lewat onExpire.
+  useEffect(() => {
+    const timerId = window.setInterval(() => {
+      setTimeLeft((prev) => Math.max(0, +(prev - 0.1).toFixed(1)));
+    }, 100);
+    return () => window.clearInterval(timerId);
+  }, []);
+
+  useEffect(() => {
+    if (timeLeft <= 0) {
+      onExpireRef.current();
+    }
+  }, [timeLeft]);
+
+  const timeFraction = Math.max(0, timeLeft / ROUND_SECONDS);
+  const timeBarColor =
+    timeLeft <= 10
+      ? "bg-rose-500"
+      : timeLeft <= 20
+        ? "bg-amber-500"
+        : "bg-emerald-500";
+
+  return (
+    <>
+      {/* Statistik ronde */}
+      <div className="grid grid-cols-3 gap-3">
+        <div className="rounded-2xl border border-emerald-900/10 bg-white/90 p-3 text-center shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80">
+          <p className="flex items-center justify-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <Trophy size={13} className="text-amber-500" /> Skor
+          </p>
+          <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+            {score}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-emerald-900/10 bg-white/90 p-3 text-center shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80">
+          <p className="flex items-center justify-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <Flame size={13} className="text-orange-500" /> Streak
+          </p>
+          <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+            {streak}×
+          </p>
+        </div>
+        <div className="rounded-2xl border border-emerald-900/10 bg-white/90 p-3 text-center shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80">
+          <p className="flex items-center justify-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <Timer size={13} className="text-teal-600 dark:text-teal-400" />
+            Waktu
+          </p>
+          <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+            {Math.ceil(timeLeft)} dtk
+          </p>
+        </div>
+      </div>
+
+      {/* Bilah waktu */}
+      <div
+        role="progressbar"
+        aria-valuenow={Math.ceil(timeLeft)}
+        aria-valuemin={0}
+        aria-valuemax={ROUND_SECONDS}
+        className="h-3 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"
+      >
+        <div
+          className={`h-full rounded-full transition-[width] duration-100 ease-linear ${timeBarColor}`}
+          style={{ width: `${timeFraction * 100}%` }}
+        />
+      </div>
+    </>
+  );
+}
+
 export default function MatematikaKilatPage() {
   const [phase, setPhase] = useState<Phase>("menu");
   const [level, setLevel] = useState<Level>(1);
@@ -282,7 +373,6 @@ export default function MatematikaKilatPage() {
   const [bestStreak, setBestStreak] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [wrongCount, setWrongCount] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(ROUND_SECONDS);
   const [selected, setSelected] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<"correct" | "wrong" | null>(null);
   const [bestScores, setBestScores] = useState<Record<Level, number>>(loadBestScores);
@@ -333,21 +423,6 @@ export default function MatematikaKilatPage() {
     }
   }, [bestScores, level, score]);
 
-  // Hitung mundur selama ronde berjalan; habis waktu -> ronde selesai.
-  useEffect(() => {
-    if (phase !== "playing") return undefined;
-    const timerId = window.setInterval(() => {
-      setTimeLeft((prev) => Math.max(0, +(prev - 0.1).toFixed(1)));
-    }, 100);
-    return () => window.clearInterval(timerId);
-  }, [phase]);
-
-  useEffect(() => {
-    if (phase === "playing" && timeLeft <= 0) {
-      finishRound();
-    }
-  }, [phase, timeLeft, finishRound]);
-
   function startRound(selectedLevel: Level) {
     if (feedbackTimerRef.current !== undefined) {
       window.clearTimeout(feedbackTimerRef.current);
@@ -359,7 +434,6 @@ export default function MatematikaKilatPage() {
     setBestStreak(0);
     setCorrectCount(0);
     setWrongCount(0);
-    setTimeLeft(ROUND_SECONDS);
     setSelected(null);
     setFeedback(null);
     setNewBest(false);
@@ -397,15 +471,8 @@ export default function MatematikaKilatPage() {
     }, FEEDBACK_MS);
   }
 
-  const timeFraction = Math.max(0, timeLeft / ROUND_SECONDS);
   const levelInfo =
     LEVELS.find((item) => item.level === level) ?? LEVELS[0];
-  const timeBarColor =
-    timeLeft <= 10
-      ? "bg-rose-500"
-      : timeLeft <= 20
-        ? "bg-amber-500"
-        : "bg-emerald-500";
   // Saat umpan balik tampil, hitungan benar/salah sudah termasuk soal
   // yang baru dijawab, jadi nomor soal tidak ditambah 1.
   const questionNumber = correctCount + wrongCount + (feedback === null ? 1 : 0);
@@ -507,48 +574,11 @@ export default function MatematikaKilatPage() {
       {/* ============ LAYAR BERMAIN ============ */}
       {phase === "playing" && (
         <div className="space-y-5">
-          {/* Statistik ronde */}
-          <div className="grid grid-cols-3 gap-3">
-            <div className="rounded-2xl border border-emerald-900/10 bg-white/90 p-3 text-center shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80">
-              <p className="flex items-center justify-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                <Trophy size={13} className="text-amber-500" /> Skor
-              </p>
-              <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
-                {score}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-emerald-900/10 bg-white/90 p-3 text-center shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80">
-              <p className="flex items-center justify-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                <Flame size={13} className="text-orange-500" /> Streak
-              </p>
-              <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
-                {streak}×
-              </p>
-            </div>
-            <div className="rounded-2xl border border-emerald-900/10 bg-white/90 p-3 text-center shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80">
-              <p className="flex items-center justify-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                <Timer size={13} className="text-teal-600 dark:text-teal-400" />
-                Waktu
-              </p>
-              <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
-                {Math.ceil(timeLeft)} dtk
-              </p>
-            </div>
-          </div>
-
-          {/* Bilah waktu */}
-          <div
-            role="progressbar"
-            aria-valuenow={Math.ceil(timeLeft)}
-            aria-valuemin={0}
-            aria-valuemax={ROUND_SECONDS}
-            className="h-3 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"
-          >
-            <div
-              className={`h-full rounded-full transition-[width] duration-100 ease-linear ${timeBarColor}`}
-              style={{ width: `${timeFraction * 100}%` }}
-            />
-          </div>
+          <RoundStatsTimer
+            score={score}
+            streak={streak}
+            onExpire={finishRound}
+          />
 
           {/* Soal */}
           <div className="rounded-3xl border border-emerald-900/10 bg-white/90 p-5 text-center shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80 md:p-8">

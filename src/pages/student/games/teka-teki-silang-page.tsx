@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -1051,6 +1051,94 @@ function cellIndexInWord(w: Word, r: number, c: number): number {
   return w.dir === "across" ? c - w.col : r - w.row;
 }
 
+// Jam terisolasi (pola TimerBadge ujian): tick 1 detik hanya me-render
+// lencana waktu ini, bukan grid dan daftar petunjuk di halaman induk.
+// Nilai detik tetap dicatat ke secondsRef milik induk agar layar selesai
+// dan waktu terbaik memakai angka yang sama seperti sebelumnya.
+function ElapsedTimer({ secondsRef }: { secondsRef: { current: number } }) {
+  const [seconds, setSeconds] = useState(secondsRef.current);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      secondsRef.current += 1;
+      setSeconds(secondsRef.current);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [secondsRef]);
+
+  return (
+    <div className="flex items-center gap-2 rounded-2xl border border-emerald-900/10 bg-white/90 px-4 py-2.5 shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80">
+      <Timer size={17} className="text-teal-600 dark:text-teal-400" />
+      <span className="text-lg font-black tabular-nums text-slate-900 dark:text-white">
+        {formatTime(seconds)}
+      </span>
+    </div>
+  );
+}
+
+// Sel grid ter-memo: hanya render ulang bila huruf/statusnya sendiri
+// berubah. onSelect stabil (useCallback di induk) agar memo efektif.
+const CrosswordCell = memo(function CrosswordCell({
+  r,
+  c,
+  letter,
+  isHinted,
+  check,
+  isSelectedCell,
+  inSelectedWord,
+  number,
+  onSelect,
+}: {
+  r: number;
+  c: number;
+  letter: string;
+  isHinted: boolean;
+  check: boolean | undefined;
+  isSelectedCell: boolean;
+  inSelectedWord: boolean;
+  number: number | undefined;
+  onSelect: (r: number, c: number) => void;
+}) {
+  let cellClass =
+    "border-slate-400 bg-white hover:border-emerald-500 dark:border-slate-500 dark:bg-slate-900 dark:hover:border-emerald-400";
+  if (inSelectedWord) {
+    cellClass =
+      "border-emerald-300 bg-emerald-50 dark:border-emerald-600 dark:bg-emerald-950/50";
+  }
+  if (isSelectedCell) {
+    cellClass =
+      "border-emerald-500 bg-emerald-100 ring-2 ring-emerald-400 dark:border-emerald-400 dark:bg-emerald-900/60";
+  }
+  if (isHinted) {
+    cellClass =
+      "border-amber-400 bg-amber-100 text-amber-800 dark:border-amber-500 dark:bg-amber-950/50 dark:text-amber-200";
+  }
+  if (check === true) {
+    cellClass =
+      "border-emerald-500 bg-emerald-500 text-white dark:border-emerald-400 dark:bg-emerald-500";
+  } else if (check === false) {
+    cellClass =
+      "border-rose-500 bg-rose-100 text-rose-700 dark:border-rose-400 dark:bg-rose-950/50 dark:text-rose-300";
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(r, c)}
+      aria-label={`Kotak baris ${r + 1} kolom ${c + 1}${
+        number ? `, nomor ${number}` : ""
+      }`}
+      className={`relative flex aspect-square w-full items-center justify-center rounded-md border-2 text-base font-extrabold uppercase transition-colors sm:text-lg ${cellClass}`}
+    >
+      {number !== undefined && (
+        <span className="absolute left-0.5 top-0 text-[8px] font-bold leading-none text-slate-400 dark:text-slate-500 sm:text-[9px]">
+          {number}
+        </span>
+      )}
+      {letter}
+    </button>
+  );
+});
+
 export default function TekaTekiSilangPage() {
   const [phase, setPhase] = useState<Phase>("menu");
   const [puzzleId, setPuzzleId] = useState<PuzzleId>("hewan");
@@ -1063,7 +1151,8 @@ export default function TekaTekiSilangPage() {
     c: number;
   } | null>(null);
   const [hintsLeft, setHintsLeft] = useState(MAX_HINTS);
-  const [seconds, setSeconds] = useState(0);
+  // Waktu akhir untuk layar selesai; tick berjalan di ElapsedTimer.
+  const [finalSeconds, setFinalSeconds] = useState(0);
   const [bestTimes, setBestTimes] =
     useState<Record<PuzzleId, number>>(loadBestTimes);
   const [newBest, setNewBest] = useState(false);
@@ -1081,36 +1170,63 @@ export default function TekaTekiSilangPage() {
     return { words: numbered.words, numberAt: numbered.numberAt, solution: sol };
   }, [puzzle]);
 
+  // Peta sel -> kata yang melewatinya, dihitung sekali per puzzle
+  // (sebelumnya wordsAt memfilter seluruh kata setiap dipanggil).
+  const wordsByCell = useMemo(() => {
+    const map = new Map<string, Word[]>();
+    words.forEach((w) => {
+      for (let i = 0; i < w.answer.length; i++) {
+        const r = w.row + (w.dir === "down" ? i : 0);
+        const c = w.col + (w.dir === "across" ? i : 0);
+        const key = keyOf(r, c);
+        const list = map.get(key);
+        if (list) list.push(w);
+        else map.set(key, [w]);
+      }
+    });
+    return map;
+  }, [words]);
+
   const wordsAt = (r: number, c: number): Word[] =>
-    words.filter((w) => isCellInWord(w, r, c));
+    wordsByCell.get(keyOf(r, c)) ?? [];
 
-  const isWordComplete = (w: Word): boolean => {
-    for (let i = 0; i < w.answer.length; i++) {
-      const r = w.row + (w.dir === "down" ? i : 0);
-      const c = w.col + (w.dir === "across" ? i : 0);
-      if (cells[keyOf(r, c)] !== solution[keyOf(r, c)]) return false;
-    }
-    return true;
-  };
+  // Kata yang sudah lengkap, dihitung ulang hanya saat isi sel berubah
+  // (bukan per tick jam / per render daftar petunjuk).
+  const completedWordKeys = useMemo(() => {
+    const done = new Set<string>();
+    words.forEach((w) => {
+      for (let i = 0; i < w.answer.length; i++) {
+        const r = w.row + (w.dir === "down" ? i : 0);
+        const c = w.col + (w.dir === "across" ? i : 0);
+        if (cells[keyOf(r, c)] !== solution[keyOf(r, c)]) return;
+      }
+      done.add(`${w.dir}-${w.number}`);
+    });
+    return done;
+  }, [words, cells, solution]);
 
-  const completedCount = words.filter(isWordComplete).length;
+  const completedCount = completedWordKeys.size;
   const allComplete = completedCount === words.length;
 
-  // Hitung waktu naik selama bermain.
-  useEffect(() => {
-    if (phase !== "playing") return undefined;
-    const id = window.setInterval(() => {
-      secondsRef.current += 1;
-      setSeconds(secondsRef.current);
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [phase]);
+  // Sel-sel kata terpilih untuk sorotan grid, sekali per pilihan kata.
+  const selectedWordCells = useMemo(() => {
+    const keys = new Set<string>();
+    if (selectedWord) {
+      for (let i = 0; i < selectedWord.answer.length; i++) {
+        const r = selectedWord.row + (selectedWord.dir === "down" ? i : 0);
+        const c = selectedWord.col + (selectedWord.dir === "across" ? i : 0);
+        keys.add(keyOf(r, c));
+      }
+    }
+    return keys;
+  }, [selectedWord]);
 
   // Semua kata selesai -> teka-teki selesai, simpan waktu terbaik.
   useEffect(() => {
     if (phase !== "playing" || !allComplete) return;
     const best = bestTimes[puzzleId] ?? 0;
     const t = secondsRef.current;
+    setFinalSeconds(t);
     if (best === 0 || t < best) {
       setNewBest(true);
       const next = { ...bestTimes, [puzzleId]: t };
@@ -1151,14 +1267,17 @@ export default function TekaTekiSilangPage() {
     );
     setHintsLeft(MAX_HINTS);
     secondsRef.current = 0;
-    setSeconds(0);
+    setFinalSeconds(0);
     setNewBest(false);
     setXpAwarded(0);
     xpRequestedRef.current = false;
     setPhase("playing");
   }
 
-  function selectCell(r: number, c: number) {
+  // Handler klik sel versi terbaru disimpan di ref agar selectCell
+  // stabil dan memo CrosswordCell tidak batal setiap render induk.
+  const selectCellRef = useRef<(r: number, c: number) => void>(() => {});
+  function handleSelectCell(r: number, c: number) {
     if (phase !== "playing") return;
     if (solution[keyOf(r, c)] === undefined) return;
     const candidates = wordsAt(r, c);
@@ -1187,6 +1306,12 @@ export default function TekaTekiSilangPage() {
     setSelectedWord(next);
     setSelectedCell({ r, c });
   }
+  useEffect(() => {
+    selectCellRef.current = handleSelectCell;
+  });
+  const selectCell = useCallback((r: number, c: number) => {
+    selectCellRef.current(r, c);
+  }, []);
 
   function selectWord(w: Word) {
     if (phase !== "playing") return;
@@ -1306,12 +1431,20 @@ export default function TekaTekiSilangPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, selectedCell, selectedWord, cells, hinted]);
 
-  const acrossWords = words
-    .filter((w) => w.dir === "across")
-    .sort((a, b) => a.number - b.number);
-  const downWords = words
-    .filter((w) => w.dir === "down")
-    .sort((a, b) => a.number - b.number);
+  const acrossWords = useMemo(
+    () =>
+      words
+        .filter((w) => w.dir === "across")
+        .sort((a, b) => a.number - b.number),
+    [words],
+  );
+  const downWords = useMemo(
+    () =>
+      words
+        .filter((w) => w.dir === "down")
+        .sort((a, b) => a.number - b.number),
+    [words],
+  );
   const checkedEntries = Object.entries(checked);
   const checkedCorrect = checkedEntries.filter(([, v]) => v).length;
   const checkedWrong = checkedEntries.length - checkedCorrect;
@@ -1418,12 +1551,7 @@ export default function TekaTekiSilangPage() {
                 )}
               </p>
             </div>
-            <div className="flex items-center gap-2 rounded-2xl border border-emerald-900/10 bg-white/90 px-4 py-2.5 shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80">
-              <Timer size={17} className="text-teal-600 dark:text-teal-400" />
-              <span className="text-lg font-black tabular-nums text-slate-900 dark:text-white">
-                {formatTime(seconds)}
-              </span>
-            </div>
+            <ElapsedTimer secondsRef={secondsRef} />
           </div>
 
           {/* Progres */}
@@ -1460,53 +1588,21 @@ export default function TekaTekiSilangPage() {
                         if (solutionLetter === undefined) {
                           return <div key={key} aria-hidden="true" />;
                         }
-                        const letter = cells[key] ?? "";
-                        const isHinted = hinted[key] === true;
-                        const check = checked[key];
-                        const isSelectedCell =
-                          selectedCell?.r === r && selectedCell?.c === c;
-                        const inSelectedWord = selectedWord
-                          ? isCellInWord(selectedWord, r, c)
-                          : false;
-                        const number = numberAt[key];
-                        let cellClass =
-                          "border-slate-400 bg-white hover:border-emerald-500 dark:border-slate-500 dark:bg-slate-900 dark:hover:border-emerald-400";
-                        if (inSelectedWord) {
-                          cellClass =
-                            "border-emerald-300 bg-emerald-50 dark:border-emerald-600 dark:bg-emerald-950/50";
-                        }
-                        if (isSelectedCell) {
-                          cellClass =
-                            "border-emerald-500 bg-emerald-100 ring-2 ring-emerald-400 dark:border-emerald-400 dark:bg-emerald-900/60";
-                        }
-                        if (isHinted) {
-                          cellClass =
-                            "border-amber-400 bg-amber-100 text-amber-800 dark:border-amber-500 dark:bg-amber-950/50 dark:text-amber-200";
-                        }
-                        if (check === true) {
-                          cellClass =
-                            "border-emerald-500 bg-emerald-500 text-white dark:border-emerald-400 dark:bg-emerald-500";
-                        } else if (check === false) {
-                          cellClass =
-                            "border-rose-500 bg-rose-100 text-rose-700 dark:border-rose-400 dark:bg-rose-950/50 dark:text-rose-300";
-                        }
                         return (
-                          <button
+                          <CrosswordCell
                             key={key}
-                            type="button"
-                            onClick={() => selectCell(r, c)}
-                            aria-label={`Kotak baris ${r + 1} kolom ${c + 1}${
-                              number ? `, nomor ${number}` : ""
-                            }`}
-                            className={`relative flex aspect-square w-full items-center justify-center rounded-md border-2 text-base font-extrabold uppercase transition-colors sm:text-lg ${cellClass}`}
-                          >
-                            {number !== undefined && (
-                              <span className="absolute left-0.5 top-0 text-[8px] font-bold leading-none text-slate-400 dark:text-slate-500 sm:text-[9px]">
-                                {number}
-                              </span>
-                            )}
-                            {letter}
-                          </button>
+                            r={r}
+                            c={c}
+                            letter={cells[key] ?? ""}
+                            isHinted={hinted[key] === true}
+                            check={checked[key]}
+                            isSelectedCell={
+                              selectedCell?.r === r && selectedCell?.c === c
+                            }
+                            inSelectedWord={selectedWordCells.has(key)}
+                            number={numberAt[key]}
+                            onSelect={selectCell}
+                          />
                         );
                       }),
                     )}
@@ -1600,7 +1696,9 @@ export default function TekaTekiSilangPage() {
                   </h2>
                   <ul className="mt-3 space-y-1">
                     {list.map((w) => {
-                      const complete = isWordComplete(w);
+                      const complete = completedWordKeys.has(
+                        `${w.dir}-${w.number}`,
+                      );
                       const active =
                         selectedWord?.number === w.number &&
                         selectedWord?.dir === w.dir;
@@ -1656,7 +1754,7 @@ export default function TekaTekiSilangPage() {
               </p>
             )}
             <p className="mt-4 text-5xl font-black tabular-nums text-teal-700 dark:text-emerald-400">
-              {formatTime(seconds)}
+              {formatTime(finalSeconds)}
             </p>
             <p className="mt-1 text-xs font-bold uppercase tracking-wider text-slate-400">
               Waktu penyelesaian
