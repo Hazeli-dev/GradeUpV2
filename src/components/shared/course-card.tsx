@@ -11,7 +11,7 @@ import {
   GraduationCap,
 } from "lucide-react";
 
-import { useState } from "react";
+import { memo, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -132,7 +132,7 @@ export function CourseThumbnail({
   );
 }
 
-export function CourseCard({
+export const CourseCard = memo(function CourseCard({
   course,
   showProgress = false,
   onClick,
@@ -367,4 +367,4 @@ export function CourseCard({
       </div>
     </article>
   );
-}
+});

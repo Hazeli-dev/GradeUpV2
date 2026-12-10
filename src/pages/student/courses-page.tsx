@@ -170,6 +170,9 @@ export default function StudentCoursesPage() {
 
   const [selectedLevel, setSelectedLevel] = useState(ALL);
   const [selectedGrade, setSelectedGrade] = useState(ALL);
+  // HP RAM kecil: render bertahap, jangan semua kartu sekaligus.
+  const [visibleCount, setVisibleCount] = useState(24);
+  useEffect(() => { setVisibleCount(24); }, [q, category, selectedLevel, selectedGrade]);
 
   // Mengambil profil, katalog kursus, dan daftar favorit siswa.
   const loadCourses = useCallback(async () => {
@@ -925,7 +928,7 @@ export default function StudentCoursesPage() {
         ) : (
           <>
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {filtered.map((course) => (
+              {filtered.slice(0, visibleCount).map((course) => (
                 <CourseCard
                   key={course.id}
                   course={course}
@@ -939,9 +942,21 @@ export default function StudentCoursesPage() {
               ))}
             </div>
 
+            {visibleCount < filtered.length && (
+              <div className="text-center">
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((n) => n + 24)}
+                  className="rounded-xl border border-emerald-200 bg-white/80 px-5 py-2.5 text-sm font-semibold text-emerald-800 shadow-sm transition hover:bg-emerald-50 dark:border-emerald-900/50 dark:bg-white/5 dark:text-emerald-200"
+                >
+                  Tampilkan lebih banyak ({filtered.length - visibleCount} lagi)
+                </button>
+              </div>
+            )}
+
             <div className="flex flex-col items-center gap-1 border-t border-slate-200/70 pt-5 text-center dark:border-slate-800">
               <p className={`text-xs font-semibold ${headingText}`}>
-                Kamu sedang melihat {filtered.length} kursus
+                Kamu sedang melihat {Math.min(visibleCount, filtered.length)} dari {filtered.length} kursus
               </p>
               <p className={`text-[11px] ${mutedSoft}`}>
                 Dari total {courses.length} kursus yang tersedia di GradeUp.
