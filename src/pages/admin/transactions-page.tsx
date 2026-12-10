@@ -334,19 +334,18 @@ export default function AdminTransactionsPage() {
         const { data, error } = await supabase
           .from("payment_transactions")
           .select(
-            "id, user_id, merchant_order_id, amount, status, payment_method, reference, created_at, raw_response, premium_plans ( name )",
+            "id, user_id, merchant_order_id, amount, status, payment_method, reference, created_at, premium_plans ( name )",
           )
+          // Hanya Production Duitku, disaring server seperti daftar
+          // transaksi; raw_response tidak perlu ikut diunduh.
+          .eq("raw_response->>merchantCode", "D25895")
           .order("created_at", { ascending: false })
           .range(from, from + batchSize - 1);
         if (error) throw error;
         if (!data || data.length === 0) break;
         scanned += data.length;
 
-        const production = (data as any[]).filter(
-          (tx) =>
-            String(tx?.raw_response?.merchantCode ?? "").trim().toUpperCase() ===
-            "D25895",
-        );
+        const production = data as any[];
         const userIds = [
           ...new Set(production.map((tx) => tx.user_id).filter(Boolean)),
         ];

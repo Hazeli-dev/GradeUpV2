@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useRef,
   useState,
   type ChangeEvent,
   type ReactNode,
@@ -200,6 +201,9 @@ export default function AdminQuestionsPage() {
   const [removing, setRemoving] = useState<QuestionItem | null>(null);
 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  // Total seluruh bank soal bersifat global: cukup sekali, lalu
+  // disegarkan setelah tambah/ubah/hapus soal.
+  const grandTotalLoadedRef = useRef(false);
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
 
   // Pencarian diberi jeda agar tidak menembak server tiap ketikan.
@@ -263,25 +267,31 @@ export default function AdminQuestionsPage() {
   }, []);
 
   // Memuat satu halaman soal + hitungan dari server.
-  const fetchData = useCallback(async () => {
+  const fetchData = useCallback(async (withGrandTotal = false) => {
     setLoading(true);
     setError(null);
+    const loadGrandTotal =
+      withGrandTotal || !grandTotalLoadedRef.current;
 
     try {
       const from = (currentPage - 1) * pageSize;
-      const [pageResult, totalResult] = await Promise.all([
-        buildQuestionQuery(true).range(from, from + pageSize - 1),
-        supabase
-          .from("questions")
-          .select("id", { count: "exact", head: true }),
-      ]);
-
+      const pageResult = await buildQuestionQuery(true).range(
+        from,
+        from + pageSize - 1
+      );
       if (pageResult.error) throw pageResult.error;
-      if (totalResult.error) throw totalResult.error;
 
       setQuestions((pageResult.data ?? []) as QuestionItem[]);
       setTotalCount(pageResult.count ?? 0);
-      setGrandTotal(totalResult.count ?? 0);
+
+      if (loadGrandTotal) {
+        const totalResult = await supabase
+          .from("questions")
+          .select("id", { count: "exact", head: true });
+        if (totalResult.error) throw totalResult.error;
+        grandTotalLoadedRef.current = true;
+        setGrandTotal(totalResult.count ?? 0);
+      }
     } catch (err: unknown) {
       setError(
         err instanceof Error
@@ -475,7 +485,7 @@ export default function AdminQuestionsPage() {
       );
 
       setSelectedIds([]);
-      await fetchData();
+      await fetchData(true);
     } catch (err: unknown) {
       toast.error(
         "Gagal mengimpor Excel: " +
@@ -557,7 +567,7 @@ export default function AdminQuestionsPage() {
       }
 
       setDraft(null);
-      await fetchData();
+      await fetchData(true);
     } catch (err: unknown) {
       toast.error(
         "Gagal menyimpan: " +
@@ -587,7 +597,7 @@ export default function AdminQuestionsPage() {
       );
 
       setRemoving(null);
-      await fetchData();
+      await fetchData(true);
     } catch (err: unknown) {
       toast.error(
         "Gagal menghapus: " +
@@ -617,7 +627,7 @@ export default function AdminQuestionsPage() {
       setSelectedIds([]);
       setBulkDeleteOpen(false);
 
-      await fetchData();
+      await fetchData(true);
     } catch (err: unknown) {
       toast.error(
         "Gagal menghapus soal: " +
@@ -844,7 +854,7 @@ export default function AdminQuestionsPage() {
           <TableSkeleton />
         ) : error ? (
           <div className="p-4">
-            <ErrorState message={error} onRetry={fetchData} />
+            <ErrorState message={error} onRetry={() => void fetchData(true)} />
           </div>
         ) : totalCount === 0 ? (
           <div className="p-4">

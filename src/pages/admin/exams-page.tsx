@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as XLSX from "xlsx";
 import {
   Plus,
@@ -662,6 +662,9 @@ export default function AdminExamsPage() {
   >([]);
 
   const [parsingExcel, setParsingExcel] = useState(false);
+  // Hitungan tab bersifat global (tidak tergantung halaman/filter),
+  // jadi cukup dimuat sekali lalu disegarkan setelah perubahan data.
+  const countsLoadedRef = useRef(false);
 
   // Impor massal paket
   const [bulkOpen, setBulkOpen] = useState(false);
@@ -734,8 +737,11 @@ export default function AdminExamsPage() {
       .or(`end_time.is.null,end_time.gte.${nowIso}`);
   };
 
-  // Satu halaman paket + hitungan tab dari server.
-  const fetchData = async () => {
+  // Satu halaman paket dari server. Hitungan tab hanya dimuat
+  // saat pertama kali / setelah perubahan data (withCounts),
+  // bukan pada setiap ganti halaman, tab, jenjang, atau pencarian.
+  const fetchData = async (withCounts = false) => {
+    const loadCounts = withCounts || !countsLoadedRef.current;
     setLoading(true);
     setError(null);
 
@@ -745,7 +751,12 @@ export default function AdminExamsPage() {
 
       let pageQuery = supabase
         .from("exam_packages")
-        .select("*", { count: "exact" })
+        // Kolom yang benar-benar dipakai daftar + form edit saja;
+        // jangan select * agar kolom baru yang besar tidak ikut.
+        .select(
+          "id, title, description, category, subject, type, level, grade, difficulty, duration, duration_minutes, question_count, total_questions, premium, status, is_published, start_time, end_time, created_at",
+          { count: "exact" }
+        )
         .order("created_at", { ascending: false });
 
       pageQuery = applyStatusFilter(pageQuery, activeTab, nowIso);
@@ -774,40 +785,47 @@ export default function AdminExamsPage() {
           nowIso
         );
 
-      const [
-        pageResult,
-        aktifResult,
-        akanResult,
-        draftResult,
-        arsipResult,
-        semuaResult,
-      ] = await Promise.all([
-        pageQuery.range(from, from + pageSize - 1),
-        countFor("Aktif"),
-        countFor("Akan Datang"),
-        countFor("Draft"),
-        countFor("Arsip"),
-        countFor("all"),
-      ]);
-
-      const firstError =
-        pageResult.error ||
-        aktifResult.error ||
-        akanResult.error ||
-        draftResult.error ||
-        arsipResult.error ||
-        semuaResult.error;
-      if (firstError) throw firstError;
+      const pageResult = await pageQuery.range(
+        from,
+        from + pageSize - 1
+      );
+      if (pageResult.error) throw pageResult.error;
 
       setItems((pageResult.data ?? []) as ExamPackage[]);
       setTotalCount(pageResult.count ?? 0);
-      setCounts({
-        aktif: aktifResult.count ?? 0,
-        akanDatang: akanResult.count ?? 0,
-        draft: draftResult.count ?? 0,
-        arsip: arsipResult.count ?? 0,
-        semua: semuaResult.count ?? 0,
-      });
+
+      if (loadCounts) {
+        const [
+          aktifResult,
+          akanResult,
+          draftResult,
+          arsipResult,
+          semuaResult,
+        ] = await Promise.all([
+          countFor("Aktif"),
+          countFor("Akan Datang"),
+          countFor("Draft"),
+          countFor("Arsip"),
+          countFor("all"),
+        ]);
+
+        const firstError =
+          aktifResult.error ||
+          akanResult.error ||
+          draftResult.error ||
+          arsipResult.error ||
+          semuaResult.error;
+        if (firstError) throw firstError;
+
+        countsLoadedRef.current = true;
+        setCounts({
+          aktif: aktifResult.count ?? 0,
+          akanDatang: akanResult.count ?? 0,
+          draft: draftResult.count ?? 0,
+          arsip: arsipResult.count ?? 0,
+          semua: semuaResult.count ?? 0,
+        });
+      }
     } catch (err: unknown) {
       setError(
         err instanceof Error
@@ -1295,7 +1313,7 @@ export default function AdminExamsPage() {
       }
 
       resetForm();
-      await fetchData();
+      await fetchData(true);
     } catch (err: unknown) {
       toast.error(
         "Gagal menyimpan: " +
@@ -1423,7 +1441,7 @@ export default function AdminExamsPage() {
 
       resetBulk();
       setActiveTab("Draft");
-      await fetchData();
+      await fetchData(true);
     } catch (err: unknown) {
       toast.error(
         "Impor gagal: " +
@@ -1454,7 +1472,7 @@ export default function AdminExamsPage() {
       toast.success("Paket ujian berhasil dihapus.");
       setRemoving(null);
 
-      await fetchData();
+      await fetchData(true);
     } catch (err: unknown) {
       toast.error(
         "Gagal menghapus: " +
@@ -1810,7 +1828,7 @@ export default function AdminExamsPage() {
           <TableSkeleton />
         ) : error ? (
           <div className="p-4">
-            <ErrorState message={error} onRetry={fetchData} />
+            <ErrorState message={error} onRetry={() => void fetchData(true)} />
           </div>
         ) : filtered.length === 0 ? (
           <div className="p-4">

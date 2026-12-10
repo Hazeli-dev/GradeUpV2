@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Search,
   Shield,
@@ -157,6 +157,11 @@ export function AdminUsersPage() {
   const [durationValue, setDurationValue] = useState(1);
   const [customDate, setCustomDate] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
+  // Pemeriksaan sesi/profil admin dan statistik global cukup sekali
+  // per kunjungan halaman, lalu disegarkan setelah perubahan data.
+  // Penjaga keamanan sebenarnya tetap RLS di server.
+  const adminVerifiedRef = useRef(false);
+  const statsLoadedRef = useRef(false);
 
   // =====================================================
   // AMBIL DATA PENGGUNA (paginasi + pencarian server)
@@ -174,46 +179,51 @@ export function AdminUsersPage() {
     setCurrentPage(1);
   }, [debouncedSearch]);
 
-  const fetchUsers = useCallback(async () => {
+  const fetchUsers = useCallback(async (withStats = false) => {
     setLoading(true);
     setErrorMessage("");
+    const loadStats = withStats || !statsLoadedRef.current;
 
     try {
-      const {
-        data: { session },
-        error: sessionError,
-      } = await supabase.auth.getSession();
+      if (!adminVerifiedRef.current) {
+        const {
+          data: { session },
+          error: sessionError,
+        } = await supabase.auth.getSession();
 
-      if (sessionError) throw sessionError;
+        if (sessionError) throw sessionError;
 
-      if (!session) {
-        setCurrentUserId(null);
-        setUsers([]);
-        setTotalCount(0);
-        setErrorMessage(
-          "Sesi login tidak ditemukan. Silakan login kembali."
-        );
-        return;
-      }
+        if (!session) {
+          setCurrentUserId(null);
+          setUsers([]);
+          setTotalCount(0);
+          setErrorMessage(
+            "Sesi login tidak ditemukan. Silakan login kembali."
+          );
+          return;
+        }
 
-      setCurrentUserId(session.user.id);
+        setCurrentUserId(session.user.id);
 
-      const { data: currentProfile, error: profileError } =
-        await supabase
-          .from("profiles")
-          .select("id, role")
-          .eq("id", session.user.id)
-          .maybeSingle();
+        const { data: currentProfile, error: profileError } =
+          await supabase
+            .from("profiles")
+            .select("id, role")
+            .eq("id", session.user.id)
+            .maybeSingle();
 
-      if (profileError) throw profileError;
+        if (profileError) throw profileError;
 
-      if (currentProfile?.role !== "admin") {
-        setUsers([]);
-        setTotalCount(0);
-        setErrorMessage(
-          "Akun ini tidak memiliki hak akses administrator."
-        );
-        return;
+        if (currentProfile?.role !== "admin") {
+          setUsers([]);
+          setTotalCount(0);
+          setErrorMessage(
+            "Akun ini tidak memiliki hak akses administrator."
+          );
+          return;
+        }
+
+        adminVerifiedRef.current = true;
       }
 
       const nowIso = new Date().toISOString();
@@ -243,38 +253,46 @@ export function AdminUsersPage() {
             .select("id", { count: "exact", head: true })
         );
 
-      const [pageResult, totalResult, premiumResult, adminResult] =
-        await Promise.all([
-          pageQuery.range(from, from + pageSize - 1),
-          countQuery((q) => q),
-          countQuery((q) =>
-            q
-              .neq("role", "admin")
-              .eq("plan", "Premium")
-              .eq("is_premium", true)
-              .gt("premium_until", nowIso)
-          ),
-          countQuery((q) => q.eq("role", "admin")),
-        ]);
-
+      const pageResult = await pageQuery.range(
+        from,
+        from + pageSize - 1
+      );
       if (pageResult.error) throw pageResult.error;
-      if (totalResult.error) throw totalResult.error;
-      if (premiumResult.error) throw premiumResult.error;
-      if (adminResult.error) throw adminResult.error;
-
-      const total = totalResult.count ?? 0;
-      const premium = premiumResult.count ?? 0;
-      const admin = adminResult.count ?? 0;
 
       setUsers((pageResult.data ?? []) as UserProfile[]);
       setTotalCount(pageResult.count ?? 0);
-      setStats({
-        total,
-        premium,
-        // Gratis = bukan admin dan bukan Premium aktif.
-        free: Math.max(0, total - admin - premium),
-        admin,
-      });
+
+      if (loadStats) {
+        const [totalResult, premiumResult, adminResult] =
+          await Promise.all([
+            countQuery((q) => q),
+            countQuery((q) =>
+              q
+                .neq("role", "admin")
+                .eq("plan", "Premium")
+                .eq("is_premium", true)
+                .gt("premium_until", nowIso)
+            ),
+            countQuery((q) => q.eq("role", "admin")),
+          ]);
+
+        if (totalResult.error) throw totalResult.error;
+        if (premiumResult.error) throw premiumResult.error;
+        if (adminResult.error) throw adminResult.error;
+
+        const total = totalResult.count ?? 0;
+        const premium = premiumResult.count ?? 0;
+        const admin = adminResult.count ?? 0;
+
+        statsLoadedRef.current = true;
+        setStats({
+          total,
+          premium,
+          // Gratis = bukan admin dan bukan Premium aktif.
+          free: Math.max(0, total - admin - premium),
+          admin,
+        });
+      }
       setErrorMessage("");
     } catch (error: any) {
       setUsers([]);
@@ -512,7 +530,7 @@ export function AdminUsersPage() {
       setIsDialogOpen(false);
       setSelectedUser(null);
 
-      await fetchUsers();
+      await fetchUsers(true);
 
       window.alert("Akses Premium berhasil diaktifkan.");
     } catch (error: any) {
@@ -567,7 +585,7 @@ export function AdminUsersPage() {
       setIsDialogOpen(false);
       setSelectedUser(null);
 
-      await fetchUsers();
+      await fetchUsers(true);
 
       window.alert("Akses Premium berhasil dicabut.");
     } catch (error: any) {
@@ -627,7 +645,7 @@ export function AdminUsersPage() {
         throw error;
       }
 
-      await fetchUsers();
+      await fetchUsers(true);
 
       window.alert(
         newRole === "admin"
@@ -690,7 +708,7 @@ export function AdminUsersPage() {
       );
       setDeleteUser(null);
       setDeleteConfirmText("");
-      await fetchUsers();
+      await fetchUsers(true);
     } catch (error: any) {
       const message = getErrorMessage(error);
       toast.error(
@@ -820,7 +838,7 @@ export function AdminUsersPage() {
           </Button>
           <Button
             variant="outline"
-            onClick={() => void fetchUsers()}
+            onClick={() => void fetchUsers(true)}
             disabled={loading || saving}
             className="gap-2 rounded-xl border-emerald-300/40 bg-white/10 font-bold text-white transition-colors duration-300 hover:border-emerald-200/60 hover:bg-white/20 hover:text-white"
           >
@@ -847,7 +865,7 @@ export function AdminUsersPage() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => void fetchUsers()}
+              onClick={() => void fetchUsers(true)}
               className="mt-3 rounded-xl"
             >
               <RefreshCw className="mr-2 h-3.5 w-3.5" />
