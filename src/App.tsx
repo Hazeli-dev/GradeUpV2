@@ -19,16 +19,18 @@ interface Props {
 interface State {
   hasError: boolean;
   error: Error | null;
+  chunkReloading: boolean;
 }
 
 class SafeErrorBoundary extends Component<Props, State> {
   public state: State = {
     hasError: false,
     error: null,
+    chunkReloading: false,
   };
 
   public static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, error };
+    return { hasError: true, error, chunkReloading: false };
   }
 
   public componentDidCatch(error: Error, errorInfo: any) {
@@ -36,12 +38,16 @@ class SafeErrorBoundary extends Component<Props, State> {
     // Chunk basi setelah deploy: muat ulang versi baru sekali,
     // jangan tampilkan layar error ke user.
     if (isChunkLoadError(error)) {
-      reloadOnceForNewVersion();
+      // Hanya tampilkan "Memuat versi terbaru" bila muat ulang benar
+      // terjadi. Bila anti-loop menolak (baru saja muat ulang dan
+      // versi baru pun gagal), tampilkan layar error + tombol muat
+      // ulang manual, jangan menggantung di teks memuat selamanya.
+      this.setState({ chunkReloading: reloadOnceForNewVersion() });
     }
   }
 
   public render() {
-    if (this.state.hasError && isChunkLoadError(this.state.error)) {
+    if (this.state.hasError && this.state.chunkReloading) {
       // Sedang memuat ulang versi baru (lihat componentDidCatch).
       return (
         <div className="flex min-h-screen w-full flex-col items-center justify-center bg-background p-4 text-center">
@@ -65,7 +71,7 @@ class SafeErrorBoundary extends Component<Props, State> {
 
             <button
               onClick={() => {
-                this.setState({ hasError: false, error: null });
+                this.setState({ hasError: false, error: null, chunkReloading: false });
                 window.location.reload();
               }}
               className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-600"
