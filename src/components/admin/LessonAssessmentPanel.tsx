@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SymbolWarning } from "@/components/admin/symbol-warning";
 
 type AssessmentType = "checkpoint" | "final";
 
@@ -1478,6 +1479,7 @@ export default function LessonAssessmentPanel({
                       placeholder="Tuliskan pertanyaan..."
                       className="flex min-h-24 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     />
+                    <SymbolWarning values={[draft.question_text]} />
                   </div>
 
                   <div className="space-y-3">
@@ -1523,6 +1525,10 @@ export default function LessonAssessmentPanel({
                     <p className="text-xs text-muted-foreground">
                       Klik huruf A, B, C, atau D untuk menentukan kunci jawaban.
                     </p>
+
+                    <SymbolWarning
+                      values={draft.options.map((option) => option.text)}
+                    />
                   </div>
 
                   <div className="space-y-2">
@@ -1543,6 +1549,7 @@ export default function LessonAssessmentPanel({
                       placeholder="Tuliskan penjelasan mengapa jawaban tersebut benar..."
                       className="flex min-h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     />
+                    <SymbolWarning values={[draft.explanation]} />
                   </div>
 
                   <div className="flex flex-wrap justify-end gap-2">

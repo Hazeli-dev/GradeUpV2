@@ -61,6 +61,7 @@ import {
   TableSkeleton,
 } from "@/components/shared/states";
 import { FieldError } from "@/components/auth/auth-bits";
+import { SymbolWarning } from "@/components/admin/symbol-warning";
 
 import { DIFFICULTIES, LEVELS } from "@/constants";
 import { supabase } from "@/lib/supabase";
@@ -2839,6 +2840,9 @@ export default function AdminExamsPage() {
                                 <FieldError
                                   message={errs[`question_${index}`]}
                                 />
+                                <SymbolWarning
+                                  values={[question.question_text]}
+                                />
                               </div>
 
                               <div className="space-y-2">
@@ -2874,6 +2878,11 @@ export default function AdminExamsPage() {
                                 </div>
                                 <FieldError
                                   message={errs[`options_${index}`]}
+                                />
+                                <SymbolWarning
+                                  values={question.options.map(
+                                    (option) => option.text
+                                  )}
                                 />
                               </div>
 
@@ -2936,6 +2945,9 @@ export default function AdminExamsPage() {
                                   }
                                   placeholder="Tuliskan pembahasan soal..."
                                   className="min-h-16 rounded-lg bg-background text-xs"
+                                />
+                                <SymbolWarning
+                                  values={[question.explanation]}
                                 />
                               </div>
 
