@@ -18,7 +18,7 @@ import {
   ListChecks,
 } from "lucide-react";
 import { toast } from "sonner";
-import * as XLSX from "xlsx";
+import { loadXlsx } from "@/lib/xlsx-lazy";
 
 import { supabase } from "@/lib/supabase";
 import { Badge } from "@/components/ui/badge";
@@ -323,8 +323,9 @@ export default function LessonAssessmentPanel({
   // DOWNLOAD EXCEL TEMPLATE
   // =====================================================
 
-  const downloadExcelTemplate = () => {
+  const downloadExcelTemplate = async () => {
     try {
+      const XLSX = await loadXlsx();
       const worksheet = XLSX.utils.aoa_to_sheet([
         EXCEL_HEADERS,
         [
@@ -433,7 +434,10 @@ export default function LessonAssessmentPanel({
     }
 
     try {
-      const buffer = await file.arrayBuffer();
+      const [buffer, XLSX] = await Promise.all([
+        file.arrayBuffer(),
+        loadXlsx(),
+      ]);
 
       const workbook = XLSX.read(buffer, {
         type: "array",
@@ -1283,7 +1287,7 @@ export default function LessonAssessmentPanel({
                   <Button
                     type="button"
                     variant="outline"
-                    onClick={downloadExcelTemplate}
+                    onClick={() => void downloadExcelTemplate()}
                     disabled={importing}
                     className="gap-2"
                   >

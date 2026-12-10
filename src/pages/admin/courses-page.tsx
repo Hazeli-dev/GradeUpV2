@@ -1,4 +1,5 @@
 import {
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -6,7 +7,7 @@ import {
   useState,
 } from "react";
 
-import * as XLSX from "xlsx";
+import { loadXlsx } from "@/lib/xlsx-lazy";
 
 import {
   MoreHorizontal,
@@ -33,9 +34,29 @@ import {
 import { toast } from "sonner";
 import type { JSONContent } from "@tiptap/core";
 
-import EditorCanvas from "@/components/admin/EditorCanvas";
-import CourseStructurePanel from "@/components/admin/CourseStructurePanel";
-import LessonAssessmentPanel from "@/components/admin/LessonAssessmentPanel";
+import { lazyWithReload } from "@/lib/chunk-reload";
+
+// Panel studio hanya dipakai setelah admin membuka satu kursus.
+// Editor Tiptap di dalamnya menarik chunk ±398 kB (gzip ±126 kB),
+// jadi daftar kursus tidak boleh ikut mengunduhnya di awal.
+const EditorCanvas = lazyWithReload(
+  () => import("@/components/admin/EditorCanvas")
+);
+const CourseStructurePanel = lazyWithReload(
+  () => import("@/components/admin/CourseStructurePanel")
+);
+const LessonAssessmentPanel = lazyWithReload(
+  () => import("@/components/admin/LessonAssessmentPanel")
+);
+
+function StudioPanelFallback() {
+  return (
+    <div className="flex min-h-[160px] items-center justify-center gap-2 rounded-3xl border border-slate-200/80 bg-white/90 p-6 text-sm text-muted-foreground dark:border-slate-700/70 dark:bg-slate-900/85">
+      <Loader2 className="h-5 w-5 animate-spin text-teal-600 dark:text-emerald-400" />
+      Memuat panel studio…
+    </div>
+  );
+}
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -282,7 +303,8 @@ const getExcelValue = (
   return "";
 };
 
-const downloadCourseTemplate = () => {
+const downloadCourseTemplate = async () => {
+  const XLSX = await loadXlsx();
   const headers = [
     "title",
     "description",
@@ -388,7 +410,10 @@ const parseCourseExcel = async (
   file: File,
   availableCategories: { id: string; name: string }[]
 ): Promise<BulkCourse[]> => {
-  const buffer = await file.arrayBuffer();
+  const [buffer, XLSX] = await Promise.all([
+    file.arrayBuffer(),
+    loadXlsx(),
+  ]);
 
   const workbook = XLSX.read(buffer, {
     type: "array",
@@ -2283,7 +2308,8 @@ export default function AdminCoursesPage() {
 
         <div className="grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
           <div className="min-w-0">
-            <CourseStructurePanel
+            <Suspense fallback={<StudioPanelFallback />}>
+              <CourseStructurePanel
               courseId={activeCourse.id}
               activeModuleId={activeModuleId}
               activeLessonId={activeLessonId}
@@ -2297,8 +2323,9 @@ export default function AdminCoursesPage() {
               onSectionSelect={(sectionId) => {
                 void handleSectionSelect(sectionId);
               }}
-              onSectionTitleChange={handlePanelSectionTitleChange}
-            />
+                onSectionTitleChange={handlePanelSectionTitleChange}
+              />
+            </Suspense>
           </div>
 
           <div className="min-w-0 space-y-4">
@@ -2424,11 +2451,13 @@ export default function AdminCoursesPage() {
                       : ""
                   }
                 >
-                  <EditorCanvas
-                    key={`${activeLessonId}-${activeSectionId}`}
-                    initialContent={lessonContent}
-                    onChange={handleContentChange}
-                  />
+                  <Suspense fallback={<StudioPanelFallback />}>
+                    <EditorCanvas
+                      key={`${activeLessonId}-${activeSectionId}`}
+                      initialContent={lessonContent}
+                      onChange={handleContentChange}
+                    />
+                  </Suspense>
                 </div>
 
                 <div
@@ -2462,12 +2491,14 @@ export default function AdminCoursesPage() {
                 </div>
 
                 <div className="pt-2">
-                  <LessonAssessmentPanel
-                    key={`${activeLessonId}-${activeSectionId}`}
-                    lessonId={activeLessonId}
-                    sectionId={activeSectionId}
-                    sectionTitle={sectionTitle}
-                  />
+                  <Suspense fallback={<StudioPanelFallback />}>
+                    <LessonAssessmentPanel
+                      key={`${activeLessonId}-${activeSectionId}`}
+                      lessonId={activeLessonId}
+                      sectionId={activeSectionId}
+                      sectionTitle={sectionTitle}
+                    />
+                  </Suspense>
                 </div>
               </>
             )}
@@ -2511,7 +2542,11 @@ export default function AdminCoursesPage() {
 
               <Button
                 variant="outline"
-                onClick={downloadCourseTemplate}
+                onClick={() =>
+                  void downloadCourseTemplate().catch(() =>
+                    toast.error("Gagal memuat modul Excel. Periksa koneksi lalu coba lagi.")
+                  )
+                }
                 disabled={studioLoading || lifecycleLoading}
                 className="gap-2 rounded-xl border-slate-300 bg-white/80 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900/80 dark:hover:border-teal-700 dark:hover:bg-slate-800"
               >
@@ -2932,7 +2967,11 @@ export default function AdminCoursesPage() {
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={downloadCourseTemplate}
+                onClick={() =>
+                  void downloadCourseTemplate().catch(() =>
+                    toast.error("Gagal memuat modul Excel. Periksa koneksi lalu coba lagi.")
+                  )
+                }
                 className="gap-2 rounded-xl border-slate-300 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:hover:border-teal-700 dark:hover:bg-slate-800"
               >
                 <Download className="h-4 w-4" />
