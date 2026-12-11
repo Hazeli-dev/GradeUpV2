@@ -1,33 +1,201 @@
 // ============================================================
-// Persiapan TKA Matematika SD/MI Kelas 6 — data portal
-// Meniru pola OneDumind (sd.onedumind.com): 23 topik, 3 paket,
-// 3 jalur (Materi, Latihan, Tryout), 8 tryout per paket.
+// Persiapan TKA SD/MI Kelas 6 — data portal
+// Meniru pola OneDumind (sd.onedumind.com): 2 mata pelajaran
+// (Matematika, Bahasa Indonesia), 3 jalur (Materi, Latihan,
+// Tryout). Navigasi portal: pilih mata pelajaran dulu, lalu
+// topik, lalu level latihan — TIDAK ADA pilihan paket di mana
+// pun di UI (revisi komposisi 2026-12-11).
 // ------------------------------------------------------------
-// KONTRAK DATA (tahap 1 — UI):
-// - Materi: satu versi per topik, dipakai ketiga paket (topik
-//   identik di ketiga paket; yang bervarian hanya soal).
+// PAKET: portal hanya menampilkan 1 paket aktif (Paket 1).
+// Paket 2 dan 3 TIDAK dihapus datanya — hanya disembunyikan
+// dari UI; `TKA_PAKET_AKTIF` di bawah adalah satu-satunya
+// paket yang dipakai halaman tryout.
+// ------------------------------------------------------------
+// LATIHAN: per topik ada 3 level — Mudah / Sedang / Sukar —
+// tiap level 15 soal: 5 Pilihan Ganda + 5 Benar/Salah +
+// 5 Jawaban Ganda (lihat LATIHAN_KOMPOSISI). Level angka soal
+// tetap 1-5: Mudah = level 1-2, Sedang = level 3,
+// Sukar = level 4-5; urutan soal menanjak di dalam tiap set.
+// ------------------------------------------------------------
+// TRYOUT: 30 soal — 10 Pilihan Ganda + 10 Benar/Salah +
+// 10 Jawaban Ganda — 75 menit (TRYOUT_KOMPOSISI /
+// TRYOUT_DURASI_MENIT). Timer tryout mengikuti
+// `duration_minutes` paket di `exam_packages`, jadi seed
+// tryout WAJIB mengisi duration_minutes = 75.
+// ------------------------------------------------------------
+// KONTRAK DATA:
+// - Materi Matematika: satu versi per topik (23 topik).
+// - Materi Bahasa Indonesia: cabang baru — struktur topik
+//   (13 topik, mengikuti kelompok soal BI yang sudah ada di
+//   tim Riset & Materi) disediakan di sini, tetapi isinya
+//   (`materi`, soal latihan) dikerjakan tim lain; topik BI
+//   ditandai `segeraHadir` sampai isinya masuk.
 // - Latihan: soal diambil dari `src/data/tka/latihan-contoh.ts`
 //   (seed contoh). Tahap 2 (migrasi konten) memindahkan soal ke
-//   tabel `questions` dengan kolom tambahan `question_type`,
-//   `level` (1-5), `indicator`, `statements`, `correct_answers` —
-//   skema SATU migrasi 20261211070000 (PR #128); lihat `TkaQuestion`
-//   dan `fromDbQuestion` di bawah; komponen kuis tidak perlu diubah.
-// - Tryout: 24 `exam_packages` (category "TKA Matematika",
-//   type "Tryout", grade 6, subject "Matematika", judul
-//   "Tryout TKA {NAMA} — Paket {n}"). Selama paket belum di-seed,
-//   halaman tryout menampilkan 8 nama sebagai "segera hadir".
-//   Hasil tryout tersimpan seperti tryout GradeUp yang sudah ada:
-//   lewat RPC `start_exam_secure` / `submit_exam_session_secure`
-//   ke tabel `exam_attempts` (rute attempt yang sudah ada).
+//   tabel `questions` dengan kolom `question_type`, `level`
+//   (1-5), `indicator`, `statements`, `correct_answers` —
+//   skema SATU migrasi 20261211070000 (PR #128); lihat
+//   `TkaQuestion` dan `fromDbQuestion` di bawah; komponen kuis
+//   tidak perlu diubah.
+// - Tryout: 8 `exam_packages` Paket 1 (category
+//   "TKA Matematika", type "Tryout", grade 6, subject
+//   "Matematika", judul "Tryout TKA {NAMA} — Paket 1").
+//   Selama paket belum di-seed, halaman tryout menampilkan
+//   8 nama sebagai "segera hadir". Hasil tryout tersimpan
+//   seperti tryout GradeUp yang sudah ada: lewat RPC
+//   `start_exam_secure` / `submit_exam_session_secure` ke
+//   tabel `exam_attempts` (rute attempt yang sudah ada).
 // ============================================================
 
 export const TKA_CATEGORY = "TKA Matematika";
+export const TKA_CATEGORY_BAHASA_INDONESIA = "TKA Bahasa Indonesia";
 export const TKA_SUBJECT = "Matematika";
 export const TKA_GRADE = 6;
 export const TKA_LEVEL_LABEL = "SD/MI Kelas 6";
 
-export type TkaPaket = 1 | 2 | 3;
-export const TKA_PAKETS: TkaPaket[] = [1, 2, 3];
+/**
+ * Mata pelajaran TKA SD (Perka BSKAP No. 047/H/AN/2025 — hanya
+ * dua mata uji). Portal TIDAK punya pilihan paket; yang dipilih
+ * siswa adalah mata pelajaran ini.
+ */
+export type TkaSubject = "matematika" | "bahasa-indonesia";
+
+export interface TkaSubjectInfo {
+  id: TkaSubject;
+  /** Label pendek, mis. "Matematika". */
+  label: string;
+  /** Label lengkap, mis. "Matematika SD/MI Kelas 6". */
+  labelLengkap: string;
+  deskripsi: string;
+  /** Kategori `exam_packages` untuk tryout mapel ini. */
+  category: string;
+  /**
+   * true bila cabang ini strukturnya sudah ada tetapi isinya
+   * (materi & soal) masih dikerjakan tim lain — portal
+   * menampilkan status "segera hadir", bukan halaman kosong.
+   */
+  segeraHadir: boolean;
+}
+
+export const TKA_SUBJECTS: TkaSubjectInfo[] = [
+  {
+    id: "matematika",
+    label: "Matematika",
+    labelLengkap: "Matematika SD/MI Kelas 6",
+    deskripsi:
+      "Bilangan, Geometri dan Pengukuran, serta Data — 23 topik dengan materi, latihan 3 level, dan tryout.",
+    category: TKA_CATEGORY,
+    segeraHadir: false,
+  },
+  {
+    id: "bahasa-indonesia",
+    label: "Bahasa Indonesia",
+    labelLengkap: "Bahasa Indonesia SD/MI Kelas 6",
+    deskripsi:
+      "Membaca teks informasi dan teks fiksi — 13 topik. Cabang baru: materi dan soal latihannya sedang disiapkan tim Riset & Materi.",
+    category: TKA_CATEGORY_BAHASA_INDONESIA,
+    segeraHadir: true,
+  },
+];
+
+export function parseTkaSubject(value: string | undefined): TkaSubject | null {
+  if (value === "matematika" || value === "bahasa-indonesia") return value;
+  return null;
+}
+
+export function getTkaSubject(id: TkaSubject): TkaSubjectInfo {
+  return TKA_SUBJECTS.find((s) => s.id === id) ?? TKA_SUBJECTS[0];
+}
+
+/**
+ * Satu-satunya paket tryout yang ditampilkan portal. Paket 2
+ * dan 3 tetap ada di database (tidak dihapus) tetapi tidak
+ * pernah ditampilkan atau ditautkan dari UI mana pun.
+ */
+export const TKA_PAKET_AKTIF = 1 as const;
+
+/** Level latihan per topik: 3 tingkat, tiap tingkat 15 soal. */
+export type TkaLevelLatihan = "mudah" | "sedang" | "sukar";
+
+export interface TkaLevelInfo {
+  id: TkaLevelLatihan;
+  label: string;
+  deskripsi: string;
+  /** Level angka (1-5) terendah pada tingkat ini. */
+  levelMin: 1 | 2 | 3 | 4 | 5;
+  /** Level angka (1-5) tertinggi pada tingkat ini. */
+  levelMax: 1 | 2 | 3 | 4 | 5;
+}
+
+export const TKA_LEVELS_LATIHAN: TkaLevelInfo[] = [
+  {
+    id: "mudah",
+    label: "Mudah",
+    deskripsi: "Pondasi konsep — level 1–2",
+    levelMin: 1,
+    levelMax: 2,
+  },
+  {
+    id: "sedang",
+    label: "Sedang",
+    deskripsi: "Penerapan — level 3",
+    levelMin: 3,
+    levelMax: 3,
+  },
+  {
+    id: "sukar",
+    label: "Sukar",
+    deskripsi: "Penalaran — level 4–5",
+    levelMin: 4,
+    levelMax: 5,
+  },
+];
+
+export function parseTkaLevel(value: string | undefined): TkaLevelLatihan | null {
+  if (value === "mudah" || value === "sedang" || value === "sukar") return value;
+  return null;
+}
+
+export function getTkaLevelInfo(id: TkaLevelLatihan): TkaLevelInfo {
+  return TKA_LEVELS_LATIHAN.find((l) => l.id === id) ?? TKA_LEVELS_LATIHAN[0];
+}
+
+/** Tingkat latihan (Mudah/Sedang/Sukar) untuk satu level angka 1-5. */
+export function tkaLevelUntukLevel(level: number): TkaLevelLatihan {
+  if (level <= 2) return "mudah";
+  if (level === 3) return "sedang";
+  return "sukar";
+}
+
+// ------------------------------------------------------------
+// KOMPOSISI SOAL (revisi 2026-12-11 — berlaku untuk semua
+// latihan & tryout TKA; validasi di `validasiKomposisiSoal`
+// dan `validasiTryoutPackage` di bawah).
+// ------------------------------------------------------------
+
+/** Jumlah soal satu set latihan (per topik, per level). */
+export const LATIHAN_JUMLAH_SOAL = 15;
+/** Komposisi satu set latihan: 5 + 5 + 5. */
+export const LATIHAN_KOMPOSISI: Record<TkaQuestionType, number> = {
+  pilihan_ganda: 5,
+  kompleks_benar_salah: 5,
+  kompleks_jawaban_ganda: 5,
+};
+
+/** Jumlah soal satu tryout. */
+export const TRYOUT_JUMLAH_SOAL = 30;
+/** Komposisi satu tryout: 10 + 10 + 10. */
+export const TRYOUT_KOMPOSISI: Record<TkaQuestionType, number> = {
+  pilihan_ganda: 10,
+  kompleks_benar_salah: 10,
+  kompleks_jawaban_ganda: 10,
+};
+
+/** Durasi satu tryout (menit) — sama dengan TKA resmi 2026. */
+export const TRYOUT_DURASI_MENIT = 75;
+
+/** Jumlah tryout yang ditampilkan portal (Paket 1). */
+export const TKA_JUMLAH_TRYOUT = 8;
 
 export const TKA_TRYOUT_NAMES = [
   "ANCHOR",
@@ -41,12 +209,30 @@ export const TKA_TRYOUT_NAMES = [
 ] as const;
 export type TkaTryoutName = (typeof TKA_TRYOUT_NAMES)[number];
 
-export function tkaTryoutTitle(name: string, paket: TkaPaket): string {
-  return `Tryout TKA ${name} — Paket ${paket}`;
+/** Judul paket tryout — selalu Paket 1 (satu-satunya yang aktif). */
+export function tkaTryoutTitle(name: string): string {
+  return `Tryout TKA ${name} — Paket ${TKA_PAKET_AKTIF}`;
 }
 
-/** Kelompok topik, mengikuti pengelompokan OneDumind. */
-export type TkaTopicGroup = "Bilangan" | "Geometri, Pengukuran & Satuan" | "Data";
+/** Kelompok topik Matematika, mengikuti pengelompokan OneDumind. */
+export type TkaTopicGroupMatematika =
+  | "Bilangan"
+  | "Geometri, Pengukuran & Satuan"
+  | "Data";
+
+/** Kelompok topik Bahasa Indonesia (teks informasi / teks fiksi / menulis). */
+export type TkaTopicGroupBahasaIndonesia =
+  | "Membaca Sastra"
+  | "Membaca Informasi"
+  | "Menulis & Tata Bahasa";
+
+export type TkaTopicGroup = TkaTopicGroupMatematika | TkaTopicGroupBahasaIndonesia;
+
+/** Urutan kelompok topik per mata pelajaran di portal. */
+export const TKA_GROUP_ORDER: Record<TkaSubject, TkaTopicGroup[]> = {
+  matematika: ["Bilangan", "Geometri, Pengukuran & Satuan", "Data"],
+  "bahasa-indonesia": ["Membaca Sastra", "Membaca Informasi", "Menulis & Tata Bahasa"],
+};
 
 export interface TkaExample {
   soal: string;
@@ -64,13 +250,23 @@ export interface TkaMateri {
 }
 
 export interface TkaTopic {
-  /** Nomor urut 1-23, sama di ketiga paket. */
+  /** Nomor urut di dalam mata pelajarannya (Matematika 1-23, Bahasa Indonesia 1-13). */
   nomor: number;
   slug: string;
   judul: string;
   kelompok: TkaTopicGroup;
   deskripsi: string;
-  materi: TkaMateri;
+  /**
+   * Isi materi. Opsional: topik Bahasa Indonesia belum punya
+   * materi (dikerjakan tim lain) — halaman materi menampilkan
+   * status "sedang disiapkan" bila ini kosong.
+   */
+  materi?: TkaMateri;
+  /**
+   * true bila topik ini strukturnya sudah ada tetapi isinya
+   * (materi & soal) masih disiapkan tim lain.
+   */
+  segeraHadir?: boolean;
 }
 
 export const TKA_TOPICS_PART1: TkaTopic[] = [
@@ -865,7 +1061,12 @@ export interface TkaStatement {
 
 export interface TkaQuestion {
   id: string;
-  /** 1-5, menanjak: soal 1-2 L1, 3-4 L2, 5-6 L3, 7-8 L4, 9-10 L5. */
+  /**
+   * 1-5, menanjak di dalam satu set latihan. Tingkat latihan
+   * (Mudah/Sedang/Sukar) memetakannya: Mudah = level 1-2,
+   * Sedang = level 3, Sukar = level 4-5 (lihat
+   * `tkaLevelUntukLevel`).
+   */
   level: 1 | 2 | 3 | 4 | 5;
   question_type: TkaQuestionType;
   indicator: string;
@@ -972,40 +1173,300 @@ function safeJsonParse(value: string): unknown {
   }
 }
 
-// Gabungan 23 topik (urutan nomor 1-23, sama di ketiga paket).
+// Gabungan 23 topik Matematika (urutan nomor 1-23).
 export const TKA_TOPICS: TkaTopic[] = [
   ...TKA_TOPICS_PART1,
   ...TKA_TOPICS_PART2,
   ...TKA_TOPICS_PART3,
 ];
 
-export function getTkaTopic(slug: string): TkaTopic | undefined {
-  return TKA_TOPICS.find((t) => t.slug === slug);
+// ============================================================
+// Topik Bahasa Indonesia — CABANG BARU (revisi 2026-12-11).
+// Struktur 13 topik mengikuti kelompok soal BI kelas 6 yang
+// sudah disiapkan tim Riset & Materi (195 soal, 13 kelompok
+// × 15 soal — lihat `tka-revisi-komposisi/bahasa-indonesia/`).
+// Isi materi & soal latihan per level DIKERJAKAN TIM LAIN:
+// topik-topik di sini sengaja tanpa `materi` dan ditandai
+// `segeraHadir`, supaya portal + rute sudah bisa dipakai
+// (dan diisi) tanpa menunggu isinya selesai. JANGAN mengarang
+// materi BI di berkas ini — tunggu kiriman tim materi.
+// Catatan untuk tim materi: 195 soal yang ada semuanya
+// Pilihan Ganda; untuk aturan komposisi baru (15 soal per
+// level = 5 PG + 5 Benar/Salah + 5 Jawaban Ganda) tiap topik
+// masih butuh soal kompleks Benar/Salah & Jawaban Ganda plus
+// pembagian level Mudah/Sedang/Sukar.
+// ============================================================
+export const TKA_TOPIK_BAHASA_INDONESIA: TkaTopic[] = [
+  {
+    nomor: 1,
+    slug: "dongeng-dan-cerita",
+    judul: "Dongeng dan Cerita",
+    kelompok: "Membaca Sastra",
+    deskripsi: "Membaca dongeng dan cerita: tokoh, watak, amanat, dan pesan moral.",
+    segeraHadir: true,
+  },
+  {
+    nomor: 2,
+    slug: "fakta-dan-opini",
+    judul: "Fakta dan Opini",
+    kelompok: "Membaca Informasi",
+    deskripsi: "Membedakan fakta dan opini dalam teks informasi.",
+    segeraHadir: true,
+  },
+  {
+    nomor: 3,
+    slug: "formulir",
+    judul: "Formulir",
+    kelompok: "Menulis & Tata Bahasa",
+    deskripsi: "Mengisi dan memahami formulir sederhana.",
+    segeraHadir: true,
+  },
+  {
+    nomor: 4,
+    slug: "grafik-dan-infografik",
+    judul: "Grafik dan Infografik",
+    kelompok: "Membaca Informasi",
+    deskripsi: "Membaca informasi dari grafik dan infografik.",
+    segeraHadir: true,
+  },
+  {
+    nomor: 5,
+    slug: "iklan",
+    judul: "Iklan",
+    kelompok: "Membaca Informasi",
+    deskripsi: "Memahami isi dan tujuan iklan.",
+    segeraHadir: true,
+  },
+  {
+    nomor: 6,
+    slug: "kalimat-majemuk-dan-kata-baku",
+    judul: "Kalimat Majemuk dan Kata Baku",
+    kelompok: "Menulis & Tata Bahasa",
+    deskripsi: "Kalimat majemuk dan penggunaan kata baku.",
+    segeraHadir: true,
+  },
+  {
+    nomor: 7,
+    slug: "pantun",
+    judul: "Pantun",
+    kelompok: "Membaca Sastra",
+    deskripsi: "Membaca dan memahami pantun.",
+    segeraHadir: true,
+  },
+  {
+    nomor: 8,
+    slug: "penulisan-ringkasan",
+    judul: "Penulisan Ringkasan",
+    kelompok: "Menulis & Tata Bahasa",
+    deskripsi: "Menulis ringkasan dari bacaan.",
+    segeraHadir: true,
+  },
+  {
+    nomor: 9,
+    slug: "penulisan-teks-eksplanasi",
+    judul: "Penulisan Teks Eksplanasi",
+    kelompok: "Menulis & Tata Bahasa",
+    deskripsi: "Menulis teks eksplanasi sederhana.",
+    segeraHadir: true,
+  },
+  {
+    nomor: 10,
+    slug: "puisi",
+    judul: "Puisi",
+    kelompok: "Membaca Sastra",
+    deskripsi: "Membaca dan memahami puisi.",
+    segeraHadir: true,
+  },
+  {
+    nomor: 11,
+    slug: "surat-resmi-dan-surat-pribadi",
+    judul: "Surat Resmi dan Surat Pribadi",
+    kelompok: "Menulis & Tata Bahasa",
+    deskripsi: "Membedakan dan menulis surat resmi dan surat pribadi.",
+    segeraHadir: true,
+  },
+  {
+    nomor: 12,
+    slug: "teks-laporan-hasil-pengamatan",
+    judul: "Teks Laporan Hasil Pengamatan",
+    kelompok: "Membaca Informasi",
+    deskripsi: "Membaca teks laporan hasil pengamatan.",
+    segeraHadir: true,
+  },
+  {
+    nomor: 13,
+    slug: "teks-pidato",
+    judul: "Teks Pidato",
+    kelompok: "Menulis & Tata Bahasa",
+    deskripsi: "Membaca dan memahami teks pidato.",
+    segeraHadir: true,
+  },
+];
+
+/** Daftar topik satu mata pelajaran. */
+export function getTkaTopics(mapel: TkaSubject): TkaTopic[] {
+  return mapel === "bahasa-indonesia" ? TKA_TOPIK_BAHASA_INDONESIA : TKA_TOPICS;
 }
 
-export function getTkaTopicByNomor(nomor: number): TkaTopic | undefined {
-  return TKA_TOPICS.find((t) => t.nomor === nomor);
+export function getTkaTopic(mapel: TkaSubject, slug: string): TkaTopic | undefined {
+  return getTkaTopics(mapel).find((t) => t.slug === slug);
 }
 
-/** Topik berikutnya untuk tombol "Lanjut ke Materi berikutnya". */
-export function getNextTkaTopic(slug: string): TkaTopic | undefined {
-  const current = getTkaTopic(slug);
+export function getTkaTopicByNomor(mapel: TkaSubject, nomor: number): TkaTopic | undefined {
+  return getTkaTopics(mapel).find((t) => t.nomor === nomor);
+}
+
+/** Topik berikutnya untuk tombol "Lanjut ke Materi berikutnya" (di dalam mapel yang sama). */
+export function getNextTkaTopic(mapel: TkaSubject, slug: string): TkaTopic | undefined {
+  const topics = getTkaTopics(mapel);
+  const current = topics.find((t) => t.slug === slug);
   if (!current) return undefined;
-  return getTkaTopicByNomor(current.nomor === 23 ? 1 : current.nomor + 1);
+  const last = topics[topics.length - 1].nomor;
+  return getTkaTopicByNomor(mapel, current.nomor === last ? 1 : current.nomor + 1);
 }
 
-export function tkaMateriPath(paket: TkaPaket, slug: string): string {
-  return `/dashboard/tka/materi/${paket}/${slug}`;
+// ------------------------------------------------------------
+// Validasi komposisi soal (revisi 2026-12-11). Dipakai halaman
+// latihan (set 15 soal 5/5/5) dan halaman tryout (paket 30
+// soal 10/10/10, 75 menit). Set yang komposisinya salah TIDAK
+// ditampilkan sebagai latihan — halaman menampilkan status
+// "sedang disiapkan" beserta rincian kekurangannya.
+// ------------------------------------------------------------
+
+export interface KomposisiSoal {
+  total: number;
+  perJenis: Record<TkaQuestionType, number>;
 }
 
-export function tkaLatihanPath(paket: TkaPaket, slug: string): string {
-  return `/dashboard/tka/latihan/${paket}/${slug}`;
+export function hitungKomposisiSoal(questions: TkaQuestion[]): KomposisiSoal {
+  const perJenis: Record<TkaQuestionType, number> = {
+    pilihan_ganda: 0,
+    kompleks_benar_salah: 0,
+    kompleks_jawaban_ganda: 0,
+  };
+  for (const q of questions) {
+    perJenis[q.question_type] += 1;
+  }
+  return { total: questions.length, perJenis };
 }
 
-export function tkaTryoutListPath(paket: TkaPaket): string {
-  return `/dashboard/tka/tryout/${paket}`;
+export interface HasilValidasiKomposisi {
+  ok: boolean;
+  counts: KomposisiSoal;
+  expectedTotal: number;
+  expected: Record<TkaQuestionType, number>;
+  /** Rincian kekurangan, mis. "Pilihan Ganda: ada 4, seharusnya 5". */
+  errors: string[];
 }
 
-export function tkaTryoutDetailPath(paket: TkaPaket, name: string): string {
-  return `/dashboard/tka/tryout/${paket}/${name.toLowerCase()}`;
+const JENIS_LABEL: Record<TkaQuestionType, string> = {
+  pilihan_ganda: "Pilihan Ganda",
+  kompleks_benar_salah: "Benar/Salah",
+  kompleks_jawaban_ganda: "Jawaban Ganda",
+};
+
+export function validasiKomposisiSoal(
+  questions: TkaQuestion[],
+  expectedTotal: number,
+  expected: Record<TkaQuestionType, number>
+): HasilValidasiKomposisi {
+  const counts = hitungKomposisiSoal(questions);
+  const errors: string[] = [];
+  if (counts.total !== expectedTotal) {
+    errors.push(`Jumlah soal: ada ${counts.total}, seharusnya ${expectedTotal}`);
+  }
+  (Object.keys(expected) as TkaQuestionType[]).forEach((jenis) => {
+    if (counts.perJenis[jenis] !== expected[jenis]) {
+      errors.push(
+        `${JENIS_LABEL[jenis]}: ada ${counts.perJenis[jenis]}, seharusnya ${expected[jenis]}`
+      );
+    }
+  });
+  return { ok: errors.length === 0, counts, expectedTotal, expected, errors };
+}
+
+/** Validasi satu set latihan: 15 soal, 5 PG + 5 Benar/Salah + 5 Jawaban Ganda. */
+export function validasiKomposisiLatihan(questions: TkaQuestion[]): HasilValidasiKomposisi {
+  return validasiKomposisiSoal(questions, LATIHAN_JUMLAH_SOAL, LATIHAN_KOMPOSISI);
+}
+
+export interface HasilValidasiTryout {
+  ok: boolean;
+  /** Rincian ketidaksesuaian paket terhadap standar 30 soal / 75 menit. */
+  issues: string[];
+  /**
+   * true bila ada bukti POSITIF ketidaksesuaian (durasi terisi
+   * tapi bukan 75, atau jumlah soal terisi tapi bukan 30) —
+   * tryout jangan dibuka sampai admin memperbaikinya.
+   * Nilai yang masih kosong (0) hanya dilaporkan sebagai
+   * kekurangan, tidak memblokir: kolom hitung paket bisa
+   * belum terisi walau soalnya sudah benar.
+   */
+  blokir: boolean;
+}
+
+/**
+ * Validasi satu paket tryout dari baris `exam_packages`:
+ * 30 soal dan durasi 75 menit. `questionCount`/`durationMinutes`
+ * 0 berarti nilai belum tercatat di paket (bukan 0 soal /
+ * 0 menit) — dilaporkan sebagai kekurangan, bukan pemblokir.
+ */
+export function validasiTryoutPackage(pkg: {
+  questionCount: number;
+  durationMinutes: number;
+}): HasilValidasiTryout {
+  const issues: string[] = [];
+  let blokir = false;
+  if (pkg.questionCount === 0) {
+    issues.push("Jumlah soal belum tercatat di paket tryout ini");
+  } else if (pkg.questionCount !== TRYOUT_JUMLAH_SOAL) {
+    issues.push(
+      `Jumlah soal: ada ${pkg.questionCount}, seharusnya ${TRYOUT_JUMLAH_SOAL}`
+    );
+    blokir = true;
+  }
+  if (pkg.durationMinutes === 0) {
+    issues.push("Durasi tryout belum diatur di paket ini");
+  } else if (pkg.durationMinutes !== TRYOUT_DURASI_MENIT) {
+    issues.push(
+      `Durasi: ${pkg.durationMinutes} menit, seharusnya ${TRYOUT_DURASI_MENIT} menit`
+    );
+    blokir = true;
+  }
+  return { ok: issues.length === 0, issues, blokir };
+}
+
+// ------------------------------------------------------------
+// Jalur (path) portal TKA — TIDAK ADA lagi segmen paket.
+// Urutan navigasi: /dashboard/tka → /dashboard/tka/:mapel →
+// topik → level latihan. Tryout: /dashboard/tka/tryout/:mapel.
+// ------------------------------------------------------------
+
+export function tkaPortalPath(mapel: TkaSubject): string {
+  return `/dashboard/tka/${mapel}`;
+}
+
+export function tkaMateriPath(mapel: TkaSubject, slug: string): string {
+  return `/dashboard/tka/materi/${mapel}/${slug}`;
+}
+
+/** Latihan tanpa level = halaman pemilih level (Mudah/Sedang/Sukar). */
+export function tkaLatihanPath(mapel: TkaSubject, slug: string): string {
+  return `/dashboard/tka/latihan/${mapel}/${slug}`;
+}
+
+export function tkaLatihanLevelPath(
+  mapel: TkaSubject,
+  slug: string,
+  level: TkaLevelLatihan
+): string {
+  return `/dashboard/tka/latihan/${mapel}/${slug}/${level}`;
+}
+
+export function tkaTryoutListPath(mapel: TkaSubject): string {
+  return `/dashboard/tka/tryout/${mapel}`;
+}
+
+export function tkaTryoutDetailPath(mapel: TkaSubject, name: string): string {
+  return `/dashboard/tka/tryout/${mapel}/${name.toLowerCase()}`;
 }

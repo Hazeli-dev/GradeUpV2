@@ -1,4 +1,4 @@
-// Halaman detail tryout TKA — /dashboard/tka/tryout/:paket/:tryout
+// Halaman detail tryout TKA — /dashboard/tka/tryout/:mapel/:tryout
 // Gerbang Data Diri ala OneDumind: nama, asal sekolah, kelas, dan
 // nomor presensi. Data diisi otomatis dari profil bila sudah ada,
 // lalu disimpan kembali ke profil (kolom `school` dan `class`)
@@ -6,10 +6,16 @@
 // tryout. Setelah itu siswa masuk ke rute attempt GradeUp yang
 // sudah ada — hasilnya tersimpan ke `exam_attempts` seperti
 // tryout GradeUp lainnya (RPC start/submit_exam_secure).
+// Standar tryout (revisi komposisi 2026-12-11): 30 soal
+// (10 PG + 10 Benar/Salah + 10 Jawaban Ganda), 75 menit.
+// Timer tryout mengikuti `duration_minutes` paket, jadi halaman
+// ini memvalidasi paket sebelum tombol Mulai diaktifkan:
+// durasi terisi tapi bukan 75 (atau jumlah soal terisi tapi
+// bukan 30) → tryout diblokir sampai admin memperbaikinya.
 
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Clock3, ListChecks, UserRound } from "lucide-react";
+import { ArrowLeft, Clock3, ListChecks, TriangleAlert, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,23 +25,24 @@ import { Label } from "@/components/ui/label";
 import { EmptyState, ErrorState, PageSkeleton } from "@/components/shared/states";
 import { supabase } from "@/lib/supabase";
 import {
+  TKA_PAKET_AKTIF,
   TKA_TRYOUT_NAMES,
+  TRYOUT_DURASI_MENIT,
+  TRYOUT_JUMLAH_SOAL,
+  getTkaSubject,
+  parseTkaSubject,
+  tkaTryoutListPath,
   tkaTryoutTitle,
-  type TkaPaket,
+  validasiTryoutPackage,
 } from "@/data/tka/topics";
 import { fetchTkaTryouts, type TkaTryoutPackage } from "./tka-tryout-list-page";
 
 export const TKA_IDENTITAS_KEY = "gradeup:tka-identitas";
 
-function parsePaket(value: string | undefined): TkaPaket | null {
-  if (value === "1" || value === "2" || value === "3") return Number(value) as TkaPaket;
-  return null;
-}
-
 export default function TkaTryoutDetailPage() {
-  const { paket: paketParam, tryout: tryoutParam } = useParams();
+  const { mapel: mapelParam, tryout: tryoutParam } = useParams();
   const navigate = useNavigate();
-  const paket = parsePaket(paketParam);
+  const mapel = parseTkaSubject(mapelParam);
   const tryoutName = (tryoutParam ?? "").toUpperCase();
   const tryoutValid = (TKA_TRYOUT_NAMES as readonly string[]).includes(tryoutName);
 
@@ -50,12 +57,12 @@ export default function TkaTryoutDetailPage() {
   const [menyimpan, setMenyimpan] = useState(false);
 
   useEffect(() => {
-    if (!paket || !tryoutValid) return;
+    if (!mapel || !tryoutValid) return;
     let active = true;
-    fetchTkaTryouts()
+    fetchTkaTryouts(mapel)
       .then((rows) => {
         if (!active) return;
-        setPkg(rows.find((r) => r.paket === paket && r.name === tryoutName) ?? null);
+        setPkg(rows.find((r) => r.paket === TKA_PAKET_AKTIF && r.name === tryoutName) ?? null);
       })
       .catch((err: unknown) => {
         if (active) setError(err instanceof Error ? err.message : "Gagal memuat tryout.");
@@ -63,7 +70,7 @@ export default function TkaTryoutDetailPage() {
     return () => {
       active = false;
     };
-  }, [paket, tryoutName, tryoutValid]);
+  }, [mapel, tryoutName, tryoutValid]);
 
   // Isi otomatis Data Diri dari profil (nama, sekolah, kelas).
   useEffect(() => {
@@ -99,15 +106,20 @@ export default function TkaTryoutDetailPage() {
     };
   }, []);
 
-  if (!paket || !tryoutValid) return <Navigate to="/dashboard/tka" replace />;
+  if (!mapel || !tryoutValid) return <Navigate to="/dashboard/tka" replace />;
 
-  const title = tkaTryoutTitle(tryoutName, paket);
+  const subject = getTkaSubject(mapel);
+  const title = tkaTryoutTitle(tryoutName);
+  const validasi = pkg ? validasiTryoutPackage(pkg) : null;
   const formValid =
     nama.trim() !== "" && sekolah.trim() !== "" && kelas.trim() !== "" && noPresensi.trim() !== "";
+  // Tryout yang paketnya terbukti tidak sesuai standar
+  // (durasi/jumlah soal terisi tapi salah) tidak bisa dimulai.
+  const diblokir = validasi?.blokir ?? false;
 
   async function mulaiTryout(e: FormEvent) {
     e.preventDefault();
-    if (!pkg || !formValid || menyimpan) return;
+    if (!pkg || !formValid || menyimpan || diblokir) return;
     setMenyimpan(true);
     try {
       const { data } = await supabase.auth.getUser();
@@ -145,16 +157,18 @@ export default function TkaTryoutDetailPage() {
     <div className="mx-auto max-w-2xl space-y-5">
       <nav aria-label="Jalur kembali" className="flex flex-wrap items-center gap-2 text-sm">
         <Button asChild variant="ghost" size="sm" className="gap-1 pl-1">
-          <Link to={`/dashboard/tka/tryout/${paket}`}>
-            <ArrowLeft className="h-4 w-4" /> Tryout Paket {paket}
+          <Link to={tkaTryoutListPath(mapel)}>
+            <ArrowLeft className="h-4 w-4" /> Tryout {subject.label}
           </Link>
         </Button>
       </nav>
 
       <header>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge>Tryout · Matematika Kelas 6</Badge>
-          <Badge variant="muted">Paket {paket}</Badge>
+          <Badge>Tryout · {subject.labelLengkap}</Badge>
+          <Badge variant="muted">
+            {TRYOUT_JUMLAH_SOAL} soal · {TRYOUT_DURASI_MENIT} menit
+          </Badge>
         </div>
         <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -168,10 +182,10 @@ export default function TkaTryoutDetailPage() {
       {!error && pkg === null && (
         <EmptyState
           title="Tryout ini belum tersedia"
-          description={`${title} belum diterbitkan. Coba tryout lain di Paket ${paket}, atau kerjakan dulu materi dan latihannya dari portal TKA.`}
+          description={`${title} belum diterbitkan. Coba tryout lain, atau kerjakan dulu materi dan latihannya dari portal TKA.`}
           action={
             <Button asChild variant="outline">
-              <Link to={`/dashboard/tka/tryout/${paket}`}>Kembali ke Daftar Tryout</Link>
+              <Link to={tkaTryoutListPath(mapel)}>Kembali ke Daftar Tryout</Link>
             </Button>
           }
         />
@@ -180,15 +194,32 @@ export default function TkaTryoutDetailPage() {
       {!error && pkg && (
         <>
           <Card className="card-premium">
-            <CardContent className="flex flex-wrap gap-x-6 gap-y-2 p-5 text-sm">
-              <span className="inline-flex items-center gap-1.5 font-semibold">
-                <ListChecks className="h-4 w-4 text-teal-600 dark:text-emerald-400" />
-                {pkg.questionCount > 0 ? `${pkg.questionCount} soal` : "Jumlah soal menyusul"}
-              </span>
-              <span className="inline-flex items-center gap-1.5 font-semibold">
-                <Clock3 className="h-4 w-4 text-teal-600 dark:text-emerald-400" />
-                {pkg.durationMinutes > 0 ? `${pkg.durationMinutes} menit` : "Durasi menyusul"}
-              </span>
+            <CardContent className="flex flex-col gap-2 p-5 text-sm">
+              <div className="flex flex-wrap gap-x-6 gap-y-2">
+                <span className="inline-flex items-center gap-1.5 font-semibold">
+                  <ListChecks className="h-4 w-4 text-teal-600 dark:text-emerald-400" />
+                  {pkg.questionCount > 0 ? `${pkg.questionCount} soal` : "Jumlah soal menyusul"}
+                </span>
+                <span className="inline-flex items-center gap-1.5 font-semibold">
+                  <Clock3 className="h-4 w-4 text-teal-600 dark:text-emerald-400" />
+                  {pkg.durationMinutes > 0 ? `${pkg.durationMinutes} menit` : "Durasi menyusul"}
+                </span>
+              </div>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Standar tryout: {TRYOUT_JUMLAH_SOAL} soal — 10 Pilihan Ganda,
+                10 Benar/Salah, 10 Jawaban Ganda — dalam {TRYOUT_DURASI_MENIT} menit.
+              </p>
+              {validasi && !validasi.ok && (
+                <p className="flex items-start gap-1.5 rounded-xl border border-amber-500/40 bg-amber-50/80 p-3 text-xs leading-relaxed text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+                  <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>
+                    Paket tryout ini belum sesuai standar: {validasi.issues.join("; ")}.
+                    {diblokir
+                      ? " Tryout belum bisa dimulai sampai admin memperbaikinya."
+                      : " Admin perlu melengkapi data paket ini."}
+                  </span>
+                </p>
+              )}
             </CardContent>
           </Card>
 
@@ -255,8 +286,16 @@ export default function TkaTryoutDetailPage() {
                   Data Diri disimpan di profilmu dan di perangkat ini, lalu dipakai
                   sebagai identitas pada hasil tryout ini.
                 </p>
-                <Button type="submit" className="w-full" disabled={!formValid || menyimpan}>
-                  {menyimpan ? "Menyimpan…" : "Simpan Data Diri & Mulai Tryout"}
+                <Button
+                  type="submit"
+                  className="w-full"
+                  disabled={!formValid || menyimpan || diblokir}
+                >
+                  {diblokir
+                    ? "Tryout belum sesuai standar"
+                    : menyimpan
+                      ? "Menyimpan…"
+                      : "Simpan Data Diri & Mulai Tryout"}
                 </Button>
               </form>
             </CardContent>

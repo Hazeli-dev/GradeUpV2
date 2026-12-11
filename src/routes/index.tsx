@@ -545,12 +545,16 @@ export function AppRoutes() {
               element={<TekaTekiSilangPage />}
             />
 
-            {/* Persiapan TKA — menu & portal sendiri, bukan filter ujian */}
+            {/* Persiapan TKA — menu & portal sendiri, bukan filter ujian.
+                Navigasi: pilih mata pelajaran dulu, lalu topik, lalu
+                level latihan. Tanpa pilihan paket. */}
             <Route path="tka" element={<TkaPortalPage />} />
-            <Route path="tka/materi/:paket/:topik" element={<TkaMateriPage />} />
-            <Route path="tka/latihan/:paket/:topik" element={<TkaLatihanPage />} />
-            <Route path="tka/tryout/:paket" element={<TkaTryoutListPage />} />
-            <Route path="tka/tryout/:paket/:tryout" element={<TkaTryoutDetailPage />} />
+            <Route path="tka/:mapel" element={<TkaPortalPage />} />
+            <Route path="tka/materi/:mapel/:topik" element={<TkaMateriPage />} />
+            <Route path="tka/latihan/:mapel/:topik" element={<TkaLatihanPage />} />
+            <Route path="tka/latihan/:mapel/:topik/:level" element={<TkaLatihanPage />} />
+            <Route path="tka/tryout/:mapel" element={<TkaTryoutListPage />} />
+            <Route path="tka/tryout/:mapel/:tryout" element={<TkaTryoutDetailPage />} />
 
             {/* Paket Ujian */}
             <Route path="exams" element={<StudentExamsPage />} />
