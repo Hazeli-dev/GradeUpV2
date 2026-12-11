@@ -13,9 +13,21 @@ import { GraduationCap, ChevronRight, BookOpen, PenLine, Trophy } from "lucide-r
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { supabase } from "@/lib/supabase";
+import {
+  TKA_JUMLAH_TRYOUT,
+  TKA_LEVELS_LATIHAN,
+  TKA_SUBJECTS,
+  TKA_TOPIK_BAHASA_INDONESIA,
+  TKA_TOPICS,
+} from "@/data/tka/topics";
 
 export function TkaBanner() {
   const [visible, setVisible] = useState(false);
+  // Statistik portal — dihitung dari data topik (hanya yang terlayani):
+  // 35 topik, 105 set latihan, 16 tryout.
+  const jumlahTopik = TKA_TOPICS.length + TKA_TOPIK_BAHASA_INDONESIA.length;
+  const jumlahSetLatihan = jumlahTopik * TKA_LEVELS_LATIHAN.length;
+  const jumlahTryout = TKA_JUMLAH_TRYOUT * TKA_SUBJECTS.length;
 
   useEffect(() => {
     let active = true;
@@ -69,9 +81,9 @@ export function TkaBanner() {
               Siap menghadapi Tes Kemampuan Akademik?
             </h2>
             <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-slate-300">
-              <span className="inline-flex items-center gap-1"><BookOpen className="h-3.5 w-3.5 text-teal-600 dark:text-emerald-400" /> 36 topik · 2 mata pelajaran</span>
-              <span className="inline-flex items-center gap-1"><PenLine className="h-3.5 w-3.5 text-teal-600 dark:text-emerald-400" /> 108 set latihan · 15 soal</span>
-              <span className="inline-flex items-center gap-1"><Trophy className="h-3.5 w-3.5 text-teal-600 dark:text-emerald-400" /> 8 tryout · 75 menit</span>
+              <span className="inline-flex items-center gap-1"><BookOpen className="h-3.5 w-3.5 text-teal-600 dark:text-emerald-400" /> {jumlahTopik} topik · {TKA_SUBJECTS.length} mata pelajaran</span>
+              <span className="inline-flex items-center gap-1"><PenLine className="h-3.5 w-3.5 text-teal-600 dark:text-emerald-400" /> {jumlahSetLatihan} set latihan · 15 soal</span>
+              <span className="inline-flex items-center gap-1"><Trophy className="h-3.5 w-3.5 text-teal-600 dark:text-emerald-400" /> {jumlahTryout} tryout · 75 menit</span>
             </p>
           </div>
         </div>

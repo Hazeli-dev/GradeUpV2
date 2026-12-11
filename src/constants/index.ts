@@ -90,13 +90,12 @@ export const STUDENT_NAV: NavGroup[] = [
   {
     // Menu TKA berdiri sendiri (penegasan user 2026-12-11): jalur
     // Persiapan TKA punya navigasi tersendiri, bukan filter di
-    // daftar Paket Ujian. Satu item menuju portal TKA yang
+    // daftar ujian biasa. Satu item menuju portal TKA yang
     // berdiri sendiri (/dashboard/tka) dengan ketiga jalurnya
     // (Materi, Latihan, Tryout), plus satu item per mata
-    // pelajaran (Matematika, Bahasa Indonesia — cabang baru)
-    // yang langsung membuka portal mapel itu. TIDAK ADA item
-    // paket: portal hanya menampilkan Paket 1. SidebarShell
-    // memakai daftar ini untuk sidebar desktop DAN drawer mobile.
+    // pelajaran (Matematika, Bahasa Indonesia) yang langsung
+    // membuka portal mapel itu. SidebarShell memakai daftar
+    // ini untuk sidebar desktop DAN drawer mobile.
     title: "PERSIAPAN TKA",
     items: [
       {
