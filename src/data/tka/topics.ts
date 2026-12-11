@@ -80,8 +80,11 @@ export const TKA_SUBJECTS: TkaSubjectInfo[] = [
     id: "matematika",
     label: "Matematika",
     labelLengkap: "Matematika SD/MI Kelas 6",
+    // Jumlah topik/set TIDAK ditulis di sini (pernah tampil
+    // salah sebagai angka tetap) — hitung dari data lewat
+    // `hitungStatistikTka` di bawah.
     deskripsi:
-      "Bilangan, Geometri dan Pengukuran, serta Data — 23 topik dengan materi, latihan 3 level, dan tryout.",
+      "Bilangan, Geometri dan Pengukuran, serta Data — materi, latihan 3 level, dan tryout.",
     category: TKA_CATEGORY,
   },
   {
@@ -89,7 +92,7 @@ export const TKA_SUBJECTS: TkaSubjectInfo[] = [
     label: "Bahasa Indonesia",
     labelLengkap: "Bahasa Indonesia SD/MI Kelas 6",
     deskripsi:
-      "Membaca teks informasi dan teks fiksi — 12 topik dengan materi, latihan 3 level, dan tryout.",
+      "Membaca teks informasi dan teks fiksi — materi, latihan 3 level, dan tryout.",
     category: TKA_CATEGORY_BAHASA_INDONESIA,
   },
 ];
@@ -1442,6 +1445,40 @@ export const TKA_TOPIK_BAHASA_INDONESIA: TkaTopic[] = [
 /** Daftar topik satu mata pelajaran. */
 export function getTkaTopics(mapel: TkaSubject): TkaTopic[] {
   return mapel === "bahasa-indonesia" ? TKA_TOPIK_BAHASA_INDONESIA : TKA_TOPICS;
+}
+
+export interface StatistikTka {
+  jumlahTopik: number;
+  jumlahSetLatihan: number;
+  jumlahTryout: number;
+}
+
+/**
+ * Statistik satu mata pelajaran — SELALU dihitung dari data
+ * topik di berkas ini, jangan pernah ditulis sebagai angka
+ * tetap di UI/deskripsi (tahap 4: pil portal pernah tampil
+ * Matematika 15 topik/45 set dan Bahasa Indonesia 20/60,
+ * padahal data sebenarnya 23/69 dan 12/36).
+ */
+export function hitungStatistikTka(mapel: TkaSubject): StatistikTka {
+  const jumlahTopik = getTkaTopics(mapel).length;
+  return {
+    jumlahTopik,
+    jumlahSetLatihan: jumlahTopik * TKA_LEVELS_LATIHAN.length,
+    jumlahTryout: TKA_JUMLAH_TRYOUT,
+  };
+}
+
+/** Statistik seluruh portal (kedua mata pelajaran). */
+export function hitungStatistikPortalTka(): StatistikTka {
+  return TKA_SUBJECTS.map((s) => hitungStatistikTka(s.id)).reduce(
+    (total, s) => ({
+      jumlahTopik: total.jumlahTopik + s.jumlahTopik,
+      jumlahSetLatihan: total.jumlahSetLatihan + s.jumlahSetLatihan,
+      jumlahTryout: total.jumlahTryout + s.jumlahTryout,
+    }),
+    { jumlahTopik: 0, jumlahSetLatihan: 0, jumlahTryout: 0 }
+  );
 }
 
 export function getTkaTopic(mapel: TkaSubject, slug: string): TkaTopic | undefined {
