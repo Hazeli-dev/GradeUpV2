@@ -54,6 +54,7 @@ import {
 import { resolveAvatarSrc } from "@/data/avatar-options";
 import { useUpgradeModal } from "@/hooks/use-upgrade-modal";
 import { ClassRecommendations } from "@/components/student/class-recommendations";
+import { TkaBanner } from "@/components/student/tka/tka-banner";
 import { WeeklyTargetCard } from "@/components/student/weekly-target-card";
 
 // ======================================================
@@ -1288,6 +1289,9 @@ export default function StudentOverviewPage() {
       {/* REKOMENDASI SESUAI KELAS */}
 
       <ClassRecommendations />
+
+      {/* PERSIAPAN TKA — kartu ajakan ke portal TKA (khusus Kelas 6 SD). */}
+      <TkaBanner />
 
       {/* MAIN GRID */}
 

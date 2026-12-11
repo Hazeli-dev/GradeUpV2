@@ -135,6 +135,23 @@ const TekaTekiSilangPage = lazyWithReload(
   () => import("@/pages/student/games/teka-teki-silang-page"),
 );
 
+// Persiapan TKA — portal sendiri (Matematika SD/MI Kelas 6).
+const TkaPortalPage = lazyWithReload(
+  () => import("@/pages/student/tka/tka-portal-page"),
+);
+const TkaMateriPage = lazyWithReload(
+  () => import("@/pages/student/tka/tka-materi-page"),
+);
+const TkaLatihanPage = lazyWithReload(
+  () => import("@/pages/student/tka/tka-latihan-page"),
+);
+const TkaTryoutListPage = lazyWithReload(
+  () => import("@/pages/student/tka/tka-tryout-list-page"),
+);
+const TkaTryoutDetailPage = lazyWithReload(
+  () => import("@/pages/student/tka/tka-tryout-detail-page"),
+);
+
 // Halaman Admin
 const AdminOverviewPage = lazyWithReload(() => import("@/pages/admin/overview-page"));
 const AdminUsersPage = lazyWithReload(() => import("@/pages/admin/users-page"));
@@ -527,6 +544,13 @@ export function AppRoutes() {
               path="games/teka-teki-silang"
               element={<TekaTekiSilangPage />}
             />
+
+            {/* Persiapan TKA — menu & portal sendiri, bukan filter ujian */}
+            <Route path="tka" element={<TkaPortalPage />} />
+            <Route path="tka/materi/:paket/:topik" element={<TkaMateriPage />} />
+            <Route path="tka/latihan/:paket/:topik" element={<TkaLatihanPage />} />
+            <Route path="tka/tryout/:paket" element={<TkaTryoutListPage />} />
+            <Route path="tka/tryout/:paket/:tryout" element={<TkaTryoutDetailPage />} />
 
             {/* Paket Ujian */}
             <Route path="exams" element={<StudentExamsPage />} />
