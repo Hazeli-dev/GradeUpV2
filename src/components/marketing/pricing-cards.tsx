@@ -282,8 +282,11 @@ export function PricingCards() {
 
   // Perbandingan Gratis vs Premium sesuai gating nyata:
   // yang terkunci Premium hanya materi kursus Premium dan paket
-  // ujian (seluruh paket ujian terbit adalah Premium). Fitur
+  // ujian — kecuali jatah coba Persiapan TKA (1 latihan Matematika,
+  // 1 latihan Bahasa Indonesia, tryout ANCHOR) yang gratis; sisa
+  // 105 set latihan + 16 tryout TKA (35 topik) Premium. Fitur
   // belajar lain terbuka untuk akun Gratis yang sudah daftar.
+  // Angka kursus/pelajaran/paket dimuat live dari database.
   const fmt = (n: number) => n.toLocaleString("id-ID");
   const comparisonRows: {
     feature: string;
@@ -301,10 +304,16 @@ export function PricingCards() {
     },
     {
       feature: "Paket ujian & try out",
-      free: false,
+      free: "Hanya jatah coba TKA di bawah",
       premium: catalogCounts
         ? `${fmt(catalogCounts.exams)} paket ujian SD, SMP & SMA`
         : "Paket ujian SD, SMP & SMA",
+    },
+    {
+      feature: "Persiapan TKA SD/MI Kelas 6",
+      free: "Coba gratis: 1 latihan Matematika + 1 latihan Bahasa Indonesia + tryout ANCHOR",
+      premium:
+        "Semua 105 set latihan + 16 tryout (35 topik Matematika & Bahasa Indonesia)",
     },
     {
       feature: "Pembahasan setiap soal ujian",

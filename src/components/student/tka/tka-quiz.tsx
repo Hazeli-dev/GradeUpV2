@@ -176,7 +176,11 @@ export function TkaQuiz({
     <div className="space-y-5">
       {/* Panel laporan skor — mengikuti pola OneDumind. */}
       <Card className="card-premium">
-        <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+        {/* sm:p-6 wajib: CardContent bawaan "p-5 pt-0 sm:p-6 sm:pt-0"
+            (pt-0 untuk sesudah CardHeader); kartu skor ini tanpa header,
+            jadi tanpa sm:p-6 padding atasnya 0 di sm ke atas dan label
+            "Laporan Skor" menempel/setengah keluar tepi atas kartu. */}
+        <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
           <ScoreDonut benar={benar} salah={salah} belum={belum} />
           <div className="min-w-0 flex-1">
             <p className="text-xs font-bold uppercase tracking-wide text-teal-700 dark:text-emerald-300">
