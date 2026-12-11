@@ -33,12 +33,13 @@ import {
   TKA_JUMLAH_TRYOUT,
   TKA_LEVELS_LATIHAN,
   TKA_SUBJECTS,
-  TKA_TOPIK_BAHASA_INDONESIA,
-  TKA_TOPICS,
   TKA_TRYOUT_NAMES,
   TRYOUT_DURASI_MENIT,
   TRYOUT_JUMLAH_SOAL,
+  getTkaLevelInfo,
   getTkaTopics,
+  hitungStatistikPortalTka,
+  hitungStatistikTka,
   getTkaSubject,
   parseTkaSubject,
   tkaLatihanPath,
@@ -123,10 +124,14 @@ export default function TkaPortalPage() {
       active = false;
     };
   }, [mapel]);
-  // Total portal (dihitung dari data topik — hanya yang terlayani).
-  const jumlahTopikPortal = TKA_TOPICS.length + TKA_TOPIK_BAHASA_INDONESIA.length;
-  const jumlahSetPortal = jumlahTopikPortal * TKA_LEVELS_LATIHAN.length;
-  const jumlahTryoutPortal = TKA_JUMLAH_TRYOUT * TKA_SUBJECTS.length;
+  // Total portal — dihitung dari data topik per mata pelajaran
+  // (hitungStatistikTka), bukan angka tetap: Matematika
+  // 23 topik/69 set + Bahasa Indonesia 12 topik/36 set =
+  // 35 topik/105 set/16 tryout.
+  const statistikPortal = hitungStatistikPortalTka();
+  const jumlahTopikPortal = statistikPortal.jumlahTopik;
+  const jumlahSetPortal = statistikPortal.jumlahSetLatihan;
+  const jumlahTryoutPortal = statistikPortal.jumlahTryout;
   const topics = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return allTopics;
@@ -147,8 +152,9 @@ export default function TkaPortalPage() {
     [topics, mapel]
   );
 
-  const jumlahTopik = allTopics.length;
-  const jumlahSetLatihan = jumlahTopik * TKA_LEVELS_LATIHAN.length;
+  const statistikMapel = hitungStatistikTka(mapel);
+  const jumlahTopik = statistikMapel.jumlahTopik;
+  const jumlahSetLatihan = statistikMapel.jumlahSetLatihan;
 
   return (
     <div className="space-y-6">
@@ -200,6 +206,9 @@ export default function TkaPortalPage() {
           {TKA_SUBJECTS.map((s) => {
             const Icon = SUBJECT_ICON[s.id];
             const aktif = mapel === s.id;
+            // Pil statistik per mata pelajaran — dihitung dari
+            // data topik mapel ini, bukan angka tetap.
+            const statistik = hitungStatistikTka(s.id);
             return (
               <Link
                 key={s.id}
@@ -220,6 +229,13 @@ export default function TkaPortalPage() {
                   </span>
                   <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
                     {s.deskripsi}
+                  </span>
+                  <span className="mt-2 flex flex-wrap gap-1.5">
+                    <Badge variant="muted">{statistik.jumlahTopik} topik</Badge>
+                    <Badge variant="muted">
+                      {statistik.jumlahSetLatihan} set latihan
+                    </Badge>
+                    <Badge variant="muted">{statistik.jumlahTryout} tryout</Badge>
                   </span>
                 </span>
               </Link>
@@ -310,11 +326,20 @@ export default function TkaPortalPage() {
                         <Badge variant="outline" className={cn(GROUP_BADGE[topic.kelompok])}>
                           {topic.kelompok}
                         </Badge>
+                        {/* Satu lencana akses saja per kartu topik:
+                            topik yang memuat set gratis (Pecahan
+                            Senilai / B01) tampil "Mudah Gratis",
+                            topik lain "Premium" — jangan keduanya
+                            sekaligus, membingungkan. */}
                         <span className="flex flex-wrap justify-end gap-1.5">
-                          {tkaTopikPunyaLatihanGratis(mapel, topic.slug) && (
-                            <TkaAksesBadge gratis />
+                          {tkaTopikPunyaLatihanGratis(mapel, topic.slug) ? (
+                            <TkaAksesBadge
+                              gratis
+                              label={`${getTkaLevelInfo(TKA_LATIHAN_GRATIS[mapel].level).label} Gratis`}
+                            />
+                          ) : (
+                            <TkaAksesBadge gratis={false} />
                           )}
-                          <TkaAksesBadge gratis={false} />
                         </span>
                       </span>
                     </div>

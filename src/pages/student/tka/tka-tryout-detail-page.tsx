@@ -44,6 +44,23 @@ import { TKA_TRYOUT_GRATIS, tkaTryoutGratis } from "@/data/tka/akses";
 
 export const TKA_IDENTITAS_KEY = "gradeup:tka-identitas";
 
+/**
+ * Tryout TKA ini khusus SD/MI kelas 6. Nama sekolah jenjang
+ * menengah (SMP/MTs/SMA/MA/SMK) tidak konsisten dengan konteks
+ * itu — jangan dipakai sebagai nilai awal Data Diri dan jangan
+ * diterima saat dikirim (tahap 4: profil ber-sekolah SMA sempat
+ * tampil berpasangan dengan Kelas 6).
+ */
+const SEKOLAH_MENENGAH = /\b(SMP|MTS|SMK|SMA|MA)\b|sekolah menengah/i;
+export function sekolahTidakSesuaiSdMi(namaSekolah: string): boolean {
+  return SEKOLAH_MENENGAH.test(namaSekolah.trim());
+}
+
+/** Kelas Data Diri harus kelas 6 (boleh "6", "6A", "6 B", dst.). */
+export function kelasSesuaiTka(kelas: string): boolean {
+  return /^6(\s*[A-Za-z])?$/.test(kelas.trim());
+}
+
 export default function TkaTryoutDetailPage() {
   const { mapel: mapelParam, tryout: tryoutParam } = useParams();
   const navigate = useNavigate();
@@ -84,7 +101,11 @@ export default function TkaTryoutDetailPage() {
     };
   }, [mapel, tryoutName, tryoutValid]);
 
-  // Isi otomatis Data Diri dari profil (nama, sekolah, kelas).
+  // Isi otomatis Data Diri dari profil (nama, sekolah, kelas),
+  // tetapi hanya yang konsisten dengan konteks TKA SD/MI
+  // kelas 6: sekolah jenjang menengah / profil SMP-SMA tidak
+  // diisikan (siswa mengisi sekolah SD/MI-nya sendiri) dan
+  // kelas selain 6 tidak menimpa nilai awal "6".
   useEffect(() => {
     let active = true;
     supabase.auth
@@ -93,7 +114,7 @@ export default function TkaTryoutDetailPage() {
         if (!active || !data.user) return null;
         return supabase
           .from("profiles")
-          .select("full_name, name, school, class")
+          .select("full_name, name, school, class, education_level")
           .eq("id", data.user.id)
           .maybeSingle();
       })
@@ -104,10 +125,20 @@ export default function TkaTryoutDetailPage() {
           name?: string | null;
           school?: string | null;
           class?: string | null;
+          education_level?: string | null;
         };
         setNama(row.full_name || row.name || "");
-        setSekolah(row.school || "");
-        if (row.class) setKelas(row.class);
+        const jenjangMenengah = /^(SMP|MTS|SMK|SMA|MA)$/i.test(
+          String(row.education_level ?? "").trim()
+        );
+        if (
+          row.school &&
+          !jenjangMenengah &&
+          !sekolahTidakSesuaiSdMi(row.school)
+        ) {
+          setSekolah(row.school);
+        }
+        if (row.class && kelasSesuaiTka(row.class)) setKelas(row.class.trim());
       })
       .catch(() => undefined)
       .finally(() => {
@@ -123,8 +154,14 @@ export default function TkaTryoutDetailPage() {
   const subject = getTkaSubject(mapel);
   const title = tkaTryoutTitle(tryoutName);
   const validasi = pkg ? validasiTryoutPackage(pkg) : null;
+  const sekolahTidakSesuai = sekolahTidakSesuaiSdMi(sekolah);
+  const kelasTidakSesuai = kelas.trim() !== "" && !kelasSesuaiTka(kelas);
   const formValid =
-    nama.trim() !== "" && sekolah.trim() !== "" && kelas.trim() !== "" && noPresensi.trim() !== "";
+    nama.trim() !== "" &&
+    sekolah.trim() !== "" &&
+    !sekolahTidakSesuai &&
+    kelasSesuaiTka(kelas) &&
+    noPresensi.trim() !== "";
   // Tryout yang terbukti tidak sesuai standar
   // (durasi/jumlah soal terisi tapi salah) tidak bisa dimulai.
   const diblokir = validasi?.blokir ?? false;
@@ -185,8 +222,9 @@ export default function TkaTryoutDetailPage() {
         </div>
         <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          Sebelum mulai, isi Data Diri di bawah ini. Hasil tryout tersimpan di
-          Hasil Belajar seperti tryout GradeUp lainnya.
+          Sebelum mulai, isi Data Diri di bawah ini — tryout TKA ini untuk
+          siswa SD/MI kelas 6. Hasil tryout tersimpan di Hasil Belajar
+          seperti tryout GradeUp lainnya.
         </p>
       </header>
 
@@ -284,29 +322,41 @@ export default function TkaTryoutDetailPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="tka-sekolah">Asal sekolah</Label>
+                  <Label htmlFor="tka-sekolah">Asal sekolah (SD/MI)</Label>
                   <Input
                     id="tka-sekolah"
                     value={sekolah}
                     onChange={(e) => setSekolah(e.target.value)}
-                    placeholder="Contoh: SDN 1 Tanjunganom"
+                    placeholder="Contoh: SDN 1 Tanjunganom / MI Al-Hikmah"
                     autoComplete="organization"
                     disabled={loadingProfil}
+                    aria-invalid={sekolahTidakSesuai}
                     required
                   />
+                  {sekolahTidakSesuai && (
+                    <p className="text-xs font-semibold text-red-600 dark:text-red-400">
+                      Tryout TKA ini untuk SD/MI kelas 6 — isi nama sekolah
+                      SD/MI kamu, bukan sekolah menengah.
+                    </p>
+                  )}
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <Label htmlFor="tka-kelas">Kelas</Label>
+                    <Label htmlFor="tka-kelas">Kelas (SD/MI)</Label>
                     <Input
                       id="tka-kelas"
                       value={kelas}
                       onChange={(e) => setKelas(e.target.value)}
                       placeholder="6"
-                      inputMode="numeric"
                       disabled={loadingProfil}
+                      aria-invalid={kelasTidakSesuai}
                       required
                     />
+                    {kelasTidakSesuai && (
+                      <p className="text-xs font-semibold text-red-600 dark:text-red-400">
+                        Kelas harus 6 (mis. 6 atau 6A).
+                      </p>
+                    )}
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="tka-presensi">No. presensi</Label>
