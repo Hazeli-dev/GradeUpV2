@@ -3,12 +3,16 @@
 // Alasan komponen baru: mesin ujian GradeUp yang ada hanya
 // mendukung pilihan ganda tunggal, satu soal per halaman, dan
 // bertimer (RPC start/submit_exam_secure). Latihan TKA meniru
-// OneDumind: 10 soal dalam satu halaman panjang, tanpa timer,
-// 3 format soal, jawaban terkunci setelah dipilih, pembahasan
-// langsung per soal, dan panel laporan skor.
+// OneDumind: 15 soal dalam satu halaman panjang, tanpa timer,
+// 3 format soal (5 Pilihan Ganda + 5 Benar/Salah +
+// 5 Jawaban Ganda), jawaban terkunci setelah dipilih,
+// pembahasan langsung per soal, dan panel laporan skor.
 // Komponen ini menerima `TkaQuestion[]` (lihat topics.ts) —
 // sumber soal boleh seed lokal hari ini atau baris `questions`
 // dari database besok (via `fromDbQuestion`) tanpa mengubah UI.
+// Komposisi set diasumsikan sudah divalidasi pemanggil
+// (`validasiKomposisiLatihan`); komponen hanya menampilkan
+// rincian skor per jenis soal di panel.
 // ============================================================
 
 import { useMemo, useState } from "react";
@@ -91,11 +95,13 @@ function ScoreDonut({
 export function TkaQuiz({
   questions,
   topicTitle,
-  paketLabel,
+  mapelLabel,
+  levelLabel,
 }: {
   questions: TkaQuestion[];
   topicTitle: string;
-  paketLabel: string;
+  mapelLabel: string;
+  levelLabel: string;
 }) {
   const [answers, setAnswers] = useState<Record<string, AnswerValue>>({});
   const [locked, setLocked] = useState<Record<string, boolean>>({});
@@ -109,6 +115,19 @@ export function TkaQuiz({
   const belum = questions.length - answeredCount;
   const selesai = answeredCount === questions.length;
   const skor = questions.length === 0 ? 0 : Math.round((benar / questions.length) * 100);
+  // Rincian skor per jenis soal (komposisi latihan: 5/5/5).
+  const perJenis = useMemo(() => {
+    const hasil: Record<TkaQuestion["question_type"], { benar: number; total: number }> = {
+      pilihan_ganda: { benar: 0, total: 0 },
+      kompleks_benar_salah: { benar: 0, total: 0 },
+      kompleks_jawaban_ganda: { benar: 0, total: 0 },
+    };
+    for (const q of questions) {
+      hasil[q.question_type].total += 1;
+      if (isAnswerCorrect(q, answers[q.id])) hasil[q.question_type].benar += 1;
+    }
+    return hasil;
+  }, [questions, answers]);
 
   function reset() {
     setAnswers({});
@@ -160,7 +179,7 @@ export function TkaQuiz({
           <ScoreDonut benar={benar} salah={salah} belum={belum} />
           <div className="min-w-0 flex-1">
             <p className="text-xs font-bold uppercase tracking-wide text-teal-700 dark:text-emerald-300">
-              Laporan Skor — {topicTitle} · {paketLabel}
+              Laporan Skor — {topicTitle} · {mapelLabel} · {levelLabel}
             </p>
             <p className="mt-1 text-2xl font-extrabold tracking-tight">
               {benar} benar dari {questions.length} soal
@@ -170,6 +189,17 @@ export function TkaQuiz({
               <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">Benar: {benar}</span>
               <span className="rounded-full bg-rose-100 px-2.5 py-1 text-rose-800 dark:bg-rose-900/40 dark:text-rose-200">Salah: {salah}</span>
               <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700 dark:bg-slate-800 dark:text-slate-200">Belum dijawab: {belum}</span>
+            </div>
+            <div className="mt-2 flex flex-wrap gap-2 text-xs font-semibold">
+              <span className="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-1 text-teal-800 dark:border-teal-800/70 dark:bg-teal-950/60 dark:text-teal-200">
+                Pilihan Ganda: {perJenis.pilihan_ganda.benar}/{perJenis.pilihan_ganda.total}
+              </span>
+              <span className="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-1 text-teal-800 dark:border-teal-800/70 dark:bg-teal-950/60 dark:text-teal-200">
+                Benar/Salah: {perJenis.kompleks_benar_salah.benar}/{perJenis.kompleks_benar_salah.total}
+              </span>
+              <span className="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-1 text-teal-800 dark:border-teal-800/70 dark:bg-teal-950/60 dark:text-teal-200">
+                Jawaban Ganda: {perJenis.kompleks_jawaban_ganda.benar}/{perJenis.kompleks_jawaban_ganda.total}
+              </span>
             </div>
           </div>
           {selesai && (
@@ -181,8 +211,9 @@ export function TkaQuiz({
       </Card>
 
       <p className="text-sm text-muted-foreground">
-        Jawab 10 soal di bawah ini. Jawaban terkunci setelah dipilih dan pembahasannya langsung
-        muncul. Tidak ada batas waktu — kerjakan dengan tenang.
+        Jawab {questions.length} soal di bawah ini (5 Pilihan Ganda, 5 Benar/Salah,
+        5 Jawaban Ganda). Jawaban terkunci setelah dipilih dan pembahasannya
+        langsung muncul. Tidak ada batas waktu — kerjakan dengan tenang.
       </p>
 
       {questions.map((q, index) => {

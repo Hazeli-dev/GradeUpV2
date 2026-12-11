@@ -63,15 +63,15 @@ export function TkaBanner() {
           </div>
           <div className="min-w-0">
             <p className="text-xs font-bold uppercase tracking-wide text-teal-700 dark:text-emerald-300">
-              Persiapan TKA · Matematika SD/MI Kelas 6
+              Persiapan TKA · SD/MI Kelas 6
             </p>
             <h2 className="mt-0.5 text-base font-extrabold tracking-tight sm:text-lg">
               Siap menghadapi Tes Kemampuan Akademik?
             </h2>
             <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-slate-300">
-              <span className="inline-flex items-center gap-1"><BookOpen className="h-3.5 w-3.5 text-teal-600 dark:text-emerald-400" /> 23 topik · 3 paket</span>
-              <span className="inline-flex items-center gap-1"><PenLine className="h-3.5 w-3.5 text-teal-600 dark:text-emerald-400" /> 69 latihan · 10 soal</span>
-              <span className="inline-flex items-center gap-1"><Trophy className="h-3.5 w-3.5 text-teal-600 dark:text-emerald-400" /> 24 tryout</span>
+              <span className="inline-flex items-center gap-1"><BookOpen className="h-3.5 w-3.5 text-teal-600 dark:text-emerald-400" /> 36 topik · 2 mata pelajaran</span>
+              <span className="inline-flex items-center gap-1"><PenLine className="h-3.5 w-3.5 text-teal-600 dark:text-emerald-400" /> 108 set latihan · 15 soal</span>
+              <span className="inline-flex items-center gap-1"><Trophy className="h-3.5 w-3.5 text-teal-600 dark:text-emerald-400" /> 8 tryout · 75 menit</span>
             </p>
           </div>
         </div>
