@@ -203,7 +203,7 @@ export default function TkaTryoutDetailPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
+    <div className="mx-auto w-full max-w-3xl space-y-5 lg:max-w-4xl">
       <nav aria-label="Jalur kembali" className="flex flex-wrap items-center gap-2 text-sm">
         <Button asChild variant="ghost" size="sm" className="gap-1 pl-1">
           <Link to={tkaTryoutListPath(mapel)}>
@@ -309,6 +309,7 @@ export default function TkaTryoutDetailPage() {
             </CardHeader>
             <CardContent>
               <form onSubmit={mulaiTryout} className="space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="tka-nama">Nama lengkap</Label>
                   <Input
@@ -339,6 +340,7 @@ export default function TkaTryoutDetailPage() {
                       SD/MI kamu, bukan sekolah menengah.
                     </p>
                   )}
+                </div>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">

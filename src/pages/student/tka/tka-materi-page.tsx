@@ -83,7 +83,7 @@ export default function TkaMateriPage() {
   const materi = topic.materi;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="mx-auto w-full max-w-4xl space-y-5 lg:max-w-5xl xl:max-w-[1280px]">
       <nav aria-label="Jalur kembali" className="flex flex-wrap items-center gap-2 text-sm">
         <Button asChild variant="ghost" size="sm" className="gap-1 pl-1">
           <Link to={tkaPortalPath(mapel)}>
@@ -102,7 +102,7 @@ export default function TkaMateriPage() {
         <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
           {topic.nomor}. {topic.judul}
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
           {topic.deskripsi}
         </p>
       </header>
@@ -161,7 +161,8 @@ export default function TkaMateriPage() {
           }
         />
       ) : (
-        <>
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start">
+          <div className="min-w-0 space-y-5">
           <Card className="card-premium">
             <CardHeader className="pb-2">
               <CardTitle className="flex items-center gap-2 text-lg">
@@ -208,6 +209,8 @@ export default function TkaMateriPage() {
             </CardContent>
           </Card>
 
+          </div>
+          <div className="min-w-0 space-y-5 xl:sticky xl:top-6">
           <Card className="card-premium">
             <CardHeader className="pb-2">
               <CardTitle className="text-lg">Mengapa Penting?</CardTitle>
@@ -234,7 +237,8 @@ export default function TkaMateriPage() {
               </ul>
             </CardContent>
           </Card>
-        </>
+          </div>
+        </div>
       )}
 
       {/* Navigasi bawah: di HP tombol selebar layar dan teks panjang
@@ -242,7 +246,7 @@ export default function TkaMateriPage() {
           bawaan whitespace-nowrap + h-10 membuat teks meluber keluar
           layar. flex-1 hanya di sm ke atas (di flex-col ia menyempitkan
           tombol); di mobile pakai w-full + min-h-12. */}
-      <div className="flex w-full max-w-full flex-col gap-2 sm:flex-row">
+      <div className="flex w-full max-w-full flex-col gap-2 sm:flex-row xl:mx-auto xl:max-w-5xl">
         <Button asChild className="h-auto min-h-12 w-full max-w-full gap-2 whitespace-normal break-words px-4 py-3 text-center leading-snug sm:w-auto sm:flex-1">
           <Link to={tkaLatihanPath(mapel, topic.slug)}>
             <PenLine className="h-4 w-4 shrink-0" />

@@ -157,7 +157,7 @@ export default function TkaTryoutListPage() {
         <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
           Tryout TKA — {subject.label}
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
           Pilih satu tryout. Setiap tryout berisi{" "}
           {tkaTryoutKomposisiRincian(mapel)} dan waktu {TRYOUT_DURASI_MENIT}{" "}
           menit. Tryout {TKA_TRYOUT_GRATIS} gratis untuk semua siswa;
@@ -171,7 +171,7 @@ export default function TkaTryoutListPage() {
       {error && <ErrorState message={error} onRetry={() => window.location.reload()} />}
       {!error && packages === null && <PageSkeleton />}
       {!error && packages !== null && (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {TKA_TRYOUT_NAMES.map((name, i) => {
             const pkg = byName.get(name);
             const validasi = pkg ? validasiTryoutPackage(pkg) : null;
