@@ -89,7 +89,7 @@ export default function TkaQuizPage() {
           <Button variant="outline" asChild className="gap-2">
             <Link to="/dashboard/exams">
               <BookOpen className="h-4 w-4" />
-              Lihat Paket Ujian
+              Lihat Daftar Ujian
             </Link>
           </Button>
         }

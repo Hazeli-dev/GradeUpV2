@@ -4,13 +4,14 @@
 // 2 mata pelajaran (Matematika, Bahasa Indonesia) × 3 jalur
 // (Materi, Latihan, Tryout). Navigasi: pilih mata pelajaran
 // dulu, lalu topik, lalu level latihan (Mudah/Sedang/Sukar).
-// TIDAK ADA pilihan paket di mana pun (revisi komposisi
-// 2026-12-11): portal hanya menampilkan Paket 1, dan Paket 2/3
-// tidak pernah ditautkan. Topik Matematika 23, Bahasa Indonesia
-// 13 (cabang baru — materi & soal diisi tim lain).
+// Statistik portal dihitung dari data, bukan angka tetap:
+// 35 topik (23 Matematika + 12 Bahasa Indonesia),
+// 105 set latihan (35 × 3 level), 16 tryout (8 per mapel).
+// Materi, latihan & tryout diambil dari database; materi
+// Bahasa Indonesia dibaca dari pelajaran kursusnya (materi-db.ts).
 // ============================================================
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   BookOpen,
@@ -32,6 +33,8 @@ import {
   TKA_JUMLAH_TRYOUT,
   TKA_LEVELS_LATIHAN,
   TKA_SUBJECTS,
+  TKA_TOPIK_BAHASA_INDONESIA,
+  TKA_TOPICS,
   TKA_TRYOUT_NAMES,
   TRYOUT_DURASI_MENIT,
   TRYOUT_JUMLAH_SOAL,
@@ -45,7 +48,17 @@ import {
   type TkaSubject,
   type TkaTopicGroup,
 } from "@/data/tka/topics";
-import { getTkaLatihan } from "@/data/tka/latihan-contoh";
+import {
+  fetchTkaLatihanTersedia,
+  tkaLatihanTersedia,
+} from "@/data/tka/latihan-db";
+import { TkaAksesBadge } from "@/components/student/tka/tka-akses-badge";
+import {
+  TKA_LATIHAN_GRATIS,
+  TKA_TRYOUT_GRATIS,
+  tkaTopikPunyaLatihanGratis,
+  tkaTryoutGratis,
+} from "@/data/tka/akses";
 
 const GROUP_BADGE: Record<TkaTopicGroup, string> = {
   Bilangan:
@@ -58,8 +71,6 @@ const GROUP_BADGE: Record<TkaTopicGroup, string> = {
     "border-sky-200/80 bg-sky-50 text-sky-800 dark:border-sky-800/70 dark:bg-sky-950/60 dark:text-sky-200",
   "Membaca Informasi":
     "border-violet-200/80 bg-violet-50 text-violet-800 dark:border-violet-800/70 dark:bg-violet-950/60 dark:text-violet-200",
-  "Menulis & Tata Bahasa":
-    "border-rose-200/80 bg-rose-50 text-rose-800 dark:border-rose-800/70 dark:bg-rose-950/60 dark:text-rose-200",
 };
 
 const SUBJECT_ICON: Record<TkaSubject, typeof Calculator> = {
@@ -77,6 +88,21 @@ export default function TkaPortalPage() {
 
   const subject = getTkaSubject(mapel);
   const allTopics = useMemo(() => getTkaTopics(mapel), [mapel]);
+  // Ketersediaan set latihan dari database (satu kueri per mapel).
+  const [tersedia, setTersedia] = useState<Set<string> | null>(null);
+  useEffect(() => {
+    let active = true;
+    fetchTkaLatihanTersedia(mapel).then((hasil) => {
+      if (active) setTersedia(hasil);
+    });
+    return () => {
+      active = false;
+    };
+  }, [mapel]);
+  // Total portal (dihitung dari data topik — hanya yang terlayani).
+  const jumlahTopikPortal = TKA_TOPICS.length + TKA_TOPIK_BAHASA_INDONESIA.length;
+  const jumlahSetPortal = jumlahTopikPortal * TKA_LEVELS_LATIHAN.length;
+  const jumlahTryoutPortal = TKA_JUMLAH_TRYOUT * TKA_SUBJECTS.length;
   const topics = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return allTopics;
@@ -116,20 +142,23 @@ export default function TkaPortalPage() {
             <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               Belajar bertahap seperti OneDumind: pilih mata pelajaran, baca
               materinya, kerjakan 15 soal latihannya di tiap level, lalu uji
-              dirimu lewat tryout.
+              dirimu lewat tryout. Tiap mata pelajaran ada 1 set latihan
+              gratis ({TKA_LATIHAN_GRATIS[mapel].label}) dan tryout{" "}
+              {TKA_TRYOUT_GRATIS} gratis; set latihan dan tryout lainnya
+              khusus Premium.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <Badge variant="muted">2 mata pelajaran</Badge>
-              <Badge variant="muted">36 topik</Badge>
-              <Badge variant="muted">108 set latihan</Badge>
-              <Badge variant="muted">8 tryout</Badge>
+              <Badge variant="muted">{TKA_SUBJECTS.length} mata pelajaran</Badge>
+              <Badge variant="muted">{jumlahTopikPortal} topik</Badge>
+              <Badge variant="muted">{jumlahSetPortal} set latihan</Badge>
+              <Badge variant="muted">{jumlahTryoutPortal} tryout</Badge>
             </div>
           </div>
           <div className="grid shrink-0 grid-cols-3 gap-2 text-center sm:w-64">
             {[
-              { icon: BookOpen, label: "Materi", value: "36 topik" },
-              { icon: PenLine, label: "Latihan", value: "108 set" },
-              { icon: Trophy, label: "Tryout", value: "8 kali" },
+              { icon: BookOpen, label: "Materi", value: `${jumlahTopikPortal} topik` },
+              { icon: PenLine, label: "Latihan", value: `${jumlahSetPortal} set` },
+              { icon: Trophy, label: "Tryout", value: `${jumlahTryoutPortal} kali` },
             ].map((s) => (
               <div key={s.label} className="rounded-2xl border bg-white/80 p-3 dark:bg-slate-900/80">
                 <s.icon className="mx-auto h-5 w-5 text-teal-600 dark:text-emerald-400" />
@@ -141,7 +170,7 @@ export default function TkaPortalPage() {
         </div>
       </div>
 
-      {/* Pilih mata pelajaran — menggantikan tab Paket 1/2/3. */}
+      {/* Pilih mata pelajaran. */}
       <div className="flex flex-col gap-3">
         <div className="grid gap-3 sm:grid-cols-2" role="tablist" aria-label="Pilih mata pelajaran TKA">
           {TKA_SUBJECTS.map((s) => {
@@ -164,9 +193,6 @@ export default function TkaPortalPage() {
                 <span className="min-w-0">
                   <span className="flex flex-wrap items-center gap-2 text-sm font-extrabold">
                     {s.label}
-                    {s.segeraHadir && (
-                      <Badge variant="muted">Cabang baru · segera hadir</Badge>
-                    )}
                   </span>
                   <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
                     {s.deskripsi}
@@ -187,15 +213,6 @@ export default function TkaPortalPage() {
           />
         </div>
       </div>
-
-      {subject.segeraHadir && (
-        <p className="rounded-2xl border border-amber-500/40 bg-amber-50/80 p-4 text-sm leading-relaxed dark:bg-amber-950/30">
-          <strong>Cabang Bahasa Indonesia masih disiapkan.</strong> Struktur 13
-          topiknya sudah tersedia di bawah — materi dan soal latihannya sedang
-          disiapkan tim Riset &amp; Materi, jadi tombol latihan dan tryout untuk
-          mata pelajaran ini masih menampilkan status &ldquo;segera hadir&rdquo;.
-        </p>
-      )}
 
       {/* Tiga jalur */}
       <div className="grid gap-4 md:grid-cols-3">
@@ -255,8 +272,8 @@ export default function TkaPortalPage() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((topic) => {
-              const latihanTersedia = TKA_LEVELS_LATIHAN.some(
-                (level) => getTkaLatihan(mapel, topic.slug, level.id) !== null
+              const latihanTersedia = TKA_LEVELS_LATIHAN.some((level) =>
+                tkaLatihanTersedia(tersedia, mapel, topic.slug, level.id)
               );
               return (
                 <Card key={topic.slug} className="card-premium flex flex-col">
@@ -265,9 +282,14 @@ export default function TkaPortalPage() {
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-700 text-sm font-extrabold text-white dark:bg-emerald-500 dark:text-slate-950">
                         {topic.nomor}
                       </span>
-                      <Badge variant="outline" className={cn(GROUP_BADGE[topic.kelompok])}>
-                        {topic.kelompok}
-                      </Badge>
+                      <span className="flex flex-col items-end gap-1.5">
+                        <Badge variant="outline" className={cn(GROUP_BADGE[topic.kelompok])}>
+                          {topic.kelompok}
+                        </Badge>
+                        {tkaTopikPunyaLatihanGratis(mapel, topic.slug) && (
+                          <TkaAksesBadge gratis />
+                        )}
+                      </span>
                     </div>
                     <div>
                       <h3 className="font-extrabold leading-snug">{topic.judul}</h3>
@@ -306,21 +328,13 @@ export default function TkaPortalPage() {
           <Badge variant="muted">
             {TRYOUT_JUMLAH_SOAL} soal · {TRYOUT_DURASI_MENIT} menit
           </Badge>
-          {!subject.segeraHadir && (
-            <Button asChild variant="link" size="sm" className="ml-auto gap-1">
-              <Link to={tkaTryoutListPath(mapel)}>
-                Lihat semua tryout <ChevronRight className="h-4 w-4" />
-              </Link>
-            </Button>
-          )}
+          <Button asChild variant="link" size="sm" className="ml-auto gap-1">
+            <Link to={tkaTryoutListPath(mapel)}>
+              Lihat semua tryout <ChevronRight className="h-4 w-4" />
+            </Link>
+          </Button>
         </div>
-        {subject.segeraHadir ? (
-          <p className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-            Tryout Bahasa Indonesia segera hadir — menyusul setelah materi dan
-            soal latihannya selesai disiapkan tim Riset &amp; Materi.
-          </p>
-        ) : (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {TKA_TRYOUT_NAMES.map((name, i) => (
               <Link
                 key={name}
@@ -337,11 +351,13 @@ export default function TkaPortalPage() {
                   <span className="block text-xs text-muted-foreground">
                     Tryout TKA · {TRYOUT_JUMLAH_SOAL} soal · {TRYOUT_DURASI_MENIT} menit
                   </span>
+                  <span className="mt-1.5 block">
+                    <TkaAksesBadge gratis={tkaTryoutGratis(name)} />
+                  </span>
                 </span>
               </Link>
             ))}
-          </div>
-        )}
+        </div>
       </section>
 
       <p className="text-center text-xs text-muted-foreground">
