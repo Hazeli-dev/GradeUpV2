@@ -110,7 +110,7 @@ export default function TkaTryoutListPage() {
       <header>
         <div className="flex flex-wrap items-center gap-2">
           <Badge>Tryout · Matematika Kelas 6</Badge>
-          <Badge variant="secondary">8 tryout · Paket {paket}</Badge>
+          <Badge variant="muted">8 tryout · Paket {paket}</Badge>
         </div>
         <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
           Tryout TKA — Paket {paket}
@@ -145,7 +145,7 @@ export default function TkaTryoutListPage() {
                     <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white dark:from-amber-400 dark:to-orange-400 dark:text-slate-950">
                       <Trophy className="h-5 w-5" />
                     </span>
-                    <Badge variant={pkg ? "default" : "secondary"}>
+                    <Badge variant={pkg ? "default" : "muted"}>
                       {pkg ? "Tersedia" : "Segera hadir"}
                     </Badge>
                   </div>

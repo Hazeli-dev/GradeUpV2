@@ -92,10 +92,10 @@ export default function TkaPortalPage() {
               dan 8 tryout di setiap paket.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <Badge variant="secondary">23 topik</Badge>
-              <Badge variant="secondary">3 paket</Badge>
-              <Badge variant="secondary">69 set latihan</Badge>
-              <Badge variant="secondary">24 tryout</Badge>
+              <Badge variant="muted">23 topik</Badge>
+              <Badge variant="muted">3 paket</Badge>
+              <Badge variant="muted">69 set latihan</Badge>
+              <Badge variant="muted">24 tryout</Badge>
             </div>
           </div>
           <div className="grid shrink-0 grid-cols-3 gap-2 text-center sm:w-64">
@@ -241,7 +241,7 @@ export default function TkaPortalPage() {
           <h2 className="text-lg font-extrabold tracking-tight">
             Tryout Paket {paket}
           </h2>
-          <Badge variant="secondary">8 tryout</Badge>
+          <Badge variant="muted">8 tryout</Badge>
           <Button asChild variant="link" size="sm" className="ml-auto gap-1">
             <Link to={tkaTryoutListPath(paket)}>
               Lihat semua tryout <ChevronRight className="h-4 w-4" />

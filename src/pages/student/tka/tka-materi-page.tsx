@@ -57,7 +57,7 @@ export default function TkaMateriPage() {
       <header className="card-premium rounded-3xl bg-gradient-to-br from-emerald-50 via-white to-amber-50 p-6 dark:from-emerald-950/60 dark:via-slate-900 dark:to-slate-900">
         <div className="flex flex-wrap items-center gap-2">
           <Badge>{topic.kelompok}</Badge>
-          <Badge variant="secondary">Matematika Kelas 6 · Paket {paket}</Badge>
+          <Badge variant="muted">Matematika Kelas 6 · Paket {paket}</Badge>
         </div>
         <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
           {topic.nomor}. {topic.judul}

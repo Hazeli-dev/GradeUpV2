@@ -127,7 +127,8 @@ export function TkaQuiz({
     const prev = answers[q.id];
     const values =
       prev && prev.type === "benar-salah" ? { ...prev.values, [statementId]: value } : { [statementId]: value };
-    const next = { ...answers, [q.id]: { type: "benar-salah", values } };
+    const nextAnswer: AnswerValue = { type: "benar-salah", values };
+    const next: Record<string, AnswerValue> = { ...answers, [q.id]: nextAnswer };
     setAnswers(next);
     const allAnswered = (q.statements ?? []).every((s) => values[s.id] !== undefined);
     if (allAnswered) setLocked((prevLocked) => ({ ...prevLocked, [q.id]: true }));
@@ -199,13 +200,13 @@ export function TkaQuiz({
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-700 text-sm font-extrabold text-white dark:bg-emerald-500 dark:text-slate-950">
                   {index + 1}
                 </span>
-                <Badge variant="secondary">{KIND_LABEL[q.kind]}</Badge>
+                <Badge variant="muted">{KIND_LABEL[q.kind]}</Badge>
                 <Badge variant="outline">Level {q.level}</Badge>
                 {isLocked &&
                   (correct ? (
                     <Badge className="gap-1 bg-emerald-600 hover:bg-emerald-600"><CheckCircle2 className="h-3.5 w-3.5" /> Benar</Badge>
                   ) : (
-                    <Badge variant="destructive" className="gap-1"><XCircle className="h-3.5 w-3.5" /> Salah</Badge>
+                    <Badge variant="danger" className="gap-1"><XCircle className="h-3.5 w-3.5" /> Salah</Badge>
                   ))}
               </div>
               <p className="pt-1 text-xs font-semibold text-muted-foreground">

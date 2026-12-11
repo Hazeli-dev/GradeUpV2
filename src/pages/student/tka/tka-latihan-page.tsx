@@ -50,7 +50,7 @@ export default function TkaLatihanPage() {
       <header>
         <div className="flex flex-wrap items-center gap-2">
           <Badge>Latihan · {topic.kelompok}</Badge>
-          <Badge variant="secondary" className="gap-1">
+          <Badge variant="muted" className="gap-1">
             <Clock3 className="h-3.5 w-3.5" /> Tanpa timer
           </Badge>
         </div>

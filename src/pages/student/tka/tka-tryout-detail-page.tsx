@@ -154,7 +154,7 @@ export default function TkaTryoutDetailPage() {
       <header>
         <div className="flex flex-wrap items-center gap-2">
           <Badge>Tryout · Matematika Kelas 6</Badge>
-          <Badge variant="secondary">Paket {paket}</Badge>
+          <Badge variant="muted">Paket {paket}</Badge>
         </div>
         <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
