@@ -53,6 +53,7 @@ import {
   tkaLatihanTersedia,
 } from "@/data/tka/latihan-db";
 import { TkaAksesBadge } from "@/components/student/tka/tka-akses-badge";
+import { fetchTkaTryouts } from "./tka-tryout-list-page";
 import {
   TKA_LATIHAN_GRATIS,
   TKA_TRYOUT_GRATIS,
@@ -95,6 +96,29 @@ export default function TkaPortalPage() {
     fetchTkaLatihanTersedia(mapel).then((hasil) => {
       if (active) setTersedia(hasil);
     });
+    return () => {
+      active = false;
+    };
+  }, [mapel]);
+  // Ketersediaan tryout dari database yang sama dengan halaman
+  // daftar tryout, supaya kartu portal tidak menjanjikan
+  // "Mulai Tryout" untuk tryout yang belum bisa dibuka akun ini.
+  const [tryoutStatus, setTryoutStatus] = useState<
+    | { kind: "memuat" }
+    | { kind: "siap"; names: Set<string> }
+    | { kind: "galat" }
+  >({ kind: "memuat" });
+  useEffect(() => {
+    let active = true;
+    setTryoutStatus({ kind: "memuat" });
+    fetchTkaTryouts(mapel)
+      .then((rows) => {
+        if (active)
+          setTryoutStatus({ kind: "siap", names: new Set(rows.map((r) => r.name)) });
+      })
+      .catch(() => {
+        if (active) setTryoutStatus({ kind: "galat" });
+      });
     return () => {
       active = false;
     };
@@ -286,9 +310,12 @@ export default function TkaPortalPage() {
                         <Badge variant="outline" className={cn(GROUP_BADGE[topic.kelompok])}>
                           {topic.kelompok}
                         </Badge>
-                        {tkaTopikPunyaLatihanGratis(mapel, topic.slug) && (
-                          <TkaAksesBadge gratis />
-                        )}
+                        <span className="flex flex-wrap justify-end gap-1.5">
+                          {tkaTopikPunyaLatihanGratis(mapel, topic.slug) && (
+                            <TkaAksesBadge gratis />
+                          )}
+                          <TkaAksesBadge gratis={false} />
+                        </span>
                       </span>
                     </div>
                     <div>
@@ -335,11 +362,26 @@ export default function TkaPortalPage() {
           </Button>
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {TKA_TRYOUT_NAMES.map((name, i) => (
+            {TKA_TRYOUT_NAMES.map((name, i) => {
+              const tersedia =
+                tryoutStatus.kind === "siap" && tryoutStatus.names.has(name);
+              const belumTersedia =
+                tryoutStatus.kind === "siap" && !tryoutStatus.names.has(name);
+              return (
               <Link
                 key={name}
-                to={tkaTryoutDetailPath(mapel, name)}
-                className="card-premium group flex items-center gap-3 rounded-2xl border p-4 transition-shadow hover:shadow-md"
+                to={tersedia ? tkaTryoutDetailPath(mapel, name) : tkaTryoutListPath(mapel)}
+                aria-label={
+                  tersedia
+                    ? `Mulai tryout ${name}`
+                    : belumTersedia
+                      ? `Tryout ${name} belum tersedia`
+                      : `Lihat daftar tryout ${name}`
+                }
+                className={cn(
+                  "card-premium group flex items-center gap-3 rounded-2xl border p-4 transition-shadow hover:shadow-md",
+                  belumTersedia && "opacity-70"
+                )}
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-100 text-sm font-extrabold text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
                   {String(i + 1).padStart(2, "0")}
@@ -349,14 +391,26 @@ export default function TkaPortalPage() {
                     {name}
                   </span>
                   <span className="block text-xs text-muted-foreground">
-                    Tryout TKA · {TRYOUT_JUMLAH_SOAL} soal · {TRYOUT_DURASI_MENIT} menit
+                    {tersedia
+                      ? `Mulai Tryout · ${TRYOUT_JUMLAH_SOAL} soal · ${TRYOUT_DURASI_MENIT} menit`
+                      : belumTersedia
+                        ? `Belum tersedia · ${TRYOUT_JUMLAH_SOAL} soal · ${TRYOUT_DURASI_MENIT} menit`
+                        : tryoutStatus.kind === "galat"
+                          ? "Lihat daftar tryout"
+                          : "Memeriksa ketersediaan…"}
                   </span>
-                  <span className="mt-1.5 block">
+                  <span className="mt-1.5 flex flex-wrap gap-1.5">
                     <TkaAksesBadge gratis={tkaTryoutGratis(name)} />
+                    {tryoutStatus.kind === "siap" && (
+                      <Badge variant={tersedia ? "success" : "muted"}>
+                        {tersedia ? "Tersedia" : "Belum tersedia"}
+                      </Badge>
+                    )}
                   </span>
                 </span>
               </Link>
-            ))}
+              );
+            })}
         </div>
       </section>
 

@@ -68,7 +68,14 @@ export function parseTkaTryoutTitle(title: string): { name: string } {
   return { name: tanpaAwalan.toUpperCase() };
 }
 
-/** Mengambil semua tryout TKA satu mata pelajaran yang sudah terbit. */
+/** Mengambil semua tryout TKA satu mata pelajaran yang sudah terbit.
+ * Catatan tahap 3: baris hanya kembali bila RLS `exam_packages`
+ * mengizinkan akun membacanya. Paket TKA berkelas 6, sedangkan
+ * portal dibuka semua siswa — migrasi
+ * 20261211100000_tka_tryout_lintas_kelas mengecualikan kategori
+ * TKA dari gerbang kelas (RLS + start_exam_secure), gerbang
+ * Premium tetap berlaku. Tanpa migrasi itu siswa bukan kelas 6
+ * menerima 0 baris walau tryout sudah terbit. */
 export async function fetchTkaTryouts(mapel: TkaSubject): Promise<TkaTryoutPackage[]> {
   const subject = getTkaSubject(mapel);
   const { data, error } = await supabase
@@ -178,7 +185,7 @@ export default function TkaTryoutListPage() {
                     <span className="flex flex-col items-end gap-1.5">
                       <TkaAksesBadge gratis={tkaTryoutGratis(name)} />
                       <Badge variant={pkg ? (validasi?.ok ? "default" : "warning") : "muted"}>
-                        {pkg ? (validasi?.ok ? "Tersedia" : "Perlu penyesuaian") : "Segera hadir"}
+                        {pkg ? (validasi?.ok ? "Tersedia" : "Perlu penyesuaian") : "Belum tersedia"}
                       </Badge>
                     </span>
                   </div>
@@ -237,8 +244,8 @@ export default function TkaTryoutListPage() {
 
       {!error && packages !== null && byName.size === 0 && (
         <EmptyState
-          title="Tryout ini sedang disiapkan"
-          description="Kedelapan tryout belum diterbitkan admin. Materi dan latihannya sudah bisa dikerjakan dari portal TKA sambil menunggu."
+          title="Tryout belum bisa ditampilkan"
+          description="Kedelapan tryout belum tampil untuk akunmu. Materi dan latihannya tetap bisa dikerjakan dari portal TKA; bila tryout tetap tidak tampil, hubungi admin GradeUp."
           action={
             <Button asChild variant="outline">
               <Link to={tkaPortalPath(mapel)}>Kembali ke Portal TKA</Link>
