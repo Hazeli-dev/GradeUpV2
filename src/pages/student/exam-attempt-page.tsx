@@ -929,7 +929,9 @@ export default function ExamAttemptPage() {
               </h1>
             </div>
 
-            <div className="flex flex-wrap items-center justify-end gap-2">
+            {/* min-w-0 + max-w-full: baris chip tidak boleh meluber
+                keluar kolom soal sampai tertutup kartu Navigasi Soal. */}
+            <div className="flex min-w-0 max-w-full flex-1 flex-wrap items-center justify-end gap-2">
               <Badge
                 variant="outline"
                 className="border-border bg-card px-3 py-1 text-muted-foreground"
@@ -945,9 +947,13 @@ export default function ExamAttemptPage() {
                 </Badge>
               )}
               {currentQuestion.indicator && (
+                // Chip indikator: baris penuh sendiri dan teks membungkus
+                // agar terbaca utuh di laptop maupun HP. Sebelumnya
+                // max-w-56 truncate di Badge whitespace-nowrap membuat
+                // teks terpotong di kedua sisi tanpa elipsis yang rapi.
                 <Badge
                   variant="outline"
-                  className="max-w-56 truncate border-border bg-card px-3 py-1 text-muted-foreground"
+                  className="h-auto min-w-0 basis-full justify-start whitespace-normal break-words rounded-2xl border-border bg-card px-3 py-1.5 text-left leading-snug text-muted-foreground"
                   title={currentQuestion.indicator}
                 >
                   {currentQuestion.indicator}
