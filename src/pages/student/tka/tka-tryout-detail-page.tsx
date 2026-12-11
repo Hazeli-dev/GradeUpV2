@@ -16,7 +16,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Clock3, ListChecks, TriangleAlert, UserRound } from "lucide-react";
+import { ArrowLeft, Clock3, Crown, ListChecks, TriangleAlert, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -37,6 +37,10 @@ import {
   validasiTryoutPackage,
 } from "@/data/tka/topics";
 import { fetchTkaTryouts, type TkaTryoutPackage } from "./tka-tryout-list-page";
+import { TkaAksesBadge } from "@/components/student/tka/tka-akses-badge";
+import { useStudentMembership } from "@/hooks/use-student-membership";
+import { useUpgradeModal } from "@/hooks/use-upgrade-modal";
+import { TKA_TRYOUT_GRATIS, tkaTryoutGratis } from "@/data/tka/akses";
 
 export const TKA_IDENTITAS_KEY = "gradeup:tka-identitas";
 
@@ -55,6 +59,13 @@ export default function TkaTryoutDetailPage() {
   const [kelas, setKelas] = useState("6");
   const [noPresensi, setNoPresensi] = useState("");
   const [loadingProfil, setLoadingProfil] = useState(true);
+  const { isPremium, isLoading: memuatMembership } = useStudentMembership();
+  const { openUpgrade } = useUpgradeModal();
+  const tryoutGratis = tkaTryoutGratis(tryoutName);
+  // Tryout Premium + siswa tanpa Premium aktif: pesan Premium,
+  // formulir Data Diri tidak ditampilkan (server juga menolak
+  // lewat flag exam_packages.premium).
+  const terhalangPremium = !tryoutGratis && !memuatMembership && isPremium !== true;
   const [menyimpan, setMenyimpan] = useState(false);
 
   useEffect(() => {
@@ -170,6 +181,7 @@ export default function TkaTryoutDetailPage() {
           <Badge variant="muted">
             {TRYOUT_JUMLAH_SOAL} soal · {TRYOUT_DURASI_MENIT} menit
           </Badge>
+          <TkaAksesBadge gratis={tryoutGratis} />
         </div>
         <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -224,6 +236,32 @@ export default function TkaTryoutDetailPage() {
             </CardContent>
           </Card>
 
+          {terhalangPremium ? (
+            <Card className="card-premium border-amber-500/50">
+              <CardContent className="space-y-3 p-5">
+                <p className="flex items-center gap-2 font-extrabold text-amber-800 dark:text-amber-200">
+                  <Crown className="h-5 w-5 shrink-0" />
+                  Tryout ini khusus Premium
+                </p>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  Tryout {title} ({subject.label}) hanya bisa dikerjakan siswa
+                  dengan Premium aktif. Yang gratis untuk {subject.label}:
+                  tryout {TKA_TRYOUT_GRATIS} — atau aktifkan Premium untuk
+                  membuka semua tryout dan set latihan TKA.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button onClick={openUpgrade} className="gap-2">
+                    <Crown className="h-4 w-4" /> Aktifkan Premium
+                  </Button>
+                  <Button asChild variant="outline" className="gap-2">
+                    <Link to={`/dashboard/tka/tryout/${mapel}/${TKA_TRYOUT_GRATIS.toLowerCase()}`}>
+                      Kerjakan {TKA_TRYOUT_GRATIS} yang Gratis
+                    </Link>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
           <Card className="card-premium">
             <CardHeader className="pb-2">
               <CardTitle className="flex items-center gap-2 text-lg">
@@ -301,6 +339,7 @@ export default function TkaTryoutDetailPage() {
               </form>
             </CardContent>
           </Card>
+          )}
         </>
       )}
     </div>

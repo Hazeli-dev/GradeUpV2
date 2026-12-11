@@ -15,6 +15,8 @@
 //   per jenis (PG, Benar/Salah, Jawaban Ganda), lalu
 //   divalidasi 5/5/5. Set yang komposisinya salah TIDAK
 //   tampil sebagai kuis — sama seperti perilaku seed dulu.
+// - Akses: 1 set gratis per mapel, sisanya Premium
+//   (akses.ts); RPC menegakkan gerbang Premium di server.
 // - Ketersediaan set untuk portal & pemilih level dibaca
 //   dari `exam_packages` (satu kueri per mata pelajaran).
 //   Bila kueri itu gagal atau kosong, ketersediaan dianggap
@@ -40,6 +42,9 @@ import {
 export type LatihanStatus =
   | { status: "tersedia"; questions: TkaQuestion[] }
   | { status: "belum-tersedia" }
+  // Set Premium dibuka siswa tanpa Premium aktif — RPC menolak
+  // di server; halaman menampilkan pesan Premium yang jelas.
+  | { status: "premium" }
   | {
       status: "komposisi-salah";
       questions: TkaQuestion[];
@@ -112,6 +117,9 @@ export async function fetchTkaLatihanSet(
         p_title: judul,
       });
       if (error) {
+        // Gerbang Premium RPC (migrasi 20261211090000): set
+        // Premium untuk siswa Free bukan kegagalan muat.
+        if (/premium/i.test(error.message)) return { status: "premium" };
         return { status: "gagal-muat", pesan: error.message };
       }
       baris = (data as { questions?: unknown } | null)?.questions;

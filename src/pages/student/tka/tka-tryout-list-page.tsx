@@ -19,6 +19,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState, ErrorState, PageSkeleton } from "@/components/shared/states";
 import { supabase } from "@/lib/supabase";
+import { TkaAksesBadge } from "@/components/student/tka/tka-akses-badge";
+import { TKA_TRYOUT_GRATIS, tkaTryoutGratis } from "@/data/tka/akses";
 import {
   TKA_JUMLAH_TRYOUT,
   TKA_TRYOUT_NAMES,
@@ -42,6 +44,8 @@ export interface TkaTryoutPackage {
   questionCount: number;
   /** Nama tryout saja (ANCHOR, BERLIAN, dst.). */
   name: string;
+  /** Flag Premium di database (ANCHOR gratis: false). */
+  premium: boolean;
 }
 
 /**
@@ -69,7 +73,7 @@ export async function fetchTkaTryouts(mapel: TkaSubject): Promise<TkaTryoutPacka
   const subject = getTkaSubject(mapel);
   const { data, error } = await supabase
     .from("exam_packages")
-    .select("id, title, description, duration, duration_minutes, question_count, total_questions")
+    .select("id, title, description, duration, duration_minutes, question_count, total_questions, premium")
     .eq("category", subject.category)
     .eq("type", "Tryout")
     .eq("grade", 6)
@@ -89,6 +93,7 @@ export async function fetchTkaTryouts(mapel: TkaSubject): Promise<TkaTryoutPacka
         durationMinutes: Number(row.duration_minutes ?? row.duration ?? 0) || 0,
         questionCount: Number(row.question_count ?? row.total_questions ?? 0) || 0,
         name: parsed.name,
+        premium: Boolean(row.premium),
       };
     });
 }
@@ -148,7 +153,9 @@ export default function TkaTryoutListPage() {
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           Pilih satu tryout. Setiap tryout berisi{" "}
           {tkaTryoutKomposisiRincian(mapel)} dan waktu {TRYOUT_DURASI_MENIT}{" "}
-          menit. Sebelum mulai, kamu diminta mengisi Data Diri (nama, sekolah,
+          menit. Tryout {TKA_TRYOUT_GRATIS} gratis untuk semua siswa;
+          tryout lainnya khusus Premium. Sebelum mulai, kamu diminta mengisi
+          Data Diri (nama, sekolah,
           kelas, dan nomor presensi) — sama seperti tryout di OneDumind. Hasil
           tryout tersimpan di Hasil Belajar seperti tryout GradeUp lainnya.
         </p>
@@ -168,9 +175,12 @@ export default function TkaTryoutListPage() {
                     <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white dark:from-amber-400 dark:to-orange-400 dark:text-slate-950">
                       <Trophy className="h-5 w-5" />
                     </span>
-                    <Badge variant={pkg ? (validasi?.ok ? "default" : "warning") : "muted"}>
-                      {pkg ? (validasi?.ok ? "Tersedia" : "Perlu penyesuaian") : "Segera hadir"}
-                    </Badge>
+                    <span className="flex flex-col items-end gap-1.5">
+                      <TkaAksesBadge gratis={tkaTryoutGratis(name)} />
+                      <Badge variant={pkg ? (validasi?.ok ? "default" : "warning") : "muted"}>
+                        {pkg ? (validasi?.ok ? "Tersedia" : "Perlu penyesuaian") : "Segera hadir"}
+                      </Badge>
+                    </span>
                   </div>
                   <div>
                     <h2 className="text-lg font-extrabold">

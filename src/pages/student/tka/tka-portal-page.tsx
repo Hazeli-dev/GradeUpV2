@@ -52,6 +52,13 @@ import {
   fetchTkaLatihanTersedia,
   tkaLatihanTersedia,
 } from "@/data/tka/latihan-db";
+import { TkaAksesBadge } from "@/components/student/tka/tka-akses-badge";
+import {
+  TKA_LATIHAN_GRATIS,
+  TKA_TRYOUT_GRATIS,
+  tkaTopikPunyaLatihanGratis,
+  tkaTryoutGratis,
+} from "@/data/tka/akses";
 
 const GROUP_BADGE: Record<TkaTopicGroup, string> = {
   Bilangan:
@@ -135,7 +142,10 @@ export default function TkaPortalPage() {
             <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               Belajar bertahap seperti OneDumind: pilih mata pelajaran, baca
               materinya, kerjakan 15 soal latihannya di tiap level, lalu uji
-              dirimu lewat tryout.
+              dirimu lewat tryout. Tiap mata pelajaran ada 1 set latihan
+              gratis ({TKA_LATIHAN_GRATIS[mapel].label}) dan tryout{" "}
+              {TKA_TRYOUT_GRATIS} gratis; set latihan dan tryout lainnya
+              khusus Premium.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <Badge variant="muted">{TKA_SUBJECTS.length} mata pelajaran</Badge>
@@ -272,9 +282,14 @@ export default function TkaPortalPage() {
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-700 text-sm font-extrabold text-white dark:bg-emerald-500 dark:text-slate-950">
                         {topic.nomor}
                       </span>
-                      <Badge variant="outline" className={cn(GROUP_BADGE[topic.kelompok])}>
-                        {topic.kelompok}
-                      </Badge>
+                      <span className="flex flex-col items-end gap-1.5">
+                        <Badge variant="outline" className={cn(GROUP_BADGE[topic.kelompok])}>
+                          {topic.kelompok}
+                        </Badge>
+                        {tkaTopikPunyaLatihanGratis(mapel, topic.slug) && (
+                          <TkaAksesBadge gratis />
+                        )}
+                      </span>
                     </div>
                     <div>
                       <h3 className="font-extrabold leading-snug">{topic.judul}</h3>
@@ -335,6 +350,9 @@ export default function TkaPortalPage() {
                   </span>
                   <span className="block text-xs text-muted-foreground">
                     Tryout TKA · {TRYOUT_JUMLAH_SOAL} soal · {TRYOUT_DURASI_MENIT} menit
+                  </span>
+                  <span className="mt-1.5 block">
+                    <TkaAksesBadge gratis={tkaTryoutGratis(name)} />
                   </span>
                 </span>
               </Link>

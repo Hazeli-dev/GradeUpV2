@@ -84,6 +84,7 @@ export function TkaBanner() {
               <span className="inline-flex items-center gap-1"><BookOpen className="h-3.5 w-3.5 text-teal-600 dark:text-emerald-400" /> {jumlahTopik} topik · {TKA_SUBJECTS.length} mata pelajaran</span>
               <span className="inline-flex items-center gap-1"><PenLine className="h-3.5 w-3.5 text-teal-600 dark:text-emerald-400" /> {jumlahSetLatihan} set latihan · 15 soal</span>
               <span className="inline-flex items-center gap-1"><Trophy className="h-3.5 w-3.5 text-teal-600 dark:text-emerald-400" /> {jumlahTryout} tryout · 75 menit</span>
+              <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-300">1 latihan + 1 tryout gratis per mata pelajaran</span>
             </p>
           </div>
         </div>

@@ -23,9 +23,30 @@ hanya namanya (ANCHOR, BERLIAN, dst.).
 | `/dashboard/tka/tryout/:mapel` | Daftar tryout |
 | `/dashboard/tka/tryout/:mapel/:tryout` | Detail tryout + Data Diri |
 
-Menu sidebar (grup PERSIAPAN TKA): "Persiapan TKA" (portal),
-"TKA Matematika" (`/dashboard/tka/matematika`), "TKA Bahasa Indonesia"
-(`/dashboard/tka/bahasa-indonesia`).
+Menu sidebar (grup PERSIAPAN TKA): hanya satu item "Persiapan TKA"
+(portal `/dashboard/tka`), berlaku untuk sidebar desktop dan drawer
+mobile. Pemilihan mata pelajaran dilakukan di dalam portal; tidak ada
+menu sidebar per mata pelajaran.
+
+### Akses Gratis / Premium (keputusan harga user 2026-12-11)
+
+Tiap mata pelajaran memberi **1 set latihan gratis + 1 tryout gratis**;
+set latihan dan tryout lainnya **Premium**:
+
+- Matematika: latihan **Pecahan Senilai level Mudah** dan tryout
+  **ANCHOR** gratis.
+- Bahasa Indonesia: latihan **B01 Sampah Plastik di Laut level Mudah**
+  dan tryout **ANCHOR** gratis.
+
+Sumber kebenaran frontend: `src/data/tka/akses.ts` (lencana
+Gratis/Premium di kartu set latihan, kartu tryout, kartu topik portal,
+dan halaman pengerjaan; siswa Free yang membuka yang Premium mendapat
+pesan Premium + tombol aktifkan Premium + tautan yang gratis).
+Penegakan server: RPC `get_tka_latihan_set` menolak set Premium untuk
+siswa tanpa Premium aktif (admin dikecualikan), dan flag
+`exam_packages.premium` — ANCHOR kedua mapel `premium=false`, sisanya
+`true` (migrasi `20261211090000_tka_akses_gratis_premium.sql`, salinan
+SQL tahap 2 berkas 06; jalankan sesudah 01–05, sebelum merge/deploy).
 
 ### 2. Latihan per topik: 3 level × 15 soal (5/5/5) — dari database
 
@@ -179,10 +200,13 @@ tidak dipakai.
 
 ## Cara uji (setelah PR + preview READY)
 
-1. Login sebagai siswa kelas 6 SD → sidebar menampilkan grup
-   **PERSIAPAN TKA** dengan 3 item (Persiapan TKA, TKA Matematika,
-   TKA Bahasa Indonesia); dashboard menampilkan kartu ajakan TKA
+1. Login sebagai siswa kelas 6 SD → sidebar dan drawer mobile
+   menampilkan grup **PERSIAPAN TKA** dengan satu item "Persiapan TKA";
+   dashboard menampilkan kartu ajakan TKA
    (35 topik · 105 set latihan · 16 tryout).
+   Siswa Free: latihan Pecahan Senilai Mudah + B01 Mudah dan tryout
+   ANCHOR kedua mapel berlabel Gratis dan bisa dikerjakan; set/tryout
+   lain berlabel Premium dan menampilkan pesan Premium.
 2. Buka `/dashboard/tka`: pilih **Bahasa Indonesia** → 12 topik
    dalam kelompok Membaca Informasi dan Membaca Sastra; materi,
    latihan, dan tryout dilayani dari database. Pilih
