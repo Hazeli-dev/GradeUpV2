@@ -2,12 +2,13 @@
 // 8 tryout per mata pelajaran (ANCHOR, BERLIAN, CERDAS, DELTA,
 // ELANG, FOKUS, GARUDA, HARAPAN). Tryout adalah `exam_packages`
 // biasa (category "TKA Matematika" / "TKA Bahasa Indonesia",
-// grade 6, judul "Tryout TKA P1 — {NAMA}" /
-// "Tryout TKA BI — {NAMA}") sehingga hasilnya tersimpan seperti
-// tryout GradeUp yang sudah ada (tabel `exam_attempts`).
-// Standar tiap tryout: 30 soal, 75 menit — Matematika
-// 10 PG + 10 Benar/Salah + 10 Jawaban Ganda, Bahasa Indonesia
-// campurannya mengikuti komposisi tim materi. Tryout yang
+// grade 6) sehingga hasilnya tersimpan seperti tryout GradeUp
+// yang sudah ada (tabel `exam_attempts`). Judul internal di
+// database tidak ditampilkan; kartu hanya memakai nama tryout.
+// Standar tiap tryout: 30 soal, 75 menit. Matematika tepat
+// 10 PG + 10 Benar/Salah + 10 Jawaban Ganda; Bahasa Indonesia
+// campurannya bervariasi per tryout (lihat
+// tkaTryoutKomposisiRincian). Tryout yang
 // jumlah soal/durasinya belum sesuai ditandai "Perlu
 // penyesuaian" supaya admin memperbaikinya. Selama tryout
 // belum terbit, kartunya tampil sebagai "segera hadir".
@@ -46,10 +47,11 @@ export interface TkaTryoutPackage {
 }
 
 /**
- * Mengambil nama tryout dari judul di database — judul yang
- * dikenal: "Tryout TKA P1 — ANCHOR" dan "Tryout TKA BI — ANCHOR"
- * (juga judul lama "Tryout TKA ANCHOR — ..." bila masih ada).
- * Nama dicari di antara segmen judul yang dipisah "—"/"-".
+ * Mengambil nama tryout dari judul internal di database.
+ * Parser menerima judul kanonis maupun judul lama selama masa
+ * transisi pembersihan penamaan: nama dicari di antara segmen
+ * judul yang dipisah "—"/"-"/spasi, lalu dicocokkan ke delapan
+ * nama tryout yang dikenal portal.
  */
 export function parseTkaTryoutTitle(title: string): { name: string } {
   const kata = title
@@ -71,6 +73,7 @@ export async function fetchTkaTryouts(mapel: TkaSubject): Promise<TkaTryoutPacka
     .from("exam_packages")
     .select("id, title, description, duration, duration_minutes, question_count, total_questions")
     .eq("category", subject.category)
+    .eq("type", "Tryout")
     .eq("grade", 6)
     .eq("is_active", true)
     .eq("is_published", true)

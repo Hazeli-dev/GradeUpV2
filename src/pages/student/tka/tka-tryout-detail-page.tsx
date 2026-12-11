@@ -7,9 +7,9 @@
 // sudah ada — hasilnya tersimpan ke `exam_attempts` seperti
 // tryout GradeUp lainnya (RPC start/submit_exam_secure).
 // Standar tryout (revisi komposisi 2026-12-11): 30 soal,
-// 75 menit. Matematika 10 PG + 10 Benar/Salah +
-// 10 Jawaban Ganda; Bahasa Indonesia campurannya mengikuti
-// komposisi tim materi. Timer tryout mengikuti
+// 75 menit. Matematika tepat 10 PG + 10 Benar/Salah +
+// 10 Jawaban Ganda; Bahasa Indonesia campurannya bervariasi
+// per tryout. Timer tryout mengikuti
 // `duration_minutes` tryout, jadi halaman ini memvalidasi
 // tryout sebelum tombol Mulai diaktifkan:
 // durasi terisi tapi bukan 75 (atau jumlah soal terisi tapi

@@ -28,6 +28,7 @@ import { supabase } from "@/lib/supabase";
 import {
   fromDbLatihanQuestion,
   getTkaLevelInfo,
+  getTkaSubject,
   getTkaTopic,
   validasiKomposisiLatihan,
   type TkaLevelLatihan,
@@ -54,9 +55,8 @@ const URUTAN_JENIS: Record<TkaQuestion["question_type"], number> = {
 };
 
 /**
- * Judul `exam_packages` satu set latihan — HARUS sama persis
- * dengan judul di database (sudah terverifikasi 105/105):
- * - Matematika: "Latihan TKA P1: {Judul Topik} — {Level}"
+ * Judul kanonis `exam_packages` satu set latihan:
+ * - Matematika: "Latihan TKA: {Judul Topik} — {Level}"
  * - Bahasa Indonesia: "Latihan TKA BI {Kode} {Level}: {Judul}"
  *   (Kode = B01–B12 dari nomor topik).
  */
@@ -70,7 +70,25 @@ export function tkaLatihanPackageTitle(
     const kode = `B${String(topic.nomor).padStart(2, "0")}`;
     return `Latihan TKA BI ${kode} ${labelLevel}: ${topic.judul}`;
   }
-  return `Latihan TKA P1: ${topic.judul} — ${labelLevel}`;
+  return `Latihan TKA: ${topic.judul} — ${labelLevel}`;
+}
+
+/**
+ * Semua judul yang mungkin untuk satu set selama masa transisi
+ * pembersihan penamaan lama di database. Judul kanonis dicoba
+ * lebih dulu; judul lama Matematika hanya menjadi cadangan
+ * sampai SQL pembersihan diterapkan. Judul internal ini tidak
+ * pernah ditampilkan ke siswa.
+ */
+export function tkaLatihanPackageTitles(
+  mapel: TkaSubject,
+  topic: TkaTopic,
+  level: TkaLevelLatihan
+): string[] {
+  const kanonis = tkaLatihanPackageTitle(mapel, topic, level);
+  if (mapel === "bahasa-indonesia") return [kanonis];
+  const labelLevel = getTkaLevelInfo(level).label;
+  return [kanonis, `Latihan TKA P1: ${topic.judul} — ${labelLevel}`];
 }
 
 /**
@@ -86,16 +104,19 @@ export async function fetchTkaLatihanSet(
 ): Promise<LatihanStatus> {
   const topic = getTkaTopic(mapel, topicSlug);
   if (!topic) return { status: "belum-tersedia" };
-  const judul = tkaLatihanPackageTitle(mapel, topic, level);
   const levelSet = getTkaLevelInfo(level).levelMin;
   try {
-    const { data, error } = await supabase.rpc("get_tka_latihan_set", {
-      p_title: judul,
-    });
-    if (error) {
-      return { status: "gagal-muat", pesan: error.message };
+    let baris: unknown = null;
+    for (const judul of tkaLatihanPackageTitles(mapel, topic, level)) {
+      const { data, error } = await supabase.rpc("get_tka_latihan_set", {
+        p_title: judul,
+      });
+      if (error) {
+        return { status: "gagal-muat", pesan: error.message };
+      }
+      baris = (data as { questions?: unknown } | null)?.questions;
+      if (Array.isArray(baris) && baris.length > 0) break;
     }
-    const baris = (data as { questions?: unknown } | null)?.questions;
     if (!Array.isArray(baris) || baris.length === 0) {
       return { status: "belum-tersedia" };
     }
@@ -104,13 +125,14 @@ export async function fetchTkaLatihanSet(
     )
       .map((row) =>
         fromDbLatihanQuestion(
-          row as Parameters<typeof fromDbLatihanQuestion>[0],
+          row as unknown as Parameters<typeof fromDbLatihanQuestion>[0],
           levelSet
         )
       )
       .sort(
         (a, b) =>
           URUTAN_JENIS[a.question_type] - URUTAN_JENIS[b.question_type] ||
+          a.level - b.level ||
           a.id.localeCompare(b.id)
       );
     const hasil = validasiKomposisiLatihan(questions);
@@ -141,18 +163,22 @@ export async function fetchTkaLatihanTersedia(
     const { data, error } = await supabase
       .from("exam_packages")
       .select("title")
+      .eq("category", getTkaSubject(mapel).category)
       .eq("type", "Latihan")
+      .eq("grade", 6)
       .eq("is_active", true)
       .eq("is_published", true)
       .eq("status", "Published")
       .like("title", "Latihan TKA%");
     if (error || !data || data.length === 0) return null;
     const awalan =
-      mapel === "bahasa-indonesia" ? "Latihan TKA BI " : "Latihan TKA P1: ";
+      mapel === "bahasa-indonesia"
+        ? ["Latihan TKA BI "]
+        : ["Latihan TKA: ", "Latihan TKA P1: "];
     return new Set(
       (data as { title?: unknown }[])
         .map((row) => String(row.title ?? ""))
-        .filter((judul) => judul.startsWith(awalan))
+        .filter((judul) => awalan.some((prefix) => judul.startsWith(prefix)))
     );
   } catch {
     return null;
@@ -176,5 +202,7 @@ export function tkaLatihanTersedia(
   if (tersedia === null) return true;
   const topic = getTkaTopic(mapel, topicSlug);
   if (!topic) return false;
-  return tersedia.has(tkaLatihanPackageTitle(mapel, topic, level));
+  return tkaLatihanPackageTitles(mapel, topic, level).some((judul) =>
+    tersedia.has(judul)
+  );
 }

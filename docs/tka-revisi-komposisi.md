@@ -1,4 +1,4 @@
-# Revisi Komposisi Soal TKA — 2026-12-11 (tahap 2: latihan dari database)
+# Revisi Komposisi Soal TKA — 2026-12-11 (tahap 2: materi, latihan, tryout dari database)
 
 Revisi portal Persiapan TKA (PR #129, sudah merge ke `main` 11 Des 2026)
 + tahap 2 frontend (PR baru, basis `main` `12935fd`). **JANGAN merge**
@@ -23,9 +23,10 @@ hanya namanya (ANCHOR, BERLIAN, dst.).
 | `/dashboard/tka/tryout/:mapel` | Daftar tryout |
 | `/dashboard/tka/tryout/:mapel/:tryout` | Detail tryout + Data Diri |
 
-Menu sidebar (grup PERSIAPAN TKA): "Persiapan TKA" (portal),
-"TKA Matematika" (`/dashboard/tka/matematika`), "TKA Bahasa Indonesia"
-(`/dashboard/tka/bahasa-indonesia`).
+Menu sidebar (grup PERSIAPAN TKA): hanya satu item "Persiapan TKA"
+(portal `/dashboard/tka`), berlaku untuk sidebar desktop dan drawer
+mobile. Pemilihan mata pelajaran dilakukan di dalam portal; tidak ada
+menu sidebar per mapel.
 
 ### 2. Latihan per topik: 3 level × 15 soal (5/5/5) — dari database
 
@@ -41,20 +42,27 @@ Sumber soal: RPC `get_tka_latihan_set` (migrasi
 `20261211080000_tka_latihan_set_rpc.sql`, SECURITY DEFINER — siswa
 tidak membaca tabel `questions` langsung karena RLS hanya
 mengizinkan admin; RPC hanya melayani set Latihan TKA yang aktif +
-terbit). Judul set di database:
+terbit). Judul kanonis set di database:
 
-- Matematika: `"Latihan TKA P1: {Judul Topik} — {Level}"`
+- Matematika: `"Latihan TKA: {Judul Topik} — {Level}"`
 - Bahasa Indonesia: `"Latihan TKA BI {Kode} {Level}: {Judul}"`
   (Kode B01–B12 dari nomor topik).
 
-Soal tersimpan DATAR di database (kolom `question_type` / `level` /
-`statements` / `correct_answers` masih kosong — generator SQL tim
-materi hanya mengisi teks, opsi, kunci, pembahasan). Jenis soal
-diturunkan frontend dari isi baris (`turunkanJenisSoalLatihan` di
-`topics.ts`: kunci multi-huruf = Jawaban Ganda; opsi kombinasi
-Benar/Salah = Benar/Salah; sisanya Pilihan Ganda). Penurunan ini
-dibuktikan cocok 100% dengan JSON sumber tim materi (1.575 soal
-latihan, 0 selisih).
+Selama masa transisi pembersihan penamaan lama, frontend juga
+menerima judul lama Matematika sebagai cadangan internal. Judul
+internal tidak pernah ditampilkan ke siswa.
+
+Soal revisi komposisi awalnya tersimpan DATAR di database (kolom
+`question_type` / `level` / `statements` / `correct_answers`
+kosong — generator SQL tim materi hanya mengisi teks, opsi, kunci,
+pembahasan). Frontend menurunkan jenis soal dari isi baris
+(`turunkanJenisSoalLatihan` di `topics.ts`: kunci multi-huruf =
+Jawaban Ganda; opsi kombinasi Benar/Salah = Benar/Salah; sisanya
+Pilihan Ganda) agar latihan tetap bisa dikerjakan sebelum backfill.
+Penurunan ini dibuktikan cocok 100% dengan JSON sumber tim materi
+(1.575 soal latihan, 0 selisih). Sesudah SQL backfill Tahap 2
+diterapkan, metadata kompleks yang tersimpan dipercaya apa adanya,
+termasuk level angka per soal.
 
 Validasi (`validasiKomposisiLatihan` di `topics.ts`, dipakai
 `fetchTkaLatihanSet` di `latihan-db.ts`): set yang komposisinya
@@ -73,11 +81,13 @@ Statistik portal dihitung dari data, bukan angka tetap: **35 topik ·
 
 ### 3. Tryout: 30 soal, 75 menit
 
-Setiap tryout berisi **30 soal dalam 75 menit**. Matematika:
+Setiap tryout berisi **30 soal dalam 75 menit**. Matematika tepat
 10 Pilihan Ganda + 10 Benar/Salah + 10 Jawaban Ganda. Bahasa
-Indonesia: campurannya mengikuti komposisi tim materi per tryout
-(bukan 10/10/10) — portal tidak mengklaim 10/10/10 untuk BI.
-Timer tryout mengikuti `duration_minutes` tryout di `exam_packages`
+Indonesia campurannya bervariasi per tryout di database (terverifikasi
+live 2026-12-11, mis. ANCHOR 13/12/5, BERLIAN 7/10/13), jadi portal
+menampilkan teks "campuran" tanpa angka per jenis — klaim 10/10/10
+untuk Bahasa Indonesia hanya boleh tampil setelah rekomposisi
+benar-benar diterapkan ke database. Timer tryout mengikuti `duration_minutes` tryout di `exam_packages`
 (sesi attempt mengambil durasi dari tryout), jadi **seed tryout
 WAJIB mengisi `duration_minutes = 75`**.
 
@@ -99,10 +109,16 @@ di Kebun Raya · Dompet yang Hilang · Lomba Layang-Layang · Si Kancil
 dan Perangkap Pemburu · Anak Gembala yang Suka Berbohong · Sungai di
 Desaku · Raden Ajeng Kartini.
 
-Latihan (36 set) dan tryout (8) BI bisa dikerjakan dari portal.
-**Materi portal BI belum diisi** — halaman materi tiap topik BI
-menampilkan status "sedang disiapkan". Isi materi BI dikerjakan tim
-lain — jangan mengarang materi BI di `topics.ts`.
+Latihan (36 set), tryout (8), dan materi (12 topik) BI dilayani
+dari database. Kelompok portal BI hanya **Membaca Informasi**
+(B01–B06) dan **Membaca Sastra** (B07–B12), mengikuti kisi TKA
+yang hanya membaca. Materi dibaca dari pelajaran kursus
+"Persiapan TKA Bahasa Indonesia SD/MI Kelas 6" lewat
+`src/data/tka/materi-db.ts`: hanya modul + pelajaran terbit yang
+terbaca, dan RLS kursus Premium membatasi pembacaan pada akun
+Premium aktif/admin. HTML pelajaran (`codePreview`) dirender di
+iframe sandbox tanpa skrip. Jangan mengarang materi BI di
+`topics.ts`.
 
 ## Syarat konten (tim Riset & Materi / admin)
 
@@ -115,13 +131,11 @@ sejajar), 5 `kompleks_jawaban_ganda` — dengan `level` sesuai tingkat
 `correct_answer` kanonis (PG huruf; B/S `"B,S,B"`; JG `"A,C"`).
 Detail format: `docs/tka-soal-kompleks.md`.
 
-Catatan tahap 2: karena generator SQL saat ini menyimpan soal
-secara datar (tanpa `question_type`/`level`/`statements`/
-`correct_answers`), bentuk datar yang diterima frontend adalah:
+Catatan tahap 2: bentuk datar lama yang diterima frontend adalah:
 B/S = teks memuat 3 pernyataan bernomor "(1)/(2)/(3)" + opsi
-kombinasi Benar/Salah; JG = kunci 2–3 huruf. Bila suatu hari
-kolom-kolom itu diisi, nilai tersimpan yang kompleks dipercaya
-dan penurunan tidak dipakai.
+kombinasi Benar/Salah; JG = kunci 2–3 huruf. Sesudah backfill
+metadata, nilai tersimpan yang kompleks dipercaya dan penurunan
+tidak dipakai.
 
 ### Tryout (`exam_packages`)
 
@@ -130,13 +144,16 @@ dan penurunan tidak dipakai.
   `"Bahasa Indonesia"`, `is_active` + `is_published` true,
   `status` `"Published"` (siswa hanya bisa membaca tryout yang
   terbit — RLS `exam_packages`).
-- Judul: `"Tryout TKA P1 — {NAMA}"` (Matematika) /
+- Judul kanonis: `"Tryout TKA — {NAMA}"` (Matematika) /
   `"Tryout TKA BI — {NAMA}"` (BI); NAMA: ANCHOR, BERLIAN,
-  CERDAS, DELTA, ELANG, FOKUS, GARUDA, HARAPAN.
+  CERDAS, DELTA, ELANG, FOKUS, GARUDA, HARAPAN. Parser frontend
+  menerima judul lama selama masa transisi, tetapi portal hanya
+  menampilkan nama tryout.
 - `duration_minutes`: **75** (timer attempt mengikuti nilai ini).
 - `question_count` / `total_questions`: **30**.
-- Soal tryout: 30 soal (Matematika 10/10/10; BI mengikuti
-  komposisi tim materi per tryout).
+- Soal tryout: 30 soal. Matematika tepat 10 PG + 10 Benar/Salah
+  + 10 Jawaban Ganda; Bahasa Indonesia campurannya bervariasi
+  per tryout di database saat ini.
 
 ## Yang TIDAK berubah
 
@@ -152,17 +169,13 @@ dan penurunan tidak dipakai.
 
 - Jalur latihan lama `/dashboard/tka-latihan` (PR #128) + RPC
   `get_tka_practice_questions` masih memakai komposisi lama
-  (10 soal, 2 per level 1–5, dan tidak mengembalikan soal karena
-  kolom `level` di database masih kosong). Saat unifikasi jalur
-  latihan (rencana pasca-#127/#128), samakan ke 15 soal 5/5/5 +
-  level Mudah/Sedang/Sukar dari portal ini.
-- Materi portal Bahasa Indonesia (12 topik) — menunggu tim materi.
-- Level angka per soal latihan (lencana "Level X" di kuis memakai
-  batas bawah tingkat set: Mudah 1, Sedang 3, Sukar 4) — level
-  angka per soal tidak tersimpan di database untuk soal revisi.
+  (10 soal, 2 per level 1–5). Jalur itu bukan menu portal TKA;
+  saat unifikasi jalur latihan, samakan ke 15 soal 5/5/5 +
+  level Mudah/Sedang/Sukar dari portal ini atau arahkan ke portal.
 - Urutan soal di dalam satu set: dikelompokkan per jenis (5 PG,
-  5 Benar/Salah, 5 Jawaban Ganda), urutan di dalam tiap jenis
-  mengikuti id soal — database tidak menyimpan nomor slot.
+  5 Benar/Salah, 5 Jawaban Ganda), lalu level angka sesudah
+  backfill; urutan di dalam jenis + level yang sama mengikuti id
+  soal karena database tidak menyimpan nomor slot.
 - Uji klik di browser pada preview (rute, pemilih mapel/level,
   kuis dari database, Data Diri tryout) — preview di balik SSO
   Vercel; perlu agen browser setelah preview READY.
@@ -173,10 +186,10 @@ dan penurunan tidak dipakai.
    **PERSIAPAN TKA** dengan 3 item (Persiapan TKA, TKA Matematika,
    TKA Bahasa Indonesia); dashboard menampilkan kartu ajakan TKA
    (35 topik · 105 set latihan · 16 tryout).
-2. Buka `/dashboard/tka`: pilih **Bahasa Indonesia** → 12 topik;
-   latihan dan tryout bisa dikerjakan; materi menampilkan
-   "sedang disiapkan". Pilih **Matematika** → 23 topik per
-   kelompok + pencarian.
+2. Buka `/dashboard/tka`: pilih **Bahasa Indonesia** → 12 topik
+   dalam kelompok Membaca Informasi dan Membaca Sastra; materi,
+   latihan, dan tryout dilayani dari database. Pilih
+   **Matematika** → 23 topik per kelompok + pencarian.
 3. Materi topik 1 → tombol "Kerjakan Latihan (3 level · 15 soal)"
    membuka pemilih level (Mudah/Sedang/Sukar). Setiap level:
    jawab 15 soal (ketiga format muncul — PG, Benar/Salah dengan
@@ -196,5 +209,5 @@ dan penurunan tidak dipakai.
 7. Buka `/dashboard/exams`: pastikan tidak ada konten TKA di
    daftar (latihan & tryout TKA tidak membanjiri daftar ujian
    biasa) dan halaman lain tidak berubah.
-8. Cari kata "Paket" di portal TKA (latihan, tryout, portal,
-   materi): tidak boleh ada lagi.
+8. Cari kata penamaan kelompok soal lama di portal TKA
+   (latihan, tryout, portal, materi): tidak boleh tampil ke siswa.

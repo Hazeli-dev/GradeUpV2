@@ -25,8 +25,6 @@ import {
   Gamepad2,
   ScrollText,
   GraduationCap,
-  Calculator,
-  Languages,
   type LucideIcon,
 } from "lucide-react";
 
@@ -90,28 +88,18 @@ export const STUDENT_NAV: NavGroup[] = [
   {
     // Menu TKA berdiri sendiri (penegasan user 2026-12-11): jalur
     // Persiapan TKA punya navigasi tersendiri, bukan filter di
-    // daftar ujian biasa. Satu item menuju portal TKA yang
-    // berdiri sendiri (/dashboard/tka) dengan ketiga jalurnya
-    // (Materi, Latihan, Tryout), plus satu item per mata
-    // pelajaran (Matematika, Bahasa Indonesia) yang langsung
-    // membuka portal mapel itu. SidebarShell memakai daftar
-    // ini untuk sidebar desktop DAN drawer mobile.
+    // daftar ujian biasa. HANYA satu item "Persiapan TKA" menuju
+    // portal (/dashboard/tka); pemilihan mata pelajaran
+    // (Matematika / Bahasa Indonesia) dilakukan di dalam portal,
+    // bukan menu sidebar tersendiri. SidebarShell memakai daftar
+    // ini untuk sidebar desktop DAN drawer mobile, jadi satu
+    // item ini berlaku untuk keduanya.
     title: "PERSIAPAN TKA",
     items: [
       {
         label: "Persiapan TKA",
         to: "/dashboard/tka",
         icon: GraduationCap,
-      },
-      {
-        label: "TKA Matematika",
-        to: "/dashboard/tka/matematika",
-        icon: Calculator,
-      },
-      {
-        label: "TKA Bahasa Indonesia",
-        to: "/dashboard/tka/bahasa-indonesia",
-        icon: Languages,
       },
     ],
   },

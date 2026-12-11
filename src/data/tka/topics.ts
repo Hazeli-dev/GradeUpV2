@@ -24,10 +24,13 @@
 // Penurunan ini sudah dibuktikan cocok 100% dengan JSON
 // sumber tim materi (1.575 soal latihan, 0 selisih).
 // ------------------------------------------------------------
-// TRYOUT: 30 soal — 10 Pilihan Ganda + 10 Benar/Salah +
-// 10 Jawaban Ganda untuk Matematika; Bahasa Indonesia
-// campurannya mengikuti komposisi tim materi per tryout —
-// 75 menit (TRYOUT_KOMPOSISI / TRYOUT_DURASI_MENIT).
+// TRYOUT: 30 soal, 75 menit (TRYOUT_DURASI_MENIT).
+// Matematika tepat 10 Pilihan Ganda + 10 Benar/Salah +
+// 10 Jawaban Ganda. Bahasa Indonesia campurannya bervariasi
+// per tryout (terverifikasi di database live 2026-12-11,
+// mis. ANCHOR 13/12/5) — portal TIDAK boleh mengklaim
+// 10/10/10 untuk Bahasa Indonesia sampai rekomposisi
+// benar-benar diterapkan ke database.
 // Timer tryout mengikuti `duration_minutes` tryout di
 // `exam_packages`, jadi seed tryout WAJIB mengisi
 // duration_minutes = 75.
@@ -37,9 +40,9 @@
 // KONTRAK DATA:
 // - Materi Matematika: satu versi per topik (23 topik).
 // - Materi Bahasa Indonesia: 12 topik mengikuti set soal
-//   di database (B01–B12, judul = judul teksnya). Materi
-//   portal untuk BI belum diisi — halaman materi menampilkan
-//   status "sedang disiapkan", bukan halaman kosong.
+//   di database (B01–B12, judul = judul teksnya). Isi materi
+//   dibaca dari pelajaran kursus TKA Bahasa Indonesia di
+//   database (lihat materi-db.ts), bukan di-hardcode di sini.
 // - Latihan: 105 set (23 topik Matematika + 12 topik BI,
 //   masing-masing 3 level × 15 soal 5/5/5) dari database.
 // - Tryout: 16 tryout (8 Matematika + 8 Bahasa Indonesia,
@@ -88,7 +91,7 @@ export const TKA_SUBJECTS: TkaSubjectInfo[] = [
     label: "Bahasa Indonesia",
     labelLengkap: "Bahasa Indonesia SD/MI Kelas 6",
     deskripsi:
-      "Membaca teks informasi dan teks fiksi — 12 topik dengan latihan 3 level dan tryout. Materi tiap topik masih disiapkan tim Riset & Materi.",
+      "Membaca teks informasi dan teks fiksi — 12 topik dengan materi, latihan 3 level, dan tryout.",
     category: TKA_CATEGORY_BAHASA_INDONESIA,
   },
 ];
@@ -173,7 +176,11 @@ export const LATIHAN_KOMPOSISI: Record<TkaQuestionType, number> = {
 
 /** Jumlah soal satu tryout. */
 export const TRYOUT_JUMLAH_SOAL = 30;
-/** Komposisi satu tryout: 10 + 10 + 10. */
+/**
+ * Komposisi standar satu tryout Matematika: 10 + 10 + 10.
+ * Tryout Bahasa Indonesia di database campurannya bervariasi,
+ * jadi konstanta ini BUKAN klaim untuk Bahasa Indonesia.
+ */
 export const TRYOUT_KOMPOSISI: Record<TkaQuestionType, number> = {
   pilihan_ganda: 10,
   kompleks_benar_salah: 10,
@@ -201,8 +208,7 @@ export type TkaTryoutName = (typeof TKA_TRYOUT_NAMES)[number];
 /**
  * Nama tryout yang tampil di portal — HANYA namanya
  * (ANCHOR, BERLIAN, dst.), tanpa embel-embel apa pun.
- * Judul di database ("Tryout TKA P1 — ANCHOR" /
- * "Tryout TKA BI — ANCHOR") tidak pernah ditampilkan
+ * Judul internal di database tidak pernah ditampilkan
  * mentah-mentah ke siswa.
  */
 export function tkaTryoutTitle(name: string): string {
@@ -210,16 +216,17 @@ export function tkaTryoutTitle(name: string): string {
 }
 
 /**
- * Rincian komposisi tryout yang tampil di portal.
- * Matematika: 10/10/10. Bahasa Indonesia: campurannya
- * mengikuti komposisi tim materi per tryout (bukan 10/10/10)
- * — jadi portal tidak boleh mengklaim 10/10/10 untuk BI.
+ * Rincian komposisi tryout yang tampil di portal, per mapel.
+ * Matematika tepat 10/10/10 per jenis; Bahasa Indonesia
+ * campurannya bervariasi per tryout di database, jadi teksnya
+ * tidak menyebut angka per jenis (jangan klaim yang belum
+ * terlayani).
  */
 export function tkaTryoutKomposisiRincian(mapel: TkaSubject): string {
-  if (mapel === "bahasa-indonesia") {
-    return "30 soal (campuran Pilihan Ganda, Benar/Salah, dan Jawaban Ganda)";
+  if (mapel === "matematika") {
+    return "30 soal (10 Pilihan Ganda, 10 Benar/Salah, 10 Jawaban Ganda)";
   }
-  return "30 soal (10 Pilihan Ganda, 10 Benar/Salah, 10 Jawaban Ganda)";
+  return "30 soal campuran Pilihan Ganda, Benar/Salah, dan Jawaban Ganda";
 }
 
 /** Kelompok topik Matematika, mengikuti pengelompokan OneDumind. */
@@ -228,18 +235,17 @@ export type TkaTopicGroupMatematika =
   | "Geometri, Pengukuran & Satuan"
   | "Data";
 
-/** Kelompok topik Bahasa Indonesia (teks informasi / teks fiksi / menulis). */
+/** Kelompok topik Bahasa Indonesia — hanya membaca teks informasi dan fiksi. */
 export type TkaTopicGroupBahasaIndonesia =
-  | "Membaca Sastra"
   | "Membaca Informasi"
-  | "Menulis & Tata Bahasa";
+  | "Membaca Sastra";
 
 export type TkaTopicGroup = TkaTopicGroupMatematika | TkaTopicGroupBahasaIndonesia;
 
 /** Urutan kelompok topik per mata pelajaran di portal. */
 export const TKA_GROUP_ORDER: Record<TkaSubject, TkaTopicGroup[]> = {
   matematika: ["Bilangan", "Geometri, Pengukuran & Satuan", "Data"],
-  "bahasa-indonesia": ["Membaca Sastra", "Membaca Informasi", "Menulis & Tata Bahasa"],
+  "bahasa-indonesia": ["Membaca Informasi", "Membaca Sastra"],
 };
 
 export interface TkaExample {
@@ -265,16 +271,11 @@ export interface TkaTopic {
   kelompok: TkaTopicGroup;
   deskripsi: string;
   /**
-   * Isi materi. Opsional: topik Bahasa Indonesia belum punya
-   * materi (dikerjakan tim lain) — halaman materi menampilkan
-   * status "sedang disiapkan" bila ini kosong.
+   * Isi materi terstruktur. Matematika diisi di berkas ini;
+   * Bahasa Indonesia sengaja kosong karena materinya dibaca
+   * dari database (lihat materi-db.ts).
    */
   materi?: TkaMateri;
-  /**
-   * true bila topik ini strukturnya sudah ada tetapi isinya
-   * (materi & soal) masih disiapkan tim lain.
-   */
-  segeraHadir?: boolean;
 }
 
 export const TKA_TOPICS_PART1: TkaTopic[] = [
@@ -1234,40 +1235,73 @@ export function turunkanJenisSoalLatihan(row: DbQuestionRow): TkaQuestionType {
 }
 
 /**
- * Memetakan satu baris `questions` datar ke `TkaQuestion`
- * yang utuh untuk komponen kuis. `levelSet` adalah level
- * angka batas bawah tingkat setnya (Mudah = 1, Sedang = 3,
- * Sukar = 4) — level angka per soal tidak tersimpan di
- * database untuk soal revisi, jadi lencana Level memakai
- * batas bawah tingkat set. Bila uraian Benar/Salah gagal
- * (pernyataan tidak ditemukan / kunci tidak sejajar),
- * soal dikembalikan sebagai Pilihan Ganda apa adanya supaya
- * setnya gagal validasi 5/5/5 dan TIDAK tampil sebagai kuis
- * — bukan tampil dengan format yang rusak.
+ * Memetakan satu baris `questions` ke `TkaQuestion` yang utuh
+ * untuk komponen kuis. Metadata kompleks yang sudah tersimpan
+ * lengkap (question_type + level + statements/correct_answers)
+ * DIPERCAYA apa adanya — itu keadaan sesudah backfill Tahap 2.
+ * Baris datar lama diturunkan jenisnya dari isi baris, dan
+ * `levelSet` (batas bawah tingkat set: Mudah = 1, Sedang = 3,
+ * Sukar = 4) menjadi level cadangannya. Bila uraian
+ * Benar/Salah datar gagal (pernyataan tidak ditemukan / kunci
+ * tidak sejajar), soal dikembalikan sebagai Pilihan Ganda apa
+ * adanya supaya setnya gagal validasi 5/5/5 dan TIDAK tampil
+ * sebagai kuis — bukan tampil dengan format yang rusak.
  */
 export function fromDbLatihanQuestion(
   row: DbQuestionRow,
   levelSet: 1 | 2 | 3 | 4 | 5
 ): TkaQuestion {
   const dasar = fromDbQuestion(row);
+  const levelTersimpan =
+    row.level === 1 || row.level === 2 || row.level === 3 || row.level === 4 || row.level === 5
+      ? row.level
+      : levelSet;
   const jenis = turunkanJenisSoalLatihan(row);
   if (jenis === "pilihan_ganda") {
-    return { ...dasar, question_type: jenis, level: levelSet };
+    return { ...dasar, question_type: jenis, level: levelTersimpan };
   }
   if (jenis === "kompleks_jawaban_ganda") {
-    const kunci = (row.correct_answer ?? "")
-      .split(",")
+    const kunciTersimpan = (dasar.correct_answers ?? [])
       .map((huruf) => huruf.trim().toUpperCase())
       .filter((huruf) => huruf !== "");
+    const kunci =
+      kunciTersimpan.length >= 2
+        ? kunciTersimpan
+        : (row.correct_answer ?? "")
+            .split(",")
+            .map((huruf) => huruf.trim().toUpperCase())
+            .filter((huruf) => huruf !== "");
     return {
       ...dasar,
       question_type: jenis,
       correct_answers: kunci,
       correct_answer: kunci.join(","),
-      level: levelSet,
+      level: levelTersimpan,
     };
   }
-  // Benar/Salah: pernyataan adalah baris-baris akhir teks soal.
+  // Benar/Salah dengan metadata lengkap: pernyataan + kunci
+  // terstruktur sudah tersimpan; teks soal tetap memuat baris
+  // pernyataan, jadi baris akhir itu dibuang dari teks tampil
+  // agar pernyataan tidak tampil dua kali.
+  if (
+    row.question_type === "kompleks_benar_salah" &&
+    (dasar.statements?.length ?? 0) === 3 &&
+    (dasar.correct_answers?.length ?? 0) === 3
+  ) {
+    const baris = (row.question_text ?? "").split("\n");
+    let akhir = baris.length;
+    while (akhir > 0 && BARIS_PERNYATAAN.test(baris[akhir - 1].trim())) {
+      akhir -= 1;
+    }
+    const teksIntro = baris.slice(0, akhir).join("\n").trim();
+    return {
+      ...dasar,
+      question_type: "kompleks_benar_salah",
+      text: teksIntro || dasar.text,
+      level: levelTersimpan,
+    };
+  }
+  // Benar/Salah datar: pernyataan adalah baris-baris akhir teks soal.
   const baris = (row.question_text ?? "").split("\n");
   const pernyataan: TkaStatement[] = [];
   for (let i = baris.length - 1; i >= 0; i--) {
@@ -1282,7 +1316,7 @@ export function fromDbLatihanQuestion(
     (cocok) => (cocok.includes("Benar") ? "Benar" : "Salah")
   );
   if (pernyataan.length === 0 || nilai.length !== pernyataan.length) {
-    return { ...dasar, question_type: "pilihan_ganda", level: levelSet };
+    return { ...dasar, question_type: "pilihan_ganda", level: levelTersimpan };
   }
   const teksIntro = baris
     .slice(0, baris.length - pernyataan.length)
@@ -1295,7 +1329,7 @@ export function fromDbLatihanQuestion(
     statements: pernyataan,
     correct_answers: nilai,
     correct_answer: nilai.map((v) => (v === "Benar" ? "B" : "S")).join(","),
-    level: levelSet,
+    level: levelTersimpan,
   };
 }
 
@@ -1319,11 +1353,13 @@ export const TKA_TOPICS: TkaTopic[] = [
 // Topik Bahasa Indonesia — 12 topik mengikuti set soal di
 // database (B01–B12, judul = judul teksnya; lihat
 // `tka-revisi-komposisi/bahasa-indonesia/README.md`).
+// B01–B06 Membaca Informasi, B07–B12 Membaca Sastra —
+// kisi TKA hanya membaca, tanpa kelompok menulis.
 // Latihan tiap topik: 3 level × 15 soal 5/5/5 dari database.
-// Materi portal per topik BELUM diisi (dikerjakan tim lain):
-// topik-topik di sini sengaja tanpa `materi`, supaya halaman
-// materi menampilkan status "sedang disiapkan", bukan halaman
-// kosong. JANGAN mengarang materi BI di berkas ini.
+// Materi tiap topik dibaca dari pelajaran kursus TKA Bahasa
+// Indonesia di database (materi-db.ts); topik di sini sengaja
+// tanpa `materi` terstruktur. JANGAN mengarang materi BI di
+// berkas ini.
 // ============================================================
 export const TKA_TOPIK_BAHASA_INDONESIA: TkaTopic[] = [
   {
@@ -1436,8 +1472,9 @@ export function getNextTkaTopic(mapel: TkaSubject, slug: string): TkaTopic | und
 
 // ------------------------------------------------------------
 // Validasi komposisi soal (revisi 2026-12-11). Dipakai halaman
-// latihan (set 15 soal 5/5/5) dan halaman tryout (tryout 30
-// soal 10/10/10, 75 menit). Set yang komposisinya salah TIDAK
+// latihan (set 15 soal 5/5/5) dan halaman tryout (30 soal,
+// 75 menit; Matematika 10/10/10 per jenis, Bahasa Indonesia
+// campuran bervariasi). Set yang komposisinya salah TIDAK
 // ditampilkan sebagai latihan — halaman menampilkan status
 // "sedang disiapkan" beserta rincian kekurangannya.
 // ------------------------------------------------------------
