@@ -1426,6 +1426,7 @@ export default function AdminQuestionsPage() {
                 <FieldError message={errs.complex} />
 
                 {draft.question_type !== "kompleks_benar_salah" && (
+                  <>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1.5">
                     <Label htmlFor="opt-a">Pilihan A</Label>
@@ -1486,6 +1487,7 @@ export default function AdminQuestionsPage() {
                     draft.optionD,
                   ]}
                 />
+                  </>
                 )}
 
                 {draft.question_type === "pilihan_ganda" && (
