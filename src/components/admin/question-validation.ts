@@ -1,4 +1,10 @@
 import { hasRawSymbol } from "./symbol-warning";
+import {
+  normalizeTrueFalseKey,
+  validateComplexQuestion,
+  type ComplexQuestionType,
+  type ComplexStatement,
+} from "../../utils/complex-questions";
 
 /**
  * Validasi pilihan jawaban soal untuk form admin.
@@ -147,6 +153,96 @@ export function validateImportedQuestionRow(
   options.forEach((option) => {
     if (hasRawSymbol(option.text)) {
       symbolFields.push(`pilihan ${option.id}`);
+    }
+  });
+
+  if (hasRawSymbol(explanation)) symbolFields.push("pembahasan");
+
+  if (symbolFields.length > 0) {
+    warnings.push(
+      `${prefix}Simbol mentah pada ${symbolFields.join(", ")} ` +
+        "(^, $...$, atau &lt;) akan tampil apa adanya ke siswa, " +
+        "pakai simbol asli seperti ² × ÷ √. " +
+        "Peringatan ini tidak memblokir impor baris tersebut."
+    );
+  }
+
+  return { errors, warnings };
+}
+
+
+export interface ImportedComplexQuestionRowInput {
+  questionText: string;
+  options: ValidatableOption[];
+  statements: ComplexStatement[];
+  statementKeys: (string | null | undefined)[];
+  correctOptionIds: string[];
+  explanation?: string | null;
+  questionType: ComplexQuestionType;
+}
+
+/**
+ * Validasi satu baris soal kompleks hasil impor Excel dengan aturan
+ * yang sama seperti form admin (validateComplexQuestion) ditambah
+ * peringatan simbol mentah yang tidak memblokir.
+ */
+export function validateImportedComplexQuestionRow(
+  rowNumber: number,
+  {
+    questionText,
+    options,
+    statements,
+    statementKeys,
+    correctOptionIds,
+    explanation,
+    questionType,
+  }: ImportedComplexQuestionRowInput
+): ImportedQuestionRowValidation {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  const prefix = `Baris ${rowNumber}: `;
+
+  if (!questionText.trim()) {
+    errors.push(`${prefix}Pertanyaan masih kosong.`);
+  }
+
+  const complexErrors = validateComplexQuestion({
+    question_type: questionType,
+    question_text: questionText,
+    options,
+    correct_answer: "",
+    statements,
+    statement_keys: statementKeys,
+    correct_option_ids: correctOptionIds,
+  });
+
+  complexErrors.forEach((message) => errors.push(`${prefix}${message}`));
+
+  // Kunci pernyataan yang tidak bisa dibaca (mis. diisi "Ya") harus
+  // ditolak dengan pesan yang menyebut kolomnya.
+  if (questionType === "kompleks_benar_salah") {
+    statementKeys.forEach((key, index) => {
+      if (key !== null && key !== undefined && String(key).trim() !== "" && normalizeTrueFalseKey(key) === null) {
+        errors.push(
+          `${prefix}Kunci pernyataan ${index + 1} harus Benar atau Salah (saat ini "${key}").`
+        );
+      }
+    });
+  }
+
+  const symbolFields: string[] = [];
+
+  if (hasRawSymbol(questionText)) symbolFields.push("pertanyaan");
+
+  options.forEach((option) => {
+    if (hasRawSymbol(option.text)) {
+      symbolFields.push(`pilihan ${option.id}`);
+    }
+  });
+
+  statements.forEach((statement, index) => {
+    if (hasRawSymbol(statement.text)) {
+      symbolFields.push(`pernyataan ${index + 1}`);
     }
   });
 

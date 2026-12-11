@@ -36,6 +36,18 @@ export interface Course {
   progress?: number; // 0-100 for current student (demo)
 }
 
+/** Jenis soal GradeUp (lihat src/utils/complex-questions.ts). */
+export type QuestionType =
+  | "pilihan_ganda"
+  | "kompleks_benar_salah"
+  | "kompleks_jawaban_ganda";
+
+/** Satu pernyataan soal Kompleks Benar/Salah. */
+export interface ComplexStatement {
+  id: string;
+  text: string;
+}
+
 export interface Question {
   id: string;
   subject: string;
@@ -44,6 +56,19 @@ export interface Question {
   options: string[];
   correctIndex: number;
   explanation: string;
+  /** Jenis soal; tidak diisi = Pilihan Ganda (soal lama). */
+  question_type?: QuestionType;
+  /** Level TKA 1-5; null = belum diisi. */
+  level?: number | null;
+  /** Indikator kompetensi soal. */
+  indicator?: string | null;
+  /** Benar/Salah: tepat 3 pernyataan. */
+  statements?: ComplexStatement[];
+  /**
+   * Kunci terstruktur. Benar/Salah: ["Benar","Salah","Benar"] sejajar
+   * statements. Jawaban Ganda: ["A","C"] (himpunan).
+   */
+  correct_answers?: string[] | null;
 }
 
 export interface ExamPackage {
@@ -165,3 +190,4 @@ export interface PricingPlan {
   popular?: boolean;
   note?: string;
 }
+

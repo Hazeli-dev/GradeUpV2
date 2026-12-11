@@ -88,6 +88,9 @@ const ExamDetailPage = lazyWithReload(() => import("@/pages/student/exam-detail-
 const ExamAttemptPage = lazyWithReload(
   () => import("@/pages/student/exam-attempt-page"),
 );
+const TkaQuizPage = lazyWithReload(
+  () => import("@/pages/student/tka-quiz-page"),
+);
 const StudentLearningSchedulePage = lazyWithReload(
   () => import("@/pages/student/learning-schedule-page"),
 );
@@ -529,6 +532,9 @@ export function AppRoutes() {
             <Route path="exams" element={<StudentExamsPage />} />
             <Route path="exams/:examId" element={<ExamDetailPage />} />
 
+            {/* Latihan TKA — soal kompleks (Benar/Salah & Jawaban Ganda) */}
+            <Route path="tka-latihan" element={<TkaQuizPage />} />
+
             {/* Jadwal Belajar */}
             <Route
               path="learning-schedule"
@@ -598,4 +604,5 @@ export function AppRoutes() {
 }
 
 export default AppRoutes;
+
 

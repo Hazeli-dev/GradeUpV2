@@ -71,6 +71,11 @@ import {
 import { DIFFICULTIES, LEVELS } from "@/constants";
 import { supabase } from "@/lib/supabase";
 import {
+  normalizeQuestionType,
+  questionTypeLabel,
+  validateComplexQuestion,
+} from "@/utils/complex-questions";
+import {
   downloadQuestionTemplate,
   parseQuestionsExcelPreview,
   type ExamQuestionPreview,
@@ -345,6 +350,11 @@ const createBlankQuestion = (
   image_url: null,
   image_enabled: false,
   isExisting: false,
+  question_type: "pilihan_ganda",
+  level: null,
+  indicator: null,
+  statements: [],
+  correct_answers: null,
 });
 
 // =====================================================
@@ -1127,6 +1137,40 @@ export default function AdminExamsPage() {
           `Pertanyaan nomor ${index + 1} belum diisi.`;
       }
 
+      // Soal kompleks tidak divalidasi sebagai Pilihan Ganda:
+      // pernyataan & kunci terstrukturnya sudah divalidasi saat dibuat
+      // (Bank Soal / impor Excel). Di sini hanya teksnya yang dicek
+      // (di atas); pilihan/kunci kompleks tidak disentuh editor ini.
+      if (
+        normalizeQuestionType(question.question_type) !== "pilihan_ganda"
+      ) {
+        const complexErrors = validateComplexQuestion({
+          question_type: normalizeQuestionType(question.question_type),
+          question_text: question.question_text,
+          options: Array.isArray(question.options)
+            ? question.options
+            : [],
+          correct_answer: question.correct_answer,
+          statements: Array.isArray(question.statements)
+            ? question.statements
+            : [],
+          statement_keys: Array.isArray(question.correct_answers)
+            ? question.correct_answers
+            : [],
+          correct_option_ids: Array.isArray(question.correct_answers)
+            ? question.correct_answers
+            : [],
+        });
+        if (complexErrors.length > 0) {
+          validation[`options_${index}`] =
+            `Soal nomor ${index + 1} (${questionTypeLabel(
+              normalizeQuestionType(question.question_type)
+            )}): ${complexErrors.join(" ")} ` +
+            "Edit soal ini di Bank Soal.";
+        }
+        return;
+      }
+
       // Validasi pilihan bersama: minimal 3 terisi, tidak ada
       // duplikat persis, dan kunci wajib menunjuk pilihan terisi.
       const { optionsError, correctAnswerError } =
@@ -1273,23 +1317,40 @@ export default function AdminExamsPage() {
 
       for (const question of existingQuestions) {
         const imageUrl = normalizeImageUrl(question.image_url);
+        const isComplex =
+          normalizeQuestionType(question.question_type) !==
+          "pilihan_ganda";
 
+        // PENGAMAN SOAL KOMPLEKS: editor paket ujian tidak punya
+        // editor pernyataan/kunci kompleks. Bila options/kunci
+        // ikut ditimpa dari form PG, soal Benar/Salah & Jawaban
+        // Ganda akan rusak. Untuk soal kompleks hanya teks,
+        // kategori, pembahasan, dan gambar yang diperbarui.
         const { error: updateQuestionError } = await supabase
           .from("questions")
-          .update({
-            grade: Number(draft.grade),
-            category: question.category || draft.category,
-            question_text: question.question_text.trim(),
-            // Pilihan kosong tidak ikut disimpan agar siswa tidak
-            // melihat pilihan blank.
-            options: filledOptions(question.options),
-            correct_answer: question.correct_answer,
-            explanation: question.explanation?.trim() || null,
-            image_url:
-              question.image_enabled && imageUrl
-                ? imageUrl
-                : null,
-          })
+          .update(
+            isComplex
+              ? {
+                  grade: Number(draft.grade),
+                  category: question.category || draft.category,
+                  question_text: question.question_text.trim(),
+                  explanation: question.explanation?.trim() || null,
+                  image_url:
+                    question.image_enabled && imageUrl ? imageUrl : null,
+                }
+              : {
+                  grade: Number(draft.grade),
+                  category: question.category || draft.category,
+                  question_text: question.question_text.trim(),
+                  // Pilihan kosong tidak ikut disimpan agar siswa tidak
+                  // melihat pilihan blank.
+                  options: filledOptions(question.options),
+                  correct_answer: question.correct_answer,
+                  explanation: question.explanation?.trim() || null,
+                  image_url:
+                    question.image_enabled && imageUrl ? imageUrl : null,
+                }
+          )
           .eq("id", question.id!)
           .eq("exam_package_id", packageId);
 
@@ -1313,6 +1374,16 @@ export default function AdminExamsPage() {
               question.image_enabled && imageUrl
                 ? imageUrl
                 : null,
+            question_type: normalizeQuestionType(question.question_type),
+            level:
+              typeof question.level === "number" ? question.level : null,
+            indicator: question.indicator || null,
+            statements: Array.isArray(question.statements)
+              ? question.statements
+              : [],
+            correct_answers: Array.isArray(question.correct_answers)
+              ? question.correct_answers
+              : null,
           };
         });
 
@@ -1560,7 +1631,7 @@ export default function AdminExamsPage() {
       const { data, error: questionError } = await supabase
         .from("questions")
         .select(
-          "id, category, question_text, options, correct_answer, explanation, image_url"
+          "id, category, question_text, options, correct_answer, explanation, image_url, question_type, level, indicator, statements, correct_answers"
         )
         .eq("exam_package_id", exam.id)
         .order("created_at", { ascending: true })
@@ -1596,6 +1667,16 @@ export default function AdminExamsPage() {
           explanation: question.explanation || "",
           image_url: imageUrl || null,
           image_enabled: Boolean(imageUrl),
+          question_type: normalizeQuestionType(question.question_type),
+          level:
+            typeof question.level === "number" ? question.level : null,
+          indicator: question.indicator || null,
+          statements: Array.isArray(question.statements)
+            ? question.statements
+            : [],
+          correct_answers: Array.isArray(question.correct_answers)
+            ? question.correct_answers
+            : null,
         };
       });
 
@@ -2878,6 +2959,17 @@ export default function AdminExamsPage() {
                                   <Badge variant="outline">
                                     Soal {index + 1}
                                   </Badge>
+                                  {normalizeQuestionType(
+                                    question.question_type
+                                  ) !== "pilihan_ganda" && (
+                                    <Badge className="bg-emerald-600 text-white hover:bg-emerald-700">
+                                      {questionTypeLabel(
+                                        normalizeQuestionType(
+                                          question.question_type
+                                        )
+                                      )}
+                                    </Badge>
+                                  )}
                                   <Badge
                                     variant="outline"
                                     className={
@@ -2906,6 +2998,28 @@ export default function AdminExamsPage() {
                                   </Button>
                                 )}
                               </div>
+
+                              {normalizeQuestionType(
+                                question.question_type
+                              ) !== "pilihan_ganda" && (
+                                <div className="rounded-xl border border-sky-500/30 bg-sky-500/10 p-3 text-xs leading-relaxed text-sky-800 dark:text-sky-300">
+                                  Soal{" "}
+                                  {questionTypeLabel(
+                                    normalizeQuestionType(
+                                      question.question_type
+                                    )
+                                  )}
+                                  {typeof question.level === "number"
+                                    ? ` (Level ${question.level})`
+                                    : ""}
+                                  {question.indicator
+                                    ? ` — ${question.indicator}`
+                                    : ""}
+                                  . Pilihan jawaban dan kunci soal ini tidak
+                                  bisa diubah di sini supaya tidak rusak;
+                                  ubah pernyataan/kunci di Bank Soal.
+                                </div>
+                              )}
 
                               <div className="space-y-2">
                                 <Label className="font-bold">
@@ -2947,6 +3061,11 @@ export default function AdminExamsPage() {
                                       </Label>
                                       <Textarea
                                         value={option.text}
+                                        disabled={
+                                          normalizeQuestionType(
+                                            question.question_type
+                                          ) !== "pilihan_ganda"
+                                        }
                                         onChange={(e) =>
                                           updateQuestionOption(
                                             index,
@@ -2976,6 +3095,11 @@ export default function AdminExamsPage() {
                                   </Label>
                                   <Select
                                     value={question.correct_answer}
+                                    disabled={
+                                      normalizeQuestionType(
+                                        question.question_type
+                                      ) !== "pilihan_ganda"
+                                    }
                                     onValueChange={(value) =>
                                       updateQuestion(index, {
                                         correct_answer: value,
@@ -3236,3 +3360,4 @@ export default function AdminExamsPage() {
     </div>
   );
 }
+
