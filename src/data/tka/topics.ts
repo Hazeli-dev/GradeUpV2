@@ -8,9 +8,10 @@
 //   identik di ketiga paket; yang bervarian hanya soal).
 // - Latihan: soal diambil dari `src/data/tka/latihan-contoh.ts`
 //   (seed contoh). Tahap 2 (migrasi konten) memindahkan soal ke
-//   tabel `questions` dengan kolom tambahan `kind`, `level`
-//   (1-5), `indicator`, `statements` — lihat `TkaQuestion` dan
-//   `fromDbQuestion` di bawah; komponen kuis tidak perlu diubah.
+//   tabel `questions` dengan kolom tambahan `question_type`,
+//   `level` (1-5), `indicator`, `statements`, `correct_answers` —
+//   skema SATU migrasi 20261211070000 (PR #128); lihat `TkaQuestion`
+//   dan `fromDbQuestion` di bawah; komponen kuis tidak perlu diubah.
 // - Tryout: 24 `exam_packages` (category "TKA Matematika",
 //   type "Tryout", grade 6, subject "Matematika", judul
 //   "Tryout TKA {NAMA} — Paket {n}"). Selama paket belum di-seed,
@@ -831,23 +832,26 @@ export const TKA_TOPICS_PART3: TkaTopic[] = [
 ];
 
 // ============================================================
-// Skema soal latihan TKA (kontrak tahap 2 — migrasi konten).
-// Mesin soal GradeUp yang ada hanya mendukung pilihan ganda
-// tunggal (satu jawaban, satu soal per halaman, bertimer).
-// Latihan TKA memakai skema ini: 10 soal satu halaman, tanpa
-// timer, 3 format soal, level 1-5, indikator, pembahasan per
-// soal, jawaban terkunci setelah dipilih.
-// Pemetaan dari tabel `questions` yang ada:
-//   question_text -> text, options (jsonb) -> options,
-//   correct_answer -> correctOptionId, explanation -> explanation,
-//   image_url -> imageUrl. Kolom baru yang dibutuhkan:
-//   `kind`, `level`, `indicator`, `statements` (jsonb).
+// Skema soal latihan TKA — SELARAS PR #128 (migrasi
+// 20261211070000_jenis_soal_kompleks_tka.sql, SATU skema database).
+// Skema lama pra-#128 (nama kolom berbeda) DIHAPUS —
+// diganti kolom #128 di bawah ini:
+//   question_type: "pilihan_ganda" | "kompleks_benar_salah"
+//                  | "kompleks_jawaban_ganda"
+//   level: 1-5, indicator: teks, statements: jsonb,
+//   correct_answers: jsonb, correct_answer: kunci kanonis.
+//   - Pilihan Ganda: correct_answer = "A" (huruf opsi).
+//   - Benar/Salah: statements tepat 3 [{id:"1",text}],
+//     correct_answers = ["Benar","Salah","Benar"] sejajar
+//     statements; correct_answer kanonis "B,S,B".
+//   - Jawaban Ganda: correct_answers = ["A","C"] (himpunan);
+//     correct_answer kanonis "A,C".
 // ============================================================
 
-export type TkaQuestionKind =
-  | "pilihan-ganda"
-  | "benar-salah"
-  | "jawaban-ganda";
+export type TkaQuestionType =
+  | "pilihan_ganda"
+  | "kompleks_benar_salah"
+  | "kompleks_jawaban_ganda";
 
 export interface TkaOption {
   id: string;
@@ -863,42 +867,42 @@ export interface TkaQuestion {
   id: string;
   /** 1-5, menanjak: soal 1-2 L1, 3-4 L2, 5-6 L3, 7-8 L4, 9-10 L5. */
   level: 1 | 2 | 3 | 4 | 5;
-  kind: TkaQuestionKind;
+  question_type: TkaQuestionType;
   indicator: string;
   text: string;
   imageUrl?: string | null;
-  /** Pilihan ganda & jawaban ganda. */
+  /** Pilihan ganda & jawaban ganda (id huruf A-D). */
   options?: TkaOption[];
-  /** Pilihan ganda: id opsi benar. */
-  correctOptionId?: string;
-  /** Jawaban ganda: id semua opsi benar. */
-  correctOptionIds?: string[];
-  /** Benar-salah: 3 pernyataan. */
+  /** Kunci kanonis: PG "A"; Benar/Salah "B,S,B"; Jawaban Ganda "A,C". */
+  correct_answer: string;
+  /** Kunci terstruktur #128. Benar/Salah: ["Benar","Salah","Benar"]
+      sejajar `statements`. Jawaban Ganda: ["A","C"] (himpunan).
+      null/undefined untuk Pilihan Ganda. */
+  correct_answers?: string[] | null;
+  /** Benar/Salah: tepat 3 pernyataan. */
   statements?: TkaStatement[];
-  /** Benar-salah: id pernyataan yang BENAR. */
-  correctStatementIds?: string[];
   explanation: string;
 }
 
-/** Baris tabel `questions` (skema yang ada hari ini). */
+/** Baris tabel `questions` (skema #128, sudah live). */
 export interface DbQuestionRow {
   id: string;
   question_text: string;
   options: unknown;
   correct_answer: string | null;
+  correct_answers?: unknown;
   explanation: string | null;
   image_url: string | null;
-  kind?: string | null;
+  question_type?: string | null;
   level?: number | null;
   indicator?: string | null;
   statements?: unknown;
 }
 
 /**
- * Memetakan satu baris `questions` ke `TkaQuestion`. Selama kolom
- * `kind`/`level`/`indicator`/`statements` belum ada di database,
- * baris dipetakan sebagai pilihan ganda level 1 — komponen kuis
- * tetap berjalan; isi level/indikator diisi saat migrasi konten.
+ * Memetakan satu baris `questions` (skema #128) ke `TkaQuestion`.
+ * question_type yang tidak dikenal jatuh ke "pilihan_ganda".
+ * Opsi dipertahankan apa adanya (id huruf A-D dari database).
  */
 export function fromDbQuestion(row: DbQuestionRow): TkaQuestion {
   const rawOptions = row.options;
@@ -907,31 +911,55 @@ export function fromDbQuestion(row: DbQuestionRow): TkaQuestion {
   const options: TkaOption[] = Array.isArray(parsed)
     ? parsed
         .map((item, index) => {
-          if (typeof item === "string") return { id: `opt-${index}`, text: item };
+          if (typeof item === "string") return { id: String.fromCharCode(65 + index), text: item };
           if (item && typeof item === "object") {
             const o = item as { id?: unknown; text?: unknown };
             return {
-              id: typeof o.id === "string" ? o.id : `opt-${index}`,
+              id: typeof o.id === "string" ? o.id : String.fromCharCode(65 + index),
               text: typeof o.text === "string" ? o.text : String(o.text ?? ""),
             };
           }
-          return { id: `opt-${index}`, text: String(item ?? "") };
+          return { id: String.fromCharCode(65 + index), text: String(item ?? "") };
         })
         .filter((o) => o.text !== "")
     : [];
-  const correct =
-    options.find((o) => o.id === row.correct_answer) ??
-    options[Number(row.correct_answer)] ??
-    options[0];
+  const rawStatements = row.statements;
+  const parsedStatements: unknown =
+    typeof rawStatements === "string" ? safeJsonParse(rawStatements) : rawStatements;
+  const statements: TkaStatement[] = Array.isArray(parsedStatements)
+    ? parsedStatements.map((item, index) => {
+        if (item && typeof item === "object") {
+          const st = item as { id?: unknown; text?: unknown };
+          return {
+            id: typeof st.id === "string" ? st.id : String(index + 1),
+            text: typeof st.text === "string" ? st.text : String(st.text ?? ""),
+          };
+        }
+        return { id: String(index + 1), text: String(item ?? "") };
+      })
+    : [];
+  const rawKeys = row.correct_answers;
+  const parsedKeys: unknown =
+    typeof rawKeys === "string" ? safeJsonParse(rawKeys) : rawKeys;
+  const correct_answers: string[] | null = Array.isArray(parsedKeys)
+    ? parsedKeys.map((k) => String(k))
+    : null;
+  const question_type: TkaQuestionType =
+    row.question_type === "kompleks_benar_salah" ||
+    row.question_type === "kompleks_jawaban_ganda"
+      ? row.question_type
+      : "pilihan_ganda";
   return {
     id: String(row.id),
     level: row.level === 2 || row.level === 3 || row.level === 4 || row.level === 5 ? row.level : 1,
-    kind: row.kind === "benar-salah" || row.kind === "jawaban-ganda" ? row.kind : "pilihan-ganda",
+    question_type,
     indicator: row.indicator ?? "Memahami konsep",
     text: row.question_text,
     imageUrl: row.image_url,
     options,
-    correctOptionId: correct?.id,
+    correct_answer: (row.correct_answer ?? "").trim().toUpperCase(),
+    correct_answers,
+    statements: statements.length > 0 ? statements : undefined,
     explanation: row.explanation ?? "",
   };
 }

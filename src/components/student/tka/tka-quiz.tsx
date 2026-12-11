@@ -27,29 +27,29 @@ import { cn } from "@/lib/utils";
 import type { TkaQuestion } from "@/data/tka/topics";
 
 type AnswerValue =
-  | { type: "pilihan-ganda"; optionId: string }
-  | { type: "benar-salah"; values: Record<string, boolean> }
-  | { type: "jawaban-ganda"; optionIds: string[] };
+  | { type: "pilihan_ganda"; optionId: string }
+  | { type: "kompleks_benar_salah"; values: Record<string, boolean> }
+  | { type: "kompleks_jawaban_ganda"; optionIds: string[] };
 
-const KIND_LABEL: Record<TkaQuestion["kind"], string> = {
-  "pilihan-ganda": "Pilihan Ganda",
-  "benar-salah": "Benar / Salah",
-  "jawaban-ganda": "Jawaban Ganda",
+const TYPE_LABEL: Record<TkaQuestion["question_type"], string> = {
+  pilihan_ganda: "Pilihan Ganda",
+  kompleks_benar_salah: "Benar / Salah",
+  kompleks_jawaban_ganda: "Jawaban Ganda",
 };
 
 function isAnswerCorrect(q: TkaQuestion, answer: AnswerValue | undefined): boolean {
   if (!answer) return false;
-  if (q.kind === "pilihan-ganda" && answer.type === "pilihan-ganda") {
-    return answer.optionId === q.correctOptionId;
+  if (q.question_type === "pilihan_ganda" && answer.type === "pilihan_ganda") {
+    return answer.optionId === q.correct_answer;
   }
-  if (q.kind === "benar-salah" && answer.type === "benar-salah") {
-    const correct = new Set(q.correctStatementIds ?? []);
+  if (q.question_type === "kompleks_benar_salah" && answer.type === "kompleks_benar_salah") {
+    // correct_answers sejajar statements: ["Benar","Salah","Benar"].
     return (q.statements ?? []).every(
-      (s) => Boolean(answer.values[s.id]) === correct.has(s.id)
+      (s, i) => Boolean(answer.values[s.id]) === ((q.correct_answers ?? [])[i] === "Benar")
     );
   }
-  if (q.kind === "jawaban-ganda" && answer.type === "jawaban-ganda") {
-    const correct = new Set(q.correctOptionIds ?? []);
+  if (q.question_type === "kompleks_jawaban_ganda" && answer.type === "kompleks_jawaban_ganda") {
+    const correct = new Set(q.correct_answers ?? []);
     const picked = new Set(answer.optionIds);
     return (
       picked.size === correct.size &&
@@ -118,7 +118,7 @@ export function TkaQuiz({
 
   function answerPilihanGanda(q: TkaQuestion, optionId: string) {
     if (locked[q.id]) return;
-    setAnswers((prev) => ({ ...prev, [q.id]: { type: "pilihan-ganda", optionId } }));
+    setAnswers((prev) => ({ ...prev, [q.id]: { type: "pilihan_ganda", optionId } }));
     setLocked((prev) => ({ ...prev, [q.id]: true }));
   }
 
@@ -126,8 +126,8 @@ export function TkaQuiz({
     if (locked[q.id]) return;
     const prev = answers[q.id];
     const values =
-      prev && prev.type === "benar-salah" ? { ...prev.values, [statementId]: value } : { [statementId]: value };
-    const nextAnswer: AnswerValue = { type: "benar-salah", values };
+      prev && prev.type === "kompleks_benar_salah" ? { ...prev.values, [statementId]: value } : { [statementId]: value };
+    const nextAnswer: AnswerValue = { type: "kompleks_benar_salah", values };
     const next: Record<string, AnswerValue> = { ...answers, [q.id]: nextAnswer };
     setAnswers(next);
     const allAnswered = (q.statements ?? []).every((s) => values[s.id] !== undefined);
@@ -137,18 +137,18 @@ export function TkaQuiz({
   function toggleJawabanGanda(q: TkaQuestion, optionId: string) {
     if (locked[q.id]) return;
     const prev = answers[q.id];
-    const picked = new Set(prev && prev.type === "jawaban-ganda" ? prev.optionIds : []);
+    const picked = new Set(prev && prev.type === "kompleks_jawaban_ganda" ? prev.optionIds : []);
     if (picked.has(optionId)) picked.delete(optionId);
     else picked.add(optionId);
     setAnswers((prevAnswers) => ({
       ...prevAnswers,
-      [q.id]: { type: "jawaban-ganda", optionIds: [...picked] },
+      [q.id]: { type: "kompleks_jawaban_ganda", optionIds: [...picked] },
     }));
   }
 
   function periksaJawabanGanda(q: TkaQuestion) {
     const answer = answers[q.id];
-    if (!answer || answer.type !== "jawaban-ganda" || answer.optionIds.length === 0) return;
+    if (!answer || answer.type !== "kompleks_jawaban_ganda" || answer.optionIds.length === 0) return;
     setLocked((prev) => ({ ...prev, [q.id]: true }));
   }
 
@@ -189,10 +189,12 @@ export function TkaQuiz({
         const isLocked = Boolean(locked[q.id]);
         const answer = answers[q.id];
         const correct = isLocked && isAnswerCorrect(q, answer);
-        const correctSet =
-          q.kind === "jawaban-ganda"
-            ? new Set(q.correctOptionIds ?? [])
-            : new Set(q.correctStatementIds ?? []);
+        // Jawaban Ganda: himpunan kunci dari correct_answers.
+        // Benar/Salah: nilai yang diharapkan per pernyataan.
+        const correctSet = new Set(q.correct_answers ?? []);
+        const bsExpected = new Map(
+          (q.statements ?? []).map((st, i) => [st.id, (q.correct_answers ?? [])[i] === "Benar"])
+        );
         return (
           <Card key={q.id} className="card-premium" id={`soal-${index + 1}`}>
             <CardHeader className="pb-3">
@@ -200,7 +202,7 @@ export function TkaQuiz({
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-700 text-sm font-extrabold text-white dark:bg-emerald-500 dark:text-slate-950">
                   {index + 1}
                 </span>
-                <Badge variant="muted">{KIND_LABEL[q.kind]}</Badge>
+                <Badge variant="muted">{TYPE_LABEL[q.question_type]}</Badge>
                 <Badge variant="outline">Level {q.level}</Badge>
                 {isLocked &&
                   (correct ? (
@@ -221,11 +223,11 @@ export function TkaQuiz({
                 <img src={q.imageUrl} alt="" className="max-h-64 w-auto rounded-xl border" loading="lazy" />
               )}
 
-              {q.kind === "pilihan-ganda" && (
+              {q.question_type === "pilihan_ganda" && (
                 <div className="grid gap-2">
                   {(q.options ?? []).map((opt, optIndex) => {
-                    const picked = answer?.type === "pilihan-ganda" && answer.optionId === opt.id;
-                    const isCorrectOpt = opt.id === q.correctOptionId;
+                    const picked = answer?.type === "pilihan_ganda" && answer.optionId === opt.id;
+                    const isCorrectOpt = opt.id === q.correct_answer;
                     return (
                       <button
                         key={opt.id}
@@ -254,11 +256,11 @@ export function TkaQuiz({
                 </div>
               )}
 
-              {q.kind === "benar-salah" && (
+              {q.question_type === "kompleks_benar_salah" && (
                 <div className="space-y-2">
                   {(q.statements ?? []).map((s) => {
-                    const value = answer?.type === "benar-salah" ? answer.values[s.id] : undefined;
-                    const statementBenar = correctSet.has(s.id);
+                    const value = answer?.type === "kompleks_benar_salah" ? answer.values[s.id] : undefined;
+                    const statementBenar = bsExpected.get(s.id) === true;
                     return (
                       <div key={s.id} className={cn(
                         "flex flex-col gap-2 rounded-xl border p-3 sm:flex-row sm:items-center sm:justify-between",
@@ -290,10 +292,10 @@ export function TkaQuiz({
                 </div>
               )}
 
-              {q.kind === "jawaban-ganda" && (
+              {q.question_type === "kompleks_jawaban_ganda" && (
                 <div className="space-y-2">
                   {(q.options ?? []).map((opt) => {
-                    const picked = answer?.type === "jawaban-ganda" && answer.optionIds.includes(opt.id);
+                    const picked = answer?.type === "kompleks_jawaban_ganda" && answer.optionIds.includes(opt.id);
                     const isCorrectOpt = correctSet.has(opt.id);
                     return (
                       <label key={opt.id} className={cn(
@@ -318,7 +320,7 @@ export function TkaQuiz({
                       type="button"
                       size="sm"
                       onClick={() => periksaJawabanGanda(q)}
-                      disabled={!answer || answer.type !== "jawaban-ganda" || answer.optionIds.length === 0}
+                      disabled={!answer || answer.type !== "kompleks_jawaban_ganda" || answer.optionIds.length === 0}
                     >
                       Periksa jawaban
                     </Button>
