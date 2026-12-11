@@ -3,21 +3,28 @@
 // (kuis). Satu set latihan = 15 soal satu halaman, tanpa timer,
 // memakai komponen TkaQuiz: 5 Pilihan Ganda + 5 Benar/Salah +
 // 5 Jawaban Ganda, level menanjak di dalam set. Komposisi set
-// divalidasi (`getTkaLatihanStatus`): set yang komposisinya
-// salah TIDAK ditampilkan sebagai kuis — halaman menampilkan
-// rincian kekurangannya supaya tim materi bisa memperbaiki.
-// Sumber soal tahap 1: seed lokal (latihan-contoh.ts). Tahap 2:
-// ganti `getTkaLatihanStatus` dengan query `questions` (lihat
-// `fromDbQuestion` di topics.ts) tanpa mengubah komponen kuis.
+// divalidasi (`fetchTkaLatihanSet` di latihan-db.ts): set yang
+// komposisinya salah TIDAK ditampilkan sebagai kuis — halaman
+// menampilkan rincian kekurangannya supaya tim materi bisa
+// memperbaiki. Sumber soal: DATABASE lewat RPC
+// `get_tka_latihan_set` (lihat `latihan-db.ts`) — bukan lagi
+// seed lokal. Set yang belum terbit / belum ada soalnya
+// menampilkan status "sedang disiapkan", bukan kuis kosong.
 
+import { useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { ArrowLeft, BookOpen, Clock3, PenLine, TriangleAlert } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { EmptyState } from "@/components/shared/states";
+import { EmptyState, ErrorState, PageSkeleton } from "@/components/shared/states";
 import { TkaQuiz } from "@/components/student/tka/tka-quiz";
-import { getTkaLatihan, getTkaLatihanStatus } from "@/data/tka/latihan-contoh";
+import {
+  fetchTkaLatihanSet,
+  fetchTkaLatihanTersedia,
+  tkaLatihanTersedia,
+  type LatihanStatus,
+} from "@/data/tka/latihan-db";
 import {
   LATIHAN_JUMLAH_SOAL,
   TKA_LEVELS_LATIHAN,
@@ -37,6 +44,43 @@ export default function TkaLatihanPage() {
   const { mapel: mapelParam, topik: slug, level: levelParam } = useParams();
   const mapel = parseTkaSubject(mapelParam);
   const topic = mapel && slug ? getTkaTopic(mapel, slug) : undefined;
+  const level: TkaLevelLatihan | null = levelParam
+    ? parseTkaLevel(levelParam)
+    : null;
+
+  // Ketersediaan set (pemilih level) + isi set (kuis) dari database.
+  const [tersedia, setTersedia] = useState<Set<string> | null>(null);
+  const [status, setStatus] = useState<LatihanStatus | null>(null);
+  const [memuat, setMemuat] = useState(false);
+
+  useEffect(() => {
+    if (!mapel || !topic) return;
+    // Pemilih level: satu kueri ketersediaan untuk seluruh mapel.
+    if (!levelParam) {
+      let active = true;
+      fetchTkaLatihanTersedia(mapel).then((hasil) => {
+        if (active) setTersedia(hasil);
+      });
+      return () => {
+        active = false;
+      };
+    }
+    // Kuis: ambil satu set lewat RPC.
+    if (!level) return;
+    let active = true;
+    setMemuat(true);
+    setStatus(null);
+    fetchTkaLatihanSet(mapel, topic.slug, level)
+      .then((hasil) => {
+        if (active) setStatus(hasil);
+      })
+      .finally(() => {
+        if (active) setMemuat(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [mapel, topic?.slug, levelParam, level]);
 
   if (!mapel || !topic) {
     return <Navigate to="/dashboard/tka" replace />;
@@ -78,24 +122,24 @@ export default function TkaLatihanPage() {
         </header>
 
         <div className="grid gap-4 sm:grid-cols-3">
-          {TKA_LEVELS_LATIHAN.map((level, i) => {
-            const tersedia = getTkaLatihan(mapel, topic.slug, level.id) !== null;
+          {TKA_LEVELS_LATIHAN.map((levelInfo, i) => {
+            const ada = tkaLatihanTersedia(tersedia, mapel, topic.slug, levelInfo.id);
             return (
-              <Card key={level.id} className="card-premium flex flex-col">
+              <Card key={levelInfo.id} className="card-premium flex flex-col">
                 <CardHeader className="pb-2">
                   <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-700 text-lg font-extrabold text-white dark:bg-emerald-500 dark:text-slate-950">
                     {i + 1}
                   </span>
-                  <CardTitle className="pt-2 text-lg">Level {level.label}</CardTitle>
+                  <CardTitle className="pt-2 text-lg">Level {levelInfo.label}</CardTitle>
                 </CardHeader>
                 <CardContent className="flex flex-1 flex-col gap-3">
-                  <p className="text-sm text-muted-foreground">{level.deskripsi}</p>
+                  <p className="text-sm text-muted-foreground">{levelInfo.deskripsi}</p>
                   <p className="text-xs font-semibold text-muted-foreground">
                     {LATIHAN_JUMLAH_SOAL} soal · 5 PG + 5 Benar/Salah + 5 Jawaban Ganda
                   </p>
-                  <Button asChild className="mt-auto w-full justify-between" disabled={!tersedia}>
-                    <Link to={tkaLatihanLevelPath(mapel, topic.slug, level.id)}>
-                      {tersedia ? "Mulai Latihan" : "Segera hadir"}
+                  <Button asChild className="mt-auto w-full justify-between" disabled={!ada}>
+                    <Link to={tkaLatihanLevelPath(mapel, topic.slug, levelInfo.id)}>
+                      {ada ? "Mulai Latihan" : "Segera hadir"}
                       <PenLine className="h-4 w-4" />
                     </Link>
                   </Button>
@@ -120,13 +164,11 @@ export default function TkaLatihanPage() {
     );
   }
 
-  // Dengan segmen :level → kuis 15 soal.
-  const level: TkaLevelLatihan | null = parseTkaLevel(levelParam);
+  // Dengan segmen :level → kuis 15 soal dari database.
   if (!level) {
     return <Navigate to={tkaLatihanPath(mapel, topic.slug)} replace />;
   }
   const levelInfo = TKA_LEVELS_LATIHAN.find((l) => l.id === level) ?? TKA_LEVELS_LATIHAN[0];
-  const status = getTkaLatihanStatus(mapel, topic.slug, level);
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -158,12 +200,19 @@ export default function TkaLatihanPage() {
         </p>
       </header>
 
-      {status.status === "tersedia" ? (
+      {memuat || status === null ? (
+        <PageSkeleton />
+      ) : status.status === "tersedia" ? (
         <TkaQuiz
           questions={status.questions}
           topicTitle={topic.judul}
           mapelLabel={subject.label}
           levelLabel={`Level ${levelInfo.label}`}
+        />
+      ) : status.status === "gagal-muat" ? (
+        <ErrorState
+          message={`Latihan tidak bisa dimuat: ${status.pesan}`}
+          onRetry={() => window.location.reload()}
         />
       ) : status.status === "komposisi-salah" ? (
         <Card className="card-premium border-amber-500/50">

@@ -6,10 +6,11 @@
 // tryout. Setelah itu siswa masuk ke rute attempt GradeUp yang
 // sudah ada — hasilnya tersimpan ke `exam_attempts` seperti
 // tryout GradeUp lainnya (RPC start/submit_exam_secure).
-// Standar tryout (revisi komposisi 2026-12-11): 30 soal
-// (10 PG + 10 Benar/Salah + 10 Jawaban Ganda), 75 menit.
-// Timer tryout mengikuti `duration_minutes` paket, jadi halaman
-// ini memvalidasi paket sebelum tombol Mulai diaktifkan:
+// Standar tryout (revisi komposisi 2026-12-11): 30 soal,
+// 75 menit — 10 PG + 10 Benar/Salah + 10 Jawaban Ganda untuk
+// kedua mata pelajaran. Timer tryout mengikuti
+// `duration_minutes` tryout, jadi halaman ini memvalidasi
+// tryout sebelum tombol Mulai diaktifkan:
 // durasi terisi tapi bukan 75 (atau jumlah soal terisi tapi
 // bukan 30) → tryout diblokir sampai admin memperbaikinya.
 
@@ -25,12 +26,12 @@ import { Label } from "@/components/ui/label";
 import { EmptyState, ErrorState, PageSkeleton } from "@/components/shared/states";
 import { supabase } from "@/lib/supabase";
 import {
-  TKA_PAKET_AKTIF,
   TKA_TRYOUT_NAMES,
   TRYOUT_DURASI_MENIT,
   TRYOUT_JUMLAH_SOAL,
   getTkaSubject,
   parseTkaSubject,
+  tkaTryoutKomposisiRincian,
   tkaTryoutListPath,
   tkaTryoutTitle,
   validasiTryoutPackage,
@@ -62,7 +63,7 @@ export default function TkaTryoutDetailPage() {
     fetchTkaTryouts(mapel)
       .then((rows) => {
         if (!active) return;
-        setPkg(rows.find((r) => r.paket === TKA_PAKET_AKTIF && r.name === tryoutName) ?? null);
+        setPkg(rows.find((r) => r.name === tryoutName) ?? null);
       })
       .catch((err: unknown) => {
         if (active) setError(err instanceof Error ? err.message : "Gagal memuat tryout.");
@@ -113,7 +114,7 @@ export default function TkaTryoutDetailPage() {
   const validasi = pkg ? validasiTryoutPackage(pkg) : null;
   const formValid =
     nama.trim() !== "" && sekolah.trim() !== "" && kelas.trim() !== "" && noPresensi.trim() !== "";
-  // Tryout yang paketnya terbukti tidak sesuai standar
+  // Tryout yang terbukti tidak sesuai standar
   // (durasi/jumlah soal terisi tapi salah) tidak bisa dimulai.
   const diblokir = validasi?.blokir ?? false;
 
@@ -206,17 +207,17 @@ export default function TkaTryoutDetailPage() {
                 </span>
               </div>
               <p className="text-xs leading-relaxed text-muted-foreground">
-                Standar tryout: {TRYOUT_JUMLAH_SOAL} soal — 10 Pilihan Ganda,
-                10 Benar/Salah, 10 Jawaban Ganda — dalam {TRYOUT_DURASI_MENIT} menit.
+                Standar tryout: {tkaTryoutKomposisiRincian(mapel)} dalam{" "}
+                {TRYOUT_DURASI_MENIT} menit.
               </p>
               {validasi && !validasi.ok && (
                 <p className="flex items-start gap-1.5 rounded-xl border border-amber-500/40 bg-amber-50/80 p-3 text-xs leading-relaxed text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
                   <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>
-                    Paket tryout ini belum sesuai standar: {validasi.issues.join("; ")}.
+                    Tryout ini belum sesuai standar: {validasi.issues.join("; ")}.
                     {diblokir
                       ? " Tryout belum bisa dimulai sampai admin memperbaikinya."
-                      : " Admin perlu melengkapi data paket ini."}
+                      : " Admin perlu melengkapi data tryout ini."}
                   </span>
                 </p>
               )}
