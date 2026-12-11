@@ -7,8 +7,8 @@
 // Statistik portal dihitung dari data, bukan angka tetap:
 // 35 topik (23 Matematika + 12 Bahasa Indonesia),
 // 105 set latihan (35 × 3 level), 16 tryout (8 per mapel).
-// Latihan & tryout diambil dari database; materi Bahasa
-// Indonesia masih disiapkan tim lain (lihat topics.ts).
+// Materi, latihan & tryout diambil dari database; materi
+// Bahasa Indonesia dibaca dari pelajaran kursusnya (materi-db.ts).
 // ============================================================
 
 import { useEffect, useMemo, useState } from "react";
@@ -64,8 +64,6 @@ const GROUP_BADGE: Record<TkaTopicGroup, string> = {
     "border-sky-200/80 bg-sky-50 text-sky-800 dark:border-sky-800/70 dark:bg-sky-950/60 dark:text-sky-200",
   "Membaca Informasi":
     "border-violet-200/80 bg-violet-50 text-violet-800 dark:border-violet-800/70 dark:bg-violet-950/60 dark:text-violet-200",
-  "Menulis & Tata Bahasa":
-    "border-rose-200/80 bg-rose-50 text-rose-800 dark:border-rose-800/70 dark:bg-rose-950/60 dark:text-rose-200",
 };
 
 const SUBJECT_ICON: Record<TkaSubject, typeof Calculator> = {
