@@ -486,6 +486,8 @@ $function$;
 -- 4. get_exam_questions — kolom baru ikut dikembalikan (dipakai
 --    pemanggil lama; penambahan kolom di akhir tidak merusak mereka).
 -- ----------------------------------------------------------------------
+DROP FUNCTION IF EXISTS public.get_exam_questions(uuid);
+
 CREATE OR REPLACE FUNCTION public.get_exam_questions(p_exam_id uuid)
  RETURNS TABLE(id uuid, category text, question_text text, options jsonb, question_type text, level smallint, indicator text, statements jsonb)
  LANGUAGE plpgsql
@@ -957,6 +959,8 @@ $function$;
 --    mis. '["A","C"]'); tampilan per-pernyataan di halaman hasil
 --    adalah pekerjaan lanjutan, bukan bagian PR ini.
 -- ----------------------------------------------------------------------
+DROP FUNCTION IF EXISTS public.get_exam_attempt_review(uuid);
+
 CREATE OR REPLACE FUNCTION public.get_exam_attempt_review(p_attempt_id uuid)
  RETURNS TABLE(question_id uuid, category text, question_text text, options jsonb, correct_answer text, explanation text, user_answer text, question_type text, level smallint, indicator text, statements jsonb, correct_answers jsonb)
  LANGUAGE plpgsql
