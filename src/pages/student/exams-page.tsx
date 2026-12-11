@@ -375,7 +375,10 @@ async function fetchFilteredPackages(
     )
     .eq("is_active", true)
     .eq("is_published", true)
-    .eq("status", "Published");
+    .eq("status", "Published")
+    // Tryout TKA punya menu & portal sendiri (/dashboard/tka) —
+    // jangan tampil di daftar Paket Ujian biasa.
+    .neq("category", "TKA Matematika");
 
   if (filters.level !== ALL) {
     const variants = LEVEL_SERVER_VARIANTS[filters.level];
@@ -531,6 +534,8 @@ export default function StudentExamsPage() {
             .eq("is_active", true)
             .eq("is_published", true)
             .eq("status", "Published")
+            // Tryout TKA punya menu & portal sendiri (/dashboard/tka).
+            .neq("category", "TKA Matematika")
             .order("created_at", { ascending: false }),
           supabase
             .from("exam_attempts")

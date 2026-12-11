@@ -24,6 +24,7 @@ import {
   Share2,
   Gamepad2,
   ScrollText,
+  GraduationCap,
   type LucideIcon,
 } from "lucide-react";
 
@@ -81,6 +82,22 @@ export const STUDENT_NAV: NavGroup[] = [
         to: "/dashboard",
         icon: LayoutDashboard,
         end: true,
+      },
+    ],
+  },
+  {
+    // Menu TKA berdiri sendiri (penegasan user 2026-12-11): jalur
+    // Persiapan TKA punya navigasi tersendiri, bukan filter di
+    // daftar Paket Ujian. Satu item menuju portal TKA yang
+    // berdiri sendiri (/dashboard/tka) dengan ketiga jalurnya
+    // (Materi, Latihan, Tryout). SidebarShell memakai daftar ini
+    // untuk sidebar desktop DAN drawer mobile.
+    title: "PERSIAPAN TKA",
+    items: [
+      {
+        label: "Persiapan TKA",
+        to: "/dashboard/tka",
+        icon: GraduationCap,
       },
     ],
   },

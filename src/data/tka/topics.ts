@@ -1,0 +1,983 @@
+// ============================================================
+// Persiapan TKA Matematika SD/MI Kelas 6 — data portal
+// Meniru pola OneDumind (sd.onedumind.com): 23 topik, 3 paket,
+// 3 jalur (Materi, Latihan, Tryout), 8 tryout per paket.
+// ------------------------------------------------------------
+// KONTRAK DATA (tahap 1 — UI):
+// - Materi: satu versi per topik, dipakai ketiga paket (topik
+//   identik di ketiga paket; yang bervarian hanya soal).
+// - Latihan: soal diambil dari `src/data/tka/latihan-contoh.ts`
+//   (seed contoh). Tahap 2 (migrasi konten) memindahkan soal ke
+//   tabel `questions` dengan kolom tambahan `kind`, `level`
+//   (1-5), `indicator`, `statements` — lihat `TkaQuestion` dan
+//   `fromDbQuestion` di bawah; komponen kuis tidak perlu diubah.
+// - Tryout: 24 `exam_packages` (category "TKA Matematika",
+//   type "Tryout", grade 6, subject "Matematika", judul
+//   "Tryout TKA {NAMA} — Paket {n}"). Selama paket belum di-seed,
+//   halaman tryout menampilkan 8 nama sebagai "segera hadir".
+//   Hasil tryout tersimpan seperti tryout GradeUp yang sudah ada:
+//   lewat RPC `start_exam_secure` / `submit_exam_session_secure`
+//   ke tabel `exam_attempts` (rute attempt yang sudah ada).
+// ============================================================
+
+export const TKA_CATEGORY = "TKA Matematika";
+export const TKA_SUBJECT = "Matematika";
+export const TKA_GRADE = 6;
+export const TKA_LEVEL_LABEL = "SD/MI Kelas 6";
+
+export type TkaPaket = 1 | 2 | 3;
+export const TKA_PAKETS: TkaPaket[] = [1, 2, 3];
+
+export const TKA_TRYOUT_NAMES = [
+  "ANCHOR",
+  "BERLIAN",
+  "CERDAS",
+  "DELTA",
+  "ELANG",
+  "FOKUS",
+  "GARUDA",
+  "HARAPAN",
+] as const;
+export type TkaTryoutName = (typeof TKA_TRYOUT_NAMES)[number];
+
+export function tkaTryoutTitle(name: string, paket: TkaPaket): string {
+  return `Tryout TKA ${name} — Paket ${paket}`;
+}
+
+/** Kelompok topik, mengikuti pengelompokan OneDumind. */
+export type TkaTopicGroup = "Bilangan" | "Geometri, Pengukuran & Satuan" | "Data";
+
+export interface TkaExample {
+  soal: string;
+  langkah: string[];
+  jawaban: string;
+}
+
+export interface TkaMateri {
+  pendahuluan: string;
+  /** Pengertian + cara, per butir. */
+  inti: string[];
+  contoh: TkaExample;
+  mengapaPenting: string;
+  ringkasan: string[];
+}
+
+export interface TkaTopic {
+  /** Nomor urut 1-23, sama di ketiga paket. */
+  nomor: number;
+  slug: string;
+  judul: string;
+  kelompok: TkaTopicGroup;
+  deskripsi: string;
+  materi: TkaMateri;
+}
+
+export const TKA_TOPICS_PART1: TkaTopic[] = [
+  {
+    nomor: 1,
+    slug: "pecahan-senilai",
+    judul: "Pecahan Senilai",
+    kelompok: "Bilangan",
+    deskripsi:
+      "Mengenali pecahan-pecahan yang nilainya sama walau pembilang dan penyebutnya berbeda.",
+    materi: {
+      pendahuluan:
+        "Satu potong kue yang sama bisa ditulis 1/2, 2/4, atau 3/6. Pecahan-pecahan itu disebut pecahan senilai: nilainya sama, tulisannya berbeda.",
+      inti: [
+        "Pecahan senilai diperoleh dengan mengalikan atau membagi pembilang dan penyebut dengan bilangan yang sama (bukan nol). Contoh: 1/2 = 2/4 = 3/6 = 4/8.",
+        "Untuk memeriksa apakah dua pecahan senilai, kalikan silang: a/b senilai c/d bila a × d = b × c. Contoh: 2/3 dan 4/6 senilai karena 2 × 6 = 3 × 4 = 12.",
+        "Menyederhanakan pecahan berarti membagi pembilang dan penyebut dengan FPB-nya sampai tidak bisa dibagi lagi. Contoh: 6/8 = 3/4.",
+      ],
+      contoh: {
+        soal: "Pecahan yang senilai dengan 3/5 adalah …",
+        langkah: [
+          "Kalikan pembilang dan penyebut dengan bilangan yang sama, misalnya 2.",
+          "3 × 2 = 6 dan 5 × 2 = 10, jadi 3/5 = 6/10.",
+          "Periksa dengan kali silang: 3 × 10 = 30 dan 5 × 6 = 30. Sama, jadi senilai.",
+        ],
+        jawaban: "6/10 (juga benar: 9/15, 12/20, dan kelipatannya)",
+      },
+      mengapaPenting:
+        "Pecahan senilai adalah kunci menyamakan penyebut sebelum menjumlah atau mengurangkan pecahan, dan dasar memahami persen serta perbandingan.",
+      ringkasan: [
+        "Kalikan/bagi pembilang dan penyebut dengan bilangan yang sama untuk mendapat pecahan senilai.",
+        "Cek kesenilaian dengan perkalian silang: a × d = b × c.",
+        "Sederhanakan pecahan dengan membagi pembilang dan penyebut dengan FPB-nya.",
+      ],
+    },
+  },
+  {
+    nomor: 2,
+    slug: "perbandingan-dan-pengurutan-bilangan-pecahan",
+    judul: "Perbandingan dan Pengurutan Bilangan Pecahan",
+    kelompok: "Bilangan",
+    deskripsi:
+      "Membandingkan dan mengurutkan pecahan dari yang terkecil sampai terbesar.",
+    materi: {
+      pendahuluan:
+        "Siapa yang mendapat kue lebih besar: yang mendapat 2/3 atau 3/4? Untuk menjawabnya, pecahan harus dibandingkan dengan penyebut yang sama.",
+      inti: [
+        "Bila penyebut sama, pecahan dengan pembilang lebih besar nilainya lebih besar. Contoh: 5/8 > 3/8.",
+        "Bila penyebut berbeda, samakan dulu penyebutnya dengan KPK penyebut, atau kalikan silang. Contoh: 2/3 dan 3/4 → 8/12 dan 9/12, jadi 2/3 < 3/4.",
+        "Untuk mengurutkan, samakan semua penyebut, lalu urutkan pembilangnya. Pecahan campuran dan desimal diubah dulu ke pecahan biasa bila perlu.",
+      ],
+      contoh: {
+        soal: "Urutkan 1/2, 2/3, dan 3/5 dari yang terkecil.",
+        langkah: [
+          "KPK dari 2, 3, dan 5 adalah 30.",
+          "1/2 = 15/30, 2/3 = 20/30, 3/5 = 18/30.",
+          "Urutkan pembilang: 15 < 18 < 20.",
+        ],
+        jawaban: "1/2, 3/5, 2/3",
+      },
+      mengapaPenting:
+        "Membandingkan pecahan dipakai setiap hari: membandingkan harga diskon, takaran resep, dan bagian dari keseluruhan.",
+      ringkasan: [
+        "Penyebut sama: bandingkan pembilangnya.",
+        "Penyebut berbeda: samakan penyebut (KPK) atau kalikan silang.",
+        "Mengurutkan: samakan penyebut semua pecahan, lalu urutkan pembilang.",
+      ],
+    },
+  },
+  {
+    nomor: 3,
+    slug: "relasi-berbagai-bentuk-pecahan",
+    judul: "Relasi Berbagai Bentuk Pecahan",
+    kelompok: "Bilangan",
+    deskripsi:
+      "Menghubungkan pecahan biasa, pecahan campuran, desimal, dan persen.",
+    materi: {
+      pendahuluan:
+        "1/2, 0,5, dan 50% adalah tiga tulisan untuk nilai yang sama. Menguasai perubahan bentuk pecahan membuat soal campuran jadi mudah.",
+      inti: [
+        "Pecahan biasa ke desimal: bagi pembilang dengan penyebut. Contoh: 3/4 = 0,75.",
+        "Desimal ke persen: kalikan 100 (geser koma dua langkah ke kanan). Contoh: 0,75 = 75%. Persen ke pecahan: bagi 100 lalu sederhanakan. Contoh: 25% = 25/100 = 1/4.",
+        "Pecahan campuran ke pecahan biasa: kalikan penyebut dengan bilangan bulat, tambah pembilang. Contoh: 2 1/3 = 7/3. Sebaliknya, bagi pembilang dengan penyebut dan sisanya jadi pembilang baru.",
+      ],
+      contoh: {
+        soal: "Ubahlah 0,6 menjadi pecahan biasa paling sederhana dan persen.",
+        langkah: [
+          "0,6 = 6/10.",
+          "Sederhanakan: 6/10 = 3/5.",
+          "Persen: 0,6 × 100% = 60%.",
+        ],
+        jawaban: "3/5 dan 60%",
+      },
+      mengapaPenting:
+        "Diskon, bunga, dan nilai ujian sering ditulis dalam persen atau desimal — semuanya berakar pada pecahan.",
+      ringkasan: [
+        "Pecahan ke desimal: pembilang ÷ penyebut.",
+        "Desimal ke persen: × 100%; persen ke pecahan: ÷ 100 lalu sederhanakan.",
+        "Campuran ke biasa: (penyebut × bulat + pembilang) / penyebut.",
+      ],
+    },
+  },
+  {
+    nomor: 4,
+    slug: "operasi-bilangan-cacah",
+    judul: "Operasi Bilangan Cacah",
+    kelompok: "Bilangan",
+    deskripsi:
+      "Penjumlahan, pengurangan, perkalian, dan pembagian bilangan cacah sampai ratusan ribu.",
+    materi: {
+      pendahuluan:
+        "Bilangan cacah adalah 0, 1, 2, 3, dan seterusnya. Empat operasinya — tambah, kurang, kali, bagi — adalah bekal semua hitungan berikutnya.",
+      inti: [
+        "Urutan pengerjaan (bila tidak ada tanda kurung): perkalian dan pembagian dulu, baru penjumlahan dan pengurangan, dari kiri ke kanan. Tanda kurung dikerjakan paling dulu.",
+        "Sifat operasi: komutatif (a + b = b + a; a × b = b × a), asosiatif (pengelompokan), dan distributif (a × (b + c) = a × b + a × c).",
+        "Pembagian bersisa: 47 ÷ 5 = 9 sisa 2, artinya 47 = 5 × 9 + 2. Sisa selalu lebih kecil dari pembagi.",
+      ],
+      contoh: {
+        soal: "Hitung 25 + 4 × 6 − 10.",
+        langkah: [
+          "Kerjakan perkalian dulu: 4 × 6 = 24.",
+          "Soal menjadi 25 + 24 − 10.",
+          "25 + 24 = 49, lalu 49 − 10 = 39.",
+        ],
+        jawaban: "39",
+      },
+      mengapaPenting:
+        "Urutan operasi yang benar mencegah jawaban salah pada soal cerita bertingkat dan soal hitung campuran.",
+      ringkasan: [
+        "Kurung dulu, lalu kali/bagi, baru tambah/kurang, dari kiri ke kanan.",
+        "Manfaatkan sifat komutatif, asosiatif, dan distributif untuk berhitung cepat.",
+        "Pembagian bersisa: sisa selalu lebih kecil dari pembagi.",
+      ],
+    },
+  },
+  {
+    nomor: 5,
+    slug: "operasi-bilangan-pecahan",
+    judul: "Operasi Bilangan Pecahan",
+    kelompok: "Bilangan",
+    deskripsi:
+      "Menjumlah, mengurang, mengali, dan membagi pecahan serta desimal.",
+    materi: {
+      pendahuluan:
+        "Setengah kue ditambah sepertiga kue bukan dua per lima kue. Operasi pecahan punya aturan sendiri — dan semuanya berawal dari menyamakan penyebut.",
+      inti: [
+        "Penjumlahan/pengurangan: samakan penyebut (KPK), lalu jumlahkan/kurangkan pembilangnya; penyebut tetap. Contoh: 1/2 + 1/3 = 3/6 + 2/6 = 5/6.",
+        "Perkalian: kalikan pembilang dengan pembilang dan penyebut dengan penyebut. Contoh: 2/3 × 3/4 = 6/12 = 1/2. Sederhanakan di akhir (atau coret dulu sebelum mengalikan).",
+        "Pembagian: kalikan dengan kebalikan pembagi. Contoh: 1/2 ÷ 1/4 = 1/2 × 4/1 = 2. Desimal dijumlah/dikurang dengan meluruskan tanda koma.",
+      ],
+      contoh: {
+        soal: "Ibu memakai 3/4 kg tepung, lalu membeli lagi 1/2 kg. Berapa kg tepung Ibu sekarang?",
+        langkah: [
+          "Samakan penyebut: 3/4 = 3/4 dan 1/2 = 2/4.",
+          "Jumlahkan pembilang: 3 + 2 = 5, penyebut tetap 4.",
+          "Hasilnya 5/4 = 1 1/4 kg.",
+        ],
+        jawaban: "1 1/4 kg",
+      },
+      mengapaPenting:
+        "Resep masakan, takaran obat, dan pembagian warisan semuanya memakai operasi pecahan.",
+      ringkasan: [
+        "Tambah/kurang pecahan: samakan penyebut dulu.",
+        "Kali pecahan: pembilang × pembilang, penyebut × penyebut.",
+        "Bagi pecahan: kali dengan kebalikan pembagi.",
+      ],
+    },
+  },
+  {
+    nomor: 6,
+    slug: "kelipatan-faktor-kpk-fpb",
+    judul: "Kelipatan, Faktor, KPK, FPB",
+    kelompok: "Bilangan",
+    deskripsi:
+      "Menentukan kelipatan dan faktor, lalu KPK dan FPB dengan faktorisasi prima.",
+    materi: {
+      pendahuluan:
+        "Dua lampu berkedip tiap 4 dan 6 detik — kapan keduanya berkedip bersama? Jawabannya ada pada KPK. Dan membagi 12 permen dan 18 cokelat sama rata? Itu urusan FPB.",
+      inti: [
+        "Kelipatan suatu bilangan adalah hasil kalinya dengan 1, 2, 3, … Faktor adalah bilangan yang membagi habis bilangan itu.",
+        "KPK (Kelipatan Persekutuan Terkecil): kalikan semua faktor prima, yang bersekutu diambil pangkat terbesar. Contoh: KPK 12 dan 18 = 2² × 3² = 36.",
+        "FPB (Faktor Persekutuan Terbesar): kalikan faktor prima bersekutu dengan pangkat terkecil. Contoh: FPB 12 dan 18 = 2 × 3 = 6.",
+      ],
+      contoh: {
+        soal: "Tentukan KPK dan FPB dari 8 dan 12.",
+        langkah: [
+          "Faktorisasi prima: 8 = 2³, 12 = 2² × 3.",
+          "KPK: ambil semua faktor, pangkat terbesar: 2³ × 3 = 24.",
+          "FPB: ambil faktor bersekutu, pangkat terkecil: 2² = 4.",
+        ],
+        jawaban: "KPK = 24, FPB = 4",
+      },
+      mengapaPenting:
+        "KPK dipakai menyamakan penyebut dan menjadwalkan kejadian berulang; FPB dipakai membagi rata dan menyederhanakan pecahan.",
+      ringkasan: [
+        "KPK: semua faktor prima, pangkat terbesar.",
+        "FPB: faktor bersekutu saja, pangkat terkecil.",
+        "Faktorisasi prima dengan pohon faktor adalah cara paling aman.",
+      ],
+    },
+  },
+  {
+    nomor: 7,
+    slug: "bentuk-bangun-datar",
+    judul: "Bentuk Bangun Datar",
+    kelompok: "Geometri, Pengukuran & Satuan",
+    deskripsi:
+      "Mengenali sifat-sifat segitiga, segiempat, lingkaran, dan bangun datar lainnya.",
+    materi: {
+      pendahuluan:
+        "Atap rumah berbentuk segitiga, pintu berbentuk persegi panjang, dan roda berbentuk lingkaran. Setiap bangun datar punya sifat yang membedakannya.",
+      inti: [
+        "Segitiga: 3 sisi, 3 sudut, jumlah sudut 180°. Jenisnya: sama sisi, sama kaki, siku-siku, sembarang.",
+        "Segiempat: persegi (4 sisi sama, 4 sudut siku-siku), persegi panjang (sisi berhadapan sama), jajargenjang, trapesium, belah ketupat, layang-layang.",
+        "Lingkaran: jari-jari (pusat ke tepi), diameter (2 × jari-jari), keliling = π × diameter. Segi banyak: bangun dengan sisi lurus, misal segilima dan segienam.",
+      ],
+      contoh: {
+        soal: "Sebuah bangun memiliki 4 sisi sama panjang dan 4 sudut siku-siku. Bangun apakah itu?",
+        langkah: [
+          "4 sisi sama panjang: persegi atau belah ketupat.",
+          "4 sudut siku-siku: belah ketupat tidak punya sudut siku-siku.",
+          "Jadi bangun itu persegi.",
+        ],
+        jawaban: "Persegi",
+      },
+      mengapaPenting:
+        "Mengenali bangun datar adalah langkah pertama sebelum menghitung keliling dan luasnya.",
+      ringkasan: [
+        "Segitiga: jumlah sudut 180°.",
+        "Persegi: 4 sisi sama + 4 sudut siku-siku; persegi panjang: sisi berhadapan sama.",
+        "Lingkaran: diameter = 2 × jari-jari.",
+      ],
+    },
+  },
+  {
+    nomor: 8,
+    slug: "konstruksi-bangun-ruang-dan-visualisasi-spasial",
+    judul: "Konstruksi Bangun Ruang dan Visualisasi Spasial",
+    kelompok: "Geometri, Pengukuran & Satuan",
+    deskripsi:
+      "Mengenali kubus, balok, prisma, limas, tabung, kerucut, bola, serta jaring-jaringnya.",
+    materi: {
+      pendahuluan:
+        "Kardus, kaleng susu, dan tenda kemah adalah bangun ruang dalam kehidupan sehari-hari. Kita bisa membayangkan bentuknya dari berbagai sisi dan dari jaring-jaringnya.",
+      inti: [
+        "Kubus: 6 sisi persegi, 12 rusuk sama panjang, 8 titik sudut. Balok: 6 sisi persegi panjang, rusuk sepasang-sepasang sama.",
+        "Prisma: dua sisi sejajar yang sama bentuknya (alas dan tutup). Limas: satu alas dan sisi-sisi segitiga yang bertemu di satu puncak.",
+        "Tabung: 2 lingkaran + selimut persegi panjang. Kerucut: 1 lingkaran + selimut segitiga melengkung. Bola: tidak punya rusuk dan titik sudut. Jaring-jaring adalah rangkaian sisi bangun ruang bila dibuka dan dibentangkan.",
+      ],
+      contoh: {
+        soal: "Jaring-jaring kubus terdiri atas bangun apa saja?",
+        langkah: [
+          "Kubus memiliki 6 sisi.",
+          "Setiap sisi kubus berbentuk persegi yang sama besar.",
+          "Bila dibuka, keenam persegi itu tersusun saling menempel.",
+        ],
+        jawaban: "6 persegi yang sama besar",
+      },
+      mengapaPenting:
+        "Visualisasi spasial melatih imajinasi bentuk tiga dimensi — bekal menggambar teknik, merakit, dan memahami volume.",
+      ringkasan: [
+        "Kubus: 6 persegi; balok: 6 persegi panjang.",
+        "Prisma: alas dan tutup sama; limas: sisi segitiga bertemu di puncak.",
+        "Jaring-jaring: bangun ruang yang dibuka dan dibentangkan.",
+      ],
+    },
+  },
+];
+
+export const TKA_TOPICS_PART2: TkaTopic[] = [
+  {
+    nomor: 9,
+    slug: "panjang-benda-satuan-baku",
+    judul: "Panjang Benda Satuan Baku",
+    kelompok: "Geometri, Pengukuran & Satuan",
+    deskripsi:
+      "Mengukur panjang dengan satuan baku: kilometer, meter, sentimeter, dan milimeter.",
+    materi: {
+      pendahuluan:
+        "Panjang meja, tinggi badan, dan jarak rumah ke sekolah semuanya diukur dengan satuan baku supaya semua orang mendapat hasil yang sama.",
+      inti: [
+        "Satuan baku panjang: km, hm, dam, m, dm, cm, mm. Urutan dari besar ke kecil: km → hm → dam → m → dm → cm → mm.",
+        "Alat ukur panjang: penggaris (benda pendek), meteran (benda sedang), dan odometer/ peta berskala (jarak jauh).",
+        "Hasil pengukuran dibaca dari angka yang ditunjuk ujung benda pada alat ukur, dengan satuan yang sesuai.",
+      ],
+      contoh: {
+        soal: "Panjang pensil 15 cm. Berapa mm panjang pensil itu?",
+        langkah: [
+          "1 cm = 10 mm.",
+          "15 cm = 15 × 10 mm = 150 mm.",
+        ],
+        jawaban: "150 mm",
+      },
+      mengapaPenting:
+        "Satuan baku membuat ukuran bisa dibandingkan dan dipakai bersama — dari menjahit baju sampai membangun rumah.",
+      ringkasan: [
+        "Urutan satuan: km, hm, dam, m, dm, cm, mm.",
+        "Pilih alat ukur sesuai besar benda yang diukur.",
+        "1 cm = 10 mm; 1 m = 100 cm.",
+      ],
+    },
+  },
+  {
+    nomor: 10,
+    slug: "hubungan-antar-satuan-panjang",
+    judul: "Hubungan Antar-Satuan Panjang",
+    kelompok: "Geometri, Pengukuran & Satuan",
+    deskripsi:
+      "Mengubah satuan panjang: naik tangga dibagi 10, turun tangga dikali 10.",
+    materi: {
+      pendahuluan:
+        "2 km sama dengan 2.000 m, dan 250 cm sama dengan 2,5 m. Mengubah satuan panjang mengikuti satu tangga yang sama.",
+      inti: [
+        "Tangga satuan panjang: km – hm – dam – m – dm – cm – mm. Setiap turun satu tangga dikali 10; setiap naik satu tangga dibagi 10.",
+        "Contoh: 3 km = 3 × 10 × 10 × 10 m = 3.000 m. 450 cm = 450 ÷ 10 ÷ 10 m = 4,5 m.",
+        "Untuk soal cerita, samakan dulu satuannya, baru hitung. Contoh: 2 m + 30 cm = 200 cm + 30 cm = 230 cm.",
+      ],
+      contoh: {
+        soal: "Jarak rumah Dina ke sekolah 1,2 km. Berapa meter jarak itu?",
+        langkah: [
+          "1 km = 1.000 m.",
+          "1,2 km = 1,2 × 1.000 m = 1.200 m.",
+        ],
+        jawaban: "1.200 m",
+      },
+      mengapaPenting:
+        "Konversi satuan dipakai pada peta, resep jarak tempuh, dan soal cerita pengukuran.",
+      ringkasan: [
+        "Turun tangga: × 10 per tangga; naik tangga: ÷ 10 per tangga.",
+        "1 km = 1.000 m; 1 m = 100 cm; 1 cm = 10 mm.",
+        "Samakan satuan sebelum menjumlah atau mengurang.",
+      ],
+    },
+  },
+  {
+    nomor: 11,
+    slug: "volume-benda-satuan-baku",
+    judul: "Volume Benda Satuan Baku",
+    kelompok: "Geometri, Pengukuran & Satuan",
+    deskripsi:
+      "Mengukur isi benda cair dan ruang dengan liter, mililiter, dan meter kubik.",
+    materi: {
+      pendahuluan:
+        "Satu botol berisi 1 liter air, satu gelas sekitar 200 mililiter. Volume mengukur seberapa banyak ruang yang diisi suatu benda.",
+      inti: [
+        "Satuan volume untuk benda cair: liter (L) dan mililiter (mL); 1 L = 1.000 mL. Alat ukurnya gelas ukur atau bejana ukur.",
+        "Satuan volume untuk ruang: m³, dm³, cm³. Hubungan penting: 1 dm³ = 1 liter dan 1 cm³ = 1 mililiter.",
+        "Volume benda padat beraturan dihitung dari ukurannya; benda tak beraturan bisa diukur dengan memasukkan ke air dan melihat kenaikan permukaan air.",
+      ],
+      contoh: {
+        soal: "Sebuah galon berisi 19 liter air. Berapa mililiter air dalam galon itu?",
+        langkah: [
+          "1 liter = 1.000 mililiter.",
+          "19 liter = 19 × 1.000 mL = 19.000 mL.",
+        ],
+        jawaban: "19.000 mL",
+      },
+      mengapaPenting:
+        "Volume dipakai saat memasak, mengisi bensin, dan menghitung daya tampung wadah.",
+      ringkasan: [
+        "1 L = 1.000 mL; 1 dm³ = 1 L; 1 cm³ = 1 mL.",
+        "Cairan diukur dengan gelas/bejana ukur.",
+        "Benda tak beraturan: ukur dari kenaikan air yang dipindahkan.",
+      ],
+    },
+  },
+  {
+    nomor: 12,
+    slug: "hubungan-antar-satuan-volume",
+    judul: "Hubungan Antar-Satuan Volume",
+    kelompok: "Geometri, Pengukuran & Satuan",
+    deskripsi:
+      "Mengubah satuan volume: kubik (×/÷ 1.000) dan liter (×/÷ 10).",
+    materi: {
+      pendahuluan:
+        "1 m³ sama dengan 1.000 dm³, tetapi 1 kL sama dengan 10 hL. Dua tangga volume yang berbeda ini sering tertukar — kenali keduanya.",
+      inti: [
+        "Tangga kubik: km³ – hm³ – dam³ – m³ – dm³ – cm³ – mm³. Turun satu tangga × 1.000; naik satu tangga ÷ 1.000.",
+        "Tangga liter: kL – hL – daL – L – dL – cL – mL. Turun satu tangga × 10; naik satu tangga ÷ 10.",
+        "Jembatan keduanya: 1 dm³ = 1 L, 1 m³ = 1.000 L, dan 1 cm³ = 1 mL.",
+      ],
+      contoh: {
+        soal: "Sebuah bak berisi 2 m³ air. Berapa liter air dalam bak itu?",
+        langkah: [
+          "1 m³ = 1.000 dm³ dan 1 dm³ = 1 liter.",
+          "Jadi 1 m³ = 1.000 liter.",
+          "2 m³ = 2 × 1.000 liter = 2.000 liter.",
+        ],
+        jawaban: "2.000 liter",
+      },
+      mengapaPenting:
+        "Konversi volume dipakai menghitung kapasitas bak, kolam, dan tangki air.",
+      ringkasan: [
+        "Kubik: ×/÷ 1.000 per tangga; liter: ×/÷ 10 per tangga.",
+        "1 dm³ = 1 L; 1 m³ = 1.000 L; 1 cm³ = 1 mL.",
+        "Samakan satuan sebelum menghitung.",
+      ],
+    },
+  },
+  {
+    nomor: 13,
+    slug: "berat-benda-satuan-baku",
+    judul: "Berat Benda Satuan Baku",
+    kelompok: "Geometri, Pengukuran & Satuan",
+    deskripsi:
+      "Mengukur berat dengan kilogram, gram, dan satuan baku lainnya.",
+    materi: {
+      pendahuluan:
+        "Beras ditimbang dalam kilogram, emas dalam gram. Berat benda diukur dengan timbangan dan satuan baku.",
+      inti: [
+        "Satuan baku berat: kg, hg, dag, g, dg, cg, mg. Urutan dari besar ke kecil: kg → hg → dag → g → dg → cg → mg.",
+        "Satuan lain yang sering dipakai: ton (1 ton = 1.000 kg), kuintal (1 kuintal = 100 kg), dan ons (1 ons = 100 g).",
+        "Alat ukur berat: timbangan duduk, timbangan digital, timbangan gantung, dan neraca.",
+      ],
+      contoh: {
+        soal: "Berat sebuah semangka 2 kg 500 g. Berapa gram berat semangka itu?",
+        langkah: [
+          "2 kg = 2.000 g.",
+          "2.000 g + 500 g = 2.500 g.",
+        ],
+        jawaban: "2.500 g",
+      },
+      mengapaPenting:
+        "Berat dipakai saat berbelanja, mengirim paket, dan menakar bahan masakan.",
+      ringkasan: [
+        "Urutan satuan: kg, hg, dag, g, dg, cg, mg.",
+        "1 ton = 1.000 kg; 1 kuintal = 100 kg; 1 ons = 100 g.",
+        "1 kg = 1.000 g.",
+      ],
+    },
+  },
+  {
+    nomor: 14,
+    slug: "hubungan-antar-satuan-berat",
+    judul: "Hubungan Antar-Satuan Berat",
+    kelompok: "Geometri, Pengukuran & Satuan",
+    deskripsi:
+      "Mengubah satuan berat: naik tangga dibagi 10, turun tangga dikali 10.",
+    materi: {
+      pendahuluan:
+        "3 kg sama dengan 3.000 g, dan 750 g sama dengan 7,5 ons. Tangga satuan berat bekerja seperti tangga panjang.",
+      inti: [
+        "Tangga satuan berat: kg – hg – dag – g – dg – cg – mg. Turun satu tangga × 10; naik satu tangga ÷ 10.",
+        "Contoh: 4 hg = 400 g (turun 2 tangga: × 100). 2.500 mg = 2,5 g (naik 3 tangga: ÷ 1.000).",
+        "Untuk soal cerita, samakan dulu satuannya, baru hitung. Contoh: 1 kg + 250 g = 1.000 g + 250 g = 1.250 g.",
+      ],
+      contoh: {
+        soal: "Ibu membeli gula 2 kg dan kopi 500 g. Berapa gram seluruh belanjaan Ibu?",
+        langkah: [
+          "2 kg = 2.000 g.",
+          "2.000 g + 500 g = 2.500 g.",
+        ],
+        jawaban: "2.500 g",
+      },
+      mengapaPenting:
+        "Konversi berat dipakai pada label kemasan, resep, dan pengiriman barang.",
+      ringkasan: [
+        "Turun tangga: × 10 per tangga; naik tangga: ÷ 10 per tangga.",
+        "1 kg = 1.000 g; 1 ons = 100 g; 1 kuintal = 100 kg.",
+        "Samakan satuan sebelum menjumlah atau mengurang.",
+      ],
+    },
+  },
+  {
+    nomor: 15,
+    slug: "waktu",
+    judul: "Waktu",
+    kelompok: "Geometri, Pengukuran & Satuan",
+    deskripsi:
+      "Membaca jam, menentukan lama kegiatan, dan memahami satuan waktu.",
+    materi: {
+      pendahuluan:
+        "Pelajaran dimulai pukul 07.00 dan berakhir pukul 07.35 — berapa lama pelajaran itu? Menghitung waktu adalah keterampilan sehari-hari.",
+      inti: [
+        "Satuan waktu: 1 jam = 60 menit, 1 menit = 60 detik. 1 hari = 24 jam, 1 minggu = 7 hari, 1 bulan = 28–31 hari, 1 tahun = 12 bulan = 365 hari (366 pada tahun kabisat).",
+        "Lama kegiatan = waktu selesai − waktu mulai. Contoh: 07.00 sampai 07.35 = 35 menit.",
+        "Jam 24 jam: pukul 13.00 sama dengan pukul 1 siang. Untuk menghitung melewati tengah malam, tambah 24 jam pada waktu selesai.",
+      ],
+      contoh: {
+        soal: "Ayah berangkat pukul 06.45 dan tiba pukul 07.30. Berapa lama perjalanan Ayah?",
+        langkah: [
+          "Dari 06.45 ke 07.00 = 15 menit.",
+          "Dari 07.00 ke 07.30 = 30 menit.",
+          "15 + 30 = 45 menit.",
+        ],
+        jawaban: "45 menit",
+      },
+      mengapaPenting:
+        "Menghitung waktu dipakai mengatur jadwal, lama perjalanan, dan durasi kegiatan.",
+      ringkasan: [
+        "1 jam = 60 menit; 1 menit = 60 detik.",
+        "Lama = waktu selesai − waktu mulai.",
+        "Pukul 13.00 = pukul 1 siang.",
+      ],
+    },
+  },
+  {
+    nomor: 16,
+    slug: "hubungan-antar-satuan-waktu",
+    judul: "Hubungan Antar-Satuan Waktu",
+    kelompok: "Geometri, Pengukuran & Satuan",
+    deskripsi:
+      "Mengubah satuan waktu: jam, menit, detik, hari, minggu, bulan, dan tahun.",
+    materi: {
+      pendahuluan:
+        "2 jam sama dengan 120 menit, dan 90 detik sama dengan 1,5 menit. Satuan waktu tidak memakai kelipatan 10 — hafalkan pasangannya.",
+      inti: [
+        "Pasangan penting: 1 jam = 60 menit, 1 menit = 60 detik, jadi 1 jam = 3.600 detik.",
+        "1 minggu = 7 hari, 1 bulan ≈ 30 hari (28–31 hari), 1 tahun = 12 bulan, 1 abad = 100 tahun, 1 windu = 8 tahun.",
+        "Mengubah satuan: jam ke menit × 60, menit ke detik × 60, sebaliknya ÷ 60. Contoh: 2,5 jam = 150 menit.",
+      ],
+      contoh: {
+        soal: "Sebuah film berdurasi 135 menit. Berapa jam berapa menit durasi film itu?",
+        langkah: [
+          "1 jam = 60 menit.",
+          "135 ÷ 60 = 2 sisa 15.",
+          "Jadi 135 menit = 2 jam 15 menit.",
+        ],
+        jawaban: "2 jam 15 menit",
+      },
+      mengapaPenting:
+        "Konversi waktu dipakai membaca jadwal, menghitung durasi, dan membandingkan kecepatan.",
+      ringkasan: [
+        "1 jam = 60 menit = 3.600 detik.",
+        "1 minggu = 7 hari; 1 tahun = 12 bulan.",
+        "Jam ke menit × 60; menit ke jam ÷ 60.",
+      ],
+    },
+  },
+];
+
+export const TKA_TOPICS_PART3: TkaTopic[] = [
+  {
+    nomor: 17,
+    slug: "laju-perubahan-kecepatan",
+    judul: "Laju Perubahan (Kecepatan)",
+    kelompok: "Geometri, Pengukuran & Satuan",
+    deskripsi:
+      "Menghitung kecepatan, jarak, dan waktu dengan segitiga jarak–kecepatan–waktu.",
+    materi: {
+      pendahuluan:
+        "Sepeda motor melaju 60 km dalam 1 jam — kecepatannya 60 km/jam. Kecepatan menghubungkan jarak dan waktu.",
+      inti: [
+        "Kecepatan = jarak ÷ waktu. Jarak = kecepatan × waktu. Waktu = jarak ÷ kecepatan. Ingat segitiganya: jarak di atas, kecepatan dan waktu di bawah.",
+        "Satuan kecepatan: km/jam, m/menit, m/detik. Mengubah km/jam ke m/detik: kalikan 1.000 lalu bagi 3.600 (atau bagi 3,6).",
+        "Debit air memakai rumus yang sama: debit = volume ÷ waktu, misalnya liter per detik.",
+      ],
+      contoh: {
+        soal: "Sebuah bus menempuh 180 km dalam 3 jam. Berapa kecepatan bus itu?",
+        langkah: [
+          "Kecepatan = jarak ÷ waktu.",
+          "180 km ÷ 3 jam = 60 km/jam.",
+        ],
+        jawaban: "60 km/jam",
+      },
+      mengapaPenting:
+        "Kecepatan dipakai memperkirakan waktu tiba, membaca spidometer, dan menghitung debit air.",
+      ringkasan: [
+        "Kecepatan = jarak ÷ waktu; jarak = kecepatan × waktu; waktu = jarak ÷ kecepatan.",
+        "km/jam ke m/detik: bagi 3,6.",
+        "Debit = volume ÷ waktu.",
+      ],
+    },
+  },
+  {
+    nomor: 18,
+    slug: "keliling-dan-luas-bangun-datar",
+    judul: "Keliling dan Luas Bangun Datar",
+    kelompok: "Geometri, Pengukuran & Satuan",
+    deskripsi:
+      "Menghitung keliling dan luas persegi, persegi panjang, segitiga, jajargenjang, trapesium, dan lingkaran.",
+    materi: {
+      pendahuluan:
+        "Pagar mengelilingi kebun (keliling), rumput menutupi kebun (luas). Dua ukuran yang berbeda — jangan tertukar rumusnya.",
+      inti: [
+        "Keliling = jumlah panjang semua sisi. Persegi: 4 × sisi. Persegi panjang: 2 × (panjang + lebar). Lingkaran: π × diameter.",
+        "Luas persegi = sisi × sisi. Luas persegi panjang = panjang × lebar. Luas segitiga = 1/2 × alas × tinggi. Luas jajargenjang = alas × tinggi.",
+        "Luas trapesium = 1/2 × (jumlah sisi sejajar) × tinggi. Luas lingkaran = π × jari-jari². Luas belah ketupat = 1/2 × diagonal1 × diagonal2.",
+      ],
+      contoh: {
+        soal: "Sebuah persegi panjang berukuran panjang 12 cm dan lebar 5 cm. Berapa keliling dan luasnya?",
+        langkah: [
+          "Keliling = 2 × (12 + 5) = 2 × 17 = 34 cm.",
+          "Luas = 12 × 5 = 60 cm².",
+        ],
+        jawaban: "Keliling 34 cm, luas 60 cm²",
+      },
+      mengapaPenting:
+        "Keliling dan luas dipakai menghitung pagar, cat dinding, keramik lantai, dan kain.",
+      ringkasan: [
+        "Keliling: jumlahkan semua sisi.",
+        "Segitiga: 1/2 × alas × tinggi; trapesium: 1/2 × jumlah sisi sejajar × tinggi.",
+        "Lingkaran: keliling = π × d; luas = π × r².",
+      ],
+    },
+  },
+  {
+    nomor: 19,
+    slug: "volume-bangun-ruang",
+    judul: "Volume Bangun Ruang",
+    kelompok: "Geometri, Pengukuran & Satuan",
+    deskripsi:
+      "Menghitung volume kubus, balok, prisma, limas, tabung, kerucut, dan bola.",
+    materi: {
+      pendahuluan:
+        "Berapa liter air yang muat dalam bak mandi? Volume bangun ruang menjawabnya: isi ruang di dalam bangun itu.",
+      inti: [
+        "Volume kubus = sisi³. Volume balok = panjang × lebar × tinggi. Keduanya = luas alas × tinggi.",
+        "Volume prisma = luas alas × tinggi. Volume limas = 1/3 × luas alas × tinggi.",
+        "Volume tabung = π × r² × tinggi. Volume kerucut = 1/3 × π × r² × tinggi. Volume bola = 4/3 × π × r³.",
+      ],
+      contoh: {
+        soal: "Sebuah balok berukuran 10 cm × 6 cm × 4 cm. Berapa volumenya?",
+        langkah: [
+          "Volume balok = panjang × lebar × tinggi.",
+          "10 × 6 × 4 = 240.",
+        ],
+        jawaban: "240 cm³",
+      },
+      mengapaPenting:
+        "Volume dipakai menghitung isi bak, kardus, kaleng, dan tandon air.",
+      ringkasan: [
+        "Kubus: s³; balok: p × l × t.",
+        "Prisma: luas alas × tinggi; limas: 1/3 × luas alas × tinggi.",
+        "Tabung: πr²t; kerucut: 1/3 πr²t; bola: 4/3 πr³.",
+      ],
+    },
+  },
+  {
+    nomor: 20,
+    slug: "besar-sudut",
+    judul: "Besar Sudut",
+    kelompok: "Geometri, Pengukuran & Satuan",
+    deskripsi:
+      "Mengenal jenis sudut dan mengukur besar sudut dengan busur derajat.",
+    materi: {
+      pendahuluan:
+        "Sudut siku-siku tegak lurus 90°, sudut lurus 180°, dan putaran penuh 360°. Mengukur sudut memakai busur derajat.",
+      inti: [
+        "Jenis sudut: lancip (kurang dari 90°), siku-siku (tepat 90°), tumpul (antara 90° dan 180°), lurus (tepat 180°), refleks (antara 180° dan 360°).",
+        "Jumlah sudut dalam segitiga = 180°. Jumlah sudut dalam segiempat = 360°. Sudut berpelurus (membentuk garis lurus) jumlahnya 180°; sudut berpenyiku jumlahnya 90°.",
+        "Mengukur dengan busur: letakkan titik pusat busur pada titik sudut, garis 0° pada salah satu kaki sudut, baca angka pada kaki sudut yang lain.",
+      ],
+      contoh: {
+        soal: "Dua sudut berpelurus: sudut pertama 65°. Berapa besar sudut kedua?",
+        langkah: [
+          "Sudut berpelurus jumlahnya 180°.",
+          "180° − 65° = 115°.",
+        ],
+        jawaban: "115° (sudut tumpul)",
+      },
+      mengapaPenting:
+        "Sudut dipakai pada arah mata angin, kemiringan atap, dan jarum jam.",
+      ringkasan: [
+        "Lancip < 90°; siku-siku = 90°; tumpul 90°–180°; lurus = 180°.",
+        "Segitiga: 180°; segiempat: 360°.",
+        "Berpelurus: 180°; berpenyiku: 90°.",
+      ],
+    },
+  },
+  {
+    nomor: 21,
+    slug: "penaksiran-ukuran",
+    judul: "Penaksiran Ukuran",
+    kelompok: "Geometri, Pengukuran & Satuan",
+    deskripsi:
+      "Menaksir panjang, berat, volume, dan hasil hitung dengan pembulatan yang masuk akal.",
+    materi: {
+      pendahuluan:
+        "Tinggi pintu sekitar 2 meter, berat sekantong beras sekitar 5 kg. Menaksir berarti memperkirakan ukuran tanpa mengukur persis.",
+      inti: [
+        "Taksiran memakai acuan yang dikenal: tinggi badan, jengkal tangan, langkah kaki, atau benda sehari-hari (penggaris 30 cm, botol 1 liter).",
+        "Menaksir hasil hitung: bulatkan dulu bilangannya ke puluhan/ratusan terdekat, baru hitung. Contoh: 48 × 21 ≈ 50 × 20 = 1.000.",
+        "Pembulatan: angka 5 atau lebih dibulatkan ke atas, kurang dari 5 dibulatkan ke bawah. Contoh: 47 dibulatkan ke puluhan terdekat menjadi 50.",
+      ],
+      contoh: {
+        soal: "Taksirlah hasil 297 + 512.",
+        langkah: [
+          "Bulatkan ke ratusan terdekat: 297 ≈ 300, 512 ≈ 500.",
+          "300 + 500 = 800.",
+        ],
+        jawaban: "Sekitar 800 (hasil persisnya 809)",
+      },
+      mengapaPenting:
+        "Taksiran membantu memeriksa apakah jawaban hitungan masuk akal dan memperkirakan kebutuhan sehari-hari.",
+      ringkasan: [
+        "Gunakan acuan benda yang dikenal untuk menaksir ukuran.",
+        "Bulatkan dulu, baru hitung untuk menaksir hasil.",
+        "5 ke atas dibulatkan naik; kurang dari 5 dibulatkan turun.",
+      ],
+    },
+  },
+  {
+    nomor: 22,
+    slug: "penyajian-data",
+    judul: "Penyajian Data",
+    kelompok: "Data",
+    deskripsi:
+      "Menyajikan data dalam tabel, diagram batang, diagram garis, diagram lingkaran, dan piktogram.",
+    materi: {
+      pendahuluan:
+        "Nilai ulangan 30 siswa lebih mudah dibaca dalam diagram batang daripada daftar panjang. Data yang disajikan dengan baik bercerita sendiri.",
+      inti: [
+        "Tabel: data disusun dalam baris dan kolom dengan judul yang jelas. Diagram batang: panjang batang menunjukkan banyaknya data; cocok membandingkan antarkelompok.",
+        "Diagram garis: menunjukkan perubahan dari waktu ke waktu, misalnya suhu tiap jam. Diagram lingkaran: menunjukkan bagian dari keseluruhan dalam persen atau derajat.",
+        "Piktogram: satu gambar mewakili sejumlah data tertentu (misalnya 1 gambar = 5 siswa). Selalu baca keterangan gambarnya.",
+      ],
+      contoh: {
+        soal: "Dalam diagram batang, batang Senin tingginya 10 dan batang Selasa tingginya 15. Berapa selisih pengunjung Senin dan Selasa?",
+        langkah: [
+          "Baca tinggi batang Senin: 10 pengunjung.",
+          "Baca tinggi batang Selasa: 15 pengunjung.",
+          "Selisih: 15 − 10 = 5.",
+        ],
+        jawaban: "5 pengunjung",
+      },
+      mengapaPenting:
+        "Diagram dipakai di koran, laporan, dan dasbor — membaca data adalah keterampilan warga digital.",
+      ringkasan: [
+        "Batang: membandingkan kelompok; garis: perubahan waktu.",
+        "Lingkaran: bagian dari keseluruhan.",
+        "Piktogram: perhatikan nilai satu gambar.",
+      ],
+    },
+  },
+  {
+    nomor: 23,
+    slug: "pengambilan-informasi-dan-penggunaan-data",
+    judul: "Pengambilan Informasi dan Penggunaan Data",
+    kelompok: "Data",
+    deskripsi:
+      "Membaca data, menghitung rata-rata, median, modus, dan mengambil keputusan dari data.",
+    materi: {
+      pendahuluan:
+        "Dari data nilai kelas, kita bisa tahu nilai rata-rata, nilai yang paling sering muncul, dan nilai tengahnya. Data membantu mengambil keputusan.",
+      inti: [
+        "Rata-rata (mean): jumlah semua data ÷ banyaknya data. Contoh: nilai 6, 7, 8, 9 → (6+7+8+9) ÷ 4 = 7,5.",
+        "Median: nilai tengah setelah data diurutkan. Modus: nilai yang paling sering muncul.",
+        "Mengambil informasi: baca judul, sumbu, dan keterangan diagram; bandingkan bagian-bagiannya; tarik kesimpulan yang didukung angka, bukan tebakan.",
+      ],
+      contoh: {
+        soal: "Nilai kuis Dito: 70, 80, 80, 90, 80. Tentukan rata-rata, median, dan modusnya.",
+        langkah: [
+          "Jumlah: 70 + 80 + 80 + 90 + 80 = 400. Rata-rata: 400 ÷ 5 = 80.",
+          "Urutkan: 70, 80, 80, 80, 90. Nilai tengah (ke-3): 80.",
+          "Nilai paling sering muncul: 80 (tiga kali).",
+        ],
+        jawaban: "Rata-rata 80, median 80, modus 80",
+      },
+      mengapaPenting:
+        "Rata-rata, median, dan modus dipakai menilai hasil belajar, survei, dan laporan apa pun yang berbasis data.",
+      ringkasan: [
+        "Mean: jumlah ÷ banyak data.",
+        "Median: nilai tengah setelah diurutkan.",
+        "Modus: nilai yang paling sering muncul.",
+      ],
+    },
+  },
+];
+
+// ============================================================
+// Skema soal latihan TKA (kontrak tahap 2 — migrasi konten).
+// Mesin soal GradeUp yang ada hanya mendukung pilihan ganda
+// tunggal (satu jawaban, satu soal per halaman, bertimer).
+// Latihan TKA memakai skema ini: 10 soal satu halaman, tanpa
+// timer, 3 format soal, level 1-5, indikator, pembahasan per
+// soal, jawaban terkunci setelah dipilih.
+// Pemetaan dari tabel `questions` yang ada:
+//   question_text -> text, options (jsonb) -> options,
+//   correct_answer -> correctOptionId, explanation -> explanation,
+//   image_url -> imageUrl. Kolom baru yang dibutuhkan:
+//   `kind`, `level`, `indicator`, `statements` (jsonb).
+// ============================================================
+
+export type TkaQuestionKind =
+  | "pilihan-ganda"
+  | "benar-salah"
+  | "jawaban-ganda";
+
+export interface TkaOption {
+  id: string;
+  text: string;
+}
+
+export interface TkaStatement {
+  id: string;
+  text: string;
+}
+
+export interface TkaQuestion {
+  id: string;
+  /** 1-5, menanjak: soal 1-2 L1, 3-4 L2, 5-6 L3, 7-8 L4, 9-10 L5. */
+  level: 1 | 2 | 3 | 4 | 5;
+  kind: TkaQuestionKind;
+  indicator: string;
+  text: string;
+  imageUrl?: string | null;
+  /** Pilihan ganda & jawaban ganda. */
+  options?: TkaOption[];
+  /** Pilihan ganda: id opsi benar. */
+  correctOptionId?: string;
+  /** Jawaban ganda: id semua opsi benar. */
+  correctOptionIds?: string[];
+  /** Benar-salah: 3 pernyataan. */
+  statements?: TkaStatement[];
+  /** Benar-salah: id pernyataan yang BENAR. */
+  correctStatementIds?: string[];
+  explanation: string;
+}
+
+/** Baris tabel `questions` (skema yang ada hari ini). */
+export interface DbQuestionRow {
+  id: string;
+  question_text: string;
+  options: unknown;
+  correct_answer: string | null;
+  explanation: string | null;
+  image_url: string | null;
+  kind?: string | null;
+  level?: number | null;
+  indicator?: string | null;
+  statements?: unknown;
+}
+
+/**
+ * Memetakan satu baris `questions` ke `TkaQuestion`. Selama kolom
+ * `kind`/`level`/`indicator`/`statements` belum ada di database,
+ * baris dipetakan sebagai pilihan ganda level 1 — komponen kuis
+ * tetap berjalan; isi level/indikator diisi saat migrasi konten.
+ */
+export function fromDbQuestion(row: DbQuestionRow): TkaQuestion {
+  const rawOptions = row.options;
+  const parsed: unknown =
+    typeof rawOptions === "string" ? safeJsonParse(rawOptions) : rawOptions;
+  const options: TkaOption[] = Array.isArray(parsed)
+    ? parsed
+        .map((item, index) => {
+          if (typeof item === "string") return { id: `opt-${index}`, text: item };
+          if (item && typeof item === "object") {
+            const o = item as { id?: unknown; text?: unknown };
+            return {
+              id: typeof o.id === "string" ? o.id : `opt-${index}`,
+              text: typeof o.text === "string" ? o.text : String(o.text ?? ""),
+            };
+          }
+          return { id: `opt-${index}`, text: String(item ?? "") };
+        })
+        .filter((o) => o.text !== "")
+    : [];
+  const correct =
+    options.find((o) => o.id === row.correct_answer) ??
+    options[Number(row.correct_answer)] ??
+    options[0];
+  return {
+    id: String(row.id),
+    level: row.level === 2 || row.level === 3 || row.level === 4 || row.level === 5 ? row.level : 1,
+    kind: row.kind === "benar-salah" || row.kind === "jawaban-ganda" ? row.kind : "pilihan-ganda",
+    indicator: row.indicator ?? "Memahami konsep",
+    text: row.question_text,
+    imageUrl: row.image_url,
+    options,
+    correctOptionId: correct?.id,
+    explanation: row.explanation ?? "",
+  };
+}
+
+function safeJsonParse(value: string): unknown {
+  try {
+    return JSON.parse(value);
+  } catch {
+    return [];
+  }
+}
+
+// Gabungan 23 topik (urutan nomor 1-23, sama di ketiga paket).
+export const TKA_TOPICS: TkaTopic[] = [
+  ...TKA_TOPICS_PART1,
+  ...TKA_TOPICS_PART2,
+  ...TKA_TOPICS_PART3,
+];
+
+export function getTkaTopic(slug: string): TkaTopic | undefined {
+  return TKA_TOPICS.find((t) => t.slug === slug);
+}
+
+export function getTkaTopicByNomor(nomor: number): TkaTopic | undefined {
+  return TKA_TOPICS.find((t) => t.nomor === nomor);
+}
+
+/** Topik berikutnya untuk tombol "Lanjut ke Materi berikutnya". */
+export function getNextTkaTopic(slug: string): TkaTopic | undefined {
+  const current = getTkaTopic(slug);
+  if (!current) return undefined;
+  return getTkaTopicByNomor(current.nomor === 23 ? 1 : current.nomor + 1);
+}
+
+export function tkaMateriPath(paket: TkaPaket, slug: string): string {
+  return `/dashboard/tka/materi/${paket}/${slug}`;
+}
+
+export function tkaLatihanPath(paket: TkaPaket, slug: string): string {
+  return `/dashboard/tka/latihan/${paket}/${slug}`;
+}
+
+export function tkaTryoutListPath(paket: TkaPaket): string {
+  return `/dashboard/tka/tryout/${paket}`;
+}
+
+export function tkaTryoutDetailPath(paket: TkaPaket, name: string): string {
+  return `/dashboard/tka/tryout/${paket}/${name.toLowerCase()}`;
+}
