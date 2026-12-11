@@ -195,7 +195,7 @@ export default function TkaTryoutDetailPage() {
       {!error && pkg === null && (
         <EmptyState
           title="Tryout ini belum tersedia"
-          description={`${title} belum diterbitkan. Coba tryout lain, atau kerjakan dulu materi dan latihannya dari portal TKA.`}
+          description={`${title} belum bisa dibuka untuk akunmu. Coba tryout lain, atau kerjakan dulu materi dan latihannya dari portal TKA. Bila semua tryout tidak tampil, hubungi admin GradeUp.`}
           action={
             <Button asChild variant="outline">
               <Link to={tkaTryoutListPath(mapel)}>Kembali ke Daftar Tryout</Link>

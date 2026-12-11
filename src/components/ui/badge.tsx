@@ -16,7 +16,7 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-soft text-primary border-primary/10 dark:text-accent",
+          "bg-soft text-primary border-primary/10 dark:text-accent-foreground",
 
         solid:
           "bg-primary text-primary-foreground",
