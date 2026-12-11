@@ -161,7 +161,7 @@ export default function TkaPortalPage() {
       {/* Hero portal — gaya B: cerah, mint/krem, hijau tua. */}
       <div className="card-premium relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-50 via-white to-amber-50 p-6 dark:from-emerald-950/60 dark:via-slate-900 dark:to-slate-900 sm:p-8">
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="max-w-2xl">
+          <div className="max-w-3xl">
             <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-teal-700 dark:text-emerald-300">
               <GraduationCap className="h-4 w-4" />
               Persiapan TKA · SD/MI Kelas 6 · Fase C
@@ -184,7 +184,7 @@ export default function TkaPortalPage() {
               <Badge variant="muted">{jumlahTryoutPortal} tryout</Badge>
             </div>
           </div>
-          <div className="grid shrink-0 grid-cols-3 gap-2 text-center sm:w-64">
+          <div className="grid shrink-0 grid-cols-3 gap-2 text-center sm:w-64 lg:w-80">
             {[
               { icon: BookOpen, label: "Materi", value: `${jumlahTopikPortal} topik` },
               { icon: PenLine, label: "Latihan", value: `${jumlahSetPortal} set` },
@@ -242,7 +242,7 @@ export default function TkaPortalPage() {
             );
           })}
         </div>
-        <div className="relative sm:w-72 sm:self-end">
+        <div className="relative sm:w-72 sm:self-end lg:w-80">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={query}
@@ -310,7 +310,7 @@ export default function TkaPortalPage() {
             <h2 className="text-lg font-extrabold tracking-tight">{group}</h2>
             <Badge variant="outline">{items.length} topik</Badge>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {items.map((topic) => {
               const latihanTersedia = TKA_LEVELS_LATIHAN.some((level) =>
                 tkaLatihanTersedia(tersedia, mapel, topic.slug, level.id)

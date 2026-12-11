@@ -106,7 +106,7 @@ export default function TkaLatihanPage() {
   // Tanpa segmen :level → halaman pemilih level.
   if (!levelParam) {
     return (
-      <div className="mx-auto max-w-3xl space-y-5">
+      <div className="mx-auto w-full max-w-5xl space-y-5 xl:max-w-6xl">
         <nav aria-label="Jalur kembali" className="flex flex-wrap items-center gap-2 text-sm">
           <Button asChild variant="ghost" size="sm" className="gap-1 pl-1">
             <Link to={tkaPortalPath(mapel)}>
@@ -127,7 +127,7 @@ export default function TkaLatihanPage() {
           <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
             Latihan: {topic.judul}
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
             {subject.labelLengkap} · 1 set latihan gratis per mata pelajaran
             ({TKA_LATIHAN_GRATIS[mapel].label}); set lainnya Premium. Pilih
             satu level. Setiap level berisi{" "}
@@ -195,7 +195,7 @@ export default function TkaLatihanPage() {
   const levelInfo = TKA_LEVELS_LATIHAN.find((l) => l.id === level) ?? TKA_LEVELS_LATIHAN[0];
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="mx-auto w-full max-w-4xl space-y-5 xl:max-w-5xl">
       <nav aria-label="Jalur kembali" className="flex flex-wrap items-center gap-2 text-sm">
         <Button asChild variant="ghost" size="sm" className="gap-1 pl-1">
           <Link to={tkaLatihanPath(mapel, topic.slug)}>
@@ -218,7 +218,7 @@ export default function TkaLatihanPage() {
         <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
           Latihan: {topic.judul} — Level {levelInfo.label}
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
           {subject.labelLengkap} · {LATIHAN_JUMLAH_SOAL} soal · 5 Pilihan Ganda
           + 5 Benar/Salah + 5 Jawaban Ganda · {levelInfo.deskripsi} · Jawaban
           terkunci setelah dipilih dan pembahasannya langsung muncul.
