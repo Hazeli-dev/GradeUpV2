@@ -223,7 +223,7 @@ export default function TkaTryoutListPage() {
                   </div>
                   <Button
                     asChild
-                    className="mt-auto w-full justify-between"
+                    className="mt-auto h-auto min-h-11 w-full max-w-full justify-between gap-2 whitespace-normal break-words py-2 text-left leading-snug"
                     disabled={!pkg || (validasi?.blokir ?? false)}
                   >
                     <Link to={tkaTryoutDetailPath(mapel, name)}>

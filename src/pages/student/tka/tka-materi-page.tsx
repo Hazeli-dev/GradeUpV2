@@ -237,22 +237,30 @@ export default function TkaMateriPage() {
         </>
       )}
 
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <Button asChild className="flex-1 gap-2">
+      {/* Navigasi bawah: di HP tombol selebar layar dan teks panjang
+          (judul materi berikutnya) membungkus ke baris baru — Button
+          bawaan whitespace-nowrap + h-10 membuat teks meluber keluar
+          layar. flex-1 hanya di sm ke atas (di flex-col ia menyempitkan
+          tombol); di mobile pakai w-full + min-h-12. */}
+      <div className="flex w-full max-w-full flex-col gap-2 sm:flex-row">
+        <Button asChild className="h-auto min-h-12 w-full max-w-full gap-2 whitespace-normal break-words px-4 py-3 text-center leading-snug sm:w-auto sm:flex-1">
           <Link to={tkaLatihanPath(mapel, topic.slug)}>
-            <PenLine className="h-4 w-4" /> Kerjakan Latihan (3 level · 15 soal)
+            <PenLine className="h-4 w-4 shrink-0" />
+            <span className="min-w-0 break-words">Kerjakan Latihan (3 level · 15 soal)</span>
           </Link>
         </Button>
         {next ? (
-          <Button asChild variant="outline" className="flex-1 gap-2">
+          <Button asChild variant="outline" className="h-auto min-h-12 w-full max-w-full gap-2 whitespace-normal break-words px-4 py-3 text-center leading-snug sm:w-auto sm:flex-1">
             <Link to={tkaMateriPath(mapel, next.slug)}>
-              Materi Berikutnya: {next.judul} <ArrowRight className="h-4 w-4" />
+              <span className="min-w-0 break-words">Materi Berikutnya: {next.judul}</span>
+              <ArrowRight className="h-4 w-4 shrink-0" />
             </Link>
           </Button>
         ) : (
-          <Button asChild variant="outline" className="flex-1 gap-2">
+          <Button asChild variant="outline" className="h-auto min-h-12 w-full max-w-full gap-2 whitespace-normal break-words px-4 py-3 text-center leading-snug sm:w-auto sm:flex-1">
             <Link to={tkaPortalPath(mapel)}>
-              Kembali ke Portal TKA <ArrowRight className="h-4 w-4" />
+              <span className="min-w-0 break-words">Kembali ke Portal TKA</span>
+              <ArrowRight className="h-4 w-4 shrink-0" />
             </Link>
           </Button>
         )}

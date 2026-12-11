@@ -157,7 +157,7 @@ export default function TkaLatihanPage() {
                   <p className="text-xs font-semibold text-muted-foreground">
                     {LATIHAN_JUMLAH_SOAL} soal · 5 PG + 5 Benar/Salah + 5 Jawaban Ganda
                   </p>
-                  <Button asChild className="mt-auto w-full justify-between" disabled={!ada}>
+                  <Button asChild className="mt-auto h-auto min-h-11 w-full max-w-full justify-between gap-2 whitespace-normal break-words py-2 text-left leading-snug" disabled={!ada}>
                     <Link to={tkaLatihanLevelPath(mapel, topic.slug, levelInfo.id)}>
                       {!ada
                         ? "Segera hadir"

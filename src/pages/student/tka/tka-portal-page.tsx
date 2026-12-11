@@ -350,15 +350,18 @@ export default function TkaPortalPage() {
                       </p>
                     </div>
                     <div className="mt-auto flex flex-col gap-2 pt-1">
-                      <Button asChild size="sm" className="w-full justify-between">
+                      <Button asChild size="sm" className="h-auto min-h-11 w-full max-w-full justify-between gap-2 whitespace-normal break-words py-2 text-left leading-snug">
                         <Link to={tkaMateriPath(mapel, topic.slug)}>
-                          Pelajari Materi <ChevronRight className="h-4 w-4" />
+                          <span className="min-w-0 break-words">Pelajari Materi</span>
+                          <ChevronRight className="h-4 w-4 shrink-0" />
                         </Link>
                       </Button>
-                      <Button asChild size="sm" variant="outline" className="w-full justify-between">
+                      <Button asChild size="sm" variant="outline" className="h-auto min-h-11 w-full max-w-full justify-between gap-2 whitespace-normal break-words py-2 text-left leading-snug">
                         <Link to={tkaLatihanPath(mapel, topic.slug)}>
-                          Latihan · 3 level × 15 soal {latihanTersedia ? "" : "· segera hadir"}
-                          <ChevronRight className="h-4 w-4" />
+                          <span className="min-w-0 break-words">
+                            Latihan · 3 level × 15 soal {latihanTersedia ? "" : "· segera hadir"}
+                          </span>
+                          <ChevronRight className="h-4 w-4 shrink-0" />
                         </Link>
                       </Button>
                     </div>

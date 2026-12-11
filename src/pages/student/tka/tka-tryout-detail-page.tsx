@@ -377,7 +377,7 @@ export default function TkaTryoutDetailPage() {
                 </p>
                 <Button
                   type="submit"
-                  className="w-full"
+                  className="h-auto min-h-12 w-full max-w-full whitespace-normal break-words px-4 py-3 text-center leading-snug"
                   disabled={!formValid || menyimpan || diblokir}
                 >
                   {diblokir
