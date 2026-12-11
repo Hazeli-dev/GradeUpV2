@@ -46,6 +46,10 @@ import {
 
 import { supabase } from "@/lib/supabase";
 import { QuestionText } from "@/components/shared/question-text";
+import {
+  FractionNode,
+  withStackedFractions,
+} from "@/components/shared/fraction-node";
 import { CodePreviewBlock } from "@/components/course/CodePreviewBlock";
 
 // =====================================================
@@ -970,6 +974,7 @@ export default function LessonLearningPage() {
       TableHeader,
       TableCell,
       CodePreviewBlock,
+      FractionNode,
     ],
     content: {
       type: "doc",
@@ -1142,12 +1147,14 @@ export default function LessonLearningPage() {
     if (!editor || !selectedSection) return;
 
     editor.commands.setContent(
-      stripDuplicateSectionTitle(
-        selectedSection.content_json || {
-          type: "doc",
-          content: [{ type: "paragraph" }],
-        },
-        selectedSection.title
+      withStackedFractions(
+        stripDuplicateSectionTitle(
+          selectedSection.content_json || {
+            type: "doc",
+            content: [{ type: "paragraph" }],
+          },
+          selectedSection.title
+        )
       ),
       false
     );

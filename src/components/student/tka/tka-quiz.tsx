@@ -27,6 +27,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { QuestionText } from "@/components/shared/question-text";
 import { cn } from "@/lib/utils";
 import type { TkaQuestion } from "@/data/tka/topics";
 
@@ -245,8 +246,8 @@ export function TkaQuiz({
               <p className="pt-1 text-xs font-semibold text-muted-foreground">
                 Indikator: {q.indicator}
               </p>
-              <CardTitle className="pt-1 text-base font-bold leading-relaxed sm:text-lg">
-                {q.text}
+              <CardTitle className="pt-1 text-base font-bold leading-[1.85] sm:text-lg">
+                <QuestionText text={q.text} inline />
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -280,7 +281,7 @@ export function TkaQuiz({
                         )}>
                           {String.fromCharCode(65 + optIndex)}
                         </span>
-                        <span>{opt.text}</span>
+                        <QuestionText text={opt.text} inline className="leading-relaxed" />
                       </button>
                     );
                   })}
@@ -298,7 +299,7 @@ export function TkaQuiz({
                         isLocked && value === statementBenar && "border-emerald-500/60 bg-emerald-50/70 dark:bg-emerald-950/40",
                         isLocked && value !== statementBenar && "border-rose-500/60 bg-rose-50/70 dark:bg-rose-950/40"
                       )}>
-                        <p className="text-sm font-medium">{s.text}</p>
+                        <p className="text-sm font-medium leading-relaxed"><QuestionText text={s.text} inline /></p>
                         <div className="flex shrink-0 gap-2" role="group" aria-label={`Pernyataan: ${s.text}`}>
                           {([true, false] as const).map((v) => (
                             <Button
@@ -342,7 +343,7 @@ export function TkaQuiz({
                           onCheckedChange={() => toggleJawabanGanda(q, opt.id)}
                           aria-label={opt.text}
                         />
-                        <span>{opt.text}</span>
+                        <QuestionText text={opt.text} inline className="leading-relaxed" />
                       </label>
                     );
                   })}
@@ -370,7 +371,10 @@ export function TkaQuiz({
                     <Lightbulb className="h-4 w-4 shrink-0" />
                     Pembahasan
                   </p>
-                  <p className="mt-1 leading-relaxed text-muted-foreground">{q.explanation || "Pembahasan belum tersedia."}</p>
+                  <QuestionText
+                    text={q.explanation || "Pembahasan belum tersedia."}
+                    className="mt-1 leading-relaxed text-muted-foreground"
+                  />
                 </div>
               )}
             </CardContent>
