@@ -1,5 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 
+import { Fraction } from "@/components/shared/fraction";
+import { parseFractionText } from "@/lib/fraction-text";
 import { cn } from "@/lib/utils";
 
 /**
@@ -18,10 +20,30 @@ import { cn } from "@/lib/utils";
  * - Garis isian "____________" dan rumus ber-underscore tidak dirusak:
  *   _miring_ hanya dikenali untuk satu underscore berpasangan dengan
  *   isi tanpa underscore dan berbatas kata.
+ * - Pecahan "1/2" dan bilangan campuran "1 5/6" ditampilkan
+ *   bertumpuk (lihat lib/fraction-text untuk aturan hati-hatinya:
+ *   tanggal, satuan km/jam, URL, dan penomoran tidak diubah).
  */
 
 const INLINE_PATTERN =
   /`([^`\n]+)`|\*\*\*([^\s*](?:[^*\n]*[^\s*])?)\*\*\*|\*\*([^\s*](?:(?:[^*\n]|\*(?!\*))*[^\s*])?)\*\*|\*([^\s*](?:[^*\n]*[^\s*])?)\*|(?<![\p{L}\p{N}_])_([^\s_](?:[^_\n]*[^\s_])?)_(?![\p{L}\p{N}_])/gu;
+
+/** Teks biasa: pecahan di dalamnya ditumpuk, sisanya apa adanya. */
+function renderPlainText(text: string, keyPrefix: string): ReactNode[] {
+  return parseFractionText(text).map((segment, index) =>
+    segment.type === "fraction" ? (
+      <Fraction
+        key={`${keyPrefix}-f${index}`}
+        whole={segment.whole}
+        numerator={segment.numerator}
+        denominator={segment.denominator}
+        label={segment.label}
+      />
+    ) : (
+      <Fragment key={`${keyPrefix}-p${index}`}>{segment.value}</Fragment>
+    ),
+  );
+}
 
 function renderInline(text: string, keyPrefix: string): ReactNode[] {
   const nodes: ReactNode[] = [];
@@ -48,7 +70,10 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
     if (start > lastIndex) {
       nodes.push(
         <Fragment key={`${keyPrefix}-t${counter++}`}>
-          {text.slice(lastIndex, start)}
+          {renderPlainText(
+            text.slice(lastIndex, start),
+            `${keyPrefix}-t${counter}`,
+          )}
         </Fragment>,
       );
     }
@@ -56,8 +81,9 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
     const key = `${keyPrefix}-m${counter++}`;
     if (code !== undefined) {
       // Kode ditampilkan sebagai teks biasa tanpa backtick (angka dan
-      // rumus di bank soal dibungkus backtick), isinya tidak di-parse.
-      nodes.push(<span key={key}>{code}</span>);
+      // rumus di bank soal dibungkus backtick); markdown di dalamnya
+      // tidak di-parse, tetapi pecahan tetap ditumpuk.
+      nodes.push(<span key={key}>{renderPlainText(code, key)}</span>);
     } else if (boldItalic !== undefined) {
       nodes.push(
         <strong key={key} className="font-bold">
@@ -85,7 +111,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
   if (lastIndex < text.length) {
     nodes.push(
       <Fragment key={`${keyPrefix}-t${counter++}`}>
-        {text.slice(lastIndex)}
+        {renderPlainText(text.slice(lastIndex), `${keyPrefix}-t${counter}`)}
       </Fragment>,
     );
   }

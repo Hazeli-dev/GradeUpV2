@@ -27,6 +27,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SymbolWarning } from "@/components/admin/symbol-warning";
+import { QuestionText } from "@/components/shared/question-text";
 import { ExcelImportReport } from "@/components/admin/excel-import-report";
 import {
   filledOptions,
@@ -1409,7 +1410,7 @@ export default function LessonAssessmentPanel({
                           </div>
 
                           <p className="whitespace-pre-wrap text-sm font-medium">
-                            {question.question_text}
+                            <QuestionText text={question.question_text} inline />
                           </p>
 
                           <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -1423,7 +1424,7 @@ export default function LessonAssessmentPanel({
                                 }`}
                               >
                                 <strong>{option.id}.</strong>{" "}
-                                {option.text}
+                                <QuestionText text={option.text} inline />
                               </div>
                             ))}
                           </div>
@@ -1434,7 +1435,7 @@ export default function LessonAssessmentPanel({
 
                           {question.explanation && (
                             <p className="mt-2 whitespace-pre-wrap text-xs text-muted-foreground">
-                              Pembahasan: {question.explanation}
+                              Pembahasan: <QuestionText text={question.explanation} inline />
                             </p>
                           )}
                         </div>
@@ -1664,7 +1665,7 @@ export default function LessonAssessmentPanel({
                             </div>
 
                             <p className="whitespace-pre-wrap text-sm font-medium">
-                              {question.question_text}
+                              <QuestionText text={question.question_text} inline />
                             </p>
                           </div>
 
@@ -1718,7 +1719,7 @@ export default function LessonAssessmentPanel({
                               <span className="mr-2 font-semibold">
                                 {option.id}.
                               </span>
-                              {option.text}
+                              <QuestionText text={option.text} inline />
                             </div>
                           ))}
                         </div>
@@ -1730,7 +1731,7 @@ export default function LessonAssessmentPanel({
                             </p>
 
                             <p className="whitespace-pre-wrap text-sm">
-                              {question.explanation}
+                              <QuestionText text={question.explanation} inline />
                             </p>
                           </div>
                         )}

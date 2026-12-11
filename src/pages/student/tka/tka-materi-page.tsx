@@ -22,6 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState, ErrorState, PageSkeleton } from "@/components/shared/states";
+import { QuestionText } from "@/components/shared/question-text";
 import {
   fetchTkaMateriBahasaIndonesia,
   type TkaMateriDb,
@@ -169,7 +170,7 @@ export default function TkaMateriPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm leading-relaxed sm:text-base">{materi.pendahuluan}</p>
+              <p className="text-sm leading-relaxed sm:text-base"><QuestionText text={materi.pendahuluan} inline /></p>
             </CardContent>
           </Card>
 
@@ -182,7 +183,7 @@ export default function TkaMateriPage() {
                 {materi.inti.map((poin, i) => (
                   <li key={i} className="flex gap-3 text-sm leading-relaxed sm:text-base">
                     <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                    <span>{poin}</span>
+                    <QuestionText text={poin} inline />
                   </li>
                 ))}
               </ul>
@@ -193,15 +194,15 @@ export default function TkaMateriPage() {
                   Contoh Soal
                 </p>
                 <p className="mt-2 text-sm font-semibold leading-relaxed sm:text-base">
-                  {materi.contoh.soal}
+                  <QuestionText text={materi.contoh.soal} inline />
                 </p>
                 <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm leading-relaxed text-muted-foreground">
                   {materi.contoh.langkah.map((langkah, i) => (
-                    <li key={i}>{langkah}</li>
+                    <li key={i}><QuestionText text={langkah} inline /></li>
                   ))}
                 </ol>
                 <p className="mt-3 rounded-xl bg-white/80 px-3 py-2 text-sm font-bold text-teal-800 dark:bg-slate-900 dark:text-emerald-200">
-                  Jawaban: {materi.contoh.jawaban}
+                  Jawaban: <QuestionText text={materi.contoh.jawaban} inline />
                 </p>
               </div>
             </CardContent>
@@ -212,7 +213,7 @@ export default function TkaMateriPage() {
               <CardTitle className="text-lg">Mengapa Penting?</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm leading-relaxed sm:text-base">{materi.mengapaPenting}</p>
+              <p className="text-sm leading-relaxed sm:text-base"><QuestionText text={materi.mengapaPenting} inline /></p>
             </CardContent>
           </Card>
 
@@ -227,7 +228,7 @@ export default function TkaMateriPage() {
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-700 text-xs font-extrabold text-white dark:bg-emerald-500 dark:text-slate-950">
                       {i + 1}
                     </span>
-                    <span>{butir}</span>
+                    <QuestionText text={butir} inline />
                   </li>
                 ))}
               </ul>
