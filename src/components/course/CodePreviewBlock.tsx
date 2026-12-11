@@ -247,6 +247,12 @@ function createPreviewDocument(
         height: auto !important;
         min-height: 0 !important;
       }
+      /* Materi TKA BI: larik puisi (B11) tersimpan sebagai baris
+         baru mentah di dalam <p>; pre-line menampilkannya sebagai
+         pindah baris, bukan melipatnya menjadi spasi. */
+      .tka-materi p {
+        white-space: pre-line;
+      }
     </style>
   `;
 
