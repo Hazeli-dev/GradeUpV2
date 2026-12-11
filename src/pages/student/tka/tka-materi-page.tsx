@@ -83,7 +83,10 @@ export default function TkaMateriPage() {
   const materi = topic.materi;
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-5 lg:max-w-5xl xl:max-w-[1280px]">
+    // sm:pb-20: ruang bawah ekstra khusus halaman materi agar isi
+    // terakhir tidak tertutup tombol chat melayang (fixed bottom-7
+    // right-7, h-14 di sm ke atas); padding bawah main hanya sm:py-8.
+    <div className="mx-auto w-full max-w-4xl space-y-5 sm:pb-20 lg:max-w-5xl xl:max-w-[1280px]">
       <nav aria-label="Jalur kembali" className="flex flex-wrap items-center gap-2 text-sm">
         <Button asChild variant="ghost" size="sm" className="gap-1 pl-1">
           <Link to={tkaPortalPath(mapel)}>
@@ -161,7 +164,11 @@ export default function TkaMateriPage() {
           }
         />
       ) : (
-        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start">
+        {/* xl:pr-16: selokan kanan selebar tombol chat melayang
+            (right-7 + h-14) agar ujung kartu kolom kanan sticky
+            (Mengapa Penting?/Ringkasan) tidak tertutup tombol itu
+            saat halaman di posisi atas. */}
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start xl:pr-16">
           <div className="min-w-0 space-y-5">
           <Card className="card-premium">
             <CardHeader className="pb-2">
