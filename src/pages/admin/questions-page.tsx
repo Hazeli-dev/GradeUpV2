@@ -65,15 +65,21 @@ import {
 import { FieldError } from "@/components/auth/auth-bits";
 import { SymbolWarning } from "@/components/admin/symbol-warning";
 import { ExcelImportReport } from "@/components/admin/excel-import-report";
-import {
-  filledOptions,
-  validateQuestionOptions,
-} from "@/components/admin/question-validation";
+import { validateQuestionOptions } from "@/components/admin/question-validation";
 import { supabase } from "@/lib/supabase";
 import {
   downloadQuestionTemplate,
   parseQuestionsExcel,
 } from "@/utils/excel-helpers";
+import {
+  normalizeQuestionType,
+  normalizeTrueFalseKey,
+  questionTypeLabel,
+  toDbPayload,
+  validateComplexQuestion,
+  type ComplexQuestionType,
+  type ComplexStatement,
+} from "@/utils/complex-questions";
 
 interface QuestionOption {
   id: string;
@@ -89,6 +95,11 @@ interface QuestionItem {
   correct_answer: string;
   explanation?: string;
   created_at?: string;
+  question_type: ComplexQuestionType;
+  level: number | null;
+  indicator: string | null;
+  statements: ComplexStatement[];
+  correct_answers: string[] | null;
 }
 
 type Draft = {
@@ -101,6 +112,16 @@ type Draft = {
   optionD: string;
   correct_answer: string;
   explanation: string;
+  question_type: ComplexQuestionType;
+  level: number | null;
+  indicator: string;
+  statement1: string;
+  statement2: string;
+  statement3: string;
+  statementKey1: string;
+  statementKey2: string;
+  statementKey3: string;
+  multiCorrect: string[];
 };
 
 const emptyDraft: Draft = {
@@ -112,6 +133,16 @@ const emptyDraft: Draft = {
   optionD: "",
   correct_answer: "A",
   explanation: "",
+  question_type: "pilihan_ganda",
+  level: null,
+  indicator: "",
+  statement1: "",
+  statement2: "",
+  statement3: "",
+  statementKey1: "Benar",
+  statementKey2: "Benar",
+  statementKey3: "Benar",
+  multiCorrect: [],
 };
 
 /* ------------------------------------------------------------------ */
@@ -229,7 +260,7 @@ export default function AdminQuestionsPage() {
       let query = supabase
         .from("questions")
         .select(
-          "id, category, grade, question_text, options, correct_answer, explanation, created_at",
+          "id, category, grade, question_text, options, correct_answer, explanation, created_at, question_type, level, indicator, statements, correct_answers",
           withCount ? { count: "exact" } : undefined
         )
         .order("created_at", { ascending: false })
@@ -396,11 +427,20 @@ export default function AdminQuestionsPage() {
         No: index + 1,
         Pertanyaan: item.question_text,
         Kategori: item.category,
+        "Jenis Soal": questionTypeLabel(
+          normalizeQuestionType(item.question_type)
+        ),
+        Level: item.level ?? "",
+        Indikator: item.indicator ?? "",
         "Pilihan A": item.options?.[0]?.text ?? "",
         "Pilihan B": item.options?.[1]?.text ?? "",
         "Pilihan C": item.options?.[2]?.text ?? "",
         "Pilihan D": item.options?.[3]?.text ?? "",
         "Kunci Jawaban": item.correct_answer,
+        "Pernyataan 1": item.statements?.[0]?.text ?? "",
+        "Pernyataan 2": item.statements?.[1]?.text ?? "",
+        "Pernyataan 3": item.statements?.[2]?.text ?? "",
+        "Kunci Kompleks": (item.correct_answers ?? []).join(", "),
         Pembahasan: item.explanation ?? "",
         "Tanggal Dibuat": item.created_at
           ? new Date(item.created_at).toLocaleString("id-ID")
@@ -413,7 +453,14 @@ export default function AdminQuestionsPage() {
         { wch: 7 },
         { wch: 55 },
         { wch: 22 },
+        { wch: 22 },
+        { wch: 8 },
+        { wch: 30 },
         { wch: 35 },
+        { wch: 35 },
+        { wch: 35 },
+        { wch: 35 },
+        { wch: 16 },
         { wch: 35 },
         { wch: 35 },
         { wch: 35 },
@@ -431,7 +478,7 @@ export default function AdminQuestionsPage() {
       worksheet["!autofilter"] = {
         ref: XLSX.utils.encode_range({
           s: { r: 0, c: 0 },
-          e: { r: data.length, c: 9 },
+          e: { r: data.length, c: 16 },
         }),
       };
 
@@ -534,21 +581,45 @@ export default function AdminQuestionsPage() {
       e.question_text = "Pertanyaan wajib diisi.";
     }
 
-    // Validasi pilihan bersama: minimal 3 terisi, tidak ada duplikat
-    // persis, dan kunci wajib menunjuk pilihan yang terisi.
-    const { optionsError, correctAnswerError } =
-      validateQuestionOptions(
-        [
-          { id: "A", text: draft.optionA },
-          { id: "B", text: draft.optionB },
-          { id: "C", text: draft.optionC },
-          { id: "D", text: draft.optionD },
-        ],
-        draft.correct_answer
-      );
+    const draftOptions = [
+      { id: "A", text: draft.optionA },
+      { id: "B", text: draft.optionB },
+      { id: "C", text: draft.optionC },
+      { id: "D", text: draft.optionD },
+    ];
 
-    if (optionsError) e.options = optionsError;
-    if (correctAnswerError) e.correct_answer = correctAnswerError;
+    if (draft.question_type === "pilihan_ganda") {
+      // Validasi pilihan bersama: minimal 3 terisi, tidak ada duplikat
+      // persis, dan kunci wajib menunjuk pilihan yang terisi.
+      const { optionsError, correctAnswerError } =
+        validateQuestionOptions(draftOptions, draft.correct_answer);
+
+      if (optionsError) e.options = optionsError;
+      if (correctAnswerError) e.correct_answer = correctAnswerError;
+    } else {
+      // Soal kompleks: validasi pernyataan / himpunan jawaban.
+      const complexErrors = validateComplexQuestion({
+        question_type: draft.question_type,
+        question_text: draft.question_text,
+        options: draftOptions,
+        correct_answer: draft.correct_answer,
+        statements: [
+          { id: "1", text: draft.statement1 },
+          { id: "2", text: draft.statement2 },
+          { id: "3", text: draft.statement3 },
+        ],
+        statement_keys: [
+          draft.statementKey1,
+          draft.statementKey2,
+          draft.statementKey3,
+        ],
+        correct_option_ids: draft.multiCorrect,
+      });
+
+      if (complexErrors.length > 0) {
+        e.complex = complexErrors.join(" ");
+      }
+    }
 
     setErrs(e);
 
@@ -556,22 +627,31 @@ export default function AdminQuestionsPage() {
 
     setSaving(true);
 
-    // Pilihan kosong tidak ikut disimpan agar siswa tidak melihat
-    // pilihan blank; huruf pilihan yang terisi tetap dipertahankan.
-    const optionsPayload = filledOptions([
-      { id: "A", text: draft.optionA.trim() },
-      { id: "B", text: draft.optionB.trim() },
-      { id: "C", text: draft.optionC.trim() },
-      { id: "D", text: draft.optionD.trim() },
-    ]);
-
-    const payload = {
-      category: draft.category,
-      question_text: draft.question_text.trim(),
-      options: optionsPayload,
+    // Payload soal (termasuk jenis/level/indikator/pernyataan/kunci
+    // terstruktur). Pilihan kosong tidak ikut disimpan agar siswa
+    // tidak melihat pilihan blank; huruf pilihan yang terisi tetap
+    // dipertahankan. Benar/Salah menyimpan options: [].
+    const payload = toDbPayload({
+      question_type: draft.question_type,
+      question_text: draft.question_text,
+      options: draftOptions,
       correct_answer: draft.correct_answer,
-      explanation: draft.explanation.trim() || null,
-    };
+      statements: [
+        { id: "1", text: draft.statement1 },
+        { id: "2", text: draft.statement2 },
+        { id: "3", text: draft.statement3 },
+      ],
+      statement_keys: [
+        draft.statementKey1,
+        draft.statementKey2,
+        draft.statementKey3,
+      ],
+      correct_option_ids: draft.multiCorrect,
+      category: draft.category,
+      level: draft.level,
+      indicator: draft.indicator,
+      explanation: draft.explanation,
+    });
 
     try {
       if (draft.id) {
@@ -663,6 +743,23 @@ export default function AdminQuestionsPage() {
     } finally {
       setBulkDeleting(false);
     }
+  };
+
+  // Pernyataan Benar/Salah di dialog: ditulis eksplisit per baris agar
+  // TypeScript tetap ketat (kunci dinamis { [key]: value } akan
+  // bentrok dengan field Draft yang bukan string, mis. level).
+  const updateStatementText = (which: 1 | 2 | 3, value: string) => {
+    if (!draft) return;
+    if (which === 1) setDraft({ ...draft, statement1: value });
+    else if (which === 2) setDraft({ ...draft, statement2: value });
+    else setDraft({ ...draft, statement3: value });
+  };
+
+  const updateStatementKey = (which: 1 | 2 | 3, value: string) => {
+    if (!draft) return;
+    if (which === 1) setDraft({ ...draft, statementKey1: value });
+    else if (which === 2) setDraft({ ...draft, statementKey2: value });
+    else setDraft({ ...draft, statementKey3: value });
   };
 
   return (
@@ -914,6 +1011,7 @@ export default function AdminQuestionsPage() {
 
                   <TableHead>Pertanyaan</TableHead>
                   <TableHead>Kategori</TableHead>
+                  <TableHead>Jenis</TableHead>
                   <TableHead>Kunci</TableHead>
                   <TableHead className="text-right">Aksi</TableHead>
                 </TableRow>
@@ -960,6 +1058,21 @@ export default function AdminQuestionsPage() {
                     </TableCell>
 
                     <TableCell>
+                      <div className="flex flex-col items-start gap-1">
+                        <Badge variant="outline">
+                          {questionTypeLabel(
+                            normalizeQuestionType(item.question_type)
+                          )}
+                        </Badge>
+                        {typeof item.level === "number" && (
+                          <span className="text-xs text-muted-foreground">
+                            Level {item.level}
+                          </span>
+                        )}
+                      </div>
+                    </TableCell>
+
+                    <TableCell>
                       <Badge className="bg-emerald-600 text-white shadow-sm shadow-emerald-700/20 hover:bg-emerald-700">
                         Opsi {item.correct_answer}
                       </Badge>
@@ -999,6 +1112,36 @@ export default function AdminQuestionsPage() {
                                   )?.text || "",
                                 correct_answer: item.correct_answer || "A",
                                 explanation: item.explanation || "",
+                                question_type: normalizeQuestionType(
+                                  item.question_type
+                                ),
+                                level:
+                                  typeof item.level === "number"
+                                    ? item.level
+                                    : null,
+                                indicator: item.indicator || "",
+                                statement1: item.statements?.[0]?.text || "",
+                                statement2: item.statements?.[1]?.text || "",
+                                statement3: item.statements?.[2]?.text || "",
+                                statementKey1:
+                                  normalizeTrueFalseKey(
+                                    item.correct_answers?.[0]
+                                  ) ?? "Benar",
+                                statementKey2:
+                                  normalizeTrueFalseKey(
+                                    item.correct_answers?.[1]
+                                  ) ?? "Benar",
+                                statementKey3:
+                                  normalizeTrueFalseKey(
+                                    item.correct_answers?.[2]
+                                  ) ?? "Benar",
+                                multiCorrect: (
+                                  item.correct_answers ?? []
+                                ).filter((id) =>
+                                  ["A", "B", "C", "D"].includes(
+                                    String(id).toUpperCase()
+                                  )
+                                ),
                               });
                             }}
                           >
@@ -1122,6 +1265,94 @@ export default function AdminQuestionsPage() {
                   </Select>
                 </div>
 
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <div className="space-y-2">
+                    <Label>Jenis Soal</Label>
+                    <Select
+                      value={draft.question_type}
+                      onValueChange={(v) =>
+                        setDraft({
+                          ...draft,
+                          question_type: v as ComplexQuestionType,
+                        })
+                      }
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="pilihan_ganda">
+                          Pilihan Ganda
+                        </SelectItem>
+                        <SelectItem value="kompleks_benar_salah">
+                          Kompleks Benar/Salah
+                        </SelectItem>
+                        <SelectItem value="kompleks_jawaban_ganda">
+                          Kompleks Jawaban Ganda
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Level TKA</Label>
+                    <Select
+                      value={
+                        typeof draft.level === "number"
+                          ? String(draft.level)
+                          : "none"
+                      }
+                      onValueChange={(v) =>
+                        setDraft({
+                          ...draft,
+                          level: v === "none" ? null : Number(v),
+                        })
+                      }
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Belum diisi" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">Belum diisi</SelectItem>
+                        {[1, 2, 3, 4, 5].map((level) => (
+                          <SelectItem key={level} value={String(level)}>
+                            Level {level}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="q-indicator">Indikator</Label>
+                    <Input
+                      id="q-indicator"
+                      placeholder="cth. Menentukan pecahan senilai"
+                      value={draft.indicator}
+                      onChange={(e) =>
+                        setDraft({ ...draft, indicator: e.target.value })
+                      }
+                    />
+                  </div>
+                </div>
+
+                {draft.question_type === "kompleks_benar_salah" && (
+                  <p className="rounded-xl border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-xs leading-relaxed text-sky-800 dark:text-sky-300">
+                    Soal Benar/Salah: tulis tepat 3 pernyataan dan kunci
+                    Benar/Salah tiap pernyataan. Soal dihitung benar bila
+                    ketiga pernyataan benar semua.
+                  </p>
+                )}
+
+                {draft.question_type === "kompleks_jawaban_ganda" && (
+                  <p className="rounded-xl border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-xs leading-relaxed text-sky-800 dark:text-sky-300">
+                    Soal Jawaban Ganda: isi pilihan A–D seperti biasa, lalu
+                    centang semua jawaban yang benar di bawah (minimal 2).
+                    Soal dihitung benar bila pilihanmu persis sama dengan
+                    kunci.
+                  </p>
+                )}
+
                 <div className="space-y-2">
                   <Label htmlFor="q-text">Teks Pertanyaan</Label>
 
@@ -1142,6 +1373,59 @@ export default function AdminQuestionsPage() {
                   <SymbolWarning values={[draft.question_text]} />
                 </div>
 
+                {draft.question_type === "kompleks_benar_salah" && (
+                  <div className="space-y-3 rounded-2xl border border-border bg-muted/20 p-3">
+                    {(
+                      [
+                        ["statement1", "statementKey1"],
+                        ["statement2", "statementKey2"],
+                        ["statement3", "statementKey3"],
+                      ] as const
+                    ).map(([textKey, keyKey], index) => (
+                      <div
+                        key={textKey}
+                        className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_140px]"
+                      >
+                        <div className="space-y-1.5">
+                          <Label htmlFor={`stmt-${index + 1}`}>
+                            Pernyataan {index + 1}
+                          </Label>
+                          <Input
+                            id={`stmt-${index + 1}`}
+                            value={draft[textKey]}
+                            onChange={(e) =>
+                              updateStatementText(
+                                (index + 1) as 1 | 2 | 3,
+                                e.target.value
+                              )
+                            }
+                          />
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label>Kunci</Label>
+                          <Select
+                            value={draft[keyKey]}
+                            onValueChange={(v) =>
+                              updateStatementKey((index + 1) as 1 | 2 | 3, v)
+                            }
+                          >
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="Benar">Benar</SelectItem>
+                              <SelectItem value="Salah">Salah</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <FieldError message={errs.complex} />
+
+                {draft.question_type !== "kompleks_benar_salah" && (
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1.5">
                     <Label htmlFor="opt-a">Pilihan A</Label>
@@ -1202,30 +1486,68 @@ export default function AdminQuestionsPage() {
                     draft.optionD,
                   ]}
                 />
+                )}
 
-                <div className="space-y-2">
-                  <Label>Kunci Jawaban Benar</Label>
+                {draft.question_type === "pilihan_ganda" && (
+                  <div className="space-y-2">
+                    <Label>Kunci Jawaban Benar</Label>
 
-                  <Select
-                    value={draft.correct_answer}
-                    onValueChange={(v) =>
-                      setDraft({ ...draft, correct_answer: v })
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
+                    <Select
+                      value={draft.correct_answer}
+                      onValueChange={(v) =>
+                        setDraft({ ...draft, correct_answer: v })
+                      }
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
 
-                    <SelectContent>
-                      <SelectItem value="A">Opsi A</SelectItem>
-                      <SelectItem value="B">Opsi B</SelectItem>
-                      <SelectItem value="C">Opsi C</SelectItem>
-                      <SelectItem value="D">Opsi D</SelectItem>
-                    </SelectContent>
-                  </Select>
+                      <SelectContent>
+                        <SelectItem value="A">Opsi A</SelectItem>
+                        <SelectItem value="B">Opsi B</SelectItem>
+                        <SelectItem value="C">Opsi C</SelectItem>
+                        <SelectItem value="D">Opsi D</SelectItem>
+                      </SelectContent>
+                    </Select>
 
-                  <FieldError message={errs.correct_answer} />
-                </div>
+                    <FieldError message={errs.correct_answer} />
+                  </div>
+                )}
+
+                {draft.question_type === "kompleks_jawaban_ganda" && (
+                  <div className="space-y-2">
+                    <Label>Jawaban yang Benar (pilih semua)</Label>
+                    <div className="grid gap-2 sm:grid-cols-4">
+                      {["A", "B", "C", "D"].map((id) => (
+                        <label
+                          key={id}
+                          className="flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-background px-3 py-2.5 text-sm font-semibold"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={draft.multiCorrect.includes(id)}
+                            onChange={() =>
+                              setDraft({
+                                ...draft,
+                                multiCorrect: draft.multiCorrect.includes(id)
+                                  ? draft.multiCorrect.filter(
+                                      (item) => item !== id
+                                    )
+                                  : [...draft.multiCorrect, id],
+                              })
+                            }
+                            className="h-4 w-4 cursor-pointer accent-emerald-600"
+                          />
+                          Opsi {id}
+                        </label>
+                      ))}
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Minimal 2 jawaban benar, dan tidak semua pilihan
+                      boleh benar.
+                    </p>
+                  </div>
+                )}
 
                 <div className="space-y-2">
                   <Label htmlFor="q-exp">Pembahasan (Opsional)</Label>
@@ -1298,3 +1620,4 @@ export default function AdminQuestionsPage() {
     </div>
   );
 }
+

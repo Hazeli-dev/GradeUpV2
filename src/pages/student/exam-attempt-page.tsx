@@ -40,6 +40,13 @@ import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { formatTimer } from "@/utils/format";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
+import {
+  isQuestionAnswered,
+  levelLabel,
+  normalizeQuestionType,
+  questionTypeLabel,
+  type TkaQuestion,
+} from "@/utils/complex-questions";
 
 interface QuestionOption {
   id: string;
@@ -52,6 +59,10 @@ interface QuestionItem {
   question_text: string;
   image_url: string | null;
   options: QuestionOption[];
+  question_type: "pilihan_ganda" | "kompleks_benar_salah" | "kompleks_jawaban_ganda";
+  level: number | null;
+  indicator: string | null;
+  statements: { id: string; text: string }[];
 }
 
 interface ExamPackage {
@@ -83,8 +94,13 @@ interface SubmitExamResponse {
   xp_earned: number;
 }
 
-type LocalAnswers = Record<string, number>;
-type ServerAnswers = Record<string, string | null>;
+/**
+ * Jawaban lokal. Pilihan Ganda: indeks opsi (angka). Soal kompleks:
+ * array string — Benar/Salah: ["Benar","Salah",""] ("" = belum dinilai),
+ * Jawaban Ganda: ["A","C"] (id opsi yang dicentang).
+ */
+type LocalAnswers = Record<string, number | string[]>;
+type ServerAnswers = Record<string, string | string[] | null>;
 
 
 // Timer terisolasi: hitung mundur tiap detik hanya me-render lencana ini,
@@ -158,23 +174,53 @@ export default function ExamAttemptPage() {
   const submittingRef = useRef(false);
   const saveQueueRef = useRef<Promise<void>>(Promise.resolve());
 
-  // Mengubah pilihan lokal menjadi ID pilihan untuk server.
+  // QuestionItem halaman attempt -> bentuk soal mesin kompleks.
+  const toTkaQuestion = (question: QuestionItem): TkaQuestion => ({
+    id: question.id,
+    category: question.category,
+    question_text: question.question_text,
+    image_url: question.image_url,
+    question_type: normalizeQuestionType(question.question_type),
+    level: question.level,
+    indicator: question.indicator,
+    options: question.options,
+    correct_answer: "",
+    correct_answers: null,
+    statements: question.statements,
+    explanation: null,
+  });
+
+  // Mengubah pilihan lokal menjadi jawaban untuk server.
+  // PG: id opsi (string). Kompleks: array jsonb bila lengkap, null
+  // bila belum lengkap (server menghitungnya belum dijawab).
   const toServerAnswers = useCallback(
     (localAnswers: LocalAnswers): ServerAnswers => {
       const result: ServerAnswers = {};
 
       questions.forEach((question) => {
-        const selectedIndex = localAnswers[question.id];
+        const local = localAnswers[question.id];
 
-        if (
-          selectedIndex === undefined ||
-          !question.options[selectedIndex]
-        ) {
+        if (local === undefined) {
           result[question.id] = null;
           return;
         }
 
-        result[question.id] = question.options[selectedIndex].id;
+        if (Array.isArray(local)) {
+          result[question.id] = isQuestionAnswered(
+            toTkaQuestion(question),
+            local
+          )
+            ? local
+            : null;
+          return;
+        }
+
+        if (!question.options[local]) {
+          result[question.id] = null;
+          return;
+        }
+
+        result[question.id] = question.options[local].id;
       });
 
       return result;
@@ -183,23 +229,33 @@ export default function ExamAttemptPage() {
   );
 
   // Memulihkan jawaban yang sebelumnya tersimpan.
+  // PG: string id opsi -> indeks. Kompleks: array jsonb -> array string.
   const restoreLocalAnswers = useCallback(
     (
       questionList: QuestionItem[],
-      savedAnswers: Record<string, string | null> | null
+      savedAnswers: Record<string, string | string[] | null> | null
     ): LocalAnswers => {
       const restored: LocalAnswers = {};
 
       if (!savedAnswers) return restored;
 
       questionList.forEach((question) => {
-        const savedOptionId = savedAnswers[question.id];
+        const saved = savedAnswers[question.id];
 
-        if (!savedOptionId) return;
+        if (!saved) return;
+
+        if (Array.isArray(saved)) {
+          const cleaned = saved.map((value) =>
+            value === null || value === undefined ? "" : String(value)
+          );
+          if (cleaned.some((value) => value !== "")) {
+            restored[question.id] = cleaned;
+          }
+          return;
+        }
 
         const selectedIndex = question.options.findIndex(
-          (option) =>
-            option.id.toUpperCase() === savedOptionId.toUpperCase()
+          (option) => option.id.toUpperCase() === saved.toUpperCase()
         );
 
         if (selectedIndex >= 0) {
@@ -335,6 +391,24 @@ export default function ExamAttemptPage() {
               ? question.image_url.trim()
               : "";
 
+          const questionType = normalizeQuestionType(
+            question.question_type
+          );
+          let parsedStatements: unknown = question.statements;
+          if (typeof parsedStatements === "string") {
+            try {
+              parsedStatements = JSON.parse(parsedStatements);
+            } catch {
+              parsedStatements = [];
+            }
+          }
+          const statements = Array.isArray(parsedStatements)
+            ? parsedStatements.map((statement: any, index: number) => ({
+                id: String(statement?.id ?? String(index + 1)),
+                text: String(statement?.text ?? statement ?? ""),
+              }))
+            : [];
+
           return {
             id: String(question.id),
             category: String(question.category || ""),
@@ -346,17 +420,28 @@ export default function ExamAttemptPage() {
               ).toUpperCase(),
               text: String(option?.text ?? option ?? ""),
             })),
+            question_type: questionType,
+            level:
+              typeof question.level === "number" ? question.level : null,
+            indicator:
+              typeof question.indicator === "string"
+                ? question.indicator
+                : null,
+            statements,
           };
         }
       );
 
       if (
-        normalizedQuestions.some(
-          (question) =>
-            !question.id ||
-            !question.question_text ||
-            question.options.length === 0
-        )
+        normalizedQuestions.some((question) => {
+          if (!question.id || !question.question_text) return true;
+          // Benar/Salah tidak memakai opsi A-D: yang wajib ada adalah
+          // tepat 3 pernyataan. Jenis lain wajib punya pilihan.
+          if (question.question_type === "kompleks_benar_salah") {
+            return question.statements.length !== 3;
+          }
+          return question.options.length === 0;
+        })
       ) {
         throw new Error("Terdapat data soal yang tidak valid.");
       }
@@ -444,6 +529,24 @@ export default function ExamAttemptPage() {
       const nextAnswers = {
         ...answers,
         [questionId]: selectedIndex,
+      };
+
+      setAnswers(nextAnswers);
+
+      void queueSaveProgress(nextAnswers).catch((saveError: unknown) => {
+        console.error("Save progress error:", saveError);
+        toast.error("Jawaban belum berhasil tersimpan. Silakan coba lagi.");
+      });
+    },
+    [answers, queueSaveProgress]
+  );
+
+  // 3b. Memilih jawaban soal kompleks (bisa diubah sampai dikumpulkan).
+  const handleComplexAnswer = useCallback(
+    (questionId: string, value: string[]) => {
+      const nextAnswers = {
+        ...answers,
+        [questionId]: value,
       };
 
       setAnswers(nextAnswers);
@@ -551,11 +654,12 @@ export default function ExamAttemptPage() {
     return () => window.clearTimeout(id);
   }, [expiresAt, submitted, submitting, attemptId, submit]);
 
-  // 7. Statistik jawaban.
+  // 7. Statistik jawaban. Soal Benar/Salah baru dihitung dijawab bila
+  // 3/3 pernyataan sudah dinilai; Jawaban Ganda bila minimal 1 dicentang.
   const answeredCount = useMemo(
     () =>
-      questions.filter(
-        (question) => answers[question.id] !== undefined
+      questions.filter((question) =>
+        isQuestionAnswered(toTkaQuestion(question), answers[question.id])
       ).length,
     [questions, answers]
   );
@@ -809,12 +913,31 @@ export default function ExamAttemptPage() {
               </h1>
             </div>
 
-            <Badge
-              variant="outline"
-              className="border-border bg-card px-3 py-1 text-muted-foreground"
-            >
-              {currentQuestion.category || exam.category || "Umum"}
-            </Badge>
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <Badge
+                variant="outline"
+                className="border-border bg-card px-3 py-1 text-muted-foreground"
+              >
+                {currentQuestion.category || exam.category || "Umum"}
+              </Badge>
+              {currentQuestion.question_type !== "pilihan_ganda" && (
+                <Badge className="bg-emerald-600 px-3 py-1 text-white hover:bg-emerald-700">
+                  {questionTypeLabel(currentQuestion.question_type)}
+                  {typeof currentQuestion.level === "number"
+                    ? ` • ${levelLabel(currentQuestion.level)}`
+                    : ""}
+                </Badge>
+              )}
+              {currentQuestion.indicator && (
+                <Badge
+                  variant="outline"
+                  className="max-w-56 truncate border-border bg-card px-3 py-1 text-muted-foreground"
+                  title={currentQuestion.indicator}
+                >
+                  {currentQuestion.indicator}
+                </Badge>
+              )}
+            </div>
           </div>
 
           <Card className="overflow-hidden border-border shadow-sm">
@@ -830,7 +953,13 @@ export default function ExamAttemptPage() {
                     Pertanyaan
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    Pilih satu jawaban yang paling tepat
+                    {currentQuestion.question_type ===
+                    "kompleks_benar_salah"
+                      ? "Nilai setiap pernyataan dengan Benar atau Salah"
+                      : currentQuestion.question_type ===
+                          "kompleks_jawaban_ganda"
+                        ? "Pilih semua jawaban yang benar"
+                        : "Pilih satu jawaban yang paling tepat"}
                   </p>
                 </div>
               </div>
@@ -877,6 +1006,155 @@ export default function ExamAttemptPage() {
                 />
               )}
 
+              {currentQuestion.question_type ===
+                "kompleks_benar_salah" && (
+                <div className="space-y-3">
+                  <p className="text-sm font-semibold text-muted-foreground">
+                    Soal ini dihitung benar bila ketiga pernyataan benar
+                    semua. Jawaban bisa diubah sampai ujian dikumpulkan.
+                  </p>
+                  {currentQuestion.statements.map((statement, stmtIndex) => {
+                    const picked = Array.isArray(
+                      answers[currentQuestion.id]
+                    )
+                      ? (answers[currentQuestion.id] as string[])[stmtIndex]
+                      : undefined;
+                    return (
+                      <div
+                        key={statement.id}
+                        className="rounded-2xl border border-border bg-card p-4"
+                      >
+                        <QuestionText
+                          text={`${stmtIndex + 1}. ${statement.text}`}
+                          className="text-sm font-medium leading-relaxed sm:text-base"
+                        />
+                        <div className="mt-3 flex gap-2">
+                          {(["Benar", "Salah"] as const).map((value) => {
+                            const active = picked === value;
+                            return (
+                              <button
+                                key={value}
+                                type="button"
+                                aria-pressed={active}
+                                disabled={submitting}
+                                onClick={() => {
+                                  const current = Array.isArray(
+                                    answers[currentQuestion.id]
+                                  )
+                                    ? [
+                                        ...(answers[
+                                          currentQuestion.id
+                                        ] as string[]),
+                                      ]
+                                    : Array.from(
+                                        {
+                                          length:
+                                            currentQuestion.statements.length,
+                                        },
+                                        () => ""
+                                      );
+                                  current[stmtIndex] = value;
+                                  handleComplexAnswer(
+                                    currentQuestion.id,
+                                    current
+                                  );
+                                }}
+                                className={cn(
+                                  "flex-1 rounded-xl border-2 px-3 py-2.5 text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed sm:flex-none sm:px-6",
+                                  active && value === "Benar" &&
+                                    "border-emerald-600 bg-emerald-600/10 text-emerald-700 dark:text-emerald-400",
+                                  active && value === "Salah" &&
+                                    "border-rose-600 bg-rose-600/10 text-rose-700 dark:text-rose-400",
+                                  !active &&
+                                    "border-border bg-background hover:border-primary/40"
+                                )}
+                              >
+                                {value}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {currentQuestion.question_type ===
+                "kompleks_jawaban_ganda" && (
+                <div className="space-y-3">
+                  <p className="text-sm font-semibold text-muted-foreground">
+                    Soal ini dihitung benar bila pilihanmu persis sama
+                    dengan kunci. Jawaban bisa diubah sampai ujian
+                    dikumpulkan.
+                  </p>
+                  {currentQuestion.options.map((option) => {
+                    const picked = Array.isArray(
+                      answers[currentQuestion.id]
+                    )
+                      ? (answers[currentQuestion.id] as string[]).includes(
+                          option.id
+                        )
+                      : false;
+                    return (
+                      <label
+                        key={option.id}
+                        className={cn(
+                          "flex w-full cursor-pointer items-start gap-3 rounded-2xl border-2 p-3.5 text-left transition-all sm:items-center sm:p-4",
+                          picked
+                            ? "border-primary bg-primary/[0.07] shadow-sm"
+                            : "border-border bg-card hover:border-primary/40 hover:bg-muted/50"
+                        )}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={picked}
+                          disabled={submitting}
+                          onChange={() => {
+                            const current = Array.isArray(
+                              answers[currentQuestion.id]
+                            )
+                              ? [
+                                  ...(answers[
+                                    currentQuestion.id
+                                  ] as string[]),
+                                ]
+                              : [];
+                            handleComplexAnswer(
+                              currentQuestion.id,
+                              picked
+                                ? current.filter((id) => id !== option.id)
+                                : [...current, option.id]
+                            );
+                          }}
+                          aria-label={`Pilihan ${option.id}: ${option.text}`}
+                          className="mt-1 h-5 w-5 shrink-0 cursor-pointer accent-emerald-600 sm:mt-0"
+                        />
+                        <span
+                          className={cn(
+                            "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold",
+                            picked
+                              ? "bg-primary text-primary-foreground"
+                              : "bg-muted text-muted-foreground"
+                          )}
+                        >
+                          {option.id}
+                        </span>
+                        <QuestionText
+                          text={option.text}
+                          inline
+                          className="flex-1 pt-1 text-sm leading-relaxed sm:pt-0 sm:text-base"
+                        />
+                        {picked && (
+                          <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-primary sm:mt-0" />
+                        )}
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+
+              {currentQuestion.question_type === "pilihan_ganda" && (
               <div
                 className="space-y-3"
                 role="radiogroup"
@@ -931,6 +1209,7 @@ export default function ExamAttemptPage() {
                   );
                 })}
               </div>
+              )}
 
               <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
                 <Button
@@ -981,7 +1260,10 @@ export default function ExamAttemptPage() {
 
               <div className="grid grid-cols-6 gap-2 sm:grid-cols-8">
                 {questions.map((item, index) => {
-                  const done = answers[item.id] !== undefined;
+                  const done = isQuestionAnswered(
+                    toTkaQuestion(item),
+                    answers[item.id]
+                  );
                   const isFlag = flagged.has(item.id);
 
                   return (
@@ -1034,7 +1316,10 @@ export default function ExamAttemptPage() {
             <CardContent className="space-y-5 p-5">
               <div className="grid grid-cols-5 gap-2">
                 {questions.map((item, index) => {
-                  const done = answers[item.id] !== undefined;
+                  const done = isQuestionAnswered(
+                    toTkaQuestion(item),
+                    answers[item.id]
+                  );
                   const isFlag = flagged.has(item.id);
 
                   return (
@@ -1168,3 +1453,4 @@ function QuestionImage({ src }: { src: string }) {
     </figure>
   );
 }
+
