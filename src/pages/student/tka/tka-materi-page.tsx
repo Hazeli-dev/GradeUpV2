@@ -139,7 +139,7 @@ export default function TkaMateriPage() {
               <iframe
                 title={materiBi.materi.title}
                 sandbox="allow-same-origin"
-                srcDoc={`<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body{margin:0;padding:0;background:#fffdf5;}</style></head><body>${materiBi.materi.html}</body></html>`}
+                srcDoc={`<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body{margin:0;padding:0;background:#fffdf5;}.tka-materi p{white-space:pre-line;}</style></head><body>${materiBi.materi.html}</body></html>`}
                 style={{ height: tinggiIframe }}
                 className="block w-full border-0 bg-[#fffdf5]"
                 onLoad={(event) => {
