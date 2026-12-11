@@ -547,7 +547,7 @@ export function AppRoutes() {
 
             {/* Persiapan TKA — menu & portal sendiri, bukan filter ujian.
                 Navigasi: pilih mata pelajaran dulu, lalu topik, lalu
-                level latihan. Tanpa pilihan paket. */}
+                level latihan. */}
             <Route path="tka" element={<TkaPortalPage />} />
             <Route path="tka/:mapel" element={<TkaPortalPage />} />
             <Route path="tka/materi/:mapel/:topik" element={<TkaMateriPage />} />
