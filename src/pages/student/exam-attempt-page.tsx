@@ -45,6 +45,7 @@ import {
   levelLabel,
   normalizeQuestionType,
   questionTypeLabel,
+  type TkaAnswer,
   type TkaQuestion,
 } from "@/utils/complex-questions";
 
@@ -173,6 +174,18 @@ export default function ExamAttemptPage() {
 
   const submittingRef = useRef(false);
   const saveQueueRef = useRef<Promise<void>>(Promise.resolve());
+
+  // Jawaban lokal attempt -> jawaban mesin kompleks. PG disimpan
+  // sebagai indeks angka; diubah ke id opsi ("A") karena penilai
+  // menerima id opsi untuk PG dan array string untuk soal kompleks.
+  const toTkaAnswer = (
+    question: QuestionItem,
+    local: number | string[] | undefined
+  ): TkaAnswer => {
+    if (local === undefined) return undefined;
+    if (Array.isArray(local)) return local;
+    return question.options[local]?.id;
+  };
 
   // QuestionItem halaman attempt -> bentuk soal mesin kompleks.
   const toTkaQuestion = (question: QuestionItem): TkaQuestion => ({
@@ -659,7 +672,10 @@ export default function ExamAttemptPage() {
   const answeredCount = useMemo(
     () =>
       questions.filter((question) =>
-        isQuestionAnswered(toTkaQuestion(question), answers[question.id])
+        isQuestionAnswered(
+          toTkaQuestion(question),
+          toTkaAnswer(question, answers[question.id])
+        )
       ).length,
     [questions, answers]
   );
@@ -1262,7 +1278,7 @@ export default function ExamAttemptPage() {
                 {questions.map((item, index) => {
                   const done = isQuestionAnswered(
                     toTkaQuestion(item),
-                    answers[item.id]
+                    toTkaAnswer(item, answers[item.id])
                   );
                   const isFlag = flagged.has(item.id);
 
@@ -1318,7 +1334,7 @@ export default function ExamAttemptPage() {
                 {questions.map((item, index) => {
                   const done = isQuestionAnswered(
                     toTkaQuestion(item),
-                    answers[item.id]
+                    toTkaAnswer(item, answers[item.id])
                   );
                   const isFlag = flagged.has(item.id);
 

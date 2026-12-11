@@ -31,6 +31,9 @@ import type { ComplexStatement, QuestionType } from "@/types";
 
 export type { ComplexStatement, QuestionType };
 
+/** Alias yang dipakai form admin & parser Excel. */
+export type ComplexQuestionType = QuestionType;
+
 /** Nilai Benar/Salah per pernyataan (disimpan apa adanya di DB). */
 export type TrueFalseValue = "Benar" | "Salah";
 
