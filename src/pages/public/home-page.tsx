@@ -51,6 +51,11 @@ const DashboardPreview = lazyWithReload(() =>
     default: m.DashboardPreview,
   })),
 );
+const DigitalWorkbooks = lazyWithReload(() =>
+  import("@/components/public/digital-workbooks").then((m) => ({
+    default: m.DigitalWorkbooks,
+  })),
+);
 
 interface FeaturedCourse {
   id: string;
@@ -1211,6 +1216,11 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* BUKU LATIHAN DIGITAL */}
+      <Suspense fallback={null}>
+        <DigitalWorkbooks />
+      </Suspense>
 
       {/* PREMIUM */}
       <section
