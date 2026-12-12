@@ -1,35 +1,36 @@
-import { useRef, useState } from "react";
-import { ArrowRight, ChevronDown, ExternalLink, Gift } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowRight, ExternalLink, Gift } from "lucide-react";
 import {
   digitalWorkbooks,
   type DigitalWorkbook,
 } from "./digital-workbooks-data";
 
 /**
- * Bagian "Buku Latihan Digital" di beranda publik: etalase buku
- * GradeUp Studio di Lynk.id. Data buku terpusat di
- * digital-workbooks-data.ts — menambah buku cukup menambah satu
- * entri di sana plus file sampul base64 (lihat petunjuk di file
- * data tersebut).
+ * Etalase "Buku Latihan Digital" GradeUp Studio di Lynk.id.
+ * Data buku terpusat di digital-workbooks-data.ts — menambah buku
+ * cukup menambah satu entri di sana plus file sampul base64 (lihat
+ * petunjuk di file data tersebut).
  *
- * Beranda menampilkan enam buku pertama; tombol "Lihat lebih
- * banyak" membuka sisanya di tempat yang sama, lalu tombol
- * "Lihat semua buku di toko" menuju katalog Lynk.id.
+ * Beranda (`DigitalWorkbooks`) hanya menampilkan buku unggulan
+ * (`featured: true`, saat ini 3 buku) dengan tombol "Lihat semua
+ * buku" menuju halaman khusus `/buku`
+ * (src/pages/public/books-page.tsx), yang menampilkan seluruh buku
+ * memakai kartu dan banner bonus yang sama dari file ini.
  *
  * Sampul adalah gambar produk sebenarnya dari toko, dioptimalkan
  * (512x512 WebP ringan) dan disajikan dari aset sendiri di /buku/
  * yang dihasilkan saat build oleh scripts/generate-buku-covers.mjs
  * (pola base64 yang sama dengan avatar), jadi tidak bergantung
  * pada CDN luar. Gambar dimuat lazy dengan dimensi tetap agar
- * ringan di HP RAM kecil dan tidak menggeser tata letak; sampul
- * buku di luar enam pertama baru dimuat setelah etalase dibuka.
+ * ringan di HP RAM kecil dan tidak menggeser tata letak.
  *
  * Komponen ini dimuat sebagai chunk terpisah (lazy) dari
- * home-page.tsx karena berada jauh di bawah lipatan.
+ * home-page.tsx karena berada jauh di bawah lipatan; halaman /buku
+ * juga lazy sebagai rute tersendiri.
  */
 
-const STORE_CATALOG_URL = "https://lynk.id/gradeupstudio/page/katalog";
-const INITIAL_VISIBLE = 6;
+export const STORE_CATALOG_URL =
+  "https://lynk.id/gradeupstudio/page/katalog";
 
 function formatPrice(price: number): string {
   return price === 0
@@ -37,13 +38,21 @@ function formatPrice(price: number): string {
     : `Rp${price.toLocaleString("id-ID")}`;
 }
 
-function WorkbookCard({ book }: { book: DigitalWorkbook }) {
+export function DigitalWorkbookCard({
+  book,
+  headingLevel = 3,
+}: {
+  book: DigitalWorkbook;
+  /** Tingkat judul kartu: h3 di beranda (di bawah h2 bagian), h2 di /buku (di bawah h1 halaman). */
+  headingLevel?: 2 | 3;
+}) {
   const paid = book.price > 0;
   const badge = !paid
     ? { label: "Gratis", className: "bg-emerald-500 text-white" }
     : book.normalPrice
       ? { label: "Harga Promo", className: "bg-amber-400 text-amber-950" }
       : null;
+  const TitleTag = headingLevel === 2 ? "h2" : "h3";
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white/90 shadow-[0_12px_36px_-22px_rgba(15,118,110,0.35)] transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300/80 hover:shadow-[0_28px_60px_-28px_rgba(15,118,110,0.45)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-slate-700/70 dark:bg-slate-900/85 dark:hover:border-emerald-700/70">
@@ -71,9 +80,9 @@ function WorkbookCard({ book }: { book: DigitalWorkbook }) {
           {book.detail}
         </p>
 
-        <h3 className="mt-2 text-lg font-bold leading-snug text-slate-950 dark:text-white">
+        <TitleTag className="mt-2 text-lg font-bold leading-snug text-slate-950 dark:text-white">
           {book.title}
-        </h3>
+        </TitleTag>
 
         <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
           {book.description}
@@ -113,22 +122,27 @@ function WorkbookCard({ book }: { book: DigitalWorkbook }) {
   );
 }
 
-export function DigitalWorkbooks() {
-  const [expanded, setExpanded] = useState(false);
-  const gridRef = useRef<HTMLDivElement>(null);
-  const visibleBooks = expanded
-    ? digitalWorkbooks
-    : digitalWorkbooks.slice(0, INITIAL_VISIBLE);
-  const hiddenCount = digitalWorkbooks.length - INITIAL_VISIBLE;
+/** Banner bonus Premium pembeli buku berbayar (kode tidak ditulis di halaman). */
+export function DigitalWorkbooksBonusBanner() {
+  return (
+    <div className="mx-auto mt-10 flex max-w-3xl flex-col items-center gap-4 rounded-3xl border border-emerald-300/70 bg-gradient-to-r from-emerald-100/90 via-white/80 to-emerald-100/90 px-6 py-6 text-center shadow-[0_18px_45px_-25px_rgba(6,78,59,0.55)] dark:border-emerald-800/60 dark:from-emerald-950/70 dark:via-slate-900/80 dark:to-emerald-950/70 sm:flex-row sm:text-left">
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-700 text-white shadow-lg shadow-teal-700/25 dark:bg-emerald-400 dark:text-[#123b29]">
+        <Gift className="h-6 w-6" />
+      </span>
 
-  const toggleExpanded = () => {
-    if (expanded) {
-      setExpanded(false);
-      gridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    } else {
-      setExpanded(true);
-    }
-  };
+      <p className="min-w-0 flex-1 text-sm leading-6 text-slate-700 dark:text-slate-200">
+        <span className="font-black text-teal-900 dark:text-emerald-200">
+          Bonus pembeli buku berbayar: Premium GradeUp 1 bulan gratis.
+        </span>{" "}
+        Kode bonus dikirim lewat email pembelian — kuota terbatas, jadi
+        jangan sampai kehabisan.
+      </p>
+    </div>
+  );
+}
+
+export function DigitalWorkbooks() {
+  const featuredBooks = digitalWorkbooks.filter((book) => book.featured);
 
   return (
     <section
@@ -150,65 +164,29 @@ export function DigitalWorkbooks() {
           </h2>
 
           <p className="mt-4 text-sm leading-7 text-slate-600 dark:text-slate-300 sm:text-base sm:leading-8">
-            {digitalWorkbooks.length} workbook digital GradeUp Studio yang
-            bisa dikerjakan dan dicetak di rumah, melengkapi materi dan
-            latihan yang sudah kamu kerjakan di GradeUp.
+            Ini buku unggulan dari {digitalWorkbooks.length} workbook
+            digital GradeUp Studio yang bisa dikerjakan dan dicetak di
+            rumah, melengkapi materi dan latihan yang sudah kamu
+            kerjakan di GradeUp.
           </p>
         </div>
 
-        <div
-          ref={gridRef}
-          className="mt-12 grid scroll-mt-24 gap-6 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {visibleBooks.map((book) => (
-            <WorkbookCard key={book.url} book={book} />
+        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {featuredBooks.map((book) => (
+            <DigitalWorkbookCard key={book.url} book={book} />
           ))}
         </div>
 
-        {hiddenCount > 0 && (
-          <div className="mt-8 text-center">
-            <button
-              type="button"
-              onClick={toggleExpanded}
-              aria-expanded={expanded}
-              className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-6 py-3 text-sm font-bold text-white transition-colors duration-300 hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 dark:focus-visible:ring-emerald-400"
-            >
-              {expanded
-                ? "Tampilkan lebih sedikit"
-                : `Lihat lebih banyak (${hiddenCount} buku lagi)`}
-              <ChevronDown
-                className={`h-4 w-4 transition-transform duration-300 motion-reduce:transition-none ${
-                  expanded ? "rotate-180" : ""
-                }`}
-              />
-            </button>
-          </div>
-        )}
-
-        <div className="mx-auto mt-10 flex max-w-3xl flex-col items-center gap-4 rounded-3xl border border-emerald-300/70 bg-gradient-to-r from-emerald-100/90 via-white/80 to-emerald-100/90 px-6 py-6 text-center shadow-[0_18px_45px_-25px_rgba(6,78,59,0.55)] dark:border-emerald-800/60 dark:from-emerald-950/70 dark:via-slate-900/80 dark:to-emerald-950/70 sm:flex-row sm:text-left">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-700 text-white shadow-lg shadow-teal-700/25 dark:bg-emerald-400 dark:text-[#123b29]">
-            <Gift className="h-6 w-6" />
-          </span>
-
-          <p className="min-w-0 flex-1 text-sm leading-6 text-slate-700 dark:text-slate-200">
-            <span className="font-black text-teal-900 dark:text-emerald-200">
-              Bonus pembeli buku berbayar: Premium GradeUp 1 bulan gratis.
-            </span>{" "}
-            Kode bonus dikirim lewat email pembelian — kuota terbatas, jadi
-            jangan sampai kehabisan.
-          </p>
-        </div>
+        <DigitalWorkbooksBonusBanner />
 
         <div className="mt-8 text-center">
-          <a
-            href={STORE_CATALOG_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-teal-700 dark:hover:bg-slate-800 dark:focus-visible:ring-emerald-400"
+          <Link
+            to="/buku"
+            className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-6 py-3 text-sm font-bold text-white transition-colors duration-300 hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 dark:focus-visible:ring-emerald-400"
           >
-            Lihat semua buku di toko
+            Lihat semua buku
             <ArrowRight className="h-4 w-4" />
-          </a>
+          </Link>
         </div>
       </div>
     </section>

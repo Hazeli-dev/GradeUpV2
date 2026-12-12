@@ -96,7 +96,7 @@ function Navbar() {
               end={item.to === "/"}
               className={({ isActive }) =>
                 cn(
-                  "relative rounded-xl px-3.5 py-2 text-sm font-semibold transition-all duration-300 motion-reduce:transition-none",
+                  "relative rounded-xl px-3 py-2 text-sm font-semibold xl:px-3.5 transition-all duration-300 motion-reduce:transition-none",
                   isActive
                     ? "bg-white text-teal-800 shadow-sm ring-1 ring-emerald-200/70 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-800/50"
                     : "text-slate-600 hover:bg-white/80 hover:text-teal-800 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
@@ -305,6 +305,7 @@ function Footer() {
         ["Materi Belajar", "/courses"],
         ["Paket Ujian", "/exams"],
         ["Harga", "/pricing"],
+        ["Buku Latihan Digital", "/buku"],
       ],
     },
     {

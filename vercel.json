@@ -29,6 +29,10 @@
       "destination": "/index.html"
     },
     {
+      "source": "/buku",
+      "destination": "/index.html"
+    },
+    {
       "source": "/faq",
       "destination": "/index.html"
     },
