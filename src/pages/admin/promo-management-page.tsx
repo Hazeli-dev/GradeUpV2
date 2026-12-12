@@ -28,7 +28,7 @@ import { First100PromoPanel } from "@/components/admin/first100-promo-panel";
 
 type DiscountType = "percent" | "fixed";
 type RedemptionStatus = "reserved" | "used" | "cancelled";
-type TabType = "codes" | "campaigns" | "redemptions";
+type TabType = "codes" | "bonus" | "campaigns" | "redemptions";
 
 interface PromoCampaign {
   id: string;
@@ -70,6 +70,44 @@ interface PromoRedemption {
 interface CampaignForm {
   name: string;
   description: string;
+  starts_at: string;
+  ends_at: string;
+  is_active: boolean;
+}
+
+// Kode bonus Premium: ditukar langsung menjadi Premium tanpa
+// pembayaran (mis. bonus pembeli buku Lynk.id). Tabel terpisah
+// dari promo_codes agar tidak bisa dipakai sebagai diskon.
+interface BonusCode {
+  id: string;
+  code: string;
+  description: string | null;
+  premium_days: number;
+  max_uses: number | null;
+  max_uses_per_user: number;
+  assigned_user_id: string | null;
+  starts_at: string | null;
+  ends_at: string | null;
+  is_active: boolean;
+  created_at: string;
+}
+
+interface BonusRedemption {
+  id: string;
+  bonus_code_id: string;
+  user_id: string;
+  premium_days: number;
+  premium_until_after: string;
+  created_at: string;
+}
+
+interface BonusForm {
+  code: string;
+  description: string;
+  premium_days: string;
+  max_uses: string;
+  max_uses_per_user: string;
+  assigned_user_id: string;
   starts_at: string;
   ends_at: string;
   is_active: boolean;
@@ -169,7 +207,11 @@ const isNotStarted = (value: string | null) => {
   return value ? new Date(value).getTime() > Date.now() : false;
 };
 
-const getPromoStatus = (promo: PromoCode) => {
+const getPromoStatus = (promo: {
+  is_active: boolean;
+  starts_at: string | null;
+  ends_at: string | null;
+}) => {
   if (!promo.is_active) return "Nonaktif";
   if (isExpired(promo.ends_at)) return "Kedaluwarsa";
   if (isNotStarted(promo.starts_at)) return "Akan Datang";
@@ -186,6 +228,18 @@ const getCampaignStatus = (campaign: PromoCampaign) => {
 const emptyCampaignForm: CampaignForm = {
   name: "",
   description: "",
+  starts_at: "",
+  ends_at: "",
+  is_active: true,
+};
+
+const emptyBonusForm: BonusForm = {
+  code: "",
+  description: "",
+  premium_days: "30",
+  max_uses: "",
+  max_uses_per_user: "1",
+  assigned_user_id: "",
   starts_at: "",
   ends_at: "",
   is_active: true,
@@ -389,11 +443,21 @@ export default function AdminPromoManagementPage() {
 
   const [campaignModal, setCampaignModal] = useState(false);
   const [promoModal, setPromoModal] = useState(false);
+  const [bonusModal, setBonusModal] = useState(false);
+
+  // Kode bonus Premium (tabel premium_bonus_codes). Bila tabel
+  // belum ada (migrasi belum diterapkan), halaman promo tetap
+  // jalan dan tab bonus menampilkan pemberitahuan.
+  const [bonusCodes, setBonusCodes] = useState<BonusCode[]>([]);
+  const [bonusRedemptions, setBonusRedemptions] = useState<
+    BonusRedemption[]
+  >([]);
+  const [bonusUnavailable, setBonusUnavailable] = useState(false);
 
   // Target hapus permanen (kode/kampanye) + penanda kode yang
   // sudah pernah ditukar (tidak boleh dihapus, hanya nonaktif).
   const [deleteTarget, setDeleteTarget] = useState<{
-    kind: "code" | "campaign";
+    kind: "code" | "campaign" | "bonus";
     id: string;
     label: string;
     detail: string;
@@ -409,11 +473,17 @@ export default function AdminPromoManagementPage() {
   const [editingPromo, setEditingPromo] =
     useState<PromoCode | null>(null);
 
+  const [editingBonus, setEditingBonus] =
+    useState<BonusCode | null>(null);
+
   const [campaignForm, setCampaignForm] =
     useState<CampaignForm>(emptyCampaignForm);
 
   const [promoForm, setPromoForm] =
     useState<PromoForm>(emptyPromoForm);
+
+  const [bonusForm, setBonusForm] =
+    useState<BonusForm>(emptyBonusForm);
 
   // ==========================================
   // FETCH DATA
@@ -449,6 +519,8 @@ export default function AdminPromoManagementPage() {
         usedResult,
         reservedResult,
         redeemedIdsResult,
+        bonusResult,
+        bonusRedemptionResult,
       ] = await Promise.all([
         supabase
           .from("promo_campaigns")
@@ -482,6 +554,20 @@ export default function AdminPromoManagementPage() {
           .from("promo_redemptions")
           .select("promo_code_id")
           .limit(10000),
+
+        // Kode bonus + penukarannya. Error di sini (tabel belum
+        // ada) tidak menggagalkan seluruh halaman promo.
+        supabase
+          .from("premium_bonus_codes")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(500),
+
+        supabase
+          .from("premium_bonus_redemptions")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(10000),
       ]);
 
       if (campaignResult.error) throw campaignResult.error;
@@ -495,6 +581,17 @@ export default function AdminPromoManagementPage() {
           )
         )
       );
+      if (bonusResult.error || bonusRedemptionResult.error) {
+        setBonusUnavailable(true);
+        setBonusCodes([]);
+        setBonusRedemptions([]);
+      } else {
+        setBonusUnavailable(false);
+        setBonusCodes((bonusResult.data || []) as BonusCode[]);
+        setBonusRedemptions(
+          (bonusRedemptionResult.data || []) as BonusRedemption[]
+        );
+      }
       setCampaigns((campaignResult.data || []) as PromoCampaign[]);
       setPromos((promoResult.data || []) as PromoCode[]);
       setRedemptions((redemptionResult.data || []) as PromoRedemption[]);
@@ -626,6 +723,35 @@ export default function AdminPromoManagementPage() {
       return matchesSearch && matchesStatus;
     });
   }, [redemptions, promos, search, statusFilter]);
+
+  const filteredBonusCodes = useMemo(() => {
+    return bonusCodes.filter((bonus) => {
+      const keyword = search.toLowerCase();
+
+      const matchesSearch =
+        bonus.code.toLowerCase().includes(keyword) ||
+        (bonus.description || "").toLowerCase().includes(keyword) ||
+        (bonus.assigned_user_id || "").toLowerCase().includes(keyword);
+
+      const status = getPromoStatus(bonus);
+
+      const matchesStatus =
+        statusFilter === "Semua" || status === statusFilter;
+
+      return matchesSearch && matchesStatus;
+    });
+  }, [bonusCodes, search, statusFilter]);
+
+  const bonusRedemptionCounts = useMemo(() => {
+    const result: Record<string, number> = {};
+
+    bonusRedemptions.forEach((item) => {
+      result[item.bonus_code_id] =
+        (result[item.bonus_code_id] || 0) + 1;
+    });
+
+    return result;
+  }, [bonusRedemptions]);
 
   // ==========================================
   // CAMPAIGN CRUD
@@ -860,6 +986,18 @@ export default function AdminPromoManagementPage() {
       return;
     }
 
+    if (
+      bonusCodes.some(
+        (bonus) => bonus.code.toUpperCase() === code
+      )
+    ) {
+      setMessage({
+        type: "error",
+        text: `Kode ${code} sudah dipakai sebagai kode bonus Premium. Gunakan kode lain agar siswa tidak bingung membedakan kolom bonus dan kolom diskon.`,
+      });
+      return;
+    }
+
     setSaving(true);
     setMessage(null);
 
@@ -935,6 +1073,181 @@ export default function AdminPromoManagementPage() {
     await fetchData();
   };
 
+  // ==========================================
+  // KODE BONUS PREMIUM CRUD
+  // ==========================================
+
+  const openCreateBonus = () => {
+    setEditingBonus(null);
+    setBonusForm(emptyBonusForm);
+    setBonusModal(true);
+  };
+
+  const openEditBonus = (bonus: BonusCode) => {
+    setEditingBonus(bonus);
+
+    setBonusForm({
+      code: bonus.code,
+      description: bonus.description || "",
+      premium_days: String(bonus.premium_days),
+      max_uses: bonus.max_uses === null ? "" : String(bonus.max_uses),
+      max_uses_per_user: String(bonus.max_uses_per_user),
+      assigned_user_id: bonus.assigned_user_id || "",
+      starts_at: toDateTimeLocal(bonus.starts_at),
+      ends_at: toDateTimeLocal(bonus.ends_at),
+      is_active: bonus.is_active,
+    });
+
+    setBonusModal(true);
+  };
+
+  const saveBonus = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const code = bonusForm.code.trim().toUpperCase();
+    const premiumDays = Number(bonusForm.premium_days);
+    const maxPerUser = Number(bonusForm.max_uses_per_user);
+    const maxUses = bonusForm.max_uses
+      ? Number(bonusForm.max_uses)
+      : null;
+
+    if (!/^[A-Z0-9][A-Z0-9_-]{2,39}$/.test(code)) {
+      setMessage({
+        type: "error",
+        text: "Kode bonus harus 3-40 karakter: huruf, angka, tanda hubung, atau garis bawah.",
+      });
+      return;
+    }
+
+    if (
+      promos.some((promo) => promo.code.toUpperCase() === code)
+    ) {
+      setMessage({
+        type: "error",
+        text: `Kode ${code} sudah dipakai sebagai kode promo diskon. Gunakan kode lain agar siswa tidak bingung membedakan kolom bonus dan kolom diskon.`,
+      });
+      return;
+    }
+
+    if (
+      !Number.isInteger(premiumDays) ||
+      premiumDays < 1 ||
+      premiumDays > 3650
+    ) {
+      setMessage({
+        type: "error",
+        text: "Durasi Premium harus bilangan bulat 1-3650 hari.",
+      });
+      return;
+    }
+
+    if (!Number.isInteger(maxPerUser) || maxPerUser < 1) {
+      setMessage({
+        type: "error",
+        text: "Batas penukaran per siswa minimal 1.",
+      });
+      return;
+    }
+
+    if (
+      maxUses !== null &&
+      (!Number.isInteger(maxUses) || maxUses < 1)
+    ) {
+      setMessage({
+        type: "error",
+        text: "Kuota total penukaran harus minimal 1.",
+      });
+      return;
+    }
+
+    if (
+      bonusForm.starts_at &&
+      bonusForm.ends_at &&
+      new Date(bonusForm.ends_at) <= new Date(bonusForm.starts_at)
+    ) {
+      setMessage({
+        type: "error",
+        text: "Tanggal selesai harus setelah tanggal mulai.",
+      });
+      return;
+    }
+
+    setSaving(true);
+    setMessage(null);
+
+    try {
+      const payload = {
+        code,
+        description: bonusForm.description.trim() || null,
+        premium_days: premiumDays,
+        max_uses: maxUses,
+        max_uses_per_user: maxPerUser,
+        assigned_user_id: bonusForm.assigned_user_id.trim() || null,
+        starts_at: toIsoDate(bonusForm.starts_at),
+        ends_at: toIsoDate(bonusForm.ends_at),
+        is_active: bonusForm.is_active,
+      };
+
+      const result = editingBonus
+        ? await supabase
+            .from("premium_bonus_codes")
+            .update(payload)
+            .eq("id", editingBonus.id)
+        : await supabase
+            .from("premium_bonus_codes")
+            .insert(payload);
+
+      if (result.error) throw result.error;
+
+      setBonusModal(false);
+      setMessage({
+        type: "success",
+        text: editingBonus
+          ? "Kode bonus berhasil diperbarui. Durasi baru hanya berlaku untuk penukaran berikutnya."
+          : "Kode bonus berhasil dibuat.",
+      });
+
+      await fetchData();
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : "Gagal menyimpan kode bonus.";
+
+      setMessage({
+        type: "error",
+        text: errorMessage.toLowerCase().includes("unique")
+          ? "Kode bonus sudah digunakan. Gunakan kode lain."
+          : bonusUnavailable
+            ? "Tabel kode bonus belum tersedia di database. Terapkan migrasi kode bonus terlebih dahulu."
+            : errorMessage,
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const toggleBonus = async (bonus: BonusCode) => {
+    setMessage(null);
+
+    const { error } = await supabase
+      .from("premium_bonus_codes")
+      .update({ is_active: !bonus.is_active })
+      .eq("id", bonus.id);
+
+    if (error) {
+      setMessage({ type: "error", text: error.message });
+      return;
+    }
+
+    setMessage({
+      type: "success",
+      text: `Kode bonus ${bonus.code} ${bonus.is_active ? "dinonaktifkan" : "diaktifkan"}.`,
+    });
+
+    await fetchData();
+  };
+
   // Hapus permanen lewat RPC admin: server memeriksa syarat
   // (belum pernah ditukar) dan mencatat audit log.
   const confirmDelete = async () => {
@@ -944,6 +1257,30 @@ export default function AdminPromoManagementPage() {
     setMessage(null);
 
     try {
+      if (deleteTarget.kind === "bonus") {
+        const { error } = await supabase
+          .from("premium_bonus_codes")
+          .delete()
+          .eq("id", deleteTarget.id);
+
+        if (error) {
+          setMessage({
+            type: "error",
+            text: "Kode bonus tidak bisa dihapus (mungkin sudah pernah ditukar). Nonaktifkan saja agar riwayat tetap utuh.",
+          });
+          return;
+        }
+
+        setMessage({
+          type: "success",
+          text: `Kode bonus ${deleteTarget.label} berhasil dihapus permanen.`,
+        });
+
+        setDeleteTarget(null);
+        await fetchData();
+        return;
+      }
+
       const rpcName =
         deleteTarget.kind === "code"
           ? "admin_delete_promo_code"
@@ -1045,7 +1382,7 @@ export default function AdminPromoManagementPage() {
             </h1>
 
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-              Kelola campaign, kode diskon, dan riwayat penggunaan promo GradeUp.
+              Kelola campaign, kode diskon, kode bonus Premium, dan riwayat penggunaan promo GradeUp.
             </p>
           </div>
 
@@ -1064,11 +1401,21 @@ export default function AdminPromoManagementPage() {
 
             <button
               type="button"
-              onClick={activeTab === "campaigns" ? openCreateCampaign : openCreatePromo}
+              onClick={
+                activeTab === "campaigns"
+                  ? openCreateCampaign
+                  : activeTab === "bonus"
+                    ? openCreateBonus
+                    : openCreatePromo
+              }
               className={`${buttonClass} ${primaryButton}`}
             >
               <Plus className="h-4 w-4" />
-              {activeTab === "campaigns" ? "Buat Campaign" : "Buat Kode Promo"}
+              {activeTab === "campaigns"
+                ? "Buat Campaign"
+                : activeTab === "bonus"
+                  ? "Buat Kode Bonus"
+                  : "Buat Kode Promo"}
             </button>
           </div>
         </div>
@@ -1143,6 +1490,7 @@ export default function AdminPromoManagementPage() {
       <div className="flex flex-wrap gap-2 border-b border-slate-200/70 pb-3 dark:border-slate-800">
         {[
           { id: "codes", label: "Kode Promo", icon: TicketPercent },
+          { id: "bonus", label: "Kode Bonus Premium", icon: Gift },
           { id: "campaigns", label: "Campaign", icon: CalendarDays },
           { id: "redemptions", label: "Riwayat Penukaran", icon: HistoryIcon },
         ].map((tab) => {
@@ -1181,9 +1529,11 @@ export default function AdminPromoManagementPage() {
             placeholder={
               activeTab === "codes"
                 ? "Cari kode promo atau ID siswa..."
-                : activeTab === "campaigns"
-                  ? "Cari nama campaign..."
-                  : "Cari kode, ID siswa, atau invoice..."
+                : activeTab === "bonus"
+                  ? "Cari kode bonus, keterangan, atau ID siswa..."
+                  : activeTab === "campaigns"
+                    ? "Cari nama campaign..."
+                    : "Cari kode, ID siswa, atau invoice..."
             }
             className={`${inputClass} pl-10`}
           />
@@ -1416,6 +1766,256 @@ export default function AdminPromoManagementPage() {
                       })}
                     </tbody>
                   </table>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ================================== */}
+          {/* KODE BONUS PREMIUM */}
+          {/* ================================== */}
+
+          {activeTab === "bonus" && (
+            <div className="space-y-6">
+              {bonusUnavailable && (
+                <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/40 dark:text-amber-200">
+                  Tabel kode bonus belum tersedia di database.
+                  Terapkan migrasi kode bonus terlebih dahulu, lalu
+                  muat ulang halaman ini. Kode promo diskon tetap
+                  dapat dikelola seperti biasa.
+                </div>
+              )}
+
+              <div className={cardGlass}>
+                <CardAccent via="via-emerald-400/70" />
+
+                <div className="flex flex-col justify-between gap-2 border-b border-slate-200/70 p-5 dark:border-slate-800 sm:flex-row sm:items-center">
+                  <div>
+                    <h2 className={`font-bold ${headingText}`}>
+                      Daftar Kode Bonus Premium
+                    </h2>
+                    <p className={`mt-1 text-xs ${mutedSoft}`}>
+                      {filteredBonusCodes.length} kode bonus ditemukan.
+                      Siswa menukar kode ini menjadi Premium langsung
+                      tanpa pembayaran, misalnya bonus pembeli buku.
+                    </p>
+                  </div>
+
+                  <span className={`text-xs ${mutedSoft}`}>
+                    Penggunaan dihitung dari riwayat penukaran
+                  </span>
+                </div>
+
+                {filteredBonusCodes.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-16 text-center">
+                    <Gift className={emptyIcon} />
+                    <p className={`font-semibold ${headingText}`}>
+                      Belum ada kode bonus
+                    </p>
+                    <p className={`mt-1 text-sm ${mutedSoft}`}>
+                      Buat kode bonus Premium pertama, misalnya untuk
+                      pembeli buku.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[900px] text-left text-sm">
+                      <thead className={tableHead}>
+                        <tr>
+                          <th className="px-5 py-4">Kode Bonus</th>
+                          <th className="px-5 py-4">Bonus</th>
+                          <th className="px-5 py-4">Penukaran</th>
+                          <th className="px-5 py-4">Masa Berlaku</th>
+                          <th className="px-5 py-4">Status</th>
+                          <th className="px-5 py-4 text-right">Aksi</th>
+                        </tr>
+                      </thead>
+
+                      <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800">
+                        {filteredBonusCodes.map((bonus) => {
+                          const usedCount =
+                            bonusRedemptionCounts[bonus.id] || 0;
+
+                          return (
+                            <tr key={bonus.id} className={tableRow}>
+                              <td className="px-5 py-4">
+                                <div className="flex items-center gap-2">
+                                  <div>
+                                    <p
+                                      className={`font-bold tracking-wide ${headingText}`}
+                                    >
+                                      {bonus.code}
+                                    </p>
+
+                                    <p className={`mt-1 text-xs ${mutedSoft}`}>
+                                      {bonus.description ||
+                                        (bonus.assigned_user_id
+                                          ? "Khusus siswa"
+                                          : "Bonus umum")}
+                                    </p>
+                                  </div>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => void copyCode(bonus.code)}
+                                    title="Salin kode"
+                                    className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-emerald-50 hover:text-teal-700 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-300"
+                                  >
+                                    <Copy className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                              </td>
+
+                              <td className="px-5 py-4">
+                                <p className="font-semibold text-teal-700 dark:text-emerald-300">
+                                  Premium {bonus.premium_days} hari
+                                </p>
+
+                                <p className={`mt-1 text-xs ${mutedSoft}`}>
+                                  Tanpa pembayaran
+                                </p>
+                              </td>
+
+                              <td className="px-5 py-4">
+                                <p
+                                  className={`font-semibold ${headingText}`}
+                                >
+                                  {usedCount}
+                                  <span className="text-muted-foreground">
+                                    {" "}/ {bonus.max_uses ?? "∞"}
+                                  </span>
+                                </p>
+
+                                <p className={`mt-1 text-xs ${mutedSoft}`}>
+                                  Maks. {bonus.max_uses_per_user} / siswa
+                                </p>
+                              </td>
+
+                              <td className="px-5 py-4">
+                                <p className={headingText}>
+                                  {formatDate(bonus.starts_at)}
+                                </p>
+                                <p className={`mt-1 text-xs ${mutedSoft}`}>
+                                  s.d. {formatDate(bonus.ends_at)}
+                                </p>
+                              </td>
+
+                              <td className="px-5 py-4">
+                                <StatusBadge status={getPromoStatus(bonus)} />
+                              </td>
+
+                              <td className="px-5 py-4">
+                                <div className="flex justify-end gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => openEditBonus(bonus)}
+                                    title="Edit kode bonus"
+                                    className={iconBtn}
+                                  >
+                                    <Edit3 className="h-4 w-4" />
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => void toggleBonus(bonus)}
+                                    title={bonus.is_active ? "Nonaktifkan" : "Aktifkan"}
+                                    className={`rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold transition-colors dark:border-slate-700 ${
+                                      bonus.is_active
+                                        ? "text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30"
+                                        : "text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/30"
+                                    }`}
+                                  >
+                                    {bonus.is_active ? "Nonaktifkan" : "Aktifkan"}
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    disabled={usedCount > 0}
+                                    onClick={() =>
+                                      setDeleteTarget({
+                                        kind: "bonus",
+                                        id: bonus.id,
+                                        label: bonus.code,
+                                        detail: `Kode bonus ${bonus.code} akan dihapus permanen dan tidak bisa ditukar lagi. Tindakan ini tidak bisa dibatalkan.`,
+                                      })
+                                    }
+                                    title={
+                                      usedCount > 0
+                                        ? "Sudah pernah ditukar — tidak bisa dihapus, nonaktifkan saja"
+                                        : "Hapus kode bonus permanen"
+                                    }
+                                    aria-label={
+                                      usedCount > 0
+                                        ? `Kode bonus ${bonus.code} sudah pernah ditukar, tidak bisa dihapus`
+                                        : `Hapus kode bonus ${bonus.code}`
+                                    }
+                                    className="rounded-lg border border-slate-200 p-2 text-red-600 transition-colors hover:border-red-300 hover:bg-red-50 disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:border-slate-200 disabled:hover:bg-transparent dark:border-slate-700 dark:text-red-400 dark:hover:border-red-800 dark:hover:bg-red-950/30 dark:disabled:text-slate-600 dark:disabled:hover:border-slate-700 dark:disabled:hover:bg-transparent"
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+
+              {/* RIWAYAT PENUKARAN BONUS TERBARU */}
+              {bonusRedemptions.length > 0 && (
+                <div className={cardGlass}>
+                  <CardAccent via="via-teal-400/70" />
+
+                  <div className="border-b border-slate-200/70 p-5 dark:border-slate-800">
+                    <h2 className={`font-bold ${headingText}`}>
+                      Penukaran Kode Bonus Terbaru
+                    </h2>
+                    <p className={`mt-1 text-xs ${mutedSoft}`}>
+                      {bonusRedemptions.length} penukaran tercatat.
+                      Menampilkan 20 terbaru.
+                    </p>
+                  </div>
+
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[760px] text-left text-sm">
+                      <thead className={tableHead}>
+                        <tr>
+                          <th className="px-5 py-4">Kode</th>
+                          <th className="px-5 py-4">ID Siswa</th>
+                          <th className="px-5 py-4">Bonus</th>
+                          <th className="px-5 py-4">Premium s.d.</th>
+                          <th className="px-5 py-4">Tanggal Tukar</th>
+                        </tr>
+                      </thead>
+
+                      <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800">
+                        {bonusRedemptions.slice(0, 20).map((item) => (
+                          <tr key={item.id} className={tableRow}>
+                            <td className={`px-5 py-4 font-bold ${headingText}`}>
+                              {bonusCodes.find(
+                                (bonus) => bonus.id === item.bonus_code_id
+                              )?.code || "-"}
+                            </td>
+                            <td className="px-5 py-4 font-mono text-xs">
+                              {item.user_id}
+                            </td>
+                            <td className="px-5 py-4">
+                              +{item.premium_days} hari
+                            </td>
+                            <td className="px-5 py-4">
+                              {formatDate(item.premium_until_after)}
+                            </td>
+                            <td className="px-5 py-4">
+                              {formatDate(item.created_at)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               )}
             </div>
@@ -2024,13 +2624,216 @@ export default function AdminPromoManagementPage() {
         </Modal>
       )}
 
+      {/* ====================================== */}
+      {/* BONUS MODAL */}
+      {/* ====================================== */}
+
+      {bonusModal && (
+        <Modal
+          title={editingBonus ? "Edit Kode Bonus" : "Buat Kode Bonus"}
+          description="Atur durasi Premium, kuota penukaran, dan masa berlaku. Siswa menukar kode ini tanpa pembayaran."
+          onClose={() => setBonusModal(false)}
+        >
+          <form onSubmit={saveBonus} className="space-y-5">
+            <FormField
+              label="Kode Bonus"
+              description="Kode akan otomatis diubah menjadi huruf kapital. Jangan samakan dengan kode promo diskon."
+            >
+              <input
+                required
+                maxLength={40}
+                value={bonusForm.code}
+                onChange={(event) =>
+                  setBonusForm({
+                    ...bonusForm,
+                    code: event.target.value.toUpperCase().replace(/\s/g, ""),
+                  })
+                }
+                placeholder="Contoh: BUKUGRADEUP"
+                className={`${inputClass} font-mono font-bold tracking-wider`}
+              />
+            </FormField>
+
+            <FormField
+              label="Keterangan (Opsional)"
+              description="Hanya untuk admin, misalnya sumber kode ini."
+            >
+              <input
+                maxLength={200}
+                value={bonusForm.description}
+                onChange={(event) =>
+                  setBonusForm({
+                    ...bonusForm,
+                    description: event.target.value,
+                  })
+                }
+                placeholder="Contoh: Bonus pembeli buku di Lynk.id"
+                className={inputClass}
+              />
+            </FormField>
+
+            <FormField
+              label="Durasi Premium (hari)"
+              description="Premium siswa bertambah sejumlah hari ini setiap penukaran. Contoh: 30 untuk 1 bulan."
+            >
+              <input
+                required
+                type="number"
+                min="1"
+                max="3650"
+                step="1"
+                value={bonusForm.premium_days}
+                onChange={(event) =>
+                  setBonusForm({
+                    ...bonusForm,
+                    premium_days: event.target.value,
+                  })
+                }
+                placeholder="30"
+                className={inputClass}
+              />
+            </FormField>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField
+                label="Kuota Total Penukaran"
+                description="Kosongkan jika tidak dibatasi."
+              >
+                <input
+                  type="number"
+                  min="1"
+                  step="1"
+                  value={bonusForm.max_uses}
+                  onChange={(event) =>
+                    setBonusForm({
+                      ...bonusForm,
+                      max_uses: event.target.value,
+                    })
+                  }
+                  placeholder="Tidak terbatas"
+                  className={inputClass}
+                />
+              </FormField>
+
+              <FormField label="Maksimal per Siswa">
+                <input
+                  required
+                  type="number"
+                  min="1"
+                  step="1"
+                  value={bonusForm.max_uses_per_user}
+                  onChange={(event) =>
+                    setBonusForm({
+                      ...bonusForm,
+                      max_uses_per_user: event.target.value,
+                    })
+                  }
+                  className={inputClass}
+                />
+              </FormField>
+            </div>
+
+            <FormField
+              label="ID Pengguna Khusus (Opsional)"
+              description="Kosongkan untuk kode umum. Jika diisi, kode hanya bisa ditukar siswa dengan ID tersebut."
+            >
+              <input
+                value={bonusForm.assigned_user_id}
+                onChange={(event) =>
+                  setBonusForm({
+                    ...bonusForm,
+                    assigned_user_id: event.target.value.trim(),
+                  })
+                }
+                placeholder="UUID user dari tabel profiles"
+                className={`${inputClass} font-mono text-xs`}
+              />
+            </FormField>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField label="Mulai Berlaku">
+                <input
+                  type="datetime-local"
+                  value={bonusForm.starts_at}
+                  onChange={(event) =>
+                    setBonusForm({
+                      ...bonusForm,
+                      starts_at: event.target.value,
+                    })
+                  }
+                  className={inputClass}
+                />
+              </FormField>
+
+              <FormField label="Berakhir">
+                <input
+                  type="datetime-local"
+                  value={bonusForm.ends_at}
+                  onChange={(event) =>
+                    setBonusForm({
+                      ...bonusForm,
+                      ends_at: event.target.value,
+                    })
+                  }
+                  className={inputClass}
+                />
+              </FormField>
+            </div>
+
+            <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50/70 to-transparent p-4 dark:border-emerald-900/50 dark:from-emerald-950/30">
+              <input
+                type="checkbox"
+                checked={bonusForm.is_active}
+                onChange={(event) =>
+                  setBonusForm({
+                    ...bonusForm,
+                    is_active: event.target.checked,
+                  })
+                }
+                className="h-4 w-4 accent-teal-600"
+              />
+
+              <div>
+                <p className={`text-sm font-semibold ${headingText}`}>
+                  Aktifkan Kode Bonus
+                </p>
+                <p className={`text-xs ${mutedSoft}`}>
+                  Kode dapat ditukar sesuai periode dan ketentuan.
+                </p>
+              </div>
+            </label>
+
+            <div className="flex justify-end gap-2 border-t border-slate-200/70 pt-4 dark:border-slate-800">
+              <button
+                type="button"
+                onClick={() => setBonusModal(false)}
+                className={`${buttonClass} ${outlineButton}`}
+              >
+                Batal
+              </button>
+
+              <button
+                type="submit"
+                disabled={saving}
+                className={`${buttonClass} ${primaryButton}`}
+              >
+                {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+                {editingBonus ? "Simpan Perubahan" : "Buat Kode Bonus"}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
       {/* KONFIRMASI HAPUS PERMANEN */}
       {deleteTarget && (
         <Modal
           title={
             deleteTarget.kind === "code"
               ? "Hapus Kode Promo?"
-              : "Hapus Kampanye Promo?"
+              : deleteTarget.kind === "bonus"
+                ? "Hapus Kode Bonus?"
+                : "Hapus Kampanye Promo?"
           }
           description="Penghapusan permanen hanya untuk yang belum pernah ditukar siswa."
           onClose={() => {
