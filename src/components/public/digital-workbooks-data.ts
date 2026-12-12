@@ -28,7 +28,7 @@
 export interface DigitalWorkbook {
   /** Judul buku sesuai judul produk di Lynk.id. */
   title: string;
-  /** Keterangan singkat: jenjang dan isi, contoh "Kelas 4–6 SD • 480 soal". */
+  /** Keterangan singkat: jenjang dan isi, contoh "Kelas 4–6 SD • 600 soal". */
   detail: string;
   /** Deskripsi satu-dua kalimat. */
   description: string;
@@ -52,8 +52,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Program latihan terarah 12 minggu untuk persiapan Tes Kemampuan Akademik (TKA) SD, mencakup Matematika dan Bahasa Indonesia.",
     cover: "buku-siap-tka-sd-2027.webp",
-    price: 39000,
-    normalPrice: 79000,
+    price: 49000,
     url: "https://lynk.id/gradeupstudio/o5xnwpx2m9le",
     featured: true,
   },
@@ -64,24 +63,24 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Program latihan terarah 12 minggu untuk persiapan Tes Kemampuan Akademik (TKA) SMP, mencakup Matematika dan Bahasa Indonesia lengkap dengan simulasi.",
     cover: "buku-siap-tka-smp-2027.webp",
-    price: 45000,
+    price: 59000,
     url: "https://lynk.id/gradeupstudio/9qgl6dk7dgjp",
   },
   {
     title:
-      "Bundle Worksheet Matematika SD Kelas 4–6 + Kunci & Cara Singkat (480 Soal)",
-    detail: "Kelas 4–6 SD • 480 soal",
+      "Bundle Worksheet Matematika SD Kelas 4–6 + Kunci & Cara Singkat (600 Soal)",
+    detail: "Kelas 4–6 SD • 600 soal",
     description:
       "Kumpulan worksheet Matematika untuk kelas 4–6 SD lengkap dengan kunci jawaban dan cara singkat, siap dicetak atau dikerjakan langsung.",
     cover: "buku-bundle-worksheet-matematika-sd.webp",
-    price: 49000,
-    normalPrice: 69000,
+    price: 55000,
+    normalPrice: 89000,
     url: "https://lynk.id/gradeupstudio/8l652kp2eo58",
     featured: true,
   },
   {
-    title: "Latihan Matematika Kelas 4 SD + Kunci & Cara Singkat (160 Soal)",
-    detail: "Kelas 4 SD • 160 soal",
+    title: "Latihan Matematika Kelas 4 SD + Kunci & Cara Singkat (184 Soal Baru)",
+    detail: "Kelas 4 SD • 184 soal",
     description:
       "Latihan Matematika kelas 4 SD dengan kunci jawaban dan cara singkat, siap cetak untuk belajar di rumah.",
     cover: "buku-latihan-matematika-kelas-4-sd.webp",
@@ -89,21 +88,22 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     url: "https://lynk.id/gradeupstudio/mw08ee7jemqw",
   },
   {
-    title: "Latihan Matematika Kelas 5 SD + Kunci & Cara Singkat (160 Soal)",
-    detail: "Kelas 5 SD • 160 soal",
+    title:
+      "Latihan Matematika Kelas 5 SD — 240 Soal + Kunci & Cara Singkat (PDF Siap Cetak A4)",
+    detail: "Kelas 5 SD • 240 soal",
     description:
       "Latihan Matematika kelas 5 SD dengan kunci jawaban dan cara singkat, PDF siap cetak A4 untuk belajar di rumah.",
     cover: "buku-latihan-matematika-kelas-5-sd.webp",
-    price: 19000,
+    price: 25000,
     url: "https://lynk.id/gradeupstudio/6p3kllzgl2mm",
   },
   {
-    title: "Latihan Matematika Kelas 6 SD + Kunci & Cara Singkat (160 Soal)",
-    detail: "Kelas 6 SD • 160 soal",
+    title: "Latihan Matematika Kelas 6 SD + Kunci & Cara Singkat (200 Soal Baru)",
+    detail: "Kelas 6 SD • 200 soal",
     description:
       "Latihan Matematika kelas 6 SD dengan kunci jawaban dan cara singkat, jembatan menuju SMP yang siap cetak.",
     cover: "buku-latihan-matematika-kelas-6-sd.webp",
-    price: 19000,
+    price: 22000,
     url: "https://lynk.id/gradeupstudio/m18044m8e6ok",
   },
   {
@@ -132,17 +132,17 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Latihan Bahasa Indonesia dan literasi untuk kelas 4–6 SD dengan teks berilustrasi dan soal berbasis teks.",
     cover: "buku-bahasa-indonesia-literasi-sd-4-6.webp",
-    price: 35000,
+    price: 39000,
     url: "https://lynk.id/gradeupstudio/4z54enl5z7vz",
   },
   {
     title:
-      "Bundle Worksheet IPAS SD Kelas 4–6 — 240 Soal + Ringkasan Konsep + Kunci & Pembahasan Ringkas",
-    detail: "Kelas 4–6 SD • 240 soal",
+      "Bundle Worksheet IPAS SD Kelas 4–6 — 270 Soal + Ringkasan Konsep + Kunci & Pembahasan Ringkas",
+    detail: "Kelas 4–6 SD • 270 soal",
     description:
       "Worksheet IPAS kelas 4–6 SD lengkap dengan ringkasan konsep, kunci jawaban, dan pembahasan ringkas.",
     cover: "buku-bundle-worksheet-ipas-sd-4-6.webp",
-    price: 25000,
+    price: 35000,
     url: "https://lynk.id/gradeupstudio/l713kr6dn879",
   },
   {
@@ -162,8 +162,18 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Kumpulan worksheet Matematika kelas 7–9 SMP lengkap dengan kunci jawaban dan cara singkat, siap cetak A4.",
     cover: "buku-bundle-worksheet-matematika-smp-7-9.webp",
-    price: 45000,
+    price: 55000,
     url: "https://lynk.id/gradeupstudio/4r3koo4x5mlx",
+  },
+  {
+    title:
+      "Bundle Worksheet Bahasa Inggris SMP Kelas 7–9 — 360 Grammar, Reading & Writing + Kunci & Pembahasan",
+    detail: "Kelas 7–9 SMP • 360 latihan",
+    description:
+      "Worksheet Bahasa Inggris kelas 7–9 SMP berisi latihan grammar, reading, dan writing lengkap dengan kunci jawaban dan pembahasan.",
+    cover: "buku-bundle-worksheet-bahasa-inggris-smp-7-9.webp",
+    price: 45000,
+    url: "https://lynk.id/gradeupstudio/lml83e01qgln",
   },
   {
     title:
@@ -172,12 +182,22 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Worksheet IPA kelas 7–9 SMP dengan ringkasan konsep visual dan eksperimen sederhana yang bisa dilakukan di rumah.",
     cover: "buku-bundle-worksheet-ipa-smp-7-9.webp",
-    price: 45000,
+    price: 49000,
     url: "https://lynk.id/gradeupstudio/01gkrq5myz54",
   },
   {
     title:
-      "7 Hari Lancar Berhitung — Mini Workbook Matematika SD Kelas 4–6 (70 Soal)",
+      "Bundle Worksheet IPS SMP Kelas 7–9 — 360 Soal Geografi, Sejarah, Ekonomi + Kunci & Pembahasan",
+    detail: "Kelas 7–9 SMP • 360 soal",
+    description:
+      "Worksheet IPS kelas 7–9 SMP mencakup Geografi, Sejarah, dan Ekonomi, lengkap dengan kunci jawaban dan pembahasan.",
+    cover: "buku-bundle-worksheet-ips-smp-7-9.webp",
+    price: 45000,
+    url: "https://lynk.id/gradeupstudio/kw9xz7je7018",
+  },
+  {
+    title:
+      "7 Hari Lancar Berhitung — Mini Workbook Matematika SD Kelas 4–6 (70 Soal, Gratis)",
     detail: "Kelas 4–6 SD • 70 soal • 7 hari",
     description:
       "Mini workbook latihan berhitung selama 7 hari untuk kelas 4–6 SD, lengkap dengan kunci jawaban dan cara singkat.",
