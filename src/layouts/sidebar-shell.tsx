@@ -40,7 +40,12 @@ import {
 
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
-import type { NavItem, NavGroup } from "@/constants";
+import {
+  TOUR_CLOSE_MOBILE_MENU_EVENT,
+  TOUR_OPEN_MOBILE_MENU_EVENT,
+  type NavItem,
+  type NavGroup,
+} from "@/constants";
 
 // Mendukung navigasi biasa dan navigasi berbasis kategori.
 type SidebarNav = NavItem[] | NavGroup[];
@@ -70,6 +75,7 @@ interface SidebarShellProps {
     label: string;
     icon: NavItem["icon"];
     onClick: () => void;
+    tourId?: string;
   };
 }
 
@@ -223,6 +229,19 @@ export function SidebarShell({
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname]);
+
+  // Tur panduan siswa membuka drawer HP agar menu yang disorot
+  // terlihat, lalu menutupnya lagi saat tur selesai/dilewati.
+  useEffect(() => {
+    const openMenu = () => setMobileOpen(true);
+    const closeMenu = () => setMobileOpen(false);
+    window.addEventListener(TOUR_OPEN_MOBILE_MENU_EVENT, openMenu);
+    window.addEventListener(TOUR_CLOSE_MOBILE_MENU_EVENT, closeMenu);
+    return () => {
+      window.removeEventListener(TOUR_OPEN_MOBILE_MENU_EVENT, openMenu);
+      window.removeEventListener(TOUR_CLOSE_MOBILE_MENU_EVENT, closeMenu);
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -467,6 +486,7 @@ export function SidebarShell({
               key={item.to}
               to={item.to}
               end={item.end}
+              data-tour={item.tourId}
               title={isCollapsed ? item.label : undefined}
               className={({ isActive }) =>
                 cn(
@@ -512,6 +532,7 @@ export function SidebarShell({
 
           <button
             type="button"
+            data-tour={visibleActionItem.tourId}
             onClick={visibleActionItem.onClick}
             title={isCollapsed ? visibleActionItem.label : undefined}
             className={cn(

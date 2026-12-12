@@ -1,39 +1,62 @@
-import { useCallback, useEffect, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   BookOpen,
   ClipboardList,
-  Flame,
+  Compass,
+  Crown,
   GraduationCap,
+  Medal,
   PartyPopper,
-  RotateCcw,
-  Sparkles,
-  Trophy,
+  type LucideIcon,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  EDUCATION_ONBOARDING_DONE_EVENT,
+  OPEN_WELCOME_TOUR_EVENT,
+  TOUR_CLOSE_MOBILE_MENU_EVENT,
+  TOUR_OPEN_MOBILE_MENU_EVENT,
+} from "@/constants";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
+export { OPEN_WELCOME_TOUR_EVENT };
+
 /**
- * Pop-up panduan langkah demi langkah untuk siswa baru daftar.
+ * Tur panduan interaktif untuk siswa baru daftar.
  *
- * Muncul sekali saat siswa baru pertama masuk dashboard: hanya akun
- * siswa berumur <= 7 hari yang belum pernah melihatnya (penanda
- * lokal per pengguna), jadi siswa lama tidak diganggu. Bisa dibuka
- * lagi kapan saja dari menu Panduan (event "gradeup:open-welcome-tour").
- * Dialog modal sopan, bisa ditutup/dilewati kapan saja, dan tidak
- * muncul lagi sesudah selesai/dilewati.
+ * - Otomatis hanya sekali: siswa (bukan admin) berumur akun <= 7 hari,
+ *   pertama masuk Overview (/dashboard), belum pernah melihatnya
+ *   (penanda localStorage per user ID), dan sesudah ajakan onboarding
+ *   jenjang/kelas selesai/ditunda bila ajakan itu sedang tampil.
+ *   Akun lama atau umur akun yang tidak dapat dipastikan tidak
+ *   diganggu; mereka ditandai agar tidak diperiksa berulang.
+ * - Langkah menyorot menu asli di sidebar (atribut data-tour). Di HP
+ *   drawer menu dibuka otomatis selama langkah menu, lalu ditutup
+ *   lagi saat tur selesai/dilewati. Bila elemen target tidak terlihat
+ *   (mis. tombol Upgrade Premium pada akun Premium), kartu tampil
+ *   rapi di tengah/bawah layar tanpa sorotan.
+ * - Bisa diputar ulang kapan saja dari menu Panduan (event
+ *   OPEN_WELCOME_TOUR_EVENT); pemutaran ulang mengabaikan penanda dan
+ *   umur akun, serta mengarahkan ke Overview lebih dulu.
+ * - Ringan: komponen sendiri tanpa library tur, tanpa gambar, dan
+ *   tanpa permintaan jaringan baru (memakai sesi lokal + profil yang
+ *   memang sudah dibaca komponen ini sebelumnya).
  */
 
 const MAX_ACCOUNT_AGE_MS = 7 * 24 * 60 * 60 * 1000;
-export const OPEN_WELCOME_TOUR_EVENT = "gradeup:open-welcome-tour";
+/** Toleransi selisih jam perangkat/server saat akun baru dibuat. */
+const CLOCK_SKEW_MS = 24 * 60 * 60 * 1000;
+/** Jeda agar banner onboarding jenjang/kelas sempat memutuskan tampil. */
+const ONBOARDING_SETTLE_MS = 1800;
 
 function seenKey(userId: string) {
   return `gradeup-welcome-tour-seen-${userId}`;
@@ -41,116 +64,269 @@ function seenKey(userId: string) {
 
 interface TourProfile {
   name: string;
+  role: string | null;
+  createdAt: string | null;
   educationFilled: boolean;
-  educationLabel: string | null;
+  isPremium: boolean;
   isPromoRecipient: boolean;
   premiumUntil: string | null;
 }
 
+interface TourStep {
+  icon: LucideIcon;
+  title: string;
+  body: string;
+  /** Nilai atribut data-tour pada menu yang disorot, bila ada. */
+  target?: string;
+}
+
+interface TargetRect {
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+}
+
+function findVisibleTarget(target: string): HTMLElement | null {
+  const candidates = document.querySelectorAll<HTMLElement>(
+    `[data-tour="${target}"]`,
+  );
+  for (const element of candidates) {
+    const rect = element.getBoundingClientRect();
+    if (
+      rect.width > 0 &&
+      rect.height > 0 &&
+      rect.bottom > 0 &&
+      rect.right > 0 &&
+      rect.top < window.innerHeight &&
+      rect.left < window.innerWidth
+    ) {
+      return element;
+    }
+  }
+  return null;
+}
+
 export function WelcomeTour() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
   const [profile, setProfile] = useState<TourProfile | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
+  const [rect, setRect] = useState<TargetRect | null>(null);
+  const [viewport, setViewport] = useState(() => ({
+    width: typeof window === "undefined" ? 1280 : window.innerWidth,
+    height: typeof window === "undefined" ? 800 : window.innerHeight,
+  }));
+
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const previouslyFocusedRef = useRef<HTMLElement | null>(null);
+  const autoStateRef = useRef<"idle" | "checking" | "done">("idle");
+  const pathnameRef = useRef(location.pathname);
+  pathnameRef.current = location.pathname;
 
   const markSeen = useCallback((uid: string | null) => {
     if (!uid) return;
     try {
       window.localStorage.setItem(seenKey(uid), new Date().toISOString());
     } catch {
-      // Penanda gagal disimpan: panduan mungkin muncul lagi, tidak fatal.
+      // Penanda gagal disimpan: tur mungkin muncul lagi, tidak fatal.
     }
   }, []);
 
   const close = useCallback(() => {
     markSeen(userId);
+    window.dispatchEvent(new Event(TOUR_CLOSE_MOBILE_MENU_EVENT));
     setOpen(false);
     setStep(0);
+    setRect(null);
+    // Pastikan halaman tidak terkunci gulir sesudah tur ditutup,
+    // apa pun urutan efek drawer HP dan tur.
+    window.setTimeout(() => {
+      document.body.style.overflow = "";
+    }, 0);
+    previouslyFocusedRef.current?.focus?.();
   }, [markSeen, userId]);
 
-  // Buka lagi dari menu Panduan.
-  useEffect(() => {
-    const handler = () => {
-      setStep(0);
-      setOpen(true);
-    };
-    window.addEventListener(OPEN_WELCOME_TOUR_EVENT, handler);
-    return () => window.removeEventListener(OPEN_WELCOME_TOUR_EVENT, handler);
+  const loadProfile = useCallback(
+    async (uid: string): Promise<TourProfile | null> => {
+      const { data } = await supabase
+        .from("profiles")
+        .select(
+          "full_name, name, role, created_at, education_level, grade, is_premium, premium_until",
+        )
+        .eq("id", uid)
+        .maybeSingle();
+      if (!data) return null;
+
+      const { data: claim } = await supabase
+        .from("first100_promo_claims")
+        .select("premium_until")
+        .eq("user_id", uid)
+        .maybeSingle();
+
+      const loaded: TourProfile = {
+        name: data.full_name || data.name || "",
+        role: data.role ?? null,
+        createdAt: data.created_at ?? null,
+        educationFilled: Boolean(data.education_level && data.grade),
+        isPremium: Boolean(data.is_premium || claim),
+        isPromoRecipient: Boolean(claim),
+        premiumUntil: claim?.premium_until ?? data.premium_until ?? null,
+      };
+      setProfile(loaded);
+      return loaded;
+    },
+    [],
+  );
+
+  const openTour = useCallback(() => {
+    previouslyFocusedRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    setStep(0);
+    setRect(null);
+    setOpen(true);
   }, []);
 
-  // Kemunculan pertama untuk siswa baru.
+  // Putar ulang dari menu Panduan: abaikan penanda dan umur akun,
+  // arahkan ke Overview agar menu yang disorot tersedia.
   useEffect(() => {
+    let timer: number | undefined;
+    const handler = () => {
+      void (async () => {
+        if (!profile) {
+          try {
+            const {
+              data: { session },
+            } = await supabase.auth.getSession();
+            if (session?.user) {
+              setUserId(session.user.id);
+              await loadProfile(session.user.id);
+            }
+          } catch {
+            // Profil gagal dimuat: tur tetap dibuka dengan teks umum.
+          }
+        }
+        if (pathnameRef.current !== "/dashboard") {
+          navigate("/dashboard");
+          timer = window.setTimeout(openTour, 500);
+        } else {
+          openTour();
+        }
+      })();
+    };
+    window.addEventListener(OPEN_WELCOME_TOUR_EVENT, handler);
+    return () => {
+      window.removeEventListener(OPEN_WELCOME_TOUR_EVENT, handler);
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [loadProfile, navigate, openTour, profile]);
+
+  // Kemunculan otomatis untuk siswa baru, hanya di Overview.
+  useEffect(() => {
+    if (location.pathname !== "/dashboard" || autoStateRef.current !== "idle") {
+      return;
+    }
+    autoStateRef.current = "checking";
     let cancelled = false;
     let timer: number | undefined;
+    let onboardingHandler: (() => void) | null = null;
 
     async function check() {
       try {
+        // getSession membaca cache lokal (tanpa request jaringan).
         const {
-          data: { user },
-        } = await supabase.auth.getUser();
-        if (!user || cancelled) return;
-        setUserId(user.id);
+          data: { session },
+        } = await supabase.auth.getSession();
+        if (!session?.user || cancelled) return;
+        const uid = session.user.id;
+        setUserId(uid);
 
         try {
-          if (window.localStorage.getItem(seenKey(user.id))) return;
+          if (window.localStorage.getItem(seenKey(uid))) {
+            autoStateRef.current = "done";
+            return;
+          }
         } catch {
-          // Lanjut tanpa penanda.
+          // Lanjut tanpa penanda; umur akun tetap menjadi penjaga.
         }
 
-        const { data } = await supabase
-          .from("profiles")
-          .select(
-            "full_name, name, role, created_at, education_level, grade, is_premium, premium_until",
-          )
-          .eq("id", user.id)
-          .maybeSingle();
-        if (!data || cancelled) return;
-        if (data.role !== "student") return;
+        const loaded = await loadProfile(uid);
+        if (!loaded || cancelled) return;
 
-        const createdAt = data.created_at
-          ? new Date(data.created_at).getTime()
-          : NaN;
-        if (
-          !Number.isFinite(createdAt) ||
-          Date.now() - createdAt > MAX_ACCOUNT_AGE_MS
-        ) {
-          // Siswa lama: tandai agar tidak diperiksa terus, jangan ganggu.
-          markSeen(user.id);
+        if (loaded.role !== "student") {
+          autoStateRef.current = "done";
           return;
         }
 
-        const { data: claim } = await supabase
-          .from("first100_promo_claims")
-          .select("premium_until")
-          .eq("user_id", user.id)
-          .maybeSingle();
-        if (cancelled) return;
+        const createdAt = loaded.createdAt
+          ? new Date(loaded.createdAt).getTime()
+          : NaN;
+        const age = Date.now() - createdAt;
+        if (
+          !Number.isFinite(createdAt) ||
+          age > MAX_ACCOUNT_AGE_MS ||
+          age < -CLOCK_SKEW_MS
+        ) {
+          // Akun lama / umur tidak pasti: jangan ganggu, tandai saja.
+          markSeen(uid);
+          autoStateRef.current = "done";
+          return;
+        }
 
-        setProfile({
-          name: data.full_name || data.name || "",
-          educationFilled: Boolean(data.education_level && data.grade),
-          educationLabel:
-            data.education_level && data.grade
-              ? `Kelas ${data.grade} ${data.education_level}`
-              : null,
-          isPromoRecipient: Boolean(claim),
-          premiumUntil: claim?.premium_until ?? data.premium_until ?? null,
-        });
+        const maybeOpen = () => {
+          if (cancelled || pathnameRef.current !== "/dashboard") return;
+          // Onboarding jenjang/kelas didahulukan: bila ajakannya
+          // sedang tampil, tur menunggu sampai disimpan/ditunda.
+          const onboardingVisible = document.querySelector(
+            "[data-gradeup-education-onboarding]",
+          );
+          if (onboardingVisible && !loaded.educationFilled) {
+            onboardingHandler = () => {
+              timer = window.setTimeout(() => {
+                if (!cancelled && pathnameRef.current === "/dashboard") {
+                  autoStateRef.current = "done";
+                  openTour();
+                }
+              }, 500);
+            };
+            window.addEventListener(
+              EDUCATION_ONBOARDING_DONE_EVENT,
+              onboardingHandler,
+              { once: true },
+            );
+            return;
+          }
+          autoStateRef.current = "done";
+          openTour();
+        };
 
-        timer = window.setTimeout(() => {
-          if (!cancelled) setOpen(true);
-        }, 700);
+        timer = window.setTimeout(maybeOpen, ONBOARDING_SETTLE_MS);
       } catch (error) {
-        console.error("Gagal memeriksa panduan siswa baru:", error);
+        console.error("Gagal memeriksa tur panduan siswa baru:", error);
       }
     }
 
     void check();
     return () => {
       cancelled = true;
+      // Pindah halaman sebelum tur sempat tampil: coba lagi saat
+      // kembali ke Overview pada sesi yang sama.
+      if (autoStateRef.current === "checking") {
+        autoStateRef.current = "idle";
+      }
       if (timer !== undefined) window.clearTimeout(timer);
+      if (onboardingHandler) {
+        window.removeEventListener(
+          EDUCATION_ONBOARDING_DONE_EVENT,
+          onboardingHandler,
+        );
+      }
     };
-  }, [markSeen]);
+  }, [loadProfile, location.pathname, markSeen, openTour]);
 
   const premiumUntilLabel = profile?.premiumUntil
     ? new Date(profile.premiumUntil).toLocaleDateString("id-ID", {
@@ -160,113 +336,356 @@ export function WelcomeTour() {
       })
     : null;
 
-  const steps = [
-    {
-      icon: PartyPopper,
-      title: profile?.name
-        ? `Selamat datang di GradeUp, ${profile.name}!`
-        : "Selamat datang di GradeUp!",
-      body: profile?.isPromoRecipient
-        ? `Kabar baik: kamu termasuk 100 pendaftar pertama, jadi Premium gratis 1 bulan sudah aktif di akunmu${premiumUntilLabel ? ` sampai ${premiumUntilLabel}` : ""}. Semua materi dan paket ujian bisa kamu buka. Yuk kenalan sebentar dengan GradeUp.`
-        : "Senang kamu bergabung! Di GradeUp kamu bisa belajar materi terstruktur, latihan ujian, dan melihat perkembangan belajarmu. Yuk kenalan sebentar, hanya lima langkah singkat.",
-    },
-    {
-      icon: GraduationCap,
-      title: "Lengkapi jenjang dan kelasmu",
-      body: profile?.educationFilled
-        ? `Kelasmu sudah terisi: ${profile.educationLabel}. Bagus! Materi, paket ujian, dan pengumuman akan disesuaikan dengan kelasmu.`
-        : "Supaya materi dan ujian yang tampil sesuai kelasmu, lengkapi jenjang dan kelas lewat ajakan \"Kamu kelas berapa?\" yang muncul di dashboard sesudah panduan ini. Cukup sekali isi.",
-    },
-    {
-      icon: BookOpen,
-      title: "Materi sesuai kelasmu",
-      body: "Di halaman Overview ada bagian \"Untuk Kelasmu\" berisi rekomendasi materi dan paket ujian sesuai jenjang dan kelasmu. Mulai dari sana supaya tidak bingung memilih.",
-    },
-    {
-      icon: ClipboardList,
-      title: "Kerjakan ujian, ulangi yang salah",
-      body: "Latih kemampuanmu di menu Paket Ujian. Soal yang pernah kamu jawab salah bisa dilatih lagi di Hasil Belajar lewat menu \"Ulangi Soal yang Salah\", lengkap dengan pembahasan, sampai tuntas.",
-    },
-    {
-      icon: Trophy,
-      title: "Kumpulkan XP, badge, dan streak",
-      body: "Setiap belajar dan ujian memberimu XP. Kumpulkan badge pencapaian dan jaga streak belajar harianmu agar tetap menyala. Selamat belajar, kamu pasti bisa!",
-    },
-  ];
+  const steps = useMemo<TourStep[]>(() => {
+    const welcomeBody = profile?.isPromoRecipient
+      ? `Kabar baik: kamu termasuk 100 pendaftar pertama, jadi Premium gratis 1 bulan sudah aktif di akunmu${premiumUntilLabel ? ` sampai ${premiumUntilLabel}` : ""}. Tur singkat ini menunjukkan menu-menu penting di GradeUp.`
+      : "Senang kamu bergabung di GradeUp! Tur singkat ini menunjukkan menu-menu penting supaya kamu tahu harus mulai dari mana. Kamu bisa melewatinya kapan saja.";
+    return [
+      {
+        icon: PartyPopper,
+        title: profile?.name
+          ? `Selamat datang di GradeUp, ${profile.name}!`
+          : "Selamat datang di GradeUp!",
+        body: welcomeBody,
+      },
+      {
+        icon: BookOpen,
+        title: "Materi Belajar",
+        body: profile?.educationFilled
+          ? "Di menu ini kamu belajar materi terstruktur sesuai jenjang dan kelasmu. Mulailah dari materi yang direkomendasikan untuk kelasmu."
+          : "Di menu ini kamu belajar materi terstruktur sesuai jenjang dan kelasmu. Lengkapi dulu jenjang dan kelasmu di dashboard agar rekomendasinya tepat.",
+        target: "materi-belajar",
+      },
+      {
+        icon: GraduationCap,
+        title: "Persiapan TKA",
+        body: "Menu ini untuk berlatih menghadapi Tes Kemampuan Akademik (TKA) Matematika dan Bahasa Indonesia. Ada jatah latihan dan tryout yang bisa dicoba gratis, selebihnya untuk Premium.",
+        target: "persiapan-tka",
+      },
+      {
+        icon: ClipboardList,
+        title: "Paket Ujian",
+        body: "Di sini kamu mengerjakan latihan dan tryout untuk menguji pemahamanmu, lengkap dengan hasil dan pembahasannya. Paket ujian umumnya untuk Premium, jadi perhatikan tanda pada setiap paket.",
+        target: "paket-ujian",
+      },
+      {
+        icon: Compass,
+        title: "Pusat Belajar",
+        body: "Pusat Belajar membantumu mengatur dan melanjutkan kegiatan belajarmu dari satu tempat. Buka menu ini saat kamu ingin tahu langkah belajar berikutnya.",
+        target: "pusat-belajar",
+      },
+      {
+        icon: Medal,
+        title: "Pencapaian dan Papan Peringkat",
+        body: "Belajar dan mengerjakan ujian memberimu XP serta badge di menu Pencapaian. Di menu Papan Peringkat, kamu bisa melihat posisimu dibandingkan dengan siswa lain.",
+        target: "pencapaian",
+      },
+      {
+        icon: Crown,
+        title: profile?.isPremium
+          ? "Premium aktif, selamat belajar!"
+          : "Upgrade Premium, lalu mulai belajar",
+        body: profile?.isPremium
+          ? "Premium kamu sudah aktif, jadi materi dan paket ujian bisa kamu buka. Tur selesai — yuk mulai dari menu Materi Belajar!"
+          : "Menu Upgrade Premium membuka seluruh materi dan paket ujian berbayar. Tur selesai — yuk mulai dari Materi Belajar, atau coba jatah gratis di Persiapan TKA!",
+        target: profile?.isPremium ? undefined : "upgrade-premium",
+      },
+    ];
+  }, [premiumUntilLabel, profile]);
 
   const current = steps[step];
-  const Icon = current.icon;
   const isLast = step === steps.length - 1;
 
-  return (
-    <Dialog
-      open={open}
-      onOpenChange={(nextOpen) => {
-        if (!nextOpen) close();
-      }}
-    >
-      <DialogContent className="border-emerald-900/10 bg-gradient-to-b from-[#fdf6e3] to-emerald-50 dark:border-emerald-400/10 dark:from-slate-900 dark:to-[#0a1f1b] sm:max-w-md">
-        <DialogHeader>
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-teal-700 text-white shadow-lg shadow-teal-700/25 dark:bg-emerald-400 dark:text-[#123b29]">
-            <Icon className="h-8 w-8" />
-          </div>
-          <DialogTitle className="pt-2 text-center text-xl font-black">
-            {current.title}
-          </DialogTitle>
-          <DialogDescription className="text-center text-sm leading-7">
-            {current.body}
-          </DialogDescription>
-        </DialogHeader>
+  // Sorotan target, drawer HP, fokus, dan kunci gulir selama tur.
+  useEffect(() => {
+    if (!open) return;
+    const target = current.target;
+    const isMobile = window.innerWidth < 1024;
+    if (isMobile) {
+      window.dispatchEvent(
+        new Event(
+          target
+            ? TOUR_OPEN_MOBILE_MENU_EVENT
+            : TOUR_CLOSE_MOBILE_MENU_EVENT,
+        ),
+      );
+    }
 
-        {step === 3 && (
-          <p className="flex items-center justify-center gap-2 text-xs font-semibold text-teal-800 dark:text-emerald-300">
-            <RotateCcw className="h-4 w-4" />
-            Hasil Belajar → Ulangi Soal yang Salah
-          </p>
-        )}
-        {step === 4 && (
-          <p className="flex items-center justify-center gap-2 text-xs font-semibold text-teal-800 dark:text-emerald-300">
-            <Flame className="h-4 w-4" />
-            Belajar sedikit setiap hari lebih baik daripada jarang tapi lama.
-            <Sparkles className="h-4 w-4" />
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    const measure = () => {
+      setViewport({ width: window.innerWidth, height: window.innerHeight });
+      if (!target) {
+        setRect(null);
+        return;
+      }
+      const element = findVisibleTarget(target);
+      if (!element) {
+        setRect(null);
+        return;
+      }
+      const r = element.getBoundingClientRect();
+      setRect({ top: r.top, left: r.left, width: r.width, height: r.height });
+    };
+
+    let scrolled = false;
+    const locate = () => {
+      if (target && !scrolled) {
+        const element = findVisibleTarget(target);
+        if (element) {
+          scrolled = true;
+          // Di HP target digeser ke atas drawer agar tidak tertutup
+          // kartu tur di bagian bawah layar.
+          element.scrollIntoView({
+            block: window.innerWidth < 1024 ? "start" : "center",
+            behavior: reducedMotion ? "auto" : "smooth",
+          });
+        }
+      }
+      measure();
+    };
+
+    // Drawer HP butuh waktu render; ukur beberapa kali di awal langkah.
+    const timers = [0, 120, 380, 700].map((delay) =>
+      window.setTimeout(locate, delay),
+    );
+    window.addEventListener("resize", measure);
+    window.addEventListener("scroll", measure, true);
+    cardRef.current?.focus();
+
+    return () => {
+      timers.forEach((timer) => window.clearTimeout(timer));
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", measure, true);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [current.target, open, step]);
+
+  // Escape untuk melewati, Tab berputar di dalam kartu tur.
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close();
+        return;
+      }
+      if (event.key !== "Tab" || !cardRef.current) return;
+      const focusable = cardRef.current.querySelectorAll<HTMLElement>(
+        "button:not([disabled])",
+      );
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [close, open]);
+
+  if (!open) return null;
+
+  const Icon = current.icon;
+  const isMobile = viewport.width < 1024;
+  const pad = 6;
+  const hole = rect
+    ? {
+        top: Math.max(0, rect.top - pad),
+        left: Math.max(0, rect.left - pad),
+        width: rect.width + pad * 2,
+        height: rect.height + pad * 2,
+      }
+    : null;
+
+  const cardStyle: CSSProperties = isMobile
+    ? {
+        left: 12,
+        right: 12,
+        bottom: 12,
+        maxHeight: "calc(100dvh - 24px)",
+      }
+    : hole
+      ? {
+          width: 360,
+          left: Math.min(hole.left + hole.width + 20, viewport.width - 380),
+          top: Math.min(
+            Math.max(16, hole.top - 24),
+            Math.max(16, viewport.height - 360),
+          ),
+          maxHeight: "calc(100dvh - 32px)",
+        }
+      : {
+          width: "min(420px, calc(100vw - 32px))",
+          left: "50%",
+          top: "50%",
+          transform: "translate(-50%, -50%)",
+          maxHeight: "calc(100dvh - 32px)",
+        };
+
+  const overlayClass = "fixed z-[90] bg-slate-950/60";
+
+  return (
+    <div className="fixed inset-0 z-[90]">
+      {/* Lapisan penggelap; empat panel menyisakan lubang sorotan dan
+          menahan klik agar menu di belakang tidak tertekan. */}
+      {hole ? (
+        <>
+          <div
+            aria-hidden="true"
+            className={overlayClass}
+            style={{ top: 0, left: 0, right: 0, height: hole.top }}
+          />
+          <div
+            aria-hidden="true"
+            className={overlayClass}
+            style={{
+              top: hole.top + hole.height,
+              left: 0,
+              right: 0,
+              bottom: 0,
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className={overlayClass}
+            style={{
+              top: hole.top,
+              left: 0,
+              width: hole.left,
+              height: hole.height,
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className={overlayClass}
+            style={{
+              top: hole.top,
+              left: hole.left + hole.width,
+              right: 0,
+              height: hole.height,
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed z-[91] rounded-2xl border-[3px] border-amber-400 shadow-[0_0_0_4px_rgba(245,158,11,0.35)] transition-all duration-300 motion-reduce:transition-none"
+            style={hole}
+          />
+        </>
+      ) : (
+        <div aria-hidden="true" className={cn(overlayClass, "inset-0")} />
+      )}
+
+      <div
+        ref={cardRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Tur panduan GradeUp, langkah ${step + 1} dari ${steps.length}: ${current.title}`}
+        tabIndex={-1}
+        style={cardStyle}
+        className="fixed z-[92] overflow-y-auto rounded-3xl border border-emerald-900/10 bg-gradient-to-b from-[#fdf6e3] to-emerald-50 p-5 shadow-2xl outline-none dark:border-emerald-400/15 dark:from-slate-900 dark:to-[#0a1f1b] sm:p-6"
+      >
+        <div className="flex items-start gap-4">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-700 text-white shadow-lg shadow-teal-700/25 dark:bg-emerald-400 dark:text-[#123b29]">
+            <Icon className="h-6 w-6" aria-hidden="true" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-bold uppercase tracking-wide text-teal-800 dark:text-emerald-300">
+              Langkah {step + 1} dari {steps.length}
+            </p>
+            <h2 className="mt-1 text-lg font-black leading-snug text-slate-900 dark:text-white">
+              {current.title}
+            </h2>
+          </div>
+        </div>
+
+        <p
+          aria-live="polite"
+          className="mt-3 text-sm leading-7 text-slate-700 dark:text-slate-200"
+        >
+          {current.body}
+        </p>
+        {current.target && !hole && (
+          <p className="mt-2 text-sm font-semibold leading-6 text-teal-800 dark:text-emerald-300">
+            Cari menu “{current.title}” di menu samping
+            {isMobile ? " (ketuk tombol menu di kiri atas)" : ""}.
           </p>
         )}
 
         <div
-          className="flex items-center justify-center gap-2"
-          aria-label={`Langkah ${step + 1} dari ${steps.length}`}
+          role="progressbar"
+          aria-label="Kemajuan tur panduan"
+          aria-valuemin={1}
+          aria-valuemax={steps.length}
+          aria-valuenow={step + 1}
+          className="mt-4 h-2 overflow-hidden rounded-full bg-emerald-200/80 dark:bg-emerald-900"
+        >
+          <div
+            className="h-full rounded-full bg-teal-700 transition-all duration-300 motion-reduce:transition-none dark:bg-emerald-400"
+            style={{ width: `${((step + 1) / steps.length) * 100}%` }}
+          />
+        </div>
+        <div
+          aria-hidden="true"
+          className="mt-2 flex items-center justify-center gap-1.5"
         >
           {steps.map((item, itemIndex) => (
             <span
               key={item.title}
               className={cn(
-                "h-2 rounded-full transition-all duration-300",
+                "h-1.5 rounded-full transition-all duration-300 motion-reduce:transition-none",
                 itemIndex === step
-                  ? "w-8 bg-teal-700 dark:bg-emerald-400"
-                  : "w-2 bg-emerald-200 dark:bg-emerald-900",
+                  ? "w-6 bg-teal-700 dark:bg-emerald-400"
+                  : "w-1.5 bg-emerald-300 dark:bg-emerald-800",
               )}
             />
           ))}
         </div>
 
-        <div className="flex items-center justify-between gap-3">
-          <Button variant="ghost" onClick={close}>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+          <Button
+            variant="ghost"
+            className="min-h-11 px-4"
+            onClick={close}
+          >
             Lewati
           </Button>
           <div className="flex gap-2">
             {step > 0 && (
-              <Button variant="outline" onClick={() => setStep(step - 1)}>
+              <Button
+                variant="outline"
+                className="min-h-11 px-4"
+                onClick={() => setStep(step - 1)}
+              >
                 Kembali
               </Button>
             )}
             <Button
-              onClick={() => (isLast ? close() : setStep(step + 1))}
+              className="min-h-11 px-5"
+              onClick={() => {
+                if (isLast) {
+                  close();
+                  navigate("/dashboard/courses");
+                } else {
+                  setStep(step + 1);
+                }
+              }}
             >
-              {isLast ? "Mulai Belajar" : "Lanjut"}
+              {isLast ? "Selesai, Mulai Belajar" : "Lanjut"}
             </Button>
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </div>
   );
 }
