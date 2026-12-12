@@ -1,0 +1,179 @@
+/**
+ * Data terpusat etalase "Buku Latihan Digital" di beranda.
+ *
+ * CARA MENAMBAH BUKU BARU (cukup 2 langkah):
+ * 1. Tambahkan satu entri baru ke array `digitalWorkbooks` di bawah,
+ *    pada posisi urutan tampil yang diinginkan. Enam entri pertama
+ *    langsung tampil di beranda; sisanya muncul setelah pengunjung
+ *    menekan tombol "Lihat lebih banyak".
+ * 2. Simpan sampulnya sebagai file base64 di
+ *    `scripts/buku-<nama>.webp.base64.txt` (gambar produk Lynk.id
+ *    dioptimalkan 512x512 WebP ringan, lalu di-encode base64).
+ *    Skrip build `scripts/generate-buku-covers.mjs` menemukan semua
+ *    file `scripts/buku-*.webp.base64.txt` secara otomatis dan
+ *    menghasilkannya ke `public/buku/`, jadi skrip tidak perlu diubah.
+ *    Isi field `cover` dengan nama file hasil akhirnya saja,
+ *    contoh: "buku-contoh-baru.webp".
+ *
+ * Field yang diturunkan otomatis di komponen (tidak perlu diisi):
+ * harga tampil ("Gratis" bila price 0), badge promo/gratis, chip
+ * bonus Premium (hanya buku berbayar), teks tombol, dan alt sampul.
+ */
+
+export interface DigitalWorkbook {
+  /** Judul buku sesuai judul produk di Lynk.id. */
+  title: string;
+  /** Keterangan singkat: jenjang dan isi, contoh "Kelas 4–6 SD • 480 soal". */
+  detail: string;
+  /** Deskripsi satu-dua kalimat. */
+  description: string;
+  /** Nama file sampul di /buku/, contoh "buku-siap-tka-sd-2027.webp". */
+  cover: string;
+  /** Harga jual dalam rupiah; 0 berarti gratis. */
+  price: number;
+  /** Harga normal sebelum promo (dicoret), bila ada. */
+  normalPrice?: number;
+  /** Tautan produk di Lynk.id. */
+  url: string;
+}
+
+export const digitalWorkbooks: DigitalWorkbook[] = [
+  {
+    title:
+      "Siap TKA SD 2027 — Matematika & Bahasa Indonesia: Program 12 Minggu",
+    detail: "Kelas 6 SD/MI • Program 12 minggu",
+    description:
+      "Program latihan terarah 12 minggu untuk persiapan Tes Kemampuan Akademik (TKA) SD, mencakup Matematika dan Bahasa Indonesia.",
+    cover: "buku-siap-tka-sd-2027.webp",
+    price: 39000,
+    normalPrice: 79000,
+    url: "https://lynk.id/gradeupstudio/o5xnwpx2m9le",
+  },
+  {
+    title:
+      "Siap TKA SMP 2027 — Matematika & Bahasa Indonesia: Program 12 Minggu",
+    detail: "Kelas 9 SMP/MTs • 420 soal • Program 12 minggu",
+    description:
+      "Program latihan terarah 12 minggu untuk persiapan Tes Kemampuan Akademik (TKA) SMP, mencakup Matematika dan Bahasa Indonesia lengkap dengan simulasi.",
+    cover: "buku-siap-tka-smp-2027.webp",
+    price: 45000,
+    url: "https://lynk.id/gradeupstudio/9qgl6dk7dgjp",
+  },
+  {
+    title:
+      "Bundle Worksheet Matematika SD Kelas 4–6 + Kunci & Cara Singkat (480 Soal)",
+    detail: "Kelas 4–6 SD • 480 soal",
+    description:
+      "Kumpulan worksheet Matematika untuk kelas 4–6 SD lengkap dengan kunci jawaban dan cara singkat, siap dicetak atau dikerjakan langsung.",
+    cover: "buku-bundle-worksheet-matematika-sd.webp",
+    price: 49000,
+    normalPrice: 69000,
+    url: "https://lynk.id/gradeupstudio/8l652kp2eo58",
+  },
+  {
+    title: "Latihan Matematika Kelas 4 SD + Kunci & Cara Singkat (160 Soal)",
+    detail: "Kelas 4 SD • 160 soal",
+    description:
+      "Latihan Matematika kelas 4 SD dengan kunci jawaban dan cara singkat, siap cetak untuk belajar di rumah.",
+    cover: "buku-latihan-matematika-kelas-4-sd.webp",
+    price: 19000,
+    url: "https://lynk.id/gradeupstudio/mw08ee7jemqw",
+  },
+  {
+    title: "Latihan Matematika Kelas 5 SD + Kunci & Cara Singkat (160 Soal)",
+    detail: "Kelas 5 SD • 160 soal",
+    description:
+      "Latihan Matematika kelas 5 SD dengan kunci jawaban dan cara singkat, PDF siap cetak A4 untuk belajar di rumah.",
+    cover: "buku-latihan-matematika-kelas-5-sd.webp",
+    price: 19000,
+    url: "https://lynk.id/gradeupstudio/6p3kllzgl2mm",
+  },
+  {
+    title: "Latihan Matematika Kelas 6 SD + Kunci & Cara Singkat (160 Soal)",
+    detail: "Kelas 6 SD • 160 soal",
+    description:
+      "Latihan Matematika kelas 6 SD dengan kunci jawaban dan cara singkat, jembatan menuju SMP yang siap cetak.",
+    cover: "buku-latihan-matematika-kelas-6-sd.webp",
+    price: 19000,
+    url: "https://lynk.id/gradeupstudio/m18044m8e6ok",
+  },
+  {
+    title:
+      "Bundle Worksheet Matematika SD Kelas 1–3 — 360 Soal Visual + Kunci & Cara Singkat",
+    detail: "Kelas 1–3 SD • 360 soal visual",
+    description:
+      "Worksheet Matematika visual untuk kelas 1–3 SD dengan huruf besar sesuai usia, lengkap dengan kunci dan cara singkat.",
+    cover: "buku-bundle-worksheet-matematika-sd-1-3.webp",
+    price: 35000,
+    url: "https://lynk.id/gradeupstudio/9l27zzgkgylg",
+  },
+  {
+    title:
+      "Bahasa Inggris SD Kelas 4–6: Workbook 90 Hari — 240 Latihan + Kunci Jawaban",
+    detail: "Kelas 4–6 SD • 90 hari • 240 latihan",
+    description:
+      "Workbook Bahasa Inggris 90 hari untuk kelas 4–6 SD, berisi latihan harian, proyek mini, dan kunci jawaban lengkap.",
+    cover: "buku-bahasa-inggris-sd-4-6.webp",
+    price: 29000,
+    url: "https://lynk.id/gradeupstudio/p31kzzerzjp2",
+  },
+  {
+    title: "Bahasa Indonesia & Literasi SD Kelas 4–6 — 180 Soal Berbasis Teks",
+    detail: "Kelas 4–6 SD • 180 soal berbasis teks",
+    description:
+      "Latihan Bahasa Indonesia dan literasi untuk kelas 4–6 SD dengan teks berilustrasi dan soal berbasis teks.",
+    cover: "buku-bahasa-indonesia-literasi-sd-4-6.webp",
+    price: 35000,
+    url: "https://lynk.id/gradeupstudio/4z54enl5z7vz",
+  },
+  {
+    title:
+      "Bundle Worksheet IPAS SD Kelas 4–6 — 240 Soal + Ringkasan Konsep + Kunci & Pembahasan Ringkas",
+    detail: "Kelas 4–6 SD • 240 soal",
+    description:
+      "Worksheet IPAS kelas 4–6 SD lengkap dengan ringkasan konsep, kunci jawaban, dan pembahasan ringkas.",
+    cover: "buku-bundle-worksheet-ipas-sd-4-6.webp",
+    price: 25000,
+    url: "https://lynk.id/gradeupstudio/l713kr6dn879",
+  },
+  {
+    title:
+      "Planner Belajar 30 Hari SD 4–6 & SMP — 30 Planner + Peta Misi 4 Level + Tracker (Printable A4)",
+    detail: "Kelas 4–6 SD & SMP • 30 hari",
+    description:
+      "Planner belajar 30 hari yang bisa dicetak, lengkap dengan peta misi 4 level dan tracker untuk membangun kebiasaan belajar.",
+    cover: "buku-planner-belajar-30-hari.webp",
+    price: 10000,
+    url: "https://lynk.id/gradeupstudio/4rlky75r0lee",
+  },
+  {
+    title:
+      "Bundle Worksheet Matematika SMP Kelas 7–9 + Kunci & Cara Singkat (480 Soal)",
+    detail: "Kelas 7–9 SMP • 480 soal",
+    description:
+      "Kumpulan worksheet Matematika kelas 7–9 SMP lengkap dengan kunci jawaban dan cara singkat, siap cetak A4.",
+    cover: "buku-bundle-worksheet-matematika-smp-7-9.webp",
+    price: 45000,
+    url: "https://lynk.id/gradeupstudio/4r3koo4x5mlx",
+  },
+  {
+    title:
+      "Bundle Worksheet IPA SMP Kelas 7–9 — 360 Soal + Ringkasan Konsep Visual + Eksperimen di Rumah",
+    detail: "Kelas 7–9 SMP • 360 soal",
+    description:
+      "Worksheet IPA kelas 7–9 SMP dengan ringkasan konsep visual dan eksperimen sederhana yang bisa dilakukan di rumah.",
+    cover: "buku-bundle-worksheet-ipa-smp-7-9.webp",
+    price: 45000,
+    url: "https://lynk.id/gradeupstudio/01gkrq5myz54",
+  },
+  {
+    title:
+      "7 Hari Lancar Berhitung — Mini Workbook Matematika SD Kelas 4–6 (70 Soal)",
+    detail: "Kelas 4–6 SD • 70 soal • 7 hari",
+    description:
+      "Mini workbook latihan berhitung selama 7 hari untuk kelas 4–6 SD, lengkap dengan kunci jawaban dan cara singkat.",
+    cover: "buku-7-hari-lancar-berhitung.webp",
+    price: 0,
+    url: "https://lynk.id/gradeupstudio/63n287lz57xl",
+  },
+];

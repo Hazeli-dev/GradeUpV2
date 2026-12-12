@@ -4,21 +4,31 @@
 // produk sebenarnya dari toko Lynk.id GradeUp Studio yang sudah
 // dioptimalkan (512x512 WebP) agar ringan dan tidak bergantung
 // pada CDN luar.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+//
+// Semua file scripts/buku-*.webp.base64.txt ditemukan otomatis,
+// jadi menambah buku baru cukup menambah file base64 sampulnya
+// dan satu entri data di
+// src/components/public/digital-workbooks-data.ts — skrip ini
+// tidak perlu diubah.
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const covers = [
-  "buku-siap-tka-sd-2027",
-  "buku-bundle-worksheet-matematika-sd",
-  "buku-7-hari-lancar-berhitung",
-];
+const suffix = ".webp.base64.txt";
+const covers = readdirSync(join(root, "scripts"))
+  .filter((name) => name.startsWith("buku-") && name.endsWith(suffix))
+  .map((name) => name.slice(0, -suffix.length))
+  .sort();
+
+if (covers.length === 0) {
+  throw new Error("Tidak ada file scripts/buku-*.webp.base64.txt.");
+}
 
 mkdirSync(join(root, "public", "buku"), { recursive: true });
 for (const name of covers) {
   const base64 = readFileSync(
-    join(root, "scripts", `${name}.webp.base64.txt`),
+    join(root, "scripts", `${name}${suffix}`),
     "utf8",
   ).replace(/\s+/g, "");
   const webp = Buffer.from(base64, "base64");
@@ -27,7 +37,7 @@ for (const name of covers) {
     webp.toString("ascii", 0, 4) !== "RIFF" ||
     webp.toString("ascii", 8, 12) !== "WEBP"
   ) {
-    throw new Error(`${name}.webp.base64.txt bukan WebP valid.`);
+    throw new Error(`${name}${suffix} bukan WebP valid.`);
   }
   writeFileSync(join(root, "public", "buku", `${name}.webp`), webp);
   console.log(`${name}.webp dibuat (${webp.length} byte).`);
