@@ -85,6 +85,7 @@ export const PUBLIC_NAV: { label: string; to: string }[] = [
   { label: "Materi", to: "/courses" },
   { label: "Ujian", to: "/exams" },
   { label: "Harga", to: "/pricing" },
+  { label: "Buku", to: "/buku" },
   { label: "FAQ", to: "/faq" },
 ];
 

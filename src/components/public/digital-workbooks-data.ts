@@ -1,11 +1,16 @@
 /**
- * Data terpusat etalase "Buku Latihan Digital" di beranda.
+ * Data terpusat etalase "Buku Latihan Digital".
+ *
+ * Beranda hanya menampilkan buku unggulan (field `featured: true`,
+ * saat ini 3 buku) dengan tombol "Lihat semua buku" menuju halaman
+ * khusus `/buku`, yang menampilkan seluruh buku di array ini.
  *
  * CARA MENAMBAH BUKU BARU (cukup 2 langkah):
  * 1. Tambahkan satu entri baru ke array `digitalWorkbooks` di bawah,
- *    pada posisi urutan tampil yang diinginkan. Enam entri pertama
- *    langsung tampil di beranda; sisanya muncul setelah pengunjung
- *    menekan tombol "Lihat lebih banyak".
+ *    pada posisi urutan tampil yang diinginkan di halaman `/buku`.
+ *    Buku baru otomatis tampil di halaman `/buku`; tambahkan
+ *    `featured: true` hanya bila buku itu juga harus tampil sebagai
+ *    unggulan di beranda (jaga jumlah unggulan tetap sedikit).
  * 2. Simpan sampulnya sebagai file base64 di
  *    `scripts/buku-<nama>.webp.base64.txt` (gambar produk Lynk.id
  *    dioptimalkan 512x512 WebP ringan, lalu di-encode base64).
@@ -35,6 +40,8 @@ export interface DigitalWorkbook {
   normalPrice?: number;
   /** Tautan produk di Lynk.id. */
   url: string;
+  /** Tampil sebagai buku unggulan di beranda (selain di halaman /buku). */
+  featured?: boolean;
 }
 
 export const digitalWorkbooks: DigitalWorkbook[] = [
@@ -48,6 +55,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 39000,
     normalPrice: 79000,
     url: "https://lynk.id/gradeupstudio/o5xnwpx2m9le",
+    featured: true,
   },
   {
     title:
@@ -69,6 +77,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 49000,
     normalPrice: 69000,
     url: "https://lynk.id/gradeupstudio/8l652kp2eo58",
+    featured: true,
   },
   {
     title: "Latihan Matematika Kelas 4 SD + Kunci & Cara Singkat (160 Soal)",
@@ -175,5 +184,6 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     cover: "buku-7-hari-lancar-berhitung.webp",
     price: 0,
     url: "https://lynk.id/gradeupstudio/63n287lz57xl",
+    featured: true,
   },
 ];

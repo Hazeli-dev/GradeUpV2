@@ -38,6 +38,7 @@ const PublicExamsPage = lazyWithReload(
   () => import("@/pages/public/public-exams-page"),
 );
 const PricingPage = lazyWithReload(() => import("@/pages/public/pricing-page"));
+const BooksPage = lazyWithReload(() => import("@/pages/public/books-page"));
 const FaqPage = lazyWithReload(() => import("@/pages/public/faq-page"));
 const ContactPage = lazyWithReload(() => import("@/pages/public/contact-page"));
 const TermsPage = lazyWithReload(() =>
@@ -377,6 +378,11 @@ const PAGE_META: Record<string, { title: string; description: string }> = {
     description:
       "Fitur GradeUp: materi terstruktur, latihan dan simulasi ujian, target belajar mingguan, streak, XP dan badge, serta evaluasi progres belajar siswa.",
   },
+  "/buku": {
+    title: "Buku Latihan Digital — Workbook SD & SMP GradeUp Studio",
+    description:
+      "Etalase lengkap Buku Latihan Digital GradeUp Studio: workbook Matematika, Bahasa Indonesia, Bahasa Inggris, IPAS, dan IPA untuk SD dan SMP yang bisa dicetak di rumah, termasuk persiapan TKA dan buku gratis. Pembeli buku berbayar mendapat bonus Premium GradeUp 1 bulan.",
+  },
   "/pricing": {
     title: "Harga GradeUp — Mulai Gratis, Premium Terjangkau",
     description:
@@ -473,6 +479,7 @@ export function AppRoutes() {
           <Route path="/courses" element={<PublicCoursesPage />} />
           <Route path="/exams" element={<PublicExamsPage />} />
           <Route path="/pricing" element={<PricingPage />} />
+          <Route path="/buku" element={<BooksPage />} />
           <Route path="/faq" element={<FaqPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/syarat-ketentuan" element={<TermsPage />} />
