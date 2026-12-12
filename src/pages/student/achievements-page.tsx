@@ -436,8 +436,12 @@ export default function StudentAchievementsPage() {
 
   if (loading) return <PageSkeleton />;
 
+  // Lebar bertahap di laptop (pola TKA PR #137): HP tetap seperti
+  // semula, layar lebar memanfaatkan ruang shell (maks. 1600px)
+  // alih-alih sempit di tengah. Padding halaman dilepas di lg
+  // karena shell sudah memberi padding kiri-kanan.
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6">
+    <div className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6 lg:max-w-[1280px] lg:p-0 xl:max-w-[1440px] 2xl:max-w-[1600px]">
       <header className="space-y-2">
         <p className="text-xs font-bold uppercase tracking-widest text-teal-700 dark:text-emerald-300">
           Student Achievement
@@ -445,7 +449,7 @@ export default function StudentAchievementsPage() {
         <h1 className={cn("text-3xl font-black", headingText)}>
           Pencapaian Kamu
         </h1>
-        <p className={cn("max-w-2xl text-sm leading-6", mutedText)}>
+        <p className={cn("max-w-2xl text-sm leading-6 lg:max-w-3xl", mutedText)}>
           Badge di halaman ini adalah badge asli GradeUp — terbuka
           otomatis saat kamu menyelesaikan materi dan ujian, lengkap
           dengan hadiah XP-nya.
@@ -470,7 +474,7 @@ export default function StudentAchievementsPage() {
       ) : (
         <>
           {/* Ringkasan nyata */}
-          <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:gap-5">
             <Card className={cardSurface}>
               <CardContent className="flex items-center gap-4 py-5">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-700 text-white shadow-lg shadow-teal-700/25">
@@ -544,7 +548,7 @@ export default function StudentAchievementsPage() {
 
           {badges.length > 0 && unlockedCount === 0 && (
             <Card className="border border-emerald-200 bg-gradient-to-r from-emerald-50 via-[#fdf6e3] to-emerald-50 dark:border-emerald-900/60 dark:from-emerald-950/60 dark:via-slate-900 dark:to-emerald-950/60">
-              <CardContent className="flex flex-col items-start gap-3 py-6 sm:flex-row sm:items-center">
+              <CardContent className="flex flex-col items-start gap-3 py-6 sm:flex-row sm:items-center lg:px-8">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-700 text-white shadow-lg shadow-teal-700/25">
                   <BookOpen className="h-6 w-6" />
                 </span>
@@ -571,7 +575,7 @@ export default function StudentAchievementsPage() {
 
           {nextTarget && unlockedCount > 0 && (
             <Card className={cardSurface}>
-              <CardContent className="flex flex-col items-start gap-3 py-6 sm:flex-row sm:items-center">
+              <CardContent className="flex flex-col items-start gap-3 py-6 sm:flex-row sm:items-center lg:px-8">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-700 text-white shadow-lg shadow-teal-700/25">
                   <Target className="h-6 w-6" />
                 </span>
@@ -616,7 +620,9 @@ export default function StudentAchievementsPage() {
               </CardContent>
             </Card>
           ) : (
-            <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:gap-5 min-[1700px]:grid-cols-4">
+              {/* 1 kolom HP, 2 tablet, 3 laptop, 4 hanya layar sangat
+                  lebar agar kartu badge tetap terbaca. */}
               {badges.map((badge) => {
                 const theme = RARITY_THEME[badge.rarityKey];
                 const earnedDate = formatDate(badge.earnedAt);
