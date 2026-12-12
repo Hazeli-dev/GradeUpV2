@@ -18,7 +18,8 @@ import {
   Bookmark,
   Megaphone,
   MessageCircle,
-  CalendarDays,
+  Compass,
+  Medal,
   TicketPercent,
   Share2,
   Gamepad2,
@@ -118,7 +119,7 @@ export const STUDENT_NAV: NavGroup[] = [
       {
         label: "Pusat Belajar",
         to: "/dashboard/learning-schedule",
-        icon: CalendarDays,
+        icon: Compass,
       },
     ],
   },
@@ -153,7 +154,7 @@ export const STUDENT_NAV: NavGroup[] = [
       {
         label: "Pencapaian",
         to: "/dashboard/achievements",
-        icon: Trophy,
+        icon: Medal,
       },
       {
         label: "Papan Peringkat",

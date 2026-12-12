@@ -474,7 +474,7 @@ export default function StudentAchievementsPage() {
             <Card className={cardSurface}>
               <CardContent className="flex items-center gap-4 py-5">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-700 text-white shadow-lg shadow-teal-700/25">
-                  <Trophy className="h-6 w-6" />
+                  <Medal className="h-6 w-6" />
                 </span>
                 <div>
                   <p className={cn("text-2xl font-black", headingText)}>
