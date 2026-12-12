@@ -7,10 +7,15 @@ import {
   Medal,
 } from "lucide-react";
 
+import { useNavigate } from "react-router-dom";
+
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/shared/page-header";
-import { OPEN_WELCOME_TOUR_EVENT } from "@/components/student/welcome-tour";
+import {
+  OPEN_WELCOME_TOUR_EVENT,
+  WELCOME_TOUR_REPLAY_KEY,
+} from "@/constants";
 
 const TOPICS = [
   {
@@ -46,8 +51,21 @@ const TOPICS = [
 ];
 
 export default function GuidePage() {
+  const navigate = useNavigate();
   const openTour = () => {
+    // Tulis penanda pemutaran ulang SEBELUM pindah halaman: komponen
+    // tur membacanya saat tiba di Overview. Mengandalkan event sesaat
+    // saja tidak cukup karena permintaan bisa hilang saat navigasi.
+    try {
+      window.sessionStorage.setItem(
+        WELCOME_TOUR_REPLAY_KEY,
+        String(Date.now()),
+      );
+    } catch {
+      // sessionStorage tidak tersedia: event di bawah jadi cadangan.
+    }
     window.dispatchEvent(new Event(OPEN_WELCOME_TOUR_EVENT));
+    navigate("/dashboard");
   };
 
   return (

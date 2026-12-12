@@ -55,6 +55,14 @@ export interface NavItem {
 
 /** Event membuka tur panduan siswa (dari menu Panduan). */
 export const OPEN_WELCOME_TOUR_EVENT = "gradeup:open-welcome-tour";
+/**
+ * Penanda sessionStorage pemutaran ulang tur dari menu Panduan.
+ * Ditulis SEBELUM navigasi ke Overview dan dibaca komponen tur saat
+ * tiba di Overview, jadi permintaan tidak hilang di tengah navigasi
+ * (event sesaat saja terbukti bisa hilang/kalah balapan dengan
+ * perubahan state profil). Nilainya timestamp permintaan.
+ */
+export const WELCOME_TOUR_REPLAY_KEY = "gradeup-welcome-tour-replay";
 /** Event tur meminta drawer menu HP dibuka/ditutup (SidebarShell). */
 export const TOUR_OPEN_MOBILE_MENU_EVENT = "gradeup:tour-open-mobile-menu";
 export const TOUR_CLOSE_MOBILE_MENU_EVENT = "gradeup:tour-close-mobile-menu";
