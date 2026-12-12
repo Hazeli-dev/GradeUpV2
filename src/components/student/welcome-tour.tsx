@@ -24,6 +24,7 @@ import {
   OPEN_WELCOME_TOUR_EVENT,
   TOUR_CLOSE_MOBILE_MENU_EVENT,
   TOUR_OPEN_MOBILE_MENU_EVENT,
+  WELCOME_TOUR_REPLAY_KEY,
 } from "@/constants";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
@@ -44,9 +45,14 @@ export { OPEN_WELCOME_TOUR_EVENT };
  *   lagi saat tur selesai/dilewati. Bila elemen target tidak terlihat
  *   (mis. tombol Upgrade Premium pada akun Premium), kartu tampil
  *   rapi di tengah/bawah layar tanpa sorotan.
- * - Bisa diputar ulang kapan saja dari menu Panduan (event
- *   OPEN_WELCOME_TOUR_EVENT); pemutaran ulang mengabaikan penanda dan
- *   umur akun, serta mengarahkan ke Overview lebih dulu.
+ * - Bisa diputar ulang kapan saja dari menu Panduan: halaman Panduan
+ *   menulis penanda sessionStorage WELCOME_TOUR_REPLAY_KEY sebelum
+ *   navigasi, lalu komponen ini membacanya saat tiba di Overview.
+ *   Pemutaran ulang mengabaikan penanda localStorage, umur akun, dan
+ *   onboarding. (Cara lama — event sesaat + timer 500 ms di dalam
+ *   effect yang bergantung pada state profil — terbukti gagal di
+ *   live: memuat profil mengubah state, cleanup effect membatalkan
+ *   timer pembuka, dan tur tidak pernah tampil.)
  * - Ringan: komponen sendiri tanpa library tur, tanpa gambar, dan
  *   tanpa permintaan jaringan baru (memakai sesi lokal + profil yang
  *   memang sudah dibaca komponen ini sebelumnya).
@@ -60,6 +66,28 @@ const ONBOARDING_SETTLE_MS = 1800;
 
 function seenKey(userId: string) {
   return `gradeup-welcome-tour-seen-${userId}`;
+}
+
+/** Permintaan putar ulang masih segar (maks. 2 menit) dan belum dipakai. */
+function hasPendingReplay(): boolean {
+  try {
+    const raw = window.sessionStorage.getItem(WELCOME_TOUR_REPLAY_KEY);
+    if (!raw) return false;
+    const requestedAt = Number(raw);
+    return (
+      Number.isFinite(requestedAt) && Date.now() - requestedAt < 2 * 60 * 1000
+    );
+  } catch {
+    return false;
+  }
+}
+
+function clearPendingReplay() {
+  try {
+    window.sessionStorage.removeItem(WELCOME_TOUR_REPLAY_KEY);
+  } catch {
+    // Abaikan: penanda kedaluwarsa sendiri sesudah 2 menit.
+  }
 }
 
 interface TourProfile {
@@ -125,6 +153,10 @@ export function WelcomeTour() {
   const autoStateRef = useRef<"idle" | "checking" | "done">("idle");
   const pathnameRef = useRef(location.pathname);
   pathnameRef.current = location.pathname;
+  const profileRef = useRef<TourProfile | null>(null);
+  const replayTimerRef = useRef<number | undefined>(undefined);
+  /** Cadangan di memori bila sessionStorage tidak tersedia. */
+  const replayRequestedRef = useRef(false);
 
   const markSeen = useCallback((uid: string | null) => {
     if (!uid) return;
@@ -136,7 +168,17 @@ export function WelcomeTour() {
   }, []);
 
   const close = useCallback(() => {
-    markSeen(userId);
+    if (userId) {
+      markSeen(userId);
+    } else {
+      // ID belum sempat masuk state (tur dibuka sebelum profil
+      // selesai dimuat): ambil dari sesi lokal agar penanda tetap
+      // tertulis saat Lewati/Selesai/Escape.
+      void supabase.auth
+        .getSession()
+        .then(({ data: { session } }) => markSeen(session?.user?.id ?? null))
+        .catch(() => undefined);
+    }
     window.dispatchEvent(new Event(TOUR_CLOSE_MOBILE_MENU_EVENT));
     setOpen(false);
     setStep(0);
@@ -175,6 +217,7 @@ export function WelcomeTour() {
         isPromoRecipient: Boolean(claim),
         premiumUntil: claim?.premium_until ?? data.premium_until ?? null,
       };
+      profileRef.current = loaded;
       setProfile(loaded);
       return loaded;
     },
@@ -191,45 +234,90 @@ export function WelcomeTour() {
     setOpen(true);
   }, []);
 
-  // Putar ulang dari menu Panduan: abaikan penanda dan umur akun,
-  // arahkan ke Overview agar menu yang disorot tersedia.
-  useEffect(() => {
-    let timer: number | undefined;
-    const handler = () => {
+  // Putar ulang dari menu Panduan: abaikan penanda localStorage,
+  // umur akun, dan onboarding. Permintaan dibaca dari sessionStorage
+  // setiap kali tiba di Overview, jadi tidak bisa hilang saat
+  // navigasi dan tidak kalah balapan dengan perubahan state profil
+  // (timer disimpan di ref dan hanya dibatalkan saat unmount).
+  const startReplay = useCallback(() => {
+    replayRequestedRef.current = false;
+    clearPendingReplay();
+    // Profil dimuat sejajar untuk personalisasi teks; tur dibuka
+    // tanpa menunggu jaringan agar pasti tampil.
+    if (!profileRef.current) {
       void (async () => {
-        if (!profile) {
-          try {
-            const {
-              data: { session },
-            } = await supabase.auth.getSession();
-            if (session?.user) {
-              setUserId(session.user.id);
-              await loadProfile(session.user.id);
-            }
-          } catch {
-            // Profil gagal dimuat: tur tetap dibuka dengan teks umum.
+        try {
+          const {
+            data: { session },
+          } = await supabase.auth.getSession();
+          if (session?.user) {
+            setUserId(session.user.id);
+            await loadProfile(session.user.id);
           }
-        }
-        if (pathnameRef.current !== "/dashboard") {
-          navigate("/dashboard");
-          timer = window.setTimeout(openTour, 500);
-        } else {
-          openTour();
+        } catch {
+          // Profil gagal dimuat: tur tetap tampil dengan teks umum.
         }
       })();
+    }
+    if (replayTimerRef.current !== undefined) {
+      window.clearTimeout(replayTimerRef.current);
+    }
+    // Jeda singkat agar Overview dan menu samping selesai dirender.
+    replayTimerRef.current = window.setTimeout(openTour, 350);
+  }, [loadProfile, openTour]);
+
+  // Tiba di Overview dengan penanda putar ulang -> buka tur.
+  useEffect(() => {
+    if (location.pathname !== "/dashboard") return;
+    if (hasPendingReplay() || replayRequestedRef.current) startReplay();
+  }, [location.pathname, startReplay]);
+
+  // Event dari Panduan: tulis penanda (bila belum) lalu arahkan ke
+  // Overview; bila sudah di Overview, langsung mulai. Effect ini
+  // tidak bergantung pada state profil sehingga cleanup-nya tidak
+  // pernah membatalkan pembukaan tur.
+  useEffect(() => {
+    const handler = () => {
+      try {
+        window.sessionStorage.setItem(
+          WELCOME_TOUR_REPLAY_KEY,
+          String(Date.now()),
+        );
+      } catch {
+        // Tanpa sessionStorage, penanda di memori menjadi cadangan
+        // selama komponen tur masih terpasang.
+        replayRequestedRef.current = true;
+      }
+      if (pathnameRef.current !== "/dashboard") {
+        navigate("/dashboard");
+      } else {
+        startReplay();
+      }
     };
     window.addEventListener(OPEN_WELCOME_TOUR_EVENT, handler);
     return () => {
       window.removeEventListener(OPEN_WELCOME_TOUR_EVENT, handler);
-      if (timer !== undefined) window.clearTimeout(timer);
     };
-  }, [loadProfile, navigate, openTour, profile]);
+  }, [navigate, startReplay]);
+
+  // Timer putar ulang hanya dibatalkan saat komponen dilepas.
+  useEffect(
+    () => () => {
+      if (replayTimerRef.current !== undefined) {
+        window.clearTimeout(replayTimerRef.current);
+      }
+    },
+    [],
+  );
 
   // Kemunculan otomatis untuk siswa baru, hanya di Overview.
   useEffect(() => {
     if (location.pathname !== "/dashboard" || autoStateRef.current !== "idle") {
       return;
     }
+    // Putar ulang dari Panduan sedang ditangani effect di atas;
+    // pemeriksaan otomatis tidak boleh ikut campur.
+    if (hasPendingReplay() || replayRequestedRef.current) return;
     autoStateRef.current = "checking";
     let cancelled = false;
     let timer: number | undefined;
@@ -241,7 +329,12 @@ export function WelcomeTour() {
         const {
           data: { session },
         } = await supabase.auth.getSession();
-        if (!session?.user || cancelled) return;
+        if (!session?.user || cancelled) {
+          // Sesi belum siap: jangan kunci selamanya, coba lagi
+          // pada kunjungan Overview berikutnya.
+          if (!cancelled) autoStateRef.current = "idle";
+          return;
+        }
         const uid = session.user.id;
         setUserId(uid);
 
@@ -255,7 +348,12 @@ export function WelcomeTour() {
         }
 
         const loaded = await loadProfile(uid);
-        if (!loaded || cancelled) return;
+        if (!loaded || cancelled) {
+          // Profil gagal dimuat (mis. jaringan): coba lagi nanti,
+          // jangan tandai selesai dan jangan tulis penanda.
+          if (!cancelled) autoStateRef.current = "idle";
+          return;
+        }
 
         if (loaded.role !== "student") {
           autoStateRef.current = "done";
@@ -277,6 +375,7 @@ export function WelcomeTour() {
           return;
         }
 
+        let onboardingPolls = 0;
         const maybeOpen = () => {
           if (cancelled || pathnameRef.current !== "/dashboard") return;
           // Onboarding jenjang/kelas didahulukan: bila ajakannya
@@ -284,6 +383,20 @@ export function WelcomeTour() {
           const onboardingVisible = document.querySelector(
             "[data-gradeup-education-onboarding]",
           );
+          if (
+            !onboardingVisible &&
+            !loaded.educationFilled &&
+            onboardingPolls < 4
+          ) {
+            // Banner onboarding memutuskan tampil belakangan
+            // (sesudah banner lain). Beri masa tenggang singkat
+            // agar tur tidak menimpa ajakan itu; bila banner tidak
+            // kunjung tampil (ditunda/ditahan banner lain), tur
+            // tetap dibuka sesudah masa tenggang — tidak terkunci.
+            onboardingPolls += 1;
+            timer = window.setTimeout(maybeOpen, 500);
+            return;
+          }
           if (onboardingVisible && !loaded.educationFilled) {
             onboardingHandler = () => {
               timer = window.setTimeout(() => {
@@ -307,6 +420,7 @@ export function WelcomeTour() {
         timer = window.setTimeout(maybeOpen, ONBOARDING_SETTLE_MS);
       } catch (error) {
         console.error("Gagal memeriksa tur panduan siswa baru:", error);
+        if (!cancelled) autoStateRef.current = "idle";
       }
     }
 
