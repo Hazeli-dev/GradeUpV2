@@ -20,6 +20,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { BonusCodeRedeem } from "@/components/shared/bonus-code-redeem";
 
 import { supabase } from "@/lib/supabase";
 import { formatRupiah } from "@/utils/format";
@@ -627,6 +628,9 @@ export function UpgradeModal({
           </div>
         )}
 
+        {/* TUKAR KODE BONUS PREMIUM (tanpa pembayaran) */}
+        <BonusCodeRedeem />
+
         {/* LOAD STATE */}
         {loading ? (
           <div className="flex min-h-32 items-center justify-center gap-3 text-sm text-muted-foreground">
@@ -932,7 +936,9 @@ export function UpgradeModal({
               </div>
 
               <p className="text-xs text-muted-foreground">
-                Diskon akan divalidasi otomatis sebelum pembayaran dibuat.
+                Kode promo diskon untuk pembayaran (bukan kode bonus
+                Premium di atas). Diskon akan divalidasi otomatis
+                sebelum pembayaran dibuat.
               </p>
             </div>
 

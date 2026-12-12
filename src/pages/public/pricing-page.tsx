@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { PricingCards } from "@/components/marketing/pricing-cards";
 import { First100PromoPublicBanner } from "@/components/public/first100-promo-public-banner";
+import { BonusCodeRedeem } from "@/components/shared/bonus-code-redeem";
 import { FaqAccordion } from "@/components/marketing/faq-accordion";
 import { faqs } from "@/data/marketing";
 
@@ -159,6 +160,9 @@ export default function PricingPage() {
           <div className="relative mt-8">
             <PricingCards />
           </div>
+
+          {/* TUKAR KODE BONUS PREMIUM (mis. bonus pembeli buku) */}
+          <BonusCodeRedeem className="relative mx-auto mt-8 max-w-3xl text-left shadow-[0_20px_60px_-35px_rgba(15,118,110,0.4)]" />
 
           <p
             className={`mt-8 text-center text-xs ${mutedText}`}
