@@ -1,4 +1,11 @@
-import { BookOpen, ClipboardList, GraduationCap, Trophy } from "lucide-react";
+import {
+  BookOpen,
+  ClipboardList,
+  Compass,
+  Crown,
+  GraduationCap,
+  Medal,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -7,24 +14,34 @@ import { OPEN_WELCOME_TOUR_EVENT } from "@/components/student/welcome-tour";
 
 const TOPICS = [
   {
-    icon: GraduationCap,
-    title: "Lengkapi jenjang dan kelas",
-    body: "Isi jenjang dan kelasmu di dashboard atau Pengaturan supaya materi, paket ujian, dan pengumuman sesuai kelasmu.",
+    icon: BookOpen,
+    title: "Materi Belajar",
+    body: "Belajar materi terstruktur sesuai jenjang dan kelasmu. Lengkapi jenjang dan kelas di dashboard atau Pengaturan agar rekomendasinya tepat.",
   },
   {
-    icon: BookOpen,
-    title: "Materi sesuai kelasmu",
-    body: "Bagian \"Untuk Kelasmu\" di Overview merekomendasikan materi dan paket ujian untuk jenjang dan kelasmu.",
+    icon: GraduationCap,
+    title: "Persiapan TKA",
+    body: "Berlatih menghadapi Tes Kemampuan Akademik (TKA) Matematika dan Bahasa Indonesia. Ada jatah latihan dan tryout yang bisa dicoba gratis, selebihnya untuk Premium.",
   },
   {
     icon: ClipboardList,
-    title: "Ujian dan ulangi soal yang salah",
-    body: "Kerjakan paket ujian, lalu latih lagi soal yang salah di Hasil Belajar lewat menu \"Ulangi Soal yang Salah\".",
+    title: "Paket Ujian",
+    body: "Kerjakan latihan dan tryout untuk menguji pemahamanmu, lalu pelajari hasil dan pembahasannya. Paket ujian umumnya untuk Premium.",
   },
   {
-    icon: Trophy,
-    title: "XP, badge, dan streak",
-    body: "Belajar dan ujian memberimu XP dan badge pencapaian. Jaga streak belajar harianmu tetap menyala.",
+    icon: Compass,
+    title: "Pusat Belajar",
+    body: "Atur dan lanjutkan kegiatan belajarmu dari satu tempat, supaya kamu selalu tahu langkah belajar berikutnya.",
+  },
+  {
+    icon: Medal,
+    title: "Pencapaian dan Papan Peringkat",
+    body: "Belajar dan mengerjakan ujian memberimu XP serta badge pencapaian. Posisimu dibandingkan dengan siswa lain bisa dilihat di Papan Peringkat.",
+  },
+  {
+    icon: Crown,
+    title: "Upgrade Premium",
+    body: "Premium membuka seluruh materi dan paket ujian berbayar. Periksa menu Upgrade Premium untuk melihat pilihan paketnya.",
   },
 ];
 
@@ -41,14 +58,15 @@ export default function GuidePage() {
       />
 
       <Card className="rounded-3xl border-emerald-400/30 bg-gradient-to-br from-[#fdf6e3] to-emerald-50 p-6 dark:from-slate-900 dark:to-emerald-950/40 sm:p-8">
-        <h2 className="text-xl font-black">Panduan langkah demi langkah</h2>
+        <h2 className="text-xl font-black">Tur panduan langkah demi langkah</h2>
         <p className="mt-2 max-w-2xl text-sm leading-7 text-muted-foreground">
-          Lima langkah singkat untuk mengenal GradeUp: kelasmu, materi sesuai
-          kelas, paket ujian dan ulangi soal yang salah, sampai XP, badge,
-          dan streak.
+          Tujuh langkah singkat yang menyorot menu aslinya satu per satu:
+          Materi Belajar, Persiapan TKA, Paket Ujian, Pusat Belajar,
+          Pencapaian dan Papan Peringkat, sampai Upgrade Premium. Kamu akan
+          diarahkan ke halaman Overview untuk memulai tur.
         </p>
-        <Button className="mt-5" onClick={openTour}>
-          Buka Panduan
+        <Button className="mt-5 min-h-11 px-6" onClick={openTour}>
+          Mulai Tur Panduan
         </Button>
       </Card>
 

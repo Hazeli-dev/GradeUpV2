@@ -49,7 +49,18 @@ export interface NavItem {
   to: string;
   icon: LucideIcon;
   end?: boolean;
+  /** Penanda stabil untuk sorotan tur panduan (atribut data-tour). */
+  tourId?: string;
 }
+
+/** Event membuka tur panduan siswa (dari menu Panduan). */
+export const OPEN_WELCOME_TOUR_EVENT = "gradeup:open-welcome-tour";
+/** Event tur meminta drawer menu HP dibuka/ditutup (SidebarShell). */
+export const TOUR_OPEN_MOBILE_MENU_EVENT = "gradeup:tour-open-mobile-menu";
+export const TOUR_CLOSE_MOBILE_MENU_EVENT = "gradeup:tour-close-mobile-menu";
+/** Event onboarding jenjang/kelas selesai disimpan atau ditunda. */
+export const EDUCATION_ONBOARDING_DONE_EVENT =
+  "gradeup:education-onboarding-done";
 
 export interface NavGroup {
   title: string;
@@ -100,6 +111,7 @@ export const STUDENT_NAV: NavGroup[] = [
         label: "Persiapan TKA",
         to: "/dashboard/tka",
         icon: GraduationCap,
+        tourId: "persiapan-tka",
       },
     ],
   },
@@ -110,6 +122,7 @@ export const STUDENT_NAV: NavGroup[] = [
         label: "Materi Belajar",
         to: "/dashboard/courses",
         icon: BookOpen,
+        tourId: "materi-belajar",
       },
       {
         label: "Koleksi Saya",
@@ -120,6 +133,7 @@ export const STUDENT_NAV: NavGroup[] = [
         label: "Pusat Belajar",
         to: "/dashboard/learning-schedule",
         icon: Compass,
+        tourId: "pusat-belajar",
       },
     ],
   },
@@ -130,6 +144,7 @@ export const STUDENT_NAV: NavGroup[] = [
         label: "Paket Ujian",
         to: "/dashboard/exams",
         icon: ClipboardList,
+        tourId: "paket-ujian",
       },
       {
         label: "Hasil Belajar",
@@ -155,11 +170,13 @@ export const STUDENT_NAV: NavGroup[] = [
         label: "Pencapaian",
         to: "/dashboard/achievements",
         icon: Medal,
+        tourId: "pencapaian",
       },
       {
         label: "Papan Peringkat",
         to: "/dashboard/leaderboard",
         icon: Trophy,
+        tourId: "papan-peringkat",
       },
       {
         label: "Sertifikatku",
@@ -305,6 +322,7 @@ export const ADMIN_NAV: NavGroup[] = [
 export const UPGRADE_NAV = {
   label: "Upgrade Premium",
   icon: Crown,
+  tourId: "upgrade-premium",
 };
 
 // ==========================================

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { GraduationCap } from "lucide-react";
 import { toast } from "sonner";
 
+import { EDUCATION_ONBOARDING_DONE_EVENT } from "@/constants";
 import { supabase } from "@/lib/supabase";
 
 const GRADES_BY_LEVEL: Record<string, number[]> = {
@@ -154,6 +155,8 @@ export function EducationOnboardingBanner() {
         `Tersimpan: ${level} kelas ${grade}. Materi dan ujian kini mengikuti kelasmu.`,
       );
       setVisible(false);
+      // Tur panduan siswa baru menunggu onboarding ini selesai.
+      window.dispatchEvent(new Event(EDUCATION_ONBOARDING_DONE_EVENT));
     } catch (error) {
       console.error("Gagal menyimpan jenjang/kelas:", error);
       toast.error("Gagal menyimpan. Coba lagi sebentar lagi.");
@@ -173,6 +176,7 @@ export function EducationOnboardingBanner() {
       // localStorage tidak tersedia: sembunyikan sesi ini saja.
     }
     setVisible(false);
+    window.dispatchEvent(new Event(EDUCATION_ONBOARDING_DONE_EVENT));
   }
 
   const chipClass = (active: boolean) =>
@@ -185,6 +189,7 @@ export function EducationOnboardingBanner() {
   return (
     <div
       role="status"
+      data-gradeup-education-onboarding="true"
       className="border-b border-emerald-200 bg-gradient-to-r from-emerald-100 via-[#fdf6e3] to-emerald-100 px-4 py-4 shadow-sm dark:border-emerald-900 dark:from-emerald-950 dark:via-emerald-900/70 dark:to-emerald-950"
     >
       <div className="mx-auto flex max-w-4xl flex-col items-center gap-3 text-center">
