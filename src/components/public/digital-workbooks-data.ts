@@ -79,15 +79,6 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     featured: true,
   },
   {
-    title: "Latihan Matematika Kelas 4 SD + Kunci & Cara Singkat (184 Soal Baru)",
-    detail: "Kelas 4 SD • 184 soal",
-    description:
-      "Latihan Matematika kelas 4 SD dengan kunci jawaban dan cara singkat, siap cetak untuk belajar di rumah.",
-    cover: "buku-latihan-matematika-kelas-4-sd.webp",
-    price: 19000,
-    url: "https://lynk.id/gradeupstudio/mw08ee7jemqw",
-  },
-  {
     title:
       "Latihan Matematika Kelas 5 SD — 240 Soal + Kunci & Cara Singkat (PDF Siap Cetak A4)",
     detail: "Kelas 5 SD • 240 soal",
@@ -96,6 +87,15 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     cover: "buku-latihan-matematika-kelas-5-sd.webp",
     price: 25000,
     url: "https://lynk.id/gradeupstudio/6p3kllzgl2mm",
+  },
+  {
+    title: "Latihan Matematika Kelas 4 SD + Kunci & Cara Singkat (184 Soal Baru)",
+    detail: "Kelas 4 SD • 184 soal",
+    description:
+      "Latihan Matematika kelas 4 SD dengan kunci jawaban dan cara singkat, siap cetak untuk belajar di rumah.",
+    cover: "buku-latihan-matematika-kelas-4-sd.webp",
+    price: 19000,
+    url: "https://lynk.id/gradeupstudio/mw08ee7jemqw",
   },
   {
     title: "Latihan Matematika Kelas 6 SD + Kunci & Cara Singkat (200 Soal Baru)",
@@ -197,6 +197,16 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
   },
   {
     title:
+      "Bundle Worksheet Bahasa Indonesia SMP Kelas 7–9 — 360 Latihan + Kunci & Pembahasan",
+    detail: "Kelas 7–9 SMP • 360 latihan",
+    description:
+      "Worksheet Bahasa Indonesia kelas 7–9 SMP berisi latihan membaca, menulis, dan literasi kritis lengkap dengan kunci jawaban dan pembahasan.",
+    cover: "buku-bundle-worksheet-bahasa-indonesia-smp-7-9.webp",
+    price: 45000,
+    url: "https://lynk.id/gradeupstudio/4w6edvv6r993",
+  },
+  {
+    title:
       "7 Hari Lancar Berhitung — Mini Workbook Matematika SD Kelas 4–6 (70 Soal, Gratis)",
     detail: "Kelas 4–6 SD • 70 soal • 7 hari",
     description:
@@ -205,5 +215,25 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 0,
     url: "https://lynk.id/gradeupstudio/63n287lz57xl",
     featured: true,
+  },
+  {
+    title:
+      "Paket 25 Kisah Nabi & Rasul Bergambar untuk Anak — 625 Halaman + Aktivitas",
+    detail: "Usia 4–8 tahun • 25 buku • 625 halaman",
+    description:
+      "Paket 25 buku kisah Nabi dan Rasul bergambar untuk anak, dari Nabi Adam AS sampai Nabi Muhammad SAW, dilengkapi aktivitas seru.",
+    cover: "buku-paket-25-kisah-nabi-rasul.webp",
+    price: 99000,
+    url: "https://lynk.id/gradeupstudio/rkdwydew28yr",
+  },
+  {
+    title:
+      "Paket Belajar Anak TK Siap SD — 12 Buku Bergambar, 400 Halaman + Panduan Orang Tua",
+    detail: "Usia 4–6 tahun • 12 buku • 400 halaman",
+    description:
+      "Paket belajar anak TK siap masuk SD berisi 12 buku bergambar dan panduan orang tua untuk mendampingi belajar di rumah.",
+    cover: "buku-paket-belajar-anak-tk-siap-sd.webp",
+    price: 69000,
+    url: "https://lynk.id/gradeupstudio/k4rnq7k4e8qe",
   },
 ];
