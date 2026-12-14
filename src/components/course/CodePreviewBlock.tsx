@@ -222,6 +222,11 @@ function createResizeScript(previewId: string) {
 
 /**
  * Membungkus kode dalam dokumen preview terisolasi.
+ *
+ * CSP sengaja sempit: hanya host gambar/font yang benar-benar dipakai
+ * materi yang diizinkan (Wikimedia, storage Supabase GradeUp, dan
+ * Google Fonts). Jangan membuka `https:` umum — host baru harus
+ * ditambahkan satu per satu setelah diaudit.
  */
 function createPreviewDocument(
   code: string,
@@ -232,9 +237,9 @@ function createPreviewDocument(
       http-equiv="Content-Security-Policy"
       content="
         default-src 'none';
-        style-src 'unsafe-inline';
-        img-src data: blob:;
-        font-src data:;
+        style-src 'unsafe-inline' https://fonts.googleapis.com;
+        img-src data: blob: https://upload.wikimedia.org https://commons.wikimedia.org https://vthgikakwfqtmrqoqust.supabase.co;
+        font-src data: https://fonts.gstatic.com;
         connect-src 'none';
         script-src 'nonce-gradeup-preview-resize';
         form-action 'none';
