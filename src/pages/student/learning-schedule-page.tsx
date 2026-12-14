@@ -329,10 +329,16 @@ function normalizeLevel(value: string | null | undefined): string {
 
   if (
     normalized === "sma" ||
+    normalized === "smk" ||
+    normalized === "ma" ||
     normalized.includes("sekolahmenengahatas") ||
+    normalized.includes("sekolahmenengahkejuruan") ||
     normalized.includes("smama") ||
+    normalized.includes("smamasmk") ||
     normalized.includes("madrasahaliyah")
   ) {
+    // Kursus dan paket ujian memakai level "SMA" (kategori
+    // "SMA/MA/SMK"); siswa SMK/MA harus tetap tersambung.
     return "SMA";
   }
 
@@ -390,7 +396,34 @@ function categoryMatchesSubject(
 
   if (!categoryBase || !subjectBase) return false;
 
-  return categoryBase === subjectBase;
+  if (categoryBase === subjectBase) return true;
+
+  // Subjek TKA di jadwal memakai kategori paket TKA, sedangkan
+  // materi kursusnya berkategori mapel biasa.
+  if (
+    subjectBase === "tka matematika" &&
+    categoryBase === "matematika"
+  ) {
+    return true;
+  }
+  if (
+    subjectBase === "tka bahasa indonesia" &&
+    categoryBase === "bahasa indonesia"
+  ) {
+    return true;
+  }
+
+  // Paket SD memakai kategori payung "Seni Budaya SD/MI",
+  // sedangkan kursus SD berkategori cabang seni (mis. Seni Tari).
+  if (
+    subjectBase === "seni budaya" &&
+    /sd\/mi$/i.test((subject ?? "").trim()) &&
+    categoryBase.startsWith("seni ")
+  ) {
+    return true;
+  }
+
+  return false;
 }
 
 function isLessonCompleted(value: unknown): boolean {
@@ -569,12 +602,23 @@ export default function StudentLearningSchedulePage() {
               return false;
             }
 
-            if (
-              course.grade !== null &&
-              materialGrade !== null &&
-              Number(course.grade) !== Number(materialGrade)
-            ) {
-              return false;
+            if (course.grade !== null && grade !== null) {
+              // Kursus sefase yang kelasnya tidak melampaui kelas
+              // siswa: grade awal fase (materialGrade) plus, bila
+              // ada, kursus kelas siswa sendiri di fase yang sama
+              // (mis. Persiapan TKA kelas 6 untuk siswa kelas 6,
+              // yang sebelumnya tidak pernah tampil di jadwal).
+              const allowedGrades = studentPhase
+                ? phaseGradeRanges[studentPhase].filter(
+                    (phaseGrade) => phaseGrade <= grade
+                  )
+                : materialGrade !== null
+                  ? [materialGrade]
+                  : [];
+
+              if (!allowedGrades.includes(Number(course.grade))) {
+                return false;
+              }
             }
 
             return true;
@@ -602,6 +646,24 @@ export default function StudentLearningSchedulePage() {
           totalCourses: courseData?.length ?? 0,
           matchingCourses: matchingCourses.length,
         });
+
+        // Subjek jadwal juga boleh berasal dari kategori kursus
+        // sefase yang belum punya paket latihan (mis. Koding dan
+        // Kecerdasan Artifisial), supaya materinya tetap bisa
+        // dijadwalkan; rekomendasi latihannya kosong sampai
+        // paketnya ada.
+        setAvailableSubjects((previous) =>
+          Array.from(
+            new Set([
+              ...previous,
+              ...matchingCourses
+                .map((course) => course.category?.trim())
+                .filter((category): category is string =>
+                  Boolean(category)
+                ),
+            ])
+          ).sort((a, b) => a.localeCompare(b, "id"))
+        );
 
         if (matchingCourses.length === 0) {
           setAllLessons([]);
