@@ -47,7 +47,6 @@ import {
   tkaTryoutDetailPath,
   tkaTryoutListPath,
   type TkaSubject,
-  type TkaTopicGroup,
 } from "@/data/tka/topics";
 import {
   fetchTkaLatihanTersedia,
@@ -61,19 +60,6 @@ import {
   tkaTopikPunyaLatihanGratis,
   tkaTryoutGratis,
 } from "@/data/tka/akses";
-
-const GROUP_BADGE: Record<TkaTopicGroup, string> = {
-  Bilangan:
-    "border-teal-200/80 bg-teal-50 text-teal-800 dark:border-teal-800/70 dark:bg-teal-950/60 dark:text-teal-200",
-  "Geometri, Pengukuran & Satuan":
-    "border-emerald-200/80 bg-emerald-50 text-emerald-800 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-200",
-  Data:
-    "border-amber-200/80 bg-amber-50 text-amber-800 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-200",
-  "Membaca Sastra":
-    "border-sky-200/80 bg-sky-50 text-sky-800 dark:border-sky-800/70 dark:bg-sky-950/60 dark:text-sky-200",
-  "Membaca Informasi":
-    "border-violet-200/80 bg-violet-50 text-violet-800 dark:border-violet-800/70 dark:bg-violet-950/60 dark:text-violet-200",
-};
 
 const SUBJECT_ICON: Record<TkaSubject, typeof Calculator> = {
   matematika: Calculator,
@@ -316,55 +302,51 @@ export default function TkaPortalPage() {
                 tkaLatihanTersedia(tersedia, mapel, topic.slug, level.id)
               );
               return (
-                <Card key={topic.slug} className="card-premium flex flex-col">
-                  <CardContent className="flex flex-1 flex-col gap-3 p-5">
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-700 text-sm font-extrabold text-white dark:bg-emerald-500 dark:text-slate-950">
-                        {topic.nomor}
-                      </span>
-                      <span className="flex flex-col items-end gap-1.5">
-                        <Badge variant="outline" className={cn(GROUP_BADGE[topic.kelompok])}>
-                          {topic.kelompok}
-                        </Badge>
-                        {/* Satu lencana akses saja per kartu topik:
-                            topik yang memuat set gratis (Pecahan
-                            Senilai / B01) tampil "Mudah Gratis",
-                            topik lain "Premium" — jangan keduanya
-                            sekaligus, membingungkan. */}
-                        <span className="flex flex-wrap justify-end gap-1.5">
-                          {tkaTopikPunyaLatihanGratis(mapel, topic.slug) ? (
-                            <TkaAksesBadge
-                              gratis
-                              label={`${getTkaLevelInfo(TKA_LATIHAN_GRATIS[mapel].level).label} Gratis`}
-                            />
-                          ) : (
-                            <TkaAksesBadge gratis={false} />
-                          )}
-                        </span>
-                      </span>
-                    </div>
+                <Card key={topic.slug} className="card-premium group flex flex-col overflow-hidden border-emerald-100 transition-shadow hover:shadow-md dark:border-emerald-900/60">
+                  {/* Kepala kartu: satu baris — nomor, kelompok, akses.
+                      Badge tidak lagi bertumpuk di pojok. */}
+                  <div className="flex items-center gap-2.5 bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-600 px-4 py-3 text-white dark:from-emerald-900 dark:via-teal-900 dark:to-emerald-800">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/95 text-sm font-extrabold text-emerald-800">
+                      {topic.nomor}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-[11px] font-bold uppercase tracking-wider text-emerald-50">
+                      {topic.kelompok}
+                    </span>
+                    {tkaTopikPunyaLatihanGratis(mapel, topic.slug) ? (
+                      <TkaAksesBadge
+                        gratis
+                        label={`${getTkaLevelInfo(TKA_LATIHAN_GRATIS[mapel].level).label} Gratis`}
+                      />
+                    ) : (
+                      <TkaAksesBadge gratis={false} />
+                    )}
+                  </div>
+                  <CardContent className="flex flex-1 flex-col gap-3 bg-gradient-to-b from-emerald-50/60 to-white p-4 dark:from-emerald-950/30 dark:to-transparent sm:p-5">
                     <div>
-                      <h3 className="font-extrabold leading-snug">{topic.judul}</h3>
+                      <h3 className="font-extrabold leading-snug group-hover:text-teal-800 dark:group-hover:text-emerald-300">{topic.judul}</h3>
                       <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                         {topic.deskripsi}
                       </p>
                     </div>
-                    <div className="mt-auto flex flex-col gap-2 pt-1">
-                      <Button asChild size="sm" className="h-auto min-h-11 w-full max-w-full justify-between gap-2 whitespace-normal break-words py-2 text-left leading-snug">
+                    <div className="mt-auto grid grid-cols-2 gap-2 pt-1">
+                      <Button asChild size="sm" className="h-auto min-h-11 w-full whitespace-normal break-words py-2 leading-snug">
                         <Link to={tkaMateriPath(mapel, topic.slug)}>
-                          <span className="min-w-0 break-words">Pelajari Materi</span>
-                          <ChevronRight className="h-4 w-4 shrink-0" />
+                          <BookOpen className="h-4 w-4 shrink-0" />
+                          <span className="min-w-0 break-words">Materi</span>
                         </Link>
                       </Button>
-                      <Button asChild size="sm" variant="outline" className="h-auto min-h-11 w-full max-w-full justify-between gap-2 whitespace-normal break-words py-2 text-left leading-snug">
+                      <Button asChild size="sm" variant="outline" className="h-auto min-h-11 w-full whitespace-normal break-words border-emerald-200 bg-white/80 py-2 leading-snug hover:bg-emerald-50 dark:border-emerald-800 dark:bg-transparent dark:hover:bg-emerald-950/50">
                         <Link to={tkaLatihanPath(mapel, topic.slug)}>
+                          <PenLine className="h-4 w-4 shrink-0" />
                           <span className="min-w-0 break-words">
-                            Latihan · 3 level × 15 soal {latihanTersedia ? "" : "· segera hadir"}
+                            Latihan{latihanTersedia ? "" : " · segera hadir"}
                           </span>
-                          <ChevronRight className="h-4 w-4 shrink-0" />
                         </Link>
                       </Button>
                     </div>
+                    <p className="text-center text-[11px] font-semibold text-muted-foreground">
+                      3 level × 15 soal · tanpa timer
+                    </p>
                   </CardContent>
                 </Card>
               );
@@ -407,7 +389,7 @@ export default function TkaPortalPage() {
                       : `Lihat daftar tryout ${name}`
                 }
                 className={cn(
-                  "card-premium group flex items-center gap-3 rounded-2xl border p-4 transition-shadow hover:shadow-md",
+                  "card-premium group flex items-center gap-3 overflow-hidden rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50/80 to-white p-4 transition-shadow hover:shadow-md dark:border-amber-900/50 dark:from-amber-950/30 dark:to-transparent",
                   belumTersedia && "opacity-70"
                 )}
               >
