@@ -24,6 +24,7 @@ import { Badge } from "@/components/ui/badge";
 import { Logo } from "@/components/shared/logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { GlobalSearch } from "@/components/shared/global-search";
+import { RouteBreadcrumb } from "@/components/shared/breadcrumb";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -930,6 +931,7 @@ export function SidebarShell({
 
         {/* Halaman */}
         <main className="mx-auto w-full max-w-[1600px] px-4 pb-28 pt-6 sm:px-6 sm:py-8 lg:px-8">
+          <RouteBreadcrumb className="mb-4 empty:hidden sm:mb-5" />
           <Outlet />
 
           <footer className="mt-10 border-t border-slate-200/70 pt-4 text-center text-xs text-slate-400 dark:border-slate-800 dark:text-slate-500">
