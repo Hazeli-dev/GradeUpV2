@@ -584,9 +584,16 @@ export default function StudentOverviewPage() {
           // LEARNING ACTIVITIES (durasi belajar materi minggu ini)
           supabase
             .from("learning_activities")
-            .select("id,created_at,duration_seconds")
+            .select("created_at,duration_seconds")
             .eq("user_id", user.id)
             .eq("status", "completed")
+            // Grafik hanya menghitung minggu berjalan (WIB);
+            // jendela 8 hari adalah superset-nya dan filter
+            // klien di bawah tetap menjadi penentu akhir.
+            .gte(
+              "created_at",
+              new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString()
+            )
             .order("created_at", { ascending: false })
             .limit(1000),
 

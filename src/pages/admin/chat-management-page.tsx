@@ -525,6 +525,9 @@ export default function ChatManagementPage() {
       )
       .subscribe();
 
+    // Polling hanya cadangan bila Realtime terputus; 2 menit
+    // cukup agar daftar 100 percakapan + 200 pesan tidak
+    // diunduh ulang tiap 30 detik.
     const interval = window.setInterval(() => {
       if (document.visibilityState === "visible") {
         void loadConversations(false);
@@ -532,7 +535,7 @@ export default function ChatManagementPage() {
           void loadMessages(selectedIdRef.current);
         }
       }
-    }, 30_000);
+    }, 2 * 60_000);
 
     return () => {
       window.clearTimeout(debounce);

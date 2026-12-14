@@ -27,6 +27,11 @@ import { First100PromoPublicBanner } from "@/components/public/first100-promo-pu
 import { faqs, features } from "@/data/marketing";
 import { useGuestGate } from "@/hooks/use-guest-gate";
 import { useAuthSession } from "@/hooks/use-auth-session";
+import {
+  courseThumbnailSrcSet,
+  courseThumbnailWebp,
+  fallbackToOriginalThumbnail,
+} from "@/lib/course-thumbnail";
 import { supabase } from "@/lib/supabase";
 
 // Kartu Premium & FAQ berada di bawah lipatan: dimuat sebagai chunk terpisah
@@ -969,9 +974,17 @@ export default function HomePage() {
                     <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-emerald-100 to-teal-50 dark:from-emerald-950 dark:to-slate-800">
                       {isImage ? (
                         <img
-                          src={thumbnail}
+                          // Kartu beranda: turunan WebP 640 + srcset,
+                          // fallback onError ke JPG asli.
+                          src={courseThumbnailWebp(thumbnail, 640) ?? thumbnail}
+                          srcSet={courseThumbnailSrcSet(thumbnail)}
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
                           alt={course.title}
                           loading="lazy"
+                          decoding="async"
+                          onError={(event) => {
+                            fallbackToOriginalThumbnail(event, thumbnail);
+                          }}
                           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                         />
                       ) : (

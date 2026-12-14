@@ -51,6 +51,19 @@ type CatalogCourseWithGrade = StudentCatalogCourse & {
 
 const ALL = "Semua";
 
+/**
+ * Cache katalog dalam memori sesi SPA (staleTime 5 menit):
+ * bolak-balik halaman Materi tidak mengunduh ulang seluruh
+ * katalog + hitungan pelajaran. Profil dan favorit tetap
+ * selalu diambil segar; kursus baru tampil maks. 5 menit
+ * kemudian atau setelah muat ulang halaman.
+ */
+const CATALOG_CACHE_MS = 5 * 60_000;
+let catalogCache: {
+  at: number;
+  courses: CatalogCourseWithGrade[];
+} | null = null;
+
 const GRADES_BY_LEVEL: Record<string, number[]> = {
   SD: [1, 2, 3, 4, 5, 6],
   SMP: [7, 8, 9],
@@ -237,51 +250,66 @@ export default function StudentCoursesPage() {
       //    terbit per kursus dari RPC server. Hitungan nested lewat
       //    RLS salah untuk kursus Premium (pelajarannya tersembunyi
       //    dari siswa non-Premium sehingga tampil 0).
-      const lessonCountsPromise = fetchLessonCounts();
+      const cachedCatalog =
+        catalogCache && Date.now() - catalogCache.at < CATALOG_CACHE_MS
+          ? catalogCache.courses
+          : null;
 
-      const {
-        data,
-        error: queryError,
-      } = await supabase
-        .from("courses")
-        .select(`
-          id,
-          title,
-          description,
-          category,
-          level,
-          grade,
-          instructor,
-          premium,
-          thumbnail
-        `)
-        .eq("status", "Published")
-        .order("created_at", { ascending: false });
+      const lessonCountsPromise = cachedCatalog
+        ? null
+        : fetchLessonCounts();
+
+      const { data, error: queryError } = cachedCatalog
+        ? { data: null, error: null }
+        : await supabase
+            .from("courses")
+            .select(`
+              id,
+              title,
+              description,
+              category,
+              level,
+              grade,
+              instructor,
+              premium,
+              thumbnail
+            `)
+            .eq("status", "Published")
+            .order("created_at", { ascending: false });
 
       if (queryError) throw queryError;
 
       const rows = (data ?? []) as unknown as CourseRow[];
-      const lessonCounts = await lessonCountsPromise;
+      const lessonCounts = lessonCountsPromise
+        ? await lessonCountsPromise
+        : new Map<string, number>();
 
-      const mappedCourses: CatalogCourseWithGrade[] = rows.map((course) => {
-        const lessonCount = lessonCounts.get(course.id) ?? 0;
+      const mappedCourses: CatalogCourseWithGrade[] =
+        cachedCatalog ??
+        rows.map((course) => {
+          const lessonCount = lessonCounts.get(course.id) ?? 0;
 
-        return {
-          id: course.id,
-          title: course.title,
-          description: course.description,
-          category: course.category,
-          level: course.level || "Umum",
-          grade:
-            course.grade != null && Number.isFinite(Number(course.grade))
-              ? Number(course.grade)
-              : null,
-          instructor: course.instructor,
-          premium: Boolean(course.premium),
-          thumbnail: course.thumbnail,
-          lessonCount,
-        };
-      });
+          return {
+            id: course.id,
+            title: course.title,
+            description: course.description,
+            category: course.category,
+            level: course.level || "Umum",
+            grade:
+              course.grade != null &&
+              Number.isFinite(Number(course.grade))
+                ? Number(course.grade)
+                : null,
+            instructor: course.instructor,
+            premium: Boolean(course.premium),
+            thumbnail: course.thumbnail,
+            lessonCount,
+          };
+        });
+
+      if (!cachedCatalog) {
+        catalogCache = { at: Date.now(), courses: mappedCourses };
+      }
 
       setCourses(mappedCourses);
 

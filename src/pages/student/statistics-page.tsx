@@ -471,7 +471,14 @@ export default function StatisticsPage() {
         ] = await Promise.all([
           supabase
             .from("exam_attempts")
-            .select("*")
+            // Kolom eksplisit saja: select("*") ikut menarik
+            // question_snapshot/question_ids dan kolom lain yang
+            // tidak dipakai statistik. "answers" tetap diambil
+            // karena jumlah soal data lama dihitung darinya bila
+            // total_questions kosong.
+            .select(
+              "exam_id, score, correct_count, wrong_count, total_questions, is_passed, created_at, answers"
+            )
             .eq("user_id", user.id)
             .eq("status", "completed")
             .order("created_at", { ascending: true }),

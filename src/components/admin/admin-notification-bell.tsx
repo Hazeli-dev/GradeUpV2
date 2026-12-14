@@ -39,7 +39,11 @@ export function AdminNotificationBell() {
   useEffect(() => {
     syncPushSubscription().then(setStatus).catch(() => setStatus("unsupported"));
     void loadWaiting();
-    const timer = window.setInterval(() => void loadWaiting(), 60_000);
+    // Head-count ringan; 3 menit cukup dan jangan jalan saat
+    // tab admin tersembunyi.
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void loadWaiting();
+    }, 3 * 60_000);
     return () => window.clearInterval(timer);
   }, [loadWaiting]);
 
