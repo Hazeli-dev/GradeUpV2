@@ -1,5 +1,5 @@
 // Halaman detail tryout TKA — /dashboard/tka/tryout/:mapel/:tryout
-// Gerbang Data Diri ala OneDumind: nama, asal sekolah, kelas, dan
+// Gerbang Data Diri: nama, asal sekolah, kelas, dan
 // nomor presensi. Data diisi otomatis dari profil bila sudah ada,
 // lalu disimpan kembali ke profil (kolom `school` dan `class`)
 // serta ke penyimpanan lokal perangkat sebagai salinan identitas
@@ -16,7 +16,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Clock3, Crown, ListChecks, TriangleAlert, UserRound } from "lucide-react";
+import { ArrowLeft, Clock3, Crown, ListChecks, Loader2, TriangleAlert, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -334,7 +334,13 @@ export default function TkaTryoutDetailPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <form onSubmit={mulaiTryout} className="space-y-4">
+              <form onSubmit={mulaiTryout} className="space-y-4" aria-busy={loadingProfil}>
+                {loadingProfil && (
+                  <p role="status" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm font-semibold text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">
+                    <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
+                    Memuat data profilmu… formulir aktif setelah selesai.
+                  </p>
+                )}
                 <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="tka-nama">Nama lengkap</Label>
@@ -406,10 +412,12 @@ export default function TkaTryoutDetailPage() {
                 <Button
                   type="submit"
                   className="h-auto min-h-12 w-full max-w-full whitespace-normal break-words px-4 py-3 text-center leading-snug"
-                  disabled={!formValid || menyimpan || diblokir}
+                  disabled={loadingProfil || !formValid || menyimpan || diblokir}
                 >
-                  {diblokir
-                    ? "Tryout belum sesuai standar"
+                  {loadingProfil
+                    ? "Memuat data profil…"
+                    : diblokir
+                      ? "Tryout belum sesuai standar"
                     : menyimpan
                       ? "Menyimpan…"
                       : "Simpan Data Diri & Mulai Tryout"}

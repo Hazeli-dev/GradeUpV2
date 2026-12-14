@@ -448,7 +448,7 @@ export function SidebarShell({
 
   const links = (isCollapsed: boolean) => (
     <nav
-      className="flex-1 space-y-4 overflow-y-auto px-3 py-3 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+      className="min-h-0 flex-1 space-y-4 overflow-y-auto px-3 py-3 pb-[max(1rem,env(safe-area-inset-bottom))] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
       aria-label="Navigasi utama"
     >
       {visibleNav.map((group, groupIndex) => (
@@ -576,7 +576,7 @@ export function SidebarShell({
       ======================================== */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-30 isolate hidden flex-col overflow-hidden border-r border-emerald-300/15 bg-brand-deep shadow-[4px_0_24px_-12px_rgba(6,40,28,0.4)] transition-[width] duration-300 motion-reduce:transition-none dark:border-emerald-400/10 dark:bg-brand-deep-dark lg:flex",
+          "fixed inset-y-0 left-0 z-30 isolate hidden h-dvh max-h-dvh flex-col overflow-hidden border-r border-emerald-300/15 bg-brand-deep shadow-[4px_0_24px_-12px_rgba(6,40,28,0.4)] transition-[width] duration-300 motion-reduce:transition-none dark:border-emerald-400/10 dark:bg-brand-deep-dark lg:flex",
           collapsed ? "w-[76px]" : "w-56"
         )}
       >
@@ -621,7 +621,7 @@ export function SidebarShell({
           )}
 
           {/* Navigasi */}
-          <div className="flex flex-1 flex-col overflow-hidden pt-2">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden pt-2">
             {links(collapsed)}
           </div>
 
@@ -672,7 +672,7 @@ export function SidebarShell({
             onClick={() => setMobileOpen(false)}
           />
 
-          <aside className="absolute inset-y-0 left-0 isolate flex w-72 max-w-[85vw] animate-fade-up flex-col overflow-hidden bg-brand-deep shadow-2xl dark:bg-brand-deep-dark">
+          <aside className="absolute inset-y-0 left-0 isolate flex h-dvh max-h-dvh w-72 max-w-[85vw] animate-fade-up flex-col overflow-hidden bg-brand-deep shadow-2xl dark:bg-brand-deep-dark">
             <span
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-4 top-0 z-10 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent"
@@ -709,12 +709,12 @@ export function SidebarShell({
                 </div>
               )}
 
-              <div className="flex flex-1 flex-col overflow-hidden pt-2">
+              <div className="flex min-h-0 flex-1 flex-col overflow-hidden pt-2">
                 {links(false)}
               </div>
 
               {sidebarFooter && (
-                <div className="p-3">{sidebarFooter}</div>
+                <div className="shrink-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{sidebarFooter}</div>
               )}
             </div>
           </aside>
@@ -749,7 +749,7 @@ export function SidebarShell({
           <Logo compact to={logoTo} className="min-h-11 shrink-0 lg:hidden" />
 
           <div className="min-w-0 shrink">
-            <p className="max-w-[76px] truncate text-[13px] font-bold min-[420px]:max-w-[120px] sm:max-w-none sm:text-sm">
+            <p className="max-w-[120px] break-words text-[13px] font-bold leading-tight min-[420px]:max-w-[180px] sm:max-w-none sm:text-sm">
               {current?.label ?? "Dashboard"}
             </p>
           </div>
