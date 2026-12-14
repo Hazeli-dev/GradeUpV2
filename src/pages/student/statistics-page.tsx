@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import {
+  ArrowDownRight,
+  ArrowUpRight,
   Award,
   BarChart3,
   BookOpen,
@@ -11,6 +13,7 @@ import {
   GraduationCap,
   Lightbulb,
   Medal,
+  Minus,
   Sparkles,
   Target,
   TrendingUp,
@@ -19,15 +22,16 @@ import {
   Zap,
 } from "lucide-react";
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
   Cell,
   Legend,
-  Line,
-  LineChart,
   Pie,
   PieChart,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -38,6 +42,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import {
   ChartCard,
   axisProps,
+  chartGridProps,
   chartTooltipStyle,
 } from "@/components/shared/chart-card";
 import { StatCard } from "@/components/shared/stat-card";
@@ -55,7 +60,13 @@ import { supabase } from "@/lib/supabase";
 
 interface ScoreTrendData {
   tanggal: string;
+  tanggalLengkap: string;
+  paket: string;
+  kategori: string;
   skor: number;
+  benar: number;
+  salah: number;
+  lulus: boolean;
 }
 
 interface CategoryPerformanceData {
@@ -70,6 +81,7 @@ interface CategoryPerformanceData {
 interface AnswerBreakdownData {
   name: string;
   value: number;
+  total: number;
 }
 
 interface LearningInsightResult {
@@ -113,6 +125,95 @@ const pieColors = [
   CHART_COLORS.danger,
   "#94a3b8",
 ];
+
+/* ------------------------------------------------------------------ */
+/* Tooltip grafik (informatif, mengikuti tema hijau/mint)              */
+/* ------------------------------------------------------------------ */
+
+const tooltipShell =
+  "max-w-[260px] rounded-2xl border border-emerald-900/10 bg-white/95 px-3.5 py-3 shadow-[0_18px_40px_-18px_rgba(6,78,59,0.45)] backdrop-blur-sm dark:border-emerald-400/15 dark:bg-slate-900/95";
+
+function ScoreTrendTooltip({ active, payload }: any) {
+  if (!active || !payload?.length) return null;
+  const item = payload[0].payload as ScoreTrendData;
+  return (
+    <div className={tooltipShell}>
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
+        {item.tanggalLengkap}
+      </p>
+      <p className="mt-1 text-sm font-bold leading-snug text-foreground">
+        {item.paket}
+      </p>
+      <p className="mt-0.5 text-xs text-muted-foreground">{item.kategori}</p>
+      <div className="mt-2.5 flex items-end justify-between gap-4 border-t border-emerald-900/10 pt-2.5 dark:border-emerald-400/10">
+        <span className="text-xs font-medium text-muted-foreground">Skor</span>
+        <span className="text-xl font-black tabular-nums leading-none text-emerald-700 dark:text-emerald-400">
+          {item.skor}
+          <span className="text-xs font-bold text-muted-foreground">/100</span>
+        </span>
+      </div>
+      <p className="mt-1.5 text-xs text-muted-foreground">
+        {item.benar} benar · {item.salah} salah ·{" "}
+        <span
+          className={
+            item.lulus
+              ? "font-semibold text-emerald-700 dark:text-emerald-400"
+              : "font-semibold text-rose-600 dark:text-rose-400"
+          }
+        >
+          {item.lulus ? "Lulus" : "Belum lulus"}
+        </span>
+      </p>
+    </div>
+  );
+}
+
+function CategoryTooltip({ active, payload }: any) {
+  if (!active || !payload?.length) return null;
+  const item = payload[0].payload as CategoryPerformanceData;
+  return (
+    <div className={tooltipShell}>
+      <p className="text-sm font-bold leading-snug text-foreground">
+        {item.kategori}
+      </p>
+      <div className="mt-2 flex items-end justify-between gap-4">
+        <span className="text-xs font-medium text-muted-foreground">
+          Rata-rata skor
+        </span>
+        <span className="text-xl font-black tabular-nums leading-none text-emerald-700 dark:text-emerald-400">
+          {item.skor}
+          <span className="text-xs font-bold text-muted-foreground">/100</span>
+        </span>
+      </div>
+      <p className="mt-1.5 border-t border-emerald-900/10 pt-2 text-xs text-muted-foreground dark:border-emerald-400/10">
+        {item.ujian} ujian · {item.benar} benar · {item.salah} salah
+      </p>
+    </div>
+  );
+}
+
+function AnswerTooltip({ active, payload }: any) {
+  if (!active || !payload?.length) return null;
+  const item = payload[0];
+  const total = (item.payload?.total as number) || 0;
+  const percent = total ? Math.round((item.value / total) * 100) : 0;
+  return (
+    <div className={tooltipShell}>
+      <p className="flex items-center gap-2 text-sm font-bold text-foreground">
+        <span
+          aria-hidden="true"
+          className="h-2.5 w-2.5 rounded-full"
+          style={{ backgroundColor: item.payload?.fill || item.color }}
+        />
+        {item.name}
+      </p>
+      <p className="mt-1 text-xs text-muted-foreground">
+        {Number(item.value).toLocaleString("id-ID")} soal · {percent}% dari
+        total
+      </p>
+    </div>
+  );
+}
 
 const emptyExamStatistics: ExamStatistics = {
   totalExams: 0,
@@ -656,7 +757,20 @@ export default function StatisticsPage() {
                   day: "numeric",
                   month: "short",
                 }),
+            tanggalLengkap: Number.isNaN(createdAt.getTime())
+              ? "Tanggal tidak tercatat"
+              : createdAt.toLocaleDateString("id-ID", {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                }),
+            paket: examPackage?.title || "Paket ujian",
+            kategori: category,
             skor: score,
+            benar: answerCounts.correct,
+            salah: answerCounts.wrong,
+            lulus: passed,
           });
         });
 
@@ -702,9 +816,13 @@ export default function StatisticsPage() {
         );
 
         setAnswerBreakdown([
-          { name: "Benar", value: totalCorrect },
-          { name: "Salah", value: totalWrong },
-          { name: "Belum dijawab", value: totalUnanswered },
+          { name: "Benar", value: totalCorrect, total: totalQuestions },
+          { name: "Salah", value: totalWrong, total: totalQuestions },
+          {
+            name: "Belum dijawab",
+            value: totalUnanswered,
+            total: totalQuestions,
+          },
         ]);
 
         // Statistik kursus dan materi — dihitung dari learning_activities
@@ -856,6 +974,15 @@ export default function StatisticsPage() {
       ),
     [categoryPerformance, accuracyRate, examStats.totalExams],
   );
+
+  const trendSummary = useMemo(() => {
+    if (scoreTrend.length === 0) return null;
+    const latest = scoreTrend[scoreTrend.length - 1];
+    const previous =
+      scoreTrend.length > 1 ? scoreTrend[scoreTrend.length - 2] : null;
+    const delta = previous ? latest.skor - previous.skor : 0;
+    return { latest, delta, count: scoreTrend.length };
+  }, [scoreTrend]);
 
   if (loading) return <PageSkeleton />;
 
@@ -1308,52 +1435,172 @@ export default function StatisticsPage() {
           <div className="min-w-0 overflow-hidden rounded-2xl shadow-[0_16px_44px_-30px_rgba(15,118,110,0.4)] ring-1 ring-emerald-900/5 dark:ring-emerald-400/10">
             <ChartCard
               title="Perkembangan Nilai Ujian"
-              description="Perubahan skor dari setiap ujian yang telah diselesaikan"
-              height={300}
+              description="Skor setiap ujian yang telah diselesaikan — sentuh titik untuk melihat paketnya"
+              height={372}
             >
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart
-                  data={scoreTrend}
-                  margin={{ top: 8, right: 12, left: -20, bottom: 0 }}
-                >
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    vertical={false}
-                    stroke="hsl(var(--border))"
-                  />
-                  <XAxis
-                    dataKey="tanggal"
-                    {...axisProps}
-                    tick={{
-                      fill: "hsl(var(--muted-foreground))",
-                      fontSize: 11,
-                    }}
-                  />
-                  <YAxis
-                    domain={[0, 100]}
-                    {...axisProps}
-                    tick={{
-                      fill: "hsl(var(--muted-foreground))",
-                      fontSize: 11,
-                    }}
-                  />
-                  <Tooltip {...chartTooltipStyle} />
-                  <Line
-                    type="monotone"
-                    dataKey="skor"
-                    name="Skor"
-                    stroke={CHART_COLORS.primary}
-                    strokeWidth={3}
-                    dot={{
-                      r: 4,
-                      fill: CHART_COLORS.secondary,
-                      strokeWidth: 2,
-                      stroke: "hsl(var(--card))",
-                    }}
-                    activeDot={{ r: 7 }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
+              <div className="flex h-full flex-col">
+                {trendSummary && (
+                  <div className="mb-3 grid grid-cols-3 gap-2 sm:gap-3">
+                    <div className="rounded-xl border border-emerald-900/10 bg-emerald-50/70 px-3 py-2.5 dark:border-emerald-400/10 dark:bg-emerald-500/10">
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                        Rata-rata
+                      </p>
+                      <p className="mt-0.5 text-lg font-black tabular-nums leading-none text-foreground sm:text-xl">
+                        {examStats.averageScore}
+                        <span className="text-xs font-bold text-muted-foreground">
+                          /100
+                        </span>
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-emerald-900/10 bg-emerald-50/70 px-3 py-2.5 dark:border-emerald-400/10 dark:bg-emerald-500/10">
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                        Tertinggi
+                      </p>
+                      <p className="mt-0.5 text-lg font-black tabular-nums leading-none text-foreground sm:text-xl">
+                        {examStats.highestScore}
+                        <span className="text-xs font-bold text-muted-foreground">
+                          /100
+                        </span>
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-emerald-900/10 bg-emerald-50/70 px-3 py-2.5 dark:border-emerald-400/10 dark:bg-emerald-500/10">
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                        Ujian terakhir
+                      </p>
+                      <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-lg font-black tabular-nums leading-none text-foreground sm:text-xl">
+                        {trendSummary.latest.skor}
+                        {trendSummary.count > 1 && (
+                          <span
+                            className={`inline-flex items-center gap-0.5 text-xs font-bold ${
+                              trendSummary.delta > 0
+                                ? "text-emerald-700 dark:text-emerald-400"
+                                : trendSummary.delta < 0
+                                  ? "text-rose-600 dark:text-rose-400"
+                                  : "text-muted-foreground"
+                            }`}
+                          >
+                            {trendSummary.delta > 0 ? (
+                              <ArrowUpRight className="h-3.5 w-3.5" />
+                            ) : trendSummary.delta < 0 ? (
+                              <ArrowDownRight className="h-3.5 w-3.5" />
+                            ) : (
+                              <Minus className="h-3.5 w-3.5" />
+                            )}
+                            {trendSummary.delta > 0 ? "+" : ""}
+                            {trendSummary.delta}
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                <div className="min-h-0 flex-1 rounded-2xl border border-emerald-100 bg-gradient-to-b from-emerald-50/80 via-white to-teal-50/50 px-1 pt-2 dark:border-emerald-900/40 dark:from-emerald-950/40 dark:via-slate-900 dark:to-teal-950/30">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart
+                      data={scoreTrend}
+                      margin={{ top: 14, right: 14, left: 0, bottom: 2 }}
+                    >
+                      <defs>
+                        <linearGradient
+                          id="gradeUpScoreFill"
+                          x1="0"
+                          y1="0"
+                          x2="0"
+                          y2="1"
+                        >
+                          <stop
+                            offset="0%"
+                            stopColor={CHART_COLORS.secondary}
+                            stopOpacity={0.32}
+                          />
+                          <stop
+                            offset="55%"
+                            stopColor={CHART_COLORS.secondary}
+                            stopOpacity={0.12}
+                          />
+                          <stop
+                            offset="100%"
+                            stopColor={CHART_COLORS.secondary}
+                            stopOpacity={0.01}
+                          />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid {...chartGridProps} />
+                      <XAxis
+                        dataKey="tanggal"
+                        {...axisProps}
+                        interval="preserveStartEnd"
+                        minTickGap={30}
+                      />
+                      <YAxis
+                        domain={[0, 100]}
+                        ticks={[0, 25, 50, 75, 100]}
+                        width={38}
+                        tickFormatter={(value: number) => `${value}`}
+                        {...axisProps}
+                      />
+                      <Tooltip
+                        content={<ScoreTrendTooltip />}
+                        cursor={{
+                          stroke: CHART_COLORS.primary,
+                          strokeOpacity: 0.35,
+                          strokeDasharray: "4 4",
+                        }}
+                      />
+                      {examStats.scoredExams > 1 && (
+                        <ReferenceLine
+                          y={examStats.averageScore}
+                          stroke="#D97706"
+                          strokeDasharray="6 5"
+                          strokeOpacity={0.75}
+                          label={{
+                            value: `Rata-rata ${examStats.averageScore}`,
+                            position: "insideTopRight",
+                            fill: "#B45309",
+                            fontSize: 11,
+                            fontWeight: 700,
+                          }}
+                        />
+                      )}
+                      <Area
+                        type="monotone"
+                        dataKey="skor"
+                        name="Skor"
+                        stroke={CHART_COLORS.primary}
+                        strokeWidth={2.75}
+                        fill="url(#gradeUpScoreFill)"
+                        dot={{
+                          r: 3.5,
+                          fill: CHART_COLORS.secondary,
+                          strokeWidth: 2,
+                          stroke: "hsl(var(--card))",
+                        }}
+                        activeDot={{
+                          r: 6,
+                          fill: CHART_COLORS.primary,
+                          strokeWidth: 2.5,
+                          stroke: "hsl(var(--card))",
+                        }}
+                        animationDuration={650}
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+                <p className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-0.5 w-5 rounded-full bg-teal-700 dark:bg-emerald-400" />
+                    Skor per ujian
+                  </span>
+                  {examStats.scoredExams > 1 && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="h-0 w-5 border-t-2 border-dashed border-amber-600/80" />
+                      Garis rata-rata
+                    </span>
+                  )}
+                  <span>{trendSummary?.count ?? 0} ujian tercatat</span>
+                </p>
+              </div>
             </ChartCard>
           </div>
 
@@ -1362,44 +1609,72 @@ export default function StatisticsPage() {
               <ChartCard
                 title="Perbandingan Skor per Kategori"
                 description="Rata-rata nilai pada setiap kategori ujian"
+                height={300}
               >
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart
-                    data={categoryPerformance}
-                    margin={{ top: 8, right: 8, left: -20, bottom: 0 }}
-                  >
-                    <CartesianGrid
-                      strokeDasharray="3 3"
-                      vertical={false}
-                      stroke="hsl(var(--border))"
-                    />
-                    <XAxis
-                      dataKey="kategori"
-                      {...axisProps}
-                      interval={0}
-                      tick={{
-                        fill: "hsl(var(--muted-foreground))",
-                        fontSize: 10,
-                      }}
-                    />
-                    <YAxis
-                      domain={[0, 100]}
-                      {...axisProps}
-                      tick={{
-                        fill: "hsl(var(--muted-foreground))",
-                        fontSize: 11,
-                      }}
-                    />
-                    <Tooltip {...chartTooltipStyle} />
-                    <Bar
-                      dataKey="skor"
-                      name="Rata-rata skor"
-                      radius={[8, 8, 0, 0]}
-                      fill={CHART_COLORS.secondary}
-                      maxBarSize={48}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
+                <div className="h-full rounded-2xl border border-emerald-100 bg-gradient-to-b from-emerald-50/70 via-white to-teal-50/40 px-1 pt-2 dark:border-emerald-900/40 dark:from-emerald-950/40 dark:via-slate-900 dark:to-teal-950/30">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      data={categoryPerformance}
+                      margin={{ top: 12, right: 12, left: 0, bottom: 2 }}
+                    >
+                      <defs>
+                        <linearGradient
+                          id="gradeUpCategoryBar"
+                          x1="0"
+                          y1="0"
+                          x2="0"
+                          y2="1"
+                        >
+                          <stop
+                            offset="0%"
+                            stopColor={CHART_COLORS.secondary}
+                            stopOpacity={0.95}
+                          />
+                          <stop
+                            offset="100%"
+                            stopColor={CHART_COLORS.primary}
+                            stopOpacity={0.9}
+                          />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid {...chartGridProps} />
+                      <XAxis
+                        dataKey="kategori"
+                        {...axisProps}
+                        interval="preserveStartEnd"
+                        minTickGap={18}
+                        tickFormatter={(value: string) =>
+                          value.length > 18
+                            ? `${value.slice(0, 17)}…`
+                            : value
+                        }
+                      />
+                      <YAxis
+                        domain={[0, 100]}
+                        ticks={[0, 25, 50, 75, 100]}
+                        width={38}
+                        {...axisProps}
+                      />
+                      <Tooltip
+                        content={<CategoryTooltip />}
+                        cursor={chartTooltipStyle.cursor}
+                      />
+                      <Bar
+                        dataKey="skor"
+                        name="Rata-rata skor"
+                        radius={[9, 9, 3, 3]}
+                        fill="url(#gradeUpCategoryBar)"
+                        background={{
+                          fill: "hsl(var(--muted))",
+                          opacity: 0.35,
+                          radius: 9,
+                        } as any}
+                        maxBarSize={46}
+                        animationDuration={650}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
               </ChartCard>
             </div>
 
@@ -1407,32 +1682,50 @@ export default function StatisticsPage() {
               <ChartCard
                 title="Distribusi Jawaban"
                 description="Perbandingan jawaban benar, salah, dan belum dijawab"
+                height={300}
               >
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={answerBreakdown}
-                      dataKey="value"
-                      nameKey="name"
-                      innerRadius={55}
-                      outerRadius={90}
-                      paddingAngle={3}
-                      stroke="none"
-                    >
-                      {answerBreakdown.map((_, index) => (
-                        <Cell
-                          key={index}
-                          fill={pieColors[index % pieColors.length]}
-                        />
-                      ))}
-                    </Pie>
-                    <Tooltip {...chartTooltipStyle} />
-                    <Legend
-                      iconType="circle"
-                      wrapperStyle={{ fontSize: 12 }}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
+                <div className="relative h-full rounded-2xl border border-emerald-100 bg-gradient-to-b from-emerald-50/70 via-white to-teal-50/40 dark:border-emerald-900/40 dark:from-emerald-950/40 dark:via-slate-900 dark:to-teal-950/30">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>
+                      <Pie
+                        data={answerBreakdown}
+                        dataKey="value"
+                        nameKey="name"
+                        innerRadius="58%"
+                        outerRadius="82%"
+                        paddingAngle={3}
+                        cornerRadius={6}
+                        stroke="hsl(var(--card))"
+                        strokeWidth={2}
+                        animationDuration={650}
+                      >
+                        {answerBreakdown.map((_, index) => (
+                          <Cell
+                            key={index}
+                            fill={pieColors[index % pieColors.length]}
+                          />
+                        ))}
+                      </Pie>
+                      <Tooltip content={<AnswerTooltip />} />
+                      <Legend
+                        iconType="circle"
+                        iconSize={9}
+                        wrapperStyle={{ fontSize: 12, paddingTop: 4 }}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-[calc(50%-26px)] flex -translate-y-1/2 flex-col items-center"
+                  >
+                    <span className="text-2xl font-black tabular-nums leading-none text-foreground">
+                      {accuracyRate}%
+                    </span>
+                    <span className="mt-1 text-[11px] font-semibold text-muted-foreground">
+                      jawaban benar
+                    </span>
+                  </div>
+                </div>
               </ChartCard>
             </div>
           </div>

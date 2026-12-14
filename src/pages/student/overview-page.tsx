@@ -1363,17 +1363,24 @@ export default function StudentOverviewPage() {
                           />
 
                           <stop
+                            offset="55%"
+                            stopColor={CHART_COLORS.secondary}
+                            stopOpacity={0.12}
+                          />
+
+                          <stop
                             offset="100%"
                             stopColor={CHART_COLORS.secondary}
-                            stopOpacity={0}
+                            stopOpacity={0.01}
                           />
                         </linearGradient>
                       </defs>
 
                       <CartesianGrid
-                        strokeDasharray="3 3"
+                        strokeDasharray="4 6"
                         vertical={false}
                         stroke="hsl(var(--border))"
+                        strokeOpacity={0.55}
                       />
 
                       <XAxis
@@ -1399,13 +1406,21 @@ export default function StudentOverviewPage() {
                       />
 
                       <Tooltip
+                        cursor={{
+                          stroke: CHART_COLORS.primary,
+                          strokeOpacity: 0.35,
+                          strokeDasharray: "4 4",
+                        }}
                         contentStyle={{
                           backgroundColor:
                             "hsl(var(--card))",
-                          borderColor:
-                            "hsl(var(--border))",
-                          borderRadius: "12px",
+                          border:
+                            "1px solid hsl(var(--border))",
+                          borderRadius: "14px",
+                          boxShadow:
+                            "0 16px 36px -16px rgba(6,78,59,0.35)",
                           fontSize: "12px",
+                          padding: "10px 12px",
                         }}
                         formatter={(value) => [
                           `${Number(value).toFixed(2)} jam`,
@@ -1416,9 +1431,23 @@ export default function StudentOverviewPage() {
                       <Area
                         type="monotone"
                         dataKey="jam"
+                        name="Durasi Belajar"
                         stroke={CHART_COLORS.primary}
-                        strokeWidth={3}
+                        strokeWidth={2.75}
                         fill="url(#gradeUpActivityFill)"
+                        dot={{
+                          r: 3,
+                          fill: CHART_COLORS.secondary,
+                          strokeWidth: 2,
+                          stroke: "hsl(var(--card))",
+                        }}
+                        activeDot={{
+                          r: 5.5,
+                          fill: CHART_COLORS.primary,
+                          strokeWidth: 2.5,
+                          stroke: "hsl(var(--card))",
+                        }}
+                        animationDuration={650}
                       />
                     </AreaChart>
                   </ResponsiveContainer>

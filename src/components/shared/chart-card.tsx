@@ -40,17 +40,32 @@ export const chartTooltipStyle = {
   contentStyle: {
     background: "hsl(var(--card))",
     border: "1px solid hsl(var(--border))",
-    borderRadius: 12,
-    boxShadow: "0 8px 24px rgba(15,23,42,0.12)",
+    borderRadius: 14,
+    boxShadow: "0 16px 36px -16px rgba(6,78,59,0.35)",
     fontSize: 12,
+    padding: "10px 12px",
     color: "hsl(var(--foreground))",
   },
   labelStyle: { fontWeight: 700, color: "hsl(var(--foreground))" },
-  cursor: { fill: "hsl(var(--muted))", opacity: 0.5 },
+  cursor: {
+    fill: "hsl(var(--muted))",
+    opacity: 0.45,
+    stroke: "hsl(var(--border))",
+    strokeDasharray: "4 4",
+  },
 } as const;
 
 export const axisProps = {
-  tick: { fill: "hsl(var(--muted-foreground))", fontSize: 12 },
+  tick: { fill: "hsl(var(--muted-foreground))", fontSize: 11 },
   axisLine: false,
   tickLine: false,
+  tickMargin: 8,
+} as const;
+
+/** Grid horizontal halus yang sama untuk semua grafik GradeUp. */
+export const chartGridProps = {
+  strokeDasharray: "4 6",
+  vertical: false,
+  stroke: "hsl(var(--border))",
+  strokeOpacity: 0.55,
 } as const;
