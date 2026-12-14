@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/shared/logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { GlobalSearch } from "@/components/shared/global-search";
+import { RouteBreadcrumb } from "@/components/shared/breadcrumb";
 import { APP_NAME, CONTACT, PUBLIC_NAV } from "@/constants";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
@@ -458,6 +459,9 @@ export function PublicLayout() {
       <Navbar />
 
       <main className="min-w-0 flex-1">
+        <div className="container pt-4 empty:hidden sm:pt-5">
+          <RouteBreadcrumb />
+        </div>
         <Outlet />
       </main>
 

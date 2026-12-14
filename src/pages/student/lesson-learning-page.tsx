@@ -25,7 +25,6 @@ import {
   BookOpen,
   CheckCircle2,
   ChevronDown,
-  ChevronRight,
   Circle,
   Clock3,
   FileText,
@@ -46,6 +45,7 @@ import {
 
 import { supabase } from "@/lib/supabase";
 import { QuestionText } from "@/components/shared/question-text";
+import { Breadcrumb } from "@/components/shared/breadcrumb";
 import {
   FractionNode,
   withStackedFractions,
@@ -1925,16 +1925,23 @@ export default function LessonLearningPage() {
       </header>
 
       <div className="w-full overflow-x-hidden px-0 py-3 sm:px-5 sm:py-7 lg:px-8 xl:px-10">
-        {/* BREADCRUMB */}
-        <nav className="mb-3 flex min-w-0 flex-wrap items-center gap-1.5 px-1 text-[11px] leading-relaxed text-muted-foreground sm:mb-7 sm:gap-2 sm:px-0 sm:text-xs">
-          <span>{lesson.module.course.title}</span>
-          <ChevronRight className="h-3 w-3 shrink-0" />
-          <span>{lesson.module.title}</span>
-          <ChevronRight className="h-3 w-3 shrink-0" />
-          <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-            {lesson.title}
-          </span>
-        </nav>
+        {/* BREADCRUMB: induk bisa diklik ke daftar materi & detail kursus */}
+        <Breadcrumb
+          className="mb-3 px-1 sm:mb-7 sm:px-0"
+          items={[
+            { label: "Dashboard", to: "/dashboard" },
+            { label: "Materi Belajar", to: "/dashboard/courses" },
+            {
+              label: lesson.module.course.title,
+              to: `/dashboard/courses/${courseId}`,
+            },
+            {
+              label: lesson.module.title,
+              to: `/dashboard/courses/${courseId}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
 
         <div className="grid w-full min-w-0 grid-cols-1 items-start gap-4 2xl:grid-cols-[300px_minmax(0,1fr)] 2xl:gap-6">
           {/* SIDEBAR */}
