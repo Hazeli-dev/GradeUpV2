@@ -1,14 +1,17 @@
 // ============================================================
-// Materi Bahasa Indonesia TKA dari DATABASE — tahap 2.
-// 12 topik B01–B12 tersimpan sebagai pelajaran pada kursus
-// "Persiapan TKA Bahasa Indonesia SD/MI Kelas 6" (2 modul:
-// Teks Informasi B01–B06, Teks Fiksi B07–B12). Halaman materi
-// portal membaca pelajaran yang sama dengan katalog Materi
-// Belajar — satu sumber, tidak di-hardcode ulang di frontend.
+// Materi TKA dari DATABASE.
+// Topik Bahasa Indonesia SD (B01–B12) dan SELURUH topik
+// SMP/SMA tersimpan sebagai pelajaran pada kursus
+// "Persiapan TKA <mapel> <jenjang>" (modul = elemen/jenis
+// teks, pelajaran berkode T01/B01/M01/E01 dst.). Halaman
+// materi portal membaca pelajaran yang sama dengan katalog
+// Materi Belajar — satu sumber, tidak di-hardcode ulang di
+// frontend. Pengecualian: Matematika SD materinya
+// terstruktur di topics.ts, jadi tidak dibaca dari sini.
 //
 // Aturan tampil mengikuti RLS + filter halaman belajar biasa:
 // hanya modul terbit + pelajaran terbit pada kursus Published
-// yang terbaca siswa. Kursus ini Premium, jadi RLS juga
+// yang terbaca siswa. Kursus-kursus ini Premium, jadi RLS juga
 // membatasi pembacaan pada akun Premium aktif/admin. Bila
 // pelajaran belum terbit atau akun belum berhak, fungsi ini
 // mengembalikan null dan halaman menampilkan status jujur —
@@ -21,17 +24,45 @@
 // ============================================================
 
 import { supabase } from "@/lib/supabase";
-import { getTkaTopic } from "./topics";
+import { tkaKodeTopik } from "./latihan-db";
+import {
+  getTkaTopic,
+  type TkaJenjang,
+  type TkaSubject,
+} from "./topics";
 
-/** Kursus TKA Bahasa Indonesia di database (Published, Premium). */
+/** Kursus TKA Bahasa Indonesia SD di database (Published, Premium). */
 export const TKA_KURSUS_BAHASA_INDONESIA_ID =
   "9e455ef8-675b-5e16-8eb1-fddb68cf22e0";
 
+/**
+ * ID kursus materi TKA per jenjang dan mata pelajaran.
+ * Matematika SD sengaja tidak ada (materi terstruktur di
+ * topics.ts). ID dicocokkan dengan database 15 Desember 2026.
+ */
+export const TKA_KURSUS_ID: Record<
+  TkaJenjang,
+  Partial<Record<TkaSubject, string>>
+> = {
+  sd: {
+    "bahasa-indonesia": TKA_KURSUS_BAHASA_INDONESIA_ID,
+  },
+  smp: {
+    matematika: "fce6f1ef-cb60-506e-9089-d2f25e4ff24a",
+    "bahasa-indonesia": "308c2f06-ab53-5558-981a-c6acbee588b1",
+  },
+  sma: {
+    matematika: "15ef6b3e-5266-5088-b108-beb40b18e891",
+    "bahasa-indonesia": "feb9a86d-d399-5d7a-8a95-b196055d75a3",
+    "bahasa-inggris": "e2669cfc-c581-51aa-8eee-26d33e952cd1",
+  },
+};
+
 export interface TkaMateriDb {
   lessonId: string;
-  /** Judul pelajaran di database, mis. "B01 — Sampah Plastik di Laut". */
+  /** Judul pelajaran di database, mis. "B01 — Mangrove, Benteng Alami Pesisir". */
   title: string;
-  /** Judul modul, mis. "Teks Informasi" / "Teks Fiksi". */
+  /** Judul modul, mis. "Teks Informasi" / "Bilangan". */
   moduleTitle: string;
   /** HTML mandiri dari node codePreview pelajaran. */
   html: string;
@@ -69,24 +100,30 @@ export function extractCodePreviewHtml(contentJson: unknown): string | null {
 }
 
 /**
- * Mengambil materi satu topik Bahasa Indonesia dari database
- * berdasarkan slug portal (mis. "b01-sampah-plastik-di-laut").
- * Pelajaran dicocokkan lewat awalan judul "B01 — " dst.
- * Mengembalikan null bila topik tidak dikenal, modul/pelajaran
+ * Mengambil materi satu topik dari database berdasarkan
+ * jenjang, mata pelajaran, dan slug portal. Pelajaran
+ * dicocokkan lewat awalan judul berkode topik
+ * ("T01 — ", "B01 — ", "M01 — ", "E01 — " dst.).
+ * Mengembalikan null bila topik tidak dikenal, kursusnya
+ * tidak dibaca dari database (Matematika SD), modul/pelajaran
  * belum terbit, akun belum berhak membaca (RLS Premium), atau
  * isi pelajaran tidak memuat HTML codePreview.
  */
-export async function fetchTkaMateriBahasaIndonesia(
+export async function fetchTkaMateri(
+  jenjang: TkaJenjang,
+  mapel: TkaSubject,
   topicSlug: string
 ): Promise<TkaMateriDb | null> {
-  const topic = getTkaTopic("sd", "bahasa-indonesia", topicSlug);
+  const topic = getTkaTopic(jenjang, mapel, topicSlug);
   if (!topic) return null;
-  const kode = tkaKodeBahasaIndonesia(topic.nomor);
+  const courseId = TKA_KURSUS_ID[jenjang][mapel];
+  if (!courseId) return null;
+  const kode = tkaKodeTopik(jenjang, mapel, topic.nomor);
 
   const { data: modules, error: moduleError } = await supabase
     .from("course_modules")
     .select("id, title, sort_order")
-    .eq("course_id", TKA_KURSUS_BAHASA_INDONESIA_ID)
+    .eq("course_id", courseId)
     .eq("is_published", true)
     .order("sort_order", { ascending: true });
   if (moduleError) throw moduleError;
@@ -116,4 +153,14 @@ export async function fetchTkaMateriBahasaIndonesia(
     moduleTitle: String(moduleRow?.title ?? ""),
     html,
   };
+}
+
+/**
+ * Pembungkus lama khusus Bahasa Indonesia SD — dipertahankan
+ * agar pemanggil lama tidak berubah.
+ */
+export async function fetchTkaMateriBahasaIndonesia(
+  topicSlug: string
+): Promise<TkaMateriDb | null> {
+  return fetchTkaMateri("sd", "bahasa-indonesia", topicSlug);
 }

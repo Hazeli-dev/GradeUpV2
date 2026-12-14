@@ -1,12 +1,12 @@
-// Halaman materi TKA — /dashboard/tka/materi/:mapel/:topik
-// Matematika: materi terstruktur dari topics.ts (Pendahuluan,
-// Materi Inti, "Mengapa penting?", Ringkasan). Bahasa Indonesia:
-// materi dibaca dari pelajaran kursus TKA Bahasa Indonesia di
-// database (materi-db.ts) dan dirender di iframe sandbox tanpa
-// skrip. Tombol: kembali ke portal, ke latihan terkait, dan ke
-// materi berikutnya (di dalam mapel yang sama). Materi BI yang
-// belum terbit / belum bisa dibuka akun menampilkan status
-// jujur, bukan halaman kosong.
+// Halaman materi TKA — /dashboard/tka/:jenjang/:mapel/materi/:topik
+// Matematika SD: materi terstruktur dari topics.ts (Pendahuluan,
+// Materi Inti, "Mengapa penting?", Ringkasan). Topik lain
+// (Bahasa Indonesia SD dan seluruh SMP/SMA): materi dibaca dari
+// pelajaran kursus TKA di database (materi-db.ts) dan dirender
+// di iframe sandbox tanpa skrip. Tombol: kembali ke portal, ke
+// latihan terkait, dan ke materi berikutnya (di dalam mapel
+// yang sama). Materi yang belum terbit / belum bisa dibuka
+// akun menampilkan status jujur, bukan halaman kosong.
 
 import { useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
@@ -24,7 +24,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState, ErrorState, PageSkeleton } from "@/components/shared/states";
 import { QuestionText } from "@/components/shared/question-text";
 import {
-  fetchTkaMateriBahasaIndonesia,
+  fetchTkaMateri,
   type TkaMateriDb,
 } from "@/data/tka/materi-db";
 import {
@@ -40,7 +40,7 @@ import {
   tkaPortalPath,
 } from "@/data/tka/topics";
 
-type MateriBiState =
+type MateriDbState =
   | { status: "memuat" }
   | { status: "siap"; materi: TkaMateriDb }
   | { status: "kosong" }
@@ -54,22 +54,26 @@ export default function TkaMateriPage() {
     jenjang && mapel && tkaMapelTersedia(jenjang, mapel) && slug
       ? getTkaTopic(jenjang, mapel, slug)
       : undefined;
-  const [materiBi, setMateriBi] = useState<MateriBiState>({ status: "memuat" });
+  const [materiDb, setMateriDb] = useState<MateriDbState>({ status: "memuat" });
   const [tinggiIframe, setTinggiIframe] = useState(640);
 
+  // Materi dari database untuk semua topik kecuali Matematika
+  // SD (terstruktur di topics.ts).
+  const materiDariDb = !(jenjang === "sd" && mapel === "matematika");
+
   useEffect(() => {
-    if (jenjang !== "sd" || mapel !== "bahasa-indonesia" || !topic) return;
+    if (!materiDariDb || !jenjang || !mapel || !topic) return;
     let active = true;
-    setMateriBi({ status: "memuat" });
+    setMateriDb({ status: "memuat" });
     setTinggiIframe(640);
-    fetchTkaMateriBahasaIndonesia(topic.slug)
+    fetchTkaMateri(jenjang, mapel, topic.slug)
       .then((hasil) => {
         if (!active) return;
-        setMateriBi(hasil ? { status: "siap", materi: hasil } : { status: "kosong" });
+        setMateriDb(hasil ? { status: "siap", materi: hasil } : { status: "kosong" });
       })
       .catch((err: unknown) => {
         if (!active) return;
-        setMateriBi({
+        setMateriDb({
           status: "galat",
           pesan: err instanceof Error ? err.message : "Gagal memuat materi.",
         });
@@ -77,7 +81,7 @@ export default function TkaMateriPage() {
     return () => {
       active = false;
     };
-  }, [jenjang, mapel, topic?.slug]);
+  }, [jenjang, mapel, topic?.slug, materiDariDb]);
 
   if (!jenjang || !mapel || !topic) {
     return <Navigate to="/dashboard/tka" replace />;
@@ -119,15 +123,15 @@ export default function TkaMateriPage() {
         </p>
       </header>
 
-      {jenjang === "sd" && mapel === "bahasa-indonesia" ? (
-        materiBi.status === "memuat" ? (
+      {materiDariDb ? (
+        materiDb.status === "memuat" ? (
           <PageSkeleton />
-        ) : materiBi.status === "galat" ? (
+        ) : materiDb.status === "galat" ? (
           <ErrorState
-            message={`Materi tidak bisa dimuat: ${materiBi.pesan}`}
+            message={`Materi tidak bisa dimuat: ${materiDb.pesan}`}
             onRetry={() => window.location.reload()}
           />
-        ) : materiBi.status === "kosong" ? (
+        ) : materiDb.status === "kosong" ? (
           <EmptyState
             title="Materi ini belum bisa dibuka"
             description={`Materi ${topic.judul} tersimpan di database GradeUp. Bila belum tampil di akunmu, penerbitan pelajarannya atau akses Premium akunmu masih perlu diperiksa. Sambil menunggu, kamu bisa mengerjakan latihannya dulu.`}
@@ -143,9 +147,9 @@ export default function TkaMateriPage() {
           <Card className="card-premium overflow-hidden">
             <CardContent className="p-0">
               <iframe
-                title={materiBi.materi.title}
+                title={materiDb.materi.title}
                 sandbox="allow-same-origin"
-                srcDoc={`<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body{margin:0;padding:0;background:#fffdf5;}.tka-materi p{white-space:pre-line;}</style></head><body>${materiBi.materi.html}</body></html>`}
+                srcDoc={`<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body{margin:0;padding:0;background:#fffdf5;}.tka-materi p{white-space:pre-line;}</style></head><body>${materiDb.materi.html}</body></html>`}
                 style={{ height: tinggiIframe }}
                 className="block w-full border-0 bg-[#fffdf5]"
                 onLoad={(event) => {

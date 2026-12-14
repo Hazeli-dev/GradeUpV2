@@ -1400,7 +1400,7 @@ export default function StudentOverviewPage() {
 
       <ClassRecommendations />
 
-      {/* PERSIAPAN TKA — kartu ajakan ke portal TKA (khusus Kelas 6 SD). */}
+      {/* PERSIAPAN TKA — kartu ajakan ke portal TKA (jenjang mengikuti kelas profil). */}
       <TkaBanner />
 
       {/* MAIN GRID */}

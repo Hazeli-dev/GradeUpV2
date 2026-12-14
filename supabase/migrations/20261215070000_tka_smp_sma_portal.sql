@@ -7,13 +7,17 @@
 --
 -- Kontrak data baru (frontend: src/data/tka/topics.ts,
 -- latihan-db.ts, akses.ts; dokumen: docs/tka-smp-sma.md):
--- - Kategori: SD lama 'TKA Matematika'/'TKA Bahasa Indonesia'
---   (grade 6); 'TKA SMP Matematika'/'TKA SMP Bahasa Indonesia'
---   (grade 9); 'TKA SMA Matematika'/'TKA SMA Bahasa Indonesia'/
---   'TKA SMA Bahasa Inggris' (grade 12). Semua berawalan 'TKA '.
--- - Judul latihan SMP/SMA: 'Latihan TKA {SMP|SMA} {Mapel}:
---   {Judul Topik} — {Level}'; tryout: 'Tryout TKA {SMP|SMA}
---   {Mapel} — {NAMA}'. Judul wajib unik antarjenjang.
+-- - Kategori sama untuk semua jenjang: 'TKA Matematika' dan
+--   'TKA Bahasa Indonesia' (grade 6/9/12 membedakan jenjang),
+--   ditambah 'TKA Bahasa Inggris' (grade 12). Semua berawalan
+--   'TKA '. (Direkonsiliasi 15 Des 2026 dengan konten yang
+--   terbit; kategori berawalan jenjang tidak dipakai.)
+-- - Judul latihan SMP: 'Latihan TKA SMP {Matematika|BI} {Kode}
+--   {Level}: {Judul Topik}'; SMA: 'Latihan TKA SMA {Mapel}
+--   {Kode} {Judul Topik} — {Level}'. Tryout SMP Matematika/
+--   SMA: 'Tryout TKA {SMP|SMA} {Mapel} — {NAMA}'; SMP Bahasa
+--   Indonesia: 'Tryout TKA SMP BI — {NAMA}'. Judul wajib unik
+--   antarjenjang.
 -- - Akses gratis per mapel-jenjang: 1 set latihan (topik
 --   pertama, level Mudah) + tryout ANCHOR; sisanya Premium.
 --
@@ -40,17 +44,17 @@ UPDATE public.exam_packages
      'Latihan TKA: Pecahan Senilai — Mudah',
      'Latihan TKA P1: Pecahan Senilai — Mudah',
      'Latihan TKA BI B01 Mudah: Sampah Plastik di Laut',
-     'Latihan TKA SMP Matematika: Bilangan Real dan Perbandingan — Mudah',
-     'Latihan TKA SMP Bahasa Indonesia: Mengidentifikasi Istilah dalam Teks — Mudah',
-     'Latihan TKA SMA Matematika: Bilangan Berpangkat dan Bentuk Akar — Mudah',
-     'Latihan TKA SMA Bahasa Indonesia: Mengidentifikasi Kata Serapan dan Istilah — Mudah',
-     'Latihan TKA SMA Bahasa Inggris: Descriptive Text: Informasi Eksplisit — Mudah',
+     'Latihan TKA SMP Matematika T01 Mudah: Bilangan Real dan Perbandingan',
+     'Latihan TKA SMP BI B01 Mudah: Mangrove, Benteng Alami Pesisir',
+     'Latihan TKA SMA Matematika M01 Bilangan Real dan Operasinya — Mudah',
+     'Latihan TKA SMA Bahasa Indonesia B01 Mangrove, Benteng Pesisir Nusantara — Mudah',
+     'Latihan TKA SMA Bahasa Inggris E01 The Old Library on the Hill — Mudah',
      -- Tryout gratis ANCHOR per mapel-jenjang
      'Tryout TKA — ANCHOR',
      'Tryout TKA P1 — ANCHOR',
      'Tryout TKA BI — ANCHOR',
      'Tryout TKA SMP Matematika — ANCHOR',
-     'Tryout TKA SMP Bahasa Indonesia — ANCHOR',
+     'Tryout TKA SMP BI — ANCHOR',
      'Tryout TKA SMA Matematika — ANCHOR',
      'Tryout TKA SMA Bahasa Indonesia — ANCHOR',
      'Tryout TKA SMA Bahasa Inggris — ANCHOR'
@@ -108,11 +112,11 @@ BEGIN
        'Latihan TKA: Pecahan Senilai — Mudah',
        'Latihan TKA P1: Pecahan Senilai — Mudah',
        'Latihan TKA BI B01 Mudah: Sampah Plastik di Laut',
-       'Latihan TKA SMP Matematika: Bilangan Real dan Perbandingan — Mudah',
-       'Latihan TKA SMP Bahasa Indonesia: Mengidentifikasi Istilah dalam Teks — Mudah',
-       'Latihan TKA SMA Matematika: Bilangan Berpangkat dan Bentuk Akar — Mudah',
-       'Latihan TKA SMA Bahasa Indonesia: Mengidentifikasi Kata Serapan dan Istilah — Mudah',
-       'Latihan TKA SMA Bahasa Inggris: Descriptive Text: Informasi Eksplisit — Mudah'
+       'Latihan TKA SMP Matematika T01 Mudah: Bilangan Real dan Perbandingan',
+       'Latihan TKA SMP BI B01 Mudah: Mangrove, Benteng Alami Pesisir',
+       'Latihan TKA SMA Matematika M01 Bilangan Real dan Operasinya — Mudah',
+       'Latihan TKA SMA Bahasa Indonesia B01 Mangrove, Benteng Pesisir Nusantara — Mudah',
+       'Latihan TKA SMA Bahasa Inggris E01 The Old Library on the Hill — Mudah'
      )
      AND NOT EXISTS (
        SELECT 1

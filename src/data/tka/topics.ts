@@ -62,6 +62,7 @@ import {
 
 export const TKA_CATEGORY = "TKA Matematika";
 export const TKA_CATEGORY_BAHASA_INDONESIA = "TKA Bahasa Indonesia";
+export const TKA_CATEGORY_BAHASA_INGGRIS = "TKA Bahasa Inggris";
 export const TKA_SUBJECT = "Matematika";
 export const TKA_GRADE = 6;
 export const TKA_LEVEL_LABEL = "SD/MI Kelas 6";
@@ -118,10 +119,12 @@ export interface TkaSubjectInfo {
   deskripsi: string;
   /**
    * Kategori `exam_packages` untuk latihan/tryout mapel ini.
-   * SD mempertahankan kategori lama; SMP/SMA memakai awalan
-   * jenjang. Semua kategori TKA berawalan "TKA " — RLS dan
-   * start_exam_secure mengecualikan pola `LIKE 'TKA %'` dari
-   * gerbang kelas.
+   * Kategori sama untuk semua jenjang ("TKA Matematika",
+   * "TKA Bahasa Indonesia", "TKA Bahasa Inggris"); jenjang
+   * dibedakan kolom `grade` (6/9/12) — persis konten yang
+   * terbit di database. Semua kategori TKA berawalan "TKA "
+   * — RLS dan start_exam_secure mengecualikan pola
+   * `LIKE 'TKA %'` dari gerbang kelas.
    */
   category: string;
   /** Kelas paket di database (6/9/12). */
@@ -173,7 +176,7 @@ export const TKA_SUBJECTS_BY_JENJANG: Record<
       labelLengkap: "Matematika SMP/MTs Kelas 9",
       deskripsi:
         "Bilangan, Aljabar, Geometri dan Pengukuran, serta Data dan Peluang — materi, latihan 3 level, dan tryout.",
-      category: "TKA SMP Matematika",
+      category: TKA_CATEGORY,
       grade: 9,
       tryoutJumlahSoal: 30,
       tryoutDurasiMenit: 75,
@@ -185,7 +188,7 @@ export const TKA_SUBJECTS_BY_JENJANG: Record<
       labelLengkap: "Bahasa Indonesia SMP/MTs Kelas 9",
       deskripsi:
         "Membaca teks informasi dan teks fiksi: pemahaman tekstual, inferensial, serta evaluasi dan apresiasi.",
-      category: "TKA SMP Bahasa Indonesia",
+      category: TKA_CATEGORY_BAHASA_INDONESIA,
       grade: 9,
       tryoutJumlahSoal: 30,
       tryoutDurasiMenit: 75,
@@ -199,7 +202,7 @@ export const TKA_SUBJECTS_BY_JENJANG: Record<
       labelLengkap: "Matematika SMA/MA Kelas 12",
       deskripsi:
         "Bilangan, Aljabar, Geometri dan Pengukuran, Data dan Peluang, serta Trigonometri — materi, latihan 3 level, dan tryout.",
-      category: "TKA SMA Matematika",
+      category: TKA_CATEGORY,
       grade: 12,
       // Format resmi SMA 2026: Matematika wajib 25 soal/75 menit.
       tryoutJumlahSoal: 25,
@@ -212,7 +215,7 @@ export const TKA_SUBJECTS_BY_JENJANG: Record<
       labelLengkap: "Bahasa Indonesia SMA/MA Kelas 12",
       deskripsi:
         "Membaca teks informasi dan teks fiksi yang lebih kompleks: pemahaman tekstual, inferensial, serta evaluasi dan apresiasi.",
-      category: "TKA SMA Bahasa Indonesia",
+      category: TKA_CATEGORY_BAHASA_INDONESIA,
       grade: 12,
       tryoutJumlahSoal: 30,
       tryoutDurasiMenit: 75,
@@ -224,7 +227,7 @@ export const TKA_SUBJECTS_BY_JENJANG: Record<
       labelLengkap: "Bahasa Inggris SMA/MA Kelas 12",
       deskripsi:
         "Membaca teks descriptive, recount, narrative, procedure, dan analytical exposition.",
-      category: "TKA SMA Bahasa Inggris",
+      category: TKA_CATEGORY_BAHASA_INGGRIS,
       grade: 12,
       tryoutJumlahSoal: 30,
       tryoutDurasiMenit: 75,
@@ -409,11 +412,7 @@ export const TKA_GROUP_ORDER: Record<
       "Geometri dan Pengukuran",
       "Data dan Peluang",
     ],
-    "bahasa-indonesia": [
-      "Pemahaman Tekstual",
-      "Pemahaman Inferensial",
-      "Evaluasi dan Apresiasi",
-    ],
+    "bahasa-indonesia": ["Teks Informasi", "Teks Fiksi"],
   },
   sma: {
     matematika: [
@@ -423,15 +422,13 @@ export const TKA_GROUP_ORDER: Record<
       "Data dan Peluang",
       "Trigonometri",
     ],
-    "bahasa-indonesia": [
-      "Pemahaman Tekstual",
-      "Pemahaman Inferensial",
-      "Evaluasi dan Apresiasi",
-    ],
+    "bahasa-indonesia": ["Teks Informasi", "Teks Fiksi"],
     "bahasa-inggris": [
-      "Pemahaman Tekstual",
-      "Pemahaman Inferensial",
-      "Evaluasi dan Apresiasi",
+      "Descriptive Text",
+      "Recount Text",
+      "Narrative Text",
+      "Procedure Text",
+      "Analytical Exposition",
     ],
   },
 };

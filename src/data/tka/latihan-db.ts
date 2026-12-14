@@ -61,11 +61,38 @@ const URUTAN_JENIS: Record<TkaQuestion["question_type"], number> = {
 };
 
 /**
- * Judul kanonis `exam_packages` satu set latihan. Judul wajib
- * unik antarjenjang (indeks unik judul kategori `TKA %`):
+ * Kode topik pada judul paket/pelajaran database, mis.
+ * topik 1 Matematika SMP = "T01", Bahasa Indonesia = "B01",
+ * Matematika SMA = "M01", Bahasa Inggris SMA = "E01".
+ * Kode ini bagian dari judul paket yang terbit, jadi
+ * frontend wajib memakainya apa adanya.
+ */
+export function tkaKodeTopik(
+  jenjang: TkaJenjang,
+  mapel: TkaSubject,
+  nomor: number
+): string {
+  const awalan =
+    mapel === "bahasa-indonesia"
+      ? "B"
+      : mapel === "bahasa-inggris"
+        ? "E"
+        : jenjang === "sma"
+          ? "M"
+          : "T";
+  return `${awalan}${String(nomor).padStart(2, "0")}`;
+}
+
+/**
+ * Judul kanonis `exam_packages` satu set latihan — PERSIS
+ * judul paket yang terbit di database (direkonsiliasi
+ * 15 Desember 2026; judul adalah kunci lookup RPC, jadi
+ * jangan diubah sepihak):
  * - SD Matematika: "Latihan TKA: {Judul Topik} — {Level}" (lama)
  * - SD Bahasa Indonesia: "Latihan TKA BI {Kode} {Level}: {Judul}"
- * - SMP/SMA: "Latihan TKA {SMP|SMA} {Mapel}: {Judul} — {Level}"
+ * - SMP Matematika: "Latihan TKA SMP Matematika {Kode} {Level}: {Judul}"
+ * - SMP Bahasa Indonesia: "Latihan TKA SMP BI {Kode} {Level}: {Judul}"
+ * - SMA: "Latihan TKA SMA {Mapel} {Kode} {Judul} — {Level}"
  */
 export function tkaLatihanPackageTitle(
   jenjang: TkaJenjang,
@@ -74,23 +101,30 @@ export function tkaLatihanPackageTitle(
   level: TkaLevelLatihan
 ): string {
   const labelLevel = getTkaLevelInfo(level).label;
+  const kode = tkaKodeTopik(jenjang, mapel, topic.nomor);
   if (jenjang === "sd" && mapel === "bahasa-indonesia") {
-    const kode = `B${String(topic.nomor).padStart(2, "0")}`;
     return `Latihan TKA BI ${kode} ${labelLevel}: ${topic.judul}`;
   }
   if (jenjang === "sd") {
     return `Latihan TKA: ${topic.judul} — ${labelLevel}`;
   }
+  if (jenjang === "smp") {
+    const mapelLabel = mapel === "bahasa-indonesia" ? "BI" : "Matematika";
+    return `Latihan TKA SMP ${mapelLabel} ${kode} ${labelLevel}: ${topic.judul}`;
+  }
   const subject = getTkaSubject(jenjang, mapel);
-  return `Latihan TKA ${jenjang.toUpperCase()} ${subject.label}: ${topic.judul} — ${labelLevel}`;
+  return `Latihan TKA SMA ${subject.label} ${kode} ${topic.judul} — ${labelLevel}`;
 }
 
 /**
  * Judul kanonis tryout (untuk seeding/kontrak data; portal
- * membaca tryout lewat kategori + grade, bukan judul persis):
+ * membaca tryout lewat kategori + grade, bukan judul persis)
+ * — persis judul yang terbit di database:
  * - SD Matematika: "Tryout TKA — {NAMA}" (lama)
  * - SD Bahasa Indonesia: "Tryout TKA BI — {NAMA}" (lama)
- * - SMP/SMA: "Tryout TKA {SMP|SMA} {Mapel} — {NAMA}"
+ * - SMP Matematika: "Tryout TKA SMP Matematika — {NAMA}"
+ * - SMP Bahasa Indonesia: "Tryout TKA SMP BI — {NAMA}"
+ * - SMA: "Tryout TKA SMA {Mapel} — {NAMA}"
  */
 export function tkaTryoutPackageTitle(
   jenjang: TkaJenjang,
@@ -102,6 +136,9 @@ export function tkaTryoutPackageTitle(
     return mapel === "bahasa-indonesia"
       ? `Tryout TKA BI — ${nama}`
       : `Tryout TKA — ${nama}`;
+  }
+  if (jenjang === "smp" && mapel === "bahasa-indonesia") {
+    return `Tryout TKA SMP BI — ${nama}`;
   }
   const subject = getTkaSubject(jenjang, mapel);
   return `Tryout TKA ${jenjang.toUpperCase()} ${subject.label} — ${nama}`;
@@ -218,7 +255,11 @@ export async function fetchTkaLatihanTersedia(
         ? ["Latihan TKA BI "]
         : jenjang === "sd"
           ? ["Latihan TKA: ", "Latihan TKA P1: "]
-          : [`Latihan TKA ${jenjang.toUpperCase()} ${subject.label}: `];
+          : jenjang === "smp"
+            ? [
+                `Latihan TKA SMP ${mapel === "bahasa-indonesia" ? "BI" : "Matematika"} `,
+              ]
+            : [`Latihan TKA SMA ${subject.label} `];
     return new Set(
       (data as { title?: unknown }[])
         .map((row) => String(row.title ?? ""))

@@ -43,31 +43,31 @@ export const TKA_LATIHAN_GRATIS: Record<
   },
   smp: {
     matematika: {
-      slug: "bilangan-real-dan-perbandingan",
+      slug: "t01-bilangan-real-dan-perbandingan",
       level: "mudah",
       label: "Bilangan Real dan Perbandingan · Level Mudah",
     },
     "bahasa-indonesia": {
-      slug: "istilah-dalam-teks",
+      slug: "b01-mangrove-benteng-alami-pesisir",
       level: "mudah",
-      label: "Mengidentifikasi Istilah dalam Teks · Level Mudah",
+      label: "Mangrove, Benteng Alami Pesisir (B01) · Level Mudah",
     },
   },
   sma: {
     matematika: {
-      slug: "bilangan-berpangkat-dan-bentuk-akar",
+      slug: "m01-bilangan-real-dan-operasinya",
       level: "mudah",
-      label: "Bilangan Berpangkat dan Bentuk Akar · Level Mudah",
+      label: "Bilangan Real dan Operasinya · Level Mudah",
     },
     "bahasa-indonesia": {
-      slug: "kata-serapan-dan-istilah",
+      slug: "b01-mangrove-benteng-pesisir-nusantara",
       level: "mudah",
-      label: "Mengidentifikasi Kata Serapan dan Istilah · Level Mudah",
+      label: "Mangrove, Benteng Pesisir Nusantara (B01) · Level Mudah",
     },
     "bahasa-inggris": {
-      slug: "descriptive-text-explicit-information",
+      slug: "e01-the-old-library-on-the-hill",
       level: "mudah",
-      label: "Descriptive Text: Informasi Eksplisit · Level Mudah",
+      label: "The Old Library on the Hill (E01) · Level Mudah",
     },
   },
 };
