@@ -427,7 +427,10 @@ export default function ResultDetailPage() {
                       innerRadius={62}
                       outerRadius={84}
                       paddingAngle={3}
-                      stroke="none"
+                      cornerRadius={6}
+                      stroke="hsl(var(--card))"
+                      strokeWidth={2}
+                      animationDuration={650}
                       startAngle={90}
                       endAngle={-270}
                     >
