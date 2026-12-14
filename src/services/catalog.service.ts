@@ -1,5 +1,4 @@
 
-import { categories } from "@/data/categories";
 import { exams } from "@/data/exams";
 import { questions } from "@/data/questions";
 import { delay } from "./delay";
@@ -271,11 +270,59 @@ export async function getExamById(
 }
 
 /**
- * Kategori tetap menggunakan data kategori yang sudah ada.
+ * Kategori katalog publik dibaca dari tabel `categories` agar kategori
+ * baru (mis. Pendidikan Agama Islam SD/MI, SMP/MTs, SMA/MA/SMK) langsung
+ * muncul di filter tanpa mengubah kode. Bila tabel tidak terbaca publik
+ * (RLS) atau kosong, turunkan dari kategori kursus terbit — nilai yang
+ * sama persis dengan yang dibandingkan filter katalog — supaya dropdown
+ * tidak pernah kosong selama ada materi terbit. Kedua query ringan:
+ * kolom seperlunya dan dibatasi eksplisit.
  */
 export async function listCategories(): Promise<Category[]> {
-  await delay(250);
-  return categories;
+  const { data, error } = await supabase
+    .from("categories")
+    .select("id, name, slug, description, color")
+    .order("name")
+    .limit(500);
+
+  if (!error && data && data.length > 0) {
+    return (data as Array<Partial<Category> & { name: string }>).map(
+      (row) => ({
+        id: row.id ?? row.name,
+        name: row.name,
+        slug: row.slug ?? row.name,
+        description: row.description ?? "",
+        color: row.color ?? "",
+      })
+    );
+  }
+
+  const { data: courseRows, error: courseError } = await supabase
+    .from("courses")
+    .select("category")
+    .eq("status", "Published")
+    .limit(500);
+
+  if (courseError) {
+    console.error("Gagal mengambil kategori katalog:", error ?? courseError);
+    return [];
+  }
+
+  const names = [
+    ...new Set(
+      ((courseRows ?? []) as Array<{ category: string | null }>)
+        .map((row) => row.category?.trim())
+        .filter((name): name is string => Boolean(name))
+    ),
+  ].sort((a, b) => a.localeCompare(b, "id"));
+
+  return names.map((name) => ({
+    id: name,
+    name,
+    slug: name,
+    description: "",
+    color: "",
+  }));
 }
 
 /**

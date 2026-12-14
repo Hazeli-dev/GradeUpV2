@@ -103,7 +103,7 @@ const SUBJECTS_BY_LEVEL: Record<string, string[]> = {
     "Matematika",
     "Pendidikan Pancasila",
     "IPAS",
-    "Pendidikan Agama",
+    "Pendidikan Agama Islam",
     "Bahasa Inggris",
     "Seni Budaya",
     "PJOK",
@@ -116,12 +116,13 @@ const SUBJECTS_BY_LEVEL: Record<string, string[]> = {
     "Pendidikan Pancasila",
     "Bahasa Inggris",
     "Informatika",
-    "Pendidikan Agama",
+    "Pendidikan Agama Islam",
   ],
   SMA: [
     "Bahasa Indonesia",
     "Matematika",
     "Bahasa Inggris",
+    "Pendidikan Agama Islam",
     "Fisika",
     "Kimia",
     "Biologi",
@@ -134,6 +135,7 @@ const SUBJECTS_BY_LEVEL: Record<string, string[]> = {
     "Bahasa Indonesia",
     "Matematika",
     "Bahasa Inggris",
+    "Pendidikan Agama Islam",
     "Informatika",
     "Dasar-Dasar Kejuruan",
     "Projek Kreatif dan Kewirausahaan",
@@ -2517,7 +2519,14 @@ export default function AdminExamsPage() {
                             ...draft,
                             level: nextLevel,
                             grade: getDefaultGrade(nextLevel),
-                            subject: getDefaultSubject(nextLevel),
+                            // Pertahankan mapel bila tersedia di jenjang
+                            // baru agar edit paket lama tidak tertimpa
+                            // diam-diam; selain itu pakai bawaan jenjang.
+                            subject: (
+                              SUBJECTS_BY_LEVEL[nextLevel] ?? []
+                            ).includes(draft.subject)
+                              ? draft.subject
+                              : getDefaultSubject(nextLevel),
                           });
                         }}
                       >
@@ -2585,6 +2594,14 @@ export default function AdminExamsPage() {
                               </SelectItem>
                             )
                           )}
+                          {!(SUBJECTS_BY_LEVEL[draft.level] ?? []).includes(
+                            draft.subject
+                          ) &&
+                            draft.subject && (
+                              <SelectItem value={draft.subject}>
+                                {draft.subject}
+                              </SelectItem>
+                            )}
                         </SelectContent>
                       </Select>
                       <FieldError message={errs.subject} />
