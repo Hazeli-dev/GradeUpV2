@@ -339,7 +339,7 @@ begin
     'exams', coalesce(v_exams, '[]'::jsonb)
   );
 end;
-$function$
+$function$;
 
 revoke all on function public.get_my_class_recommendations()
   from public, anon;
