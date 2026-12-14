@@ -1,5 +1,5 @@
 // Halaman detail tryout TKA — /dashboard/tka/tryout/:mapel/:tryout
-// Gerbang Data Diri ala OneDumind: nama, asal sekolah, kelas, dan
+// Gerbang Data Diri GradeUp: nama, asal sekolah, kelas, dan
 // nomor presensi. Data diisi otomatis dari profil bila sudah ada,
 // lalu disimpan kembali ke profil (kolom `school` dan `class`)
 // serta ke penyimpanan lokal perangkat sebagai salinan identitas

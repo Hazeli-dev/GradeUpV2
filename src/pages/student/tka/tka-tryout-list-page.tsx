@@ -169,7 +169,7 @@ export default function TkaTryoutListPage() {
           menit. Tryout {TKA_TRYOUT_GRATIS} gratis untuk semua siswa;
           tryout lainnya khusus Premium. Sebelum mulai, kamu diminta mengisi
           Data Diri (nama, sekolah,
-          kelas, dan nomor presensi) — sama seperti tryout di OneDumind. Hasil
+          kelas, dan nomor presensi). Hasil
           tryout tersimpan di Hasil Belajar seperti tryout GradeUp lainnya.
         </p>
       </header>

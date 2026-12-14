@@ -2,8 +2,8 @@
 // TkaQuiz — mesin kuis latihan TKA (baru).
 // Alasan komponen baru: mesin ujian GradeUp yang ada hanya
 // mendukung pilihan ganda tunggal, satu soal per halaman, dan
-// bertimer (RPC start/submit_exam_secure). Latihan TKA meniru
-// OneDumind: 15 soal dalam satu halaman panjang, tanpa timer,
+// bertimer (RPC start/submit_exam_secure). Latihan TKA GradeUp:
+// 15 soal dalam satu halaman panjang, tanpa timer,
 // 3 format soal (5 Pilihan Ganda + 5 Benar/Salah +
 // 5 Jawaban Ganda), jawaban terkunci setelah dipilih,
 // pembahasan langsung per soal, dan panel laporan skor.
@@ -174,7 +174,7 @@ export function TkaQuiz({
 
   return (
     <div className="space-y-5">
-      {/* Panel laporan skor — mengikuti pola OneDumind. */}
+      {/* Panel laporan skor latihan GradeUp. */}
       <Card className="card-premium">
         {/* sm:p-6 wajib: CardContent bawaan "p-5 pt-0 sm:p-6 sm:pt-0"
             (pt-0 untuk sesudah CardHeader); kartu skor ini tanpa header,

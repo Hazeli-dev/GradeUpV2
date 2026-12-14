@@ -169,7 +169,7 @@ export default function TkaPortalPage() {
               Portal Persiapan TKA
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              Belajar bertahap seperti OneDumind: pilih mata pelajaran, baca
+              Belajar bertahap di GradeUp: pilih mata pelajaran, baca
               materinya, kerjakan 15 soal latihannya di tiap level, lalu uji
               dirimu lewat tryout. Tiap mata pelajaran ada 1 set latihan
               gratis ({tkaLatihanGratisInfo(jenjang, mapel).label}) dan tryout{" "}

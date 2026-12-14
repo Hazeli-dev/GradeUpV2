@@ -1,6 +1,6 @@
 -- ======================================================================
 -- Jenis soal kompleks TKA — Pilihan Ganda Kompleks Benar/Salah &
--- Pilihan Ganda Kompleks Jawaban Ganda (model OneDumind).
+-- Pilihan Ganda Kompleks Jawaban Ganda GradeUp.
 -- Repo: Hazeli-dev/GradeUpV2 | PR: feature/soal-kompleks-tka
 -- Tanggal: 2026-12-11
 --
@@ -88,7 +88,7 @@ CREATE INDEX IF NOT EXISTS idx_questions_level
 COMMENT ON COLUMN public.questions.question_type IS
   'Jenis soal: pilihan_ganda (lama), kompleks_benar_salah (3 pernyataan Benar/Salah), kompleks_jawaban_ganda (checkbox, pilih semua yang benar).';
 COMMENT ON COLUMN public.questions.level IS
-  'Level TKA 1-5 (OneDumind). NULL = belum diisi (soal lama).';
+  'Level latihan TKA GradeUp 1-5. NULL = belum diisi (soal lama).';
 COMMENT ON COLUMN public.questions.indicator IS
   'Indikator kompetensi soal, mis. "Menentukan pecahan senilai".';
 COMMENT ON COLUMN public.questions.statements IS
@@ -1272,7 +1272,7 @@ $function$;
 --    diisi soal acak level lain (kategori & kelas sama).
 --
 --    PERHATIAN KEAMANAN: RPC ini SENGAJA mengembalikan kunci &
---    pembahasan (latihan klien ala OneDumind: umpan balik langsung).
+--    pembahasan (latihan klien GradeUp: umpan balik langsung).
 --    JANGAN dipakai untuk ujian resmi/tryout — ujian tetap lewat
 --    start/submit_exam_secure yang tidak pernah mengirim kunci.
 -- ----------------------------------------------------------------------
