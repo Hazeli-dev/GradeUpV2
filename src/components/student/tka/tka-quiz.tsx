@@ -2,7 +2,7 @@
 // TkaQuiz — mesin kuis latihan TKA (baru).
 // Alasan komponen baru: mesin ujian GradeUp yang ada hanya
 // mendukung pilihan ganda tunggal, satu soal per halaman, dan
-// bertimer (RPC start/submit_exam_secure). Latihan TKA meniru
+// bertimer (RPC start/submit_exam_secure). Latihan TKA GradeUp:
 // 15 soal dalam satu halaman panjang, tanpa timer,
 // 3 format soal (5 Pilihan Ganda + 5 Benar/Salah +
 // 5 Jawaban Ganda), jawaban terkunci setelah dipilih,

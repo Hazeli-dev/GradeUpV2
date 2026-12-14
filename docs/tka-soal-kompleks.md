@@ -1,6 +1,6 @@
-# Jenis Soal Kompleks TKA — Pilihan Ganda Kompleks (OneDumind)
+# Jenis Soal Kompleks TKA — Pilihan Ganda Kompleks GradeUp
 
-Model: latihan TKA sd.onedumind.com — 10 soal satu halaman, Level 1–5
+Model latihan TKA GradeUp: 10 soal satu halaman, Level 1–5
 menanjak (1–2 L1, 3–4 L2, 5–6 L3, 7–8 L4, 9–10 L5), tiap soal berlabel
 jenis soal, Level, dan Indikator; jawaban terkunci sesudah dipilih dan
 pembahasan langsung muncul.
@@ -87,8 +87,7 @@ supabase/migrations/20261211070000_jenis_soal_kompleks_tka.sql
   Soal kompleks diulang lewat Latihan TKA.
 - `get_tka_practice_questions(p_category, p_grade, p_limit)` — baru:
   2 soal acak per level (L1–L5), tambal dari level lain bila stok kurang.
-  **Sengaja mengembalikan kunci & pembahasan** (latihan klien ala
-  OneDumind). Jangan dipakai untuk ujian resmi.
+  **Sengaja mengembalikan kunci & pembahasan** (latihan klien GradeUp). Jangan dipakai untuk ujian resmi.
 
 ### Halaman attempt ujian
 
