@@ -586,8 +586,7 @@ export default function StudentOverviewPage() {
             .eq("is_active", true)
             .eq("status", "Published")
             // Tryout TKA punya portal sendiri (/dashboard/tka).
-            .neq("category", "TKA Matematika")
-            .neq("category", "TKA Bahasa Indonesia")
+            .not("category", "like", "TKA %")
             .order("category", { ascending: true })
             .order("title", { ascending: true }),
 
@@ -1401,7 +1400,7 @@ export default function StudentOverviewPage() {
 
       <ClassRecommendations />
 
-      {/* PERSIAPAN TKA — kartu ajakan ke portal TKA (khusus Kelas 6 SD). */}
+      {/* PERSIAPAN TKA — kartu ajakan ke portal TKA (jenjang mengikuti kelas profil). */}
       <TkaBanner />
 
       {/* MAIN GRID */}

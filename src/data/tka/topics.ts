@@ -52,60 +52,221 @@
 //   `submit_exam_session_secure` ke tabel `exam_attempts`
 //   (rute attempt yang sudah ada).
 // ============================================================
+import {
+  TKA_TOPIK_SMA_BAHASA_INDONESIA,
+  TKA_TOPIK_SMA_BAHASA_INGGRIS,
+  TKA_TOPIK_SMA_MATEMATIKA,
+  TKA_TOPIK_SMP_BAHASA_INDONESIA,
+  TKA_TOPIK_SMP_MATEMATIKA,
+} from "./topics-smp-sma";
+
 export const TKA_CATEGORY = "TKA Matematika";
 export const TKA_CATEGORY_BAHASA_INDONESIA = "TKA Bahasa Indonesia";
+export const TKA_CATEGORY_BAHASA_INGGRIS = "TKA Bahasa Inggris";
 export const TKA_SUBJECT = "Matematika";
 export const TKA_GRADE = 6;
 export const TKA_LEVEL_LABEL = "SD/MI Kelas 6";
 
 /**
- * Mata pelajaran TKA SD (Perka BSKAP No. 047/H/AN/2025 — hanya
- * dua mata uji). Yang dipilih siswa adalah mata pelajaran ini.
+ * Jenjang TKA yang dilayani portal — satu menu "Persiapan TKA",
+ * pemilih jenjang di dalam portal. SD kelas 6, SMP kelas 9,
+ * SMA kelas 12 (mata uji wajib; mapel pilihan SMA belum
+ * dilayani). Kisi resmi: Perkaban 047/H/AN/2025 (SD/SMP) dan
+ * 045/H/AN/2025 (SMA).
  */
-export type TkaSubject = "matematika" | "bahasa-indonesia";
+export type TkaJenjang = "sd" | "smp" | "sma";
 
-export interface TkaSubjectInfo {
-  id: TkaSubject;
-  /** Label pendek, mis. "Matematika". */
+export interface TkaJenjangInfo {
+  id: TkaJenjang;
+  /** Label pendek, mis. "SMP". */
   label: string;
-  /** Label lengkap, mis. "Matematika SD/MI Kelas 6". */
+  /** Label lengkap, mis. "SMP/MTs Kelas 9". */
   labelLengkap: string;
-  deskripsi: string;
-  /** Kategori `exam_packages` untuk tryout mapel ini. */
-  category: string;
+  /** Kelas akhir jenjang (grade paket di database). */
+  grade: number;
 }
 
-export const TKA_SUBJECTS: TkaSubjectInfo[] = [
-  {
-    id: "matematika",
-    label: "Matematika",
-    labelLengkap: "Matematika SD/MI Kelas 6",
-    // Jumlah topik/set TIDAK ditulis di sini (pernah tampil
-    // salah sebagai angka tetap) — hitung dari data lewat
-    // `hitungStatistikTka` di bawah.
-    deskripsi:
-      "Bilangan, Geometri dan Pengukuran, serta Data — materi, latihan 3 level, dan tryout.",
-    category: TKA_CATEGORY,
-  },
-  {
-    id: "bahasa-indonesia",
-    label: "Bahasa Indonesia",
-    labelLengkap: "Bahasa Indonesia SD/MI Kelas 6",
-    deskripsi:
-      "Membaca teks informasi dan teks fiksi — materi, latihan 3 level, dan tryout.",
-    category: TKA_CATEGORY_BAHASA_INDONESIA,
-  },
+export const TKA_JENJANGS: TkaJenjangInfo[] = [
+  { id: "sd", label: "SD", labelLengkap: "SD/MI Kelas 6", grade: 6 },
+  { id: "smp", label: "SMP", labelLengkap: "SMP/MTs Kelas 9", grade: 9 },
+  { id: "sma", label: "SMA", labelLengkap: "SMA/MA Kelas 12", grade: 12 },
 ];
 
-export function parseTkaSubject(value: string | undefined): TkaSubject | null {
-  if (value === "matematika" || value === "bahasa-indonesia") return value;
+export function parseTkaJenjang(
+  value: string | undefined
+): TkaJenjang | null {
+  if (value === "sd" || value === "smp" || value === "sma") return value;
   return null;
 }
 
-export function getTkaSubject(id: TkaSubject): TkaSubjectInfo {
-  return TKA_SUBJECTS.find((s) => s.id === id) ?? TKA_SUBJECTS[0];
+export function getTkaJenjang(id: TkaJenjang): TkaJenjangInfo {
+  return TKA_JENJANGS.find((j) => j.id === id) ?? TKA_JENJANGS[0];
 }
 
+/** Mata pelajaran TKA (SMA menambah Bahasa Inggris wajib). */
+export type TkaSubject =
+  | "matematika"
+  | "bahasa-indonesia"
+  | "bahasa-inggris";
+
+export interface TkaSubjectInfo {
+  id: TkaSubject;
+  jenjang: TkaJenjang;
+  /** Label pendek, mis. "Matematika". */
+  label: string;
+  /** Label lengkap, mis. "Matematika SMP/MTs Kelas 9". */
+  labelLengkap: string;
+  deskripsi: string;
+  /**
+   * Kategori `exam_packages` untuk latihan/tryout mapel ini.
+   * Kategori sama untuk semua jenjang ("TKA Matematika",
+   * "TKA Bahasa Indonesia", "TKA Bahasa Inggris"); jenjang
+   * dibedakan kolom `grade` (6/9/12) — persis konten yang
+   * terbit di database. Semua kategori TKA berawalan "TKA "
+   * — RLS dan start_exam_secure mengecualikan pola
+   * `LIKE 'TKA %'` dari gerbang kelas.
+   */
+  category: string;
+  /** Kelas paket di database (6/9/12). */
+  grade: number;
+  /** Jumlah soal satu tryout sesuai format resmi jenjang ini. */
+  tryoutJumlahSoal: number;
+  /** Durasi satu tryout (menit) sesuai format resmi. */
+  tryoutDurasiMenit: number;
+}
+
+// Jumlah topik/set TIDAK ditulis di deskripsi (pernah tampil
+// salah sebagai angka tetap) — hitung dari data lewat
+// `hitungStatistikTka` di bawah.
+export const TKA_SUBJECTS_BY_JENJANG: Record<
+  TkaJenjang,
+  TkaSubjectInfo[]
+> = {
+  sd: [
+    {
+      id: "matematika",
+      jenjang: "sd",
+      label: "Matematika",
+      labelLengkap: "Matematika SD/MI Kelas 6",
+      deskripsi:
+        "Bilangan, Geometri dan Pengukuran, serta Data — materi, latihan 3 level, dan tryout.",
+      category: TKA_CATEGORY,
+      grade: 6,
+      tryoutJumlahSoal: 30,
+      tryoutDurasiMenit: 75,
+    },
+    {
+      id: "bahasa-indonesia",
+      jenjang: "sd",
+      label: "Bahasa Indonesia",
+      labelLengkap: "Bahasa Indonesia SD/MI Kelas 6",
+      deskripsi:
+        "Membaca teks informasi dan teks fiksi — materi, latihan 3 level, dan tryout.",
+      category: TKA_CATEGORY_BAHASA_INDONESIA,
+      grade: 6,
+      tryoutJumlahSoal: 30,
+      tryoutDurasiMenit: 75,
+    },
+  ],
+  smp: [
+    {
+      id: "matematika",
+      jenjang: "smp",
+      label: "Matematika",
+      labelLengkap: "Matematika SMP/MTs Kelas 9",
+      deskripsi:
+        "Bilangan, Aljabar, Geometri dan Pengukuran, serta Data dan Peluang — materi, latihan 3 level, dan tryout.",
+      category: TKA_CATEGORY,
+      grade: 9,
+      tryoutJumlahSoal: 30,
+      tryoutDurasiMenit: 75,
+    },
+    {
+      id: "bahasa-indonesia",
+      jenjang: "smp",
+      label: "Bahasa Indonesia",
+      labelLengkap: "Bahasa Indonesia SMP/MTs Kelas 9",
+      deskripsi:
+        "Membaca teks informasi dan teks fiksi: pemahaman tekstual, inferensial, serta evaluasi dan apresiasi.",
+      category: TKA_CATEGORY_BAHASA_INDONESIA,
+      grade: 9,
+      tryoutJumlahSoal: 30,
+      tryoutDurasiMenit: 75,
+    },
+  ],
+  sma: [
+    {
+      id: "matematika",
+      jenjang: "sma",
+      label: "Matematika",
+      labelLengkap: "Matematika SMA/MA Kelas 12",
+      deskripsi:
+        "Bilangan, Aljabar, Geometri dan Pengukuran, Data dan Peluang, serta Trigonometri — materi, latihan 3 level, dan tryout.",
+      category: TKA_CATEGORY,
+      grade: 12,
+      // Format resmi SMA 2026: Matematika wajib 25 soal/75 menit.
+      tryoutJumlahSoal: 25,
+      tryoutDurasiMenit: 75,
+    },
+    {
+      id: "bahasa-indonesia",
+      jenjang: "sma",
+      label: "Bahasa Indonesia",
+      labelLengkap: "Bahasa Indonesia SMA/MA Kelas 12",
+      deskripsi:
+        "Membaca teks informasi dan teks fiksi yang lebih kompleks: pemahaman tekstual, inferensial, serta evaluasi dan apresiasi.",
+      category: TKA_CATEGORY_BAHASA_INDONESIA,
+      grade: 12,
+      tryoutJumlahSoal: 30,
+      tryoutDurasiMenit: 75,
+    },
+    {
+      id: "bahasa-inggris",
+      jenjang: "sma",
+      label: "Bahasa Inggris",
+      labelLengkap: "Bahasa Inggris SMA/MA Kelas 12",
+      deskripsi:
+        "Membaca teks descriptive, recount, narrative, procedure, dan analytical exposition.",
+      category: TKA_CATEGORY_BAHASA_INGGRIS,
+      grade: 12,
+      tryoutJumlahSoal: 30,
+      tryoutDurasiMenit: 75,
+    },
+  ],
+};
+
+/** Mata pelajaran SD (kompatibilitas pemanggil lama). */
+export const TKA_SUBJECTS: TkaSubjectInfo[] = TKA_SUBJECTS_BY_JENJANG.sd;
+
+export function getTkaSubjects(jenjang: TkaJenjang): TkaSubjectInfo[] {
+  return TKA_SUBJECTS_BY_JENJANG[jenjang];
+}
+
+/** Apakah mapel ini dilayani pada jenjang tersebut. */
+export function tkaMapelTersedia(
+  jenjang: TkaJenjang,
+  mapel: TkaSubject
+): boolean {
+  return TKA_SUBJECTS_BY_JENJANG[jenjang].some((s) => s.id === mapel);
+}
+
+export function parseTkaSubject(value: string | undefined): TkaSubject | null {
+  if (
+    value === "matematika" ||
+    value === "bahasa-indonesia" ||
+    value === "bahasa-inggris"
+  )
+    return value;
+  return null;
+}
+
+export function getTkaSubject(
+  jenjang: TkaJenjang,
+  id: TkaSubject
+): TkaSubjectInfo {
+  const subjects = TKA_SUBJECTS_BY_JENJANG[jenjang];
+  return subjects.find((s) => s.id === id) ?? subjects[0];
+}
 
 /** Level latihan per topik: 3 tingkat, tiap tingkat 15 soal. */
 export type TkaLevelLatihan = "mudah" | "sedang" | "sukar";
@@ -219,27 +380,57 @@ export function tkaTryoutTitle(name: string): string {
  * Parameter mapel dipertahankan agar pemanggil tidak berubah
  * bila suatu saat rincian per mapel perlu dibedakan lagi.
  */
-export function tkaTryoutKomposisiRincian(_mapel: TkaSubject): string {
-  return "30 soal (10 Pilihan Ganda, 10 Benar/Salah, 10 Jawaban Ganda)";
+export function tkaTryoutKomposisiRincian(
+  jenjang: TkaJenjang,
+  mapel: TkaSubject
+): string {
+  const subject = getTkaSubject(jenjang, mapel);
+  if (subject.tryoutJumlahSoal === 30) {
+    return "30 soal (10 Pilihan Ganda, 10 Benar/Salah, 10 Jawaban Ganda)";
+  }
+  // Matematika SMA 25 soal: proporsi per bentuk soal tidak
+  // ditetapkan kerangka resmi, jadi rincian tidak dikarang.
+  return `${subject.tryoutJumlahSoal} soal campuran Pilihan Ganda, Benar/Salah, dan Jawaban Ganda`;
 }
 
-/** Kelompok topik Matematika, mengikuti pengelompokan OneDumind. */
-export type TkaTopicGroupMatematika =
-  | "Bilangan"
-  | "Geometri, Pengukuran & Satuan"
-  | "Data";
+/** Kelompok topik = elemen/kompetensi kisi resmi jenjangnya. */
+export type TkaTopicGroup = string;
 
-/** Kelompok topik Bahasa Indonesia — hanya membaca teks informasi dan fiksi. */
-export type TkaTopicGroupBahasaIndonesia =
-  | "Membaca Informasi"
-  | "Membaca Sastra";
-
-export type TkaTopicGroup = TkaTopicGroupMatematika | TkaTopicGroupBahasaIndonesia;
-
-/** Urutan kelompok topik per mata pelajaran di portal. */
-export const TKA_GROUP_ORDER: Record<TkaSubject, TkaTopicGroup[]> = {
-  matematika: ["Bilangan", "Geometri, Pengukuran & Satuan", "Data"],
-  "bahasa-indonesia": ["Membaca Informasi", "Membaca Sastra"],
+/** Urutan kelompok topik per jenjang dan mata pelajaran. */
+export const TKA_GROUP_ORDER: Record<
+  TkaJenjang,
+  Partial<Record<TkaSubject, string[]>>
+> = {
+  sd: {
+    matematika: ["Bilangan", "Geometri, Pengukuran & Satuan", "Data"],
+    "bahasa-indonesia": ["Membaca Informasi", "Membaca Sastra"],
+  },
+  smp: {
+    matematika: [
+      "Bilangan",
+      "Aljabar",
+      "Geometri dan Pengukuran",
+      "Data dan Peluang",
+    ],
+    "bahasa-indonesia": ["Teks Informasi", "Teks Fiksi"],
+  },
+  sma: {
+    matematika: [
+      "Bilangan",
+      "Aljabar",
+      "Geometri dan Pengukuran",
+      "Data dan Peluang",
+      "Trigonometri",
+    ],
+    "bahasa-indonesia": ["Teks Informasi", "Teks Fiksi"],
+    "bahasa-inggris": [
+      "Descriptive Text",
+      "Recount Text",
+      "Narrative Text",
+      "Procedure Text",
+      "Analytical Exposition",
+    ],
+  },
 };
 
 export interface TkaExample {
@@ -1442,8 +1633,21 @@ export const TKA_TOPIK_BAHASA_INDONESIA: TkaTopic[] = [
   },
 ];
 
-/** Daftar topik satu mata pelajaran. */
-export function getTkaTopics(mapel: TkaSubject): TkaTopic[] {
+/** Daftar topik satu mata pelajaran pada satu jenjang. */
+export function getTkaTopics(
+  jenjang: TkaJenjang,
+  mapel: TkaSubject
+): TkaTopic[] {
+  if (jenjang === "smp") {
+    return mapel === "bahasa-indonesia"
+      ? TKA_TOPIK_SMP_BAHASA_INDONESIA
+      : TKA_TOPIK_SMP_MATEMATIKA;
+  }
+  if (jenjang === "sma") {
+    if (mapel === "bahasa-indonesia") return TKA_TOPIK_SMA_BAHASA_INDONESIA;
+    if (mapel === "bahasa-inggris") return TKA_TOPIK_SMA_BAHASA_INGGRIS;
+    return TKA_TOPIK_SMA_MATEMATIKA;
+  }
   return mapel === "bahasa-indonesia" ? TKA_TOPIK_BAHASA_INDONESIA : TKA_TOPICS;
 }
 
@@ -1456,12 +1660,13 @@ export interface StatistikTka {
 /**
  * Statistik satu mata pelajaran — SELALU dihitung dari data
  * topik di berkas ini, jangan pernah ditulis sebagai angka
- * tetap di UI/deskripsi (tahap 4: pil portal pernah tampil
- * Matematika 15 topik/45 set dan Bahasa Indonesia 20/60,
- * padahal data sebenarnya 23/69 dan 12/36).
+ * tetap di UI/deskripsi.
  */
-export function hitungStatistikTka(mapel: TkaSubject): StatistikTka {
-  const jumlahTopik = getTkaTopics(mapel).length;
+export function hitungStatistikTka(
+  jenjang: TkaJenjang,
+  mapel: TkaSubject
+): StatistikTka {
+  const jumlahTopik = getTkaTopics(jenjang, mapel).length;
   return {
     jumlahTopik,
     jumlahSetLatihan: jumlahTopik * TKA_LEVELS_LATIHAN.length,
@@ -1469,33 +1674,51 @@ export function hitungStatistikTka(mapel: TkaSubject): StatistikTka {
   };
 }
 
-/** Statistik seluruh portal (kedua mata pelajaran). */
-export function hitungStatistikPortalTka(): StatistikTka {
-  return TKA_SUBJECTS.map((s) => hitungStatistikTka(s.id)).reduce(
-    (total, s) => ({
-      jumlahTopik: total.jumlahTopik + s.jumlahTopik,
-      jumlahSetLatihan: total.jumlahSetLatihan + s.jumlahSetLatihan,
-      jumlahTryout: total.jumlahTryout + s.jumlahTryout,
-    }),
-    { jumlahTopik: 0, jumlahSetLatihan: 0, jumlahTryout: 0 }
-  );
+/** Statistik seluruh portal pada satu jenjang. */
+export function hitungStatistikPortalTka(jenjang: TkaJenjang): StatistikTka {
+  return getTkaSubjects(jenjang)
+    .map((s) => hitungStatistikTka(jenjang, s.id))
+    .reduce(
+      (total, s) => ({
+        jumlahTopik: total.jumlahTopik + s.jumlahTopik,
+        jumlahSetLatihan: total.jumlahSetLatihan + s.jumlahSetLatihan,
+        jumlahTryout: total.jumlahTryout + s.jumlahTryout,
+      }),
+      { jumlahTopik: 0, jumlahSetLatihan: 0, jumlahTryout: 0 }
+    );
 }
 
-export function getTkaTopic(mapel: TkaSubject, slug: string): TkaTopic | undefined {
-  return getTkaTopics(mapel).find((t) => t.slug === slug);
+export function getTkaTopic(
+  jenjang: TkaJenjang,
+  mapel: TkaSubject,
+  slug: string
+): TkaTopic | undefined {
+  return getTkaTopics(jenjang, mapel).find((t) => t.slug === slug);
 }
 
-export function getTkaTopicByNomor(mapel: TkaSubject, nomor: number): TkaTopic | undefined {
-  return getTkaTopics(mapel).find((t) => t.nomor === nomor);
+export function getTkaTopicByNomor(
+  jenjang: TkaJenjang,
+  mapel: TkaSubject,
+  nomor: number
+): TkaTopic | undefined {
+  return getTkaTopics(jenjang, mapel).find((t) => t.nomor === nomor);
 }
 
-/** Topik berikutnya untuk tombol "Lanjut ke Materi berikutnya" (di dalam mapel yang sama). */
-export function getNextTkaTopic(mapel: TkaSubject, slug: string): TkaTopic | undefined {
-  const topics = getTkaTopics(mapel);
+/** Topik berikutnya untuk tombol "Lanjut ke Materi berikutnya". */
+export function getNextTkaTopic(
+  jenjang: TkaJenjang,
+  mapel: TkaSubject,
+  slug: string
+): TkaTopic | undefined {
+  const topics = getTkaTopics(jenjang, mapel);
   const current = topics.find((t) => t.slug === slug);
   if (!current) return undefined;
   const last = topics[topics.length - 1].nomor;
-  return getTkaTopicByNomor(mapel, current.nomor === last ? 1 : current.nomor + 1);
+  return getTkaTopicByNomor(
+    jenjang,
+    mapel,
+    current.nomor === last ? 1 : current.nomor + 1
+  );
 }
 
 // ------------------------------------------------------------
@@ -1584,25 +1807,32 @@ export interface HasilValidasiTryout {
  * 0 berarti nilai belum tercatat di tryout (bukan 0 soal /
  * 0 menit) — dilaporkan sebagai kekurangan, bukan pemblokir.
  */
-export function validasiTryoutPackage(pkg: {
-  questionCount: number;
-  durationMinutes: number;
-}): HasilValidasiTryout {
+export function validasiTryoutPackage(
+  pkg: {
+    questionCount: number;
+    durationMinutes: number;
+  },
+  jenjang: TkaJenjang = "sd",
+  mapel: TkaSubject = "matematika"
+): HasilValidasiTryout {
+  const subject = getTkaSubject(jenjang, mapel);
+  const targetSoal = subject.tryoutJumlahSoal;
+  const targetDurasi = subject.tryoutDurasiMenit;
   const issues: string[] = [];
   let blokir = false;
   if (pkg.questionCount === 0) {
     issues.push("Jumlah soal belum tercatat di tryout ini");
-  } else if (pkg.questionCount !== TRYOUT_JUMLAH_SOAL) {
+  } else if (pkg.questionCount !== targetSoal) {
     issues.push(
-      `Jumlah soal: ada ${pkg.questionCount}, seharusnya ${TRYOUT_JUMLAH_SOAL}`
+      `Jumlah soal: ada ${pkg.questionCount}, seharusnya ${targetSoal}`
     );
     blokir = true;
   }
   if (pkg.durationMinutes === 0) {
     issues.push("Durasi tryout belum diatur di tryout ini");
-  } else if (pkg.durationMinutes !== TRYOUT_DURASI_MENIT) {
+  } else if (pkg.durationMinutes !== targetDurasi) {
     issues.push(
-      `Durasi: ${pkg.durationMinutes} menit, seharusnya ${TRYOUT_DURASI_MENIT} menit`
+      `Durasi: ${pkg.durationMinutes} menit, seharusnya ${targetDurasi} menit`
     );
     blokir = true;
   }
@@ -1610,36 +1840,59 @@ export function validasiTryoutPackage(pkg: {
 }
 
 // ------------------------------------------------------------
-// Jalur (path) portal TKA — berbasis mata pelajaran.
-// Urutan navigasi: /dashboard/tka → /dashboard/tka/:mapel →
-// topik → level latihan. Tryout: /dashboard/tka/tryout/:mapel.
+// Jalur (path) portal TKA — berbasis jenjang + mata pelajaran:
+// /dashboard/tka/:jenjang/:mapel, lalu
+// .../materi/:topik, .../latihan/:topik[/:level],
+// .../tryout[/:tryout]. Rute lama tanpa jenjang
+// (/dashboard/tka/:mapel, /materi/:mapel/:topik, dst.)
+// di-redirect ke jenjang SD di src/routes/index.tsx.
 // ------------------------------------------------------------
 
-export function tkaPortalPath(mapel: TkaSubject): string {
-  return `/dashboard/tka/${mapel}`;
+export function tkaJenjangPath(jenjang: TkaJenjang): string {
+  return `/dashboard/tka/${jenjang}`;
 }
 
-export function tkaMateriPath(mapel: TkaSubject, slug: string): string {
-  return `/dashboard/tka/materi/${mapel}/${slug}`;
+export function tkaPortalPath(jenjang: TkaJenjang, mapel: TkaSubject): string {
+  return `/dashboard/tka/${jenjang}/${mapel}`;
+}
+
+export function tkaMateriPath(
+  jenjang: TkaJenjang,
+  mapel: TkaSubject,
+  slug: string
+): string {
+  return `/dashboard/tka/${jenjang}/${mapel}/materi/${slug}`;
 }
 
 /** Latihan tanpa level = halaman pemilih level (Mudah/Sedang/Sukar). */
-export function tkaLatihanPath(mapel: TkaSubject, slug: string): string {
-  return `/dashboard/tka/latihan/${mapel}/${slug}`;
+export function tkaLatihanPath(
+  jenjang: TkaJenjang,
+  mapel: TkaSubject,
+  slug: string
+): string {
+  return `/dashboard/tka/${jenjang}/${mapel}/latihan/${slug}`;
 }
 
 export function tkaLatihanLevelPath(
+  jenjang: TkaJenjang,
   mapel: TkaSubject,
   slug: string,
   level: TkaLevelLatihan
 ): string {
-  return `/dashboard/tka/latihan/${mapel}/${slug}/${level}`;
+  return `/dashboard/tka/${jenjang}/${mapel}/latihan/${slug}/${level}`;
 }
 
-export function tkaTryoutListPath(mapel: TkaSubject): string {
-  return `/dashboard/tka/tryout/${mapel}`;
+export function tkaTryoutListPath(
+  jenjang: TkaJenjang,
+  mapel: TkaSubject
+): string {
+  return `/dashboard/tka/${jenjang}/${mapel}/tryout`;
 }
 
-export function tkaTryoutDetailPath(mapel: TkaSubject, name: string): string {
-  return `/dashboard/tka/tryout/${mapel}/${name.toLowerCase()}`;
+export function tkaTryoutDetailPath(
+  jenjang: TkaJenjang,
+  mapel: TkaSubject,
+  name: string
+): string {
+  return `/dashboard/tka/${jenjang}/${mapel}/tryout/${name.toLowerCase()}`;
 }

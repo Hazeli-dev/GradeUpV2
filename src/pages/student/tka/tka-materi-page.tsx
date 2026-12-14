@@ -1,12 +1,12 @@
-// Halaman materi TKA — /dashboard/tka/materi/:mapel/:topik
-// Matematika: materi terstruktur dari topics.ts (Pendahuluan,
-// Materi Inti, "Mengapa penting?", Ringkasan). Bahasa Indonesia:
-// materi dibaca dari pelajaran kursus TKA Bahasa Indonesia di
-// database (materi-db.ts) dan dirender di iframe sandbox tanpa
-// skrip. Tombol: kembali ke portal, ke latihan terkait, dan ke
-// materi berikutnya (di dalam mapel yang sama). Materi BI yang
-// belum terbit / belum bisa dibuka akun menampilkan status
-// jujur, bukan halaman kosong.
+// Halaman materi TKA — /dashboard/tka/:jenjang/:mapel/materi/:topik
+// Matematika SD: materi terstruktur dari topics.ts (Pendahuluan,
+// Materi Inti, "Mengapa penting?", Ringkasan). Topik lain
+// (Bahasa Indonesia SD dan seluruh SMP/SMA): materi dibaca dari
+// pelajaran kursus TKA di database (materi-db.ts) dan dirender
+// di iframe sandbox tanpa skrip. Tombol: kembali ke portal, ke
+// latihan terkait, dan ke materi berikutnya (di dalam mapel
+// yang sama). Materi yang belum terbit / belum bisa dibuka
+// akun menampilkan status jujur, bukan halaman kosong.
 
 import { useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
@@ -24,7 +24,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState, ErrorState, PageSkeleton } from "@/components/shared/states";
 import { QuestionText } from "@/components/shared/question-text";
 import {
-  fetchTkaMateriBahasaIndonesia,
+  fetchTkaMateri,
   type TkaMateriDb,
 } from "@/data/tka/materi-db";
 import {
@@ -32,38 +32,48 @@ import {
   getTkaTopic,
   getTkaTopics,
   getTkaSubject,
+  parseTkaJenjang,
   parseTkaSubject,
+  tkaMapelTersedia,
   tkaLatihanPath,
   tkaMateriPath,
   tkaPortalPath,
 } from "@/data/tka/topics";
 
-type MateriBiState =
+type MateriDbState =
   | { status: "memuat" }
   | { status: "siap"; materi: TkaMateriDb }
   | { status: "kosong" }
   | { status: "galat"; pesan: string };
 
 export default function TkaMateriPage() {
-  const { mapel: mapelParam, topik: slug } = useParams();
+  const { jenjang: jenjangParam, mapel: mapelParam, topik: slug } = useParams();
+  const jenjang = parseTkaJenjang(jenjangParam);
   const mapel = parseTkaSubject(mapelParam);
-  const topic = mapel && slug ? getTkaTopic(mapel, slug) : undefined;
-  const [materiBi, setMateriBi] = useState<MateriBiState>({ status: "memuat" });
+  const topic =
+    jenjang && mapel && tkaMapelTersedia(jenjang, mapel) && slug
+      ? getTkaTopic(jenjang, mapel, slug)
+      : undefined;
+  const [materiDb, setMateriDb] = useState<MateriDbState>({ status: "memuat" });
   const [tinggiIframe, setTinggiIframe] = useState(640);
 
+  // Materi dari database untuk semua topik kecuali Matematika
+  // SD (terstruktur di topics.ts).
+  const materiDariDb = !(jenjang === "sd" && mapel === "matematika");
+
   useEffect(() => {
-    if (mapel !== "bahasa-indonesia" || !topic) return;
+    if (!materiDariDb || !jenjang || !mapel || !topic) return;
     let active = true;
-    setMateriBi({ status: "memuat" });
+    setMateriDb({ status: "memuat" });
     setTinggiIframe(640);
-    fetchTkaMateriBahasaIndonesia(topic.slug)
+    fetchTkaMateri(jenjang, mapel, topic.slug)
       .then((hasil) => {
         if (!active) return;
-        setMateriBi(hasil ? { status: "siap", materi: hasil } : { status: "kosong" });
+        setMateriDb(hasil ? { status: "siap", materi: hasil } : { status: "kosong" });
       })
       .catch((err: unknown) => {
         if (!active) return;
-        setMateriBi({
+        setMateriDb({
           status: "galat",
           pesan: err instanceof Error ? err.message : "Gagal memuat materi.",
         });
@@ -71,15 +81,15 @@ export default function TkaMateriPage() {
     return () => {
       active = false;
     };
-  }, [mapel, topic?.slug]);
+  }, [jenjang, mapel, topic?.slug, materiDariDb]);
 
-  if (!mapel || !topic) {
+  if (!jenjang || !mapel || !topic) {
     return <Navigate to="/dashboard/tka" replace />;
   }
 
-  const subject = getTkaSubject(mapel);
-  const jumlahTopik = getTkaTopics(mapel).length;
-  const next = getNextTkaTopic(mapel, topic.slug);
+  const subject = getTkaSubject(jenjang, mapel);
+  const jumlahTopik = getTkaTopics(jenjang, mapel).length;
+  const next = getNextTkaTopic(jenjang, mapel, topic.slug);
   const materi = topic.materi;
 
   return (
@@ -92,7 +102,7 @@ export default function TkaMateriPage() {
     <div className="mx-auto w-full max-w-4xl space-y-5 sm:pb-20 lg:max-w-5xl xl:max-w-[1280px]">
       <nav aria-label="Jalur kembali" className="flex flex-wrap items-center gap-2 text-sm">
         <Button asChild variant="ghost" size="sm" className="gap-1 pl-1">
-          <Link to={tkaPortalPath(mapel)}>
+          <Link to={tkaPortalPath(jenjang, mapel)}>
             <ArrowLeft className="h-4 w-4" /> Portal TKA · {subject.label}
           </Link>
         </Button>
@@ -113,21 +123,21 @@ export default function TkaMateriPage() {
         </p>
       </header>
 
-      {mapel === "bahasa-indonesia" ? (
-        materiBi.status === "memuat" ? (
+      {materiDariDb ? (
+        materiDb.status === "memuat" ? (
           <PageSkeleton />
-        ) : materiBi.status === "galat" ? (
+        ) : materiDb.status === "galat" ? (
           <ErrorState
-            message={`Materi tidak bisa dimuat: ${materiBi.pesan}`}
+            message={`Materi tidak bisa dimuat: ${materiDb.pesan}`}
             onRetry={() => window.location.reload()}
           />
-        ) : materiBi.status === "kosong" ? (
+        ) : materiDb.status === "kosong" ? (
           <EmptyState
             title="Materi ini belum bisa dibuka"
             description={`Materi ${topic.judul} tersimpan di database GradeUp. Bila belum tampil di akunmu, penerbitan pelajarannya atau akses Premium akunmu masih perlu diperiksa. Sambil menunggu, kamu bisa mengerjakan latihannya dulu.`}
             action={
               <Button asChild className="gap-2">
-                <Link to={tkaLatihanPath(mapel, topic.slug)}>
+                <Link to={tkaLatihanPath(jenjang, mapel, topic.slug)}>
                   <PenLine className="h-4 w-4" /> Kerjakan Latihan Dulu
                 </Link>
               </Button>
@@ -137,9 +147,9 @@ export default function TkaMateriPage() {
           <Card className="card-premium overflow-hidden">
             <CardContent className="p-0">
               <iframe
-                title={materiBi.materi.title}
+                title={materiDb.materi.title}
                 sandbox="allow-same-origin"
-                srcDoc={`<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body{margin:0;padding:0;background:#fffdf5;}.tka-materi p{white-space:pre-line;}</style></head><body>${materiBi.materi.html}</body></html>`}
+                srcDoc={`<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body{margin:0;padding:0;background:#fffdf5;}.tka-materi p{white-space:pre-line;}</style></head><body>${materiDb.materi.html}</body></html>`}
                 style={{ height: tinggiIframe }}
                 className="block w-full border-0 bg-[#fffdf5]"
                 onLoad={(event) => {
@@ -160,7 +170,7 @@ export default function TkaMateriPage() {
           description={`Materi ${topic.judul} (${subject.label}) sedang disiapkan tim Riset & Materi. Sambil menunggu, kamu bisa menjelajahi topik ${subject.label} lainnya dari portal TKA.`}
           action={
             <Button asChild className="gap-2">
-              <Link to={tkaPortalPath(mapel)}>
+              <Link to={tkaPortalPath(jenjang, mapel)}>
                 <BookOpen className="h-4 w-4" /> Kembali ke Portal TKA
               </Link>
             </Button>
@@ -254,21 +264,21 @@ export default function TkaMateriPage() {
           tombol); di mobile pakai w-full + min-h-12. */}
       <div className="flex w-full max-w-full flex-col gap-2 sm:flex-row xl:mx-auto xl:max-w-5xl">
         <Button asChild className="h-auto min-h-12 w-full max-w-full gap-2 whitespace-normal break-words px-4 py-3 text-center leading-snug sm:w-auto sm:flex-1">
-          <Link to={tkaLatihanPath(mapel, topic.slug)}>
+          <Link to={tkaLatihanPath(jenjang, mapel, topic.slug)}>
             <PenLine className="h-4 w-4 shrink-0" />
             <span className="min-w-0 break-words">Kerjakan Latihan (3 level · 15 soal)</span>
           </Link>
         </Button>
         {next ? (
           <Button asChild variant="outline" className="h-auto min-h-12 w-full max-w-full gap-2 whitespace-normal break-words px-4 py-3 text-center leading-snug sm:w-auto sm:flex-1">
-            <Link to={tkaMateriPath(mapel, next.slug)}>
+            <Link to={tkaMateriPath(jenjang, mapel, next.slug)}>
               <span className="min-w-0 break-words">Materi Berikutnya: {next.judul}</span>
               <ArrowRight className="h-4 w-4 shrink-0" />
             </Link>
           </Button>
         ) : (
           <Button asChild variant="outline" className="h-auto min-h-12 w-full max-w-full gap-2 whitespace-normal break-words px-4 py-3 text-center leading-snug sm:w-auto sm:flex-1">
-            <Link to={tkaPortalPath(mapel)}>
+            <Link to={tkaPortalPath(jenjang, mapel)}>
               <span className="min-w-0 break-words">Kembali ke Portal TKA</span>
               <ArrowRight className="h-4 w-4 shrink-0" />
             </Link>

@@ -1,9 +1,8 @@
 // ============================================================
 // TkaBanner — kartu ajakan Persiapan TKA di dashboard siswa.
-// Tampil untuk siswa SD kelas 6 (dan untuk siswa yang jenjang /
-// kelasnya belum diisi, supaya jalurnya tetap mudah ditemukan).
-// Disembunyikan bila profil jelas bukan kelas 6 SD (misal SMP,
-// SMA, atau kelas selain 6) — portal TKA memang khusus Kelas 6.
+// Tampil untuk semua siswa; jenjang portal mengikuti profil
+// (SD kelas 6, SMP kelas 9, SMA kelas 12; profil belum terisi
+// diarahkan ke SD dan bisa berganti jenjang di dalam portal).
 // Dipasang di overview-page, tepat setelah ClassRecommendations.
 // ============================================================
 
@@ -14,20 +13,22 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { supabase } from "@/lib/supabase";
 import {
-  TKA_JUMLAH_TRYOUT,
-  TKA_LEVELS_LATIHAN,
-  TKA_SUBJECTS,
-  TKA_TOPIK_BAHASA_INDONESIA,
-  TKA_TOPICS,
+  getTkaJenjang,
+  getTkaSubjects,
+  hitungStatistikPortalTka,
+  tkaJenjangPath,
+  type TkaJenjang,
 } from "@/data/tka/topics";
 
 export function TkaBanner() {
   const [visible, setVisible] = useState(false);
-  // Statistik portal — dihitung dari data topik (hanya yang terlayani):
-  // 35 topik, 105 set latihan, 16 tryout.
-  const jumlahTopik = TKA_TOPICS.length + TKA_TOPIK_BAHASA_INDONESIA.length;
-  const jumlahSetLatihan = jumlahTopik * TKA_LEVELS_LATIHAN.length;
-  const jumlahTryout = TKA_JUMLAH_TRYOUT * TKA_SUBJECTS.length;
+  const [jenjang, setJenjang] = useState<TkaJenjang>("sd");
+  // Statistik portal jenjang siswa — dihitung dari registry topik.
+  const statistik = hitungStatistikPortalTka(jenjang);
+  const jumlahTopik = statistik.jumlahTopik;
+  const jumlahSetLatihan = statistik.jumlahSetLatihan;
+  const jumlahTryout = statistik.jumlahTryout;
+  const jumlahMapel = getTkaSubjects(jenjang).length;
 
   useEffect(() => {
     let active = true;
@@ -49,11 +50,16 @@ export function TkaBanner() {
         }
         const level = String(result.data.education_level ?? "").toUpperCase();
         const grade = result.data.grade as number | null;
-        const bukanKelas6Sd =
-          (grade !== null && grade !== undefined && grade !== 6) ||
-          level === "SMP" ||
-          level === "SMA";
-        setVisible(!bukanKelas6Sd);
+        // Jenjang portal mengikuti profil: kelas 9/SMP -> SMP,
+        // kelas 12/SMA/SMK -> SMA, selain itu SD.
+        if (grade === 12 || level === "SMA" || level === "MA" || level === "SMK") {
+          setJenjang("sma");
+        } else if (grade === 9 || level === "SMP" || level === "MTS") {
+          setJenjang("smp");
+        } else {
+          setJenjang("sd");
+        }
+        setVisible(true);
       })
       .catch(() => {
         if (active) setVisible(true);
@@ -75,13 +81,13 @@ export function TkaBanner() {
           </div>
           <div className="min-w-0">
             <p className="text-xs font-bold uppercase tracking-wide text-teal-700 dark:text-emerald-300">
-              Persiapan TKA · SD/MI Kelas 6
+              Persiapan TKA · {getTkaJenjang(jenjang).labelLengkap}
             </p>
             <h2 className="mt-0.5 text-base font-extrabold tracking-tight sm:text-lg">
               Siap menghadapi Tes Kemampuan Akademik?
             </h2>
             <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-slate-300">
-              <span className="inline-flex items-center gap-1"><BookOpen className="h-3.5 w-3.5 text-teal-600 dark:text-emerald-400" /> {jumlahTopik} topik · {TKA_SUBJECTS.length} mata pelajaran</span>
+              <span className="inline-flex items-center gap-1"><BookOpen className="h-3.5 w-3.5 text-teal-600 dark:text-emerald-400" /> {jumlahTopik} topik · {jumlahMapel} mata pelajaran</span>
               <span className="inline-flex items-center gap-1"><PenLine className="h-3.5 w-3.5 text-teal-600 dark:text-emerald-400" /> {jumlahSetLatihan} set latihan · 15 soal</span>
               <span className="inline-flex items-center gap-1"><Trophy className="h-3.5 w-3.5 text-teal-600 dark:text-emerald-400" /> {jumlahTryout} tryout · 75 menit</span>
               <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-300">1 latihan + 1 tryout gratis per mata pelajaran</span>
@@ -89,7 +95,7 @@ export function TkaBanner() {
           </div>
         </div>
         <Button asChild className="shrink-0 gap-2">
-          <Link to="/dashboard/tka">
+          <Link to={tkaJenjangPath(jenjang)}>
             Buka Portal TKA <ChevronRight className="h-4 w-4" />
           </Link>
         </Button>
