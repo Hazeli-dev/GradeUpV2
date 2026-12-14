@@ -71,6 +71,8 @@ interface StudentProfile {
   premium_until: string | null;
   target_exams: number;
   total_xp: number;
+  education_level: string | null;
+  grade: number | null;
 }
 
 interface BadgeItem {
@@ -100,10 +102,15 @@ interface ExamSchedule {
   category: string;
   level: string;
   dateStr: string;
+  grade: number | null;
+  premium: boolean;
+  total_questions: number | null;
+  duration_minutes: number | null;
 }
 
 interface ExamAttempt {
   id: string;
+  exam_id: string | null;
   status: string | null;
   is_passed: boolean | null;
   created_at: string | null;
@@ -372,6 +379,9 @@ export default function StudentOverviewPage() {
   const [schedules, setSchedules] =
     useState<ExamSchedule[]>([]);
 
+  const [examAttempts, setExamAttempts] =
+    useState<ExamAttempt[]>([]);
+
   const [weeklyData, setWeeklyData] =
     useState<DailyActivity[]>(
       DAY_LABELS.map((day) => ({
@@ -465,7 +475,7 @@ export default function StudentOverviewPage() {
       const { data, error } = await supabase
         .from("exam_attempts")
         .select(
-          "id,status,is_passed,created_at,score,duration_seconds"
+          "id,exam_id,status,is_passed,created_at,score,duration_seconds"
         )
         .eq("user_id", userId)
         .order("created_at", {
@@ -561,7 +571,7 @@ export default function StudentOverviewPage() {
           supabase
             .from("profiles")
             .select(
-              "id,email,full_name,avatar_url,plan,is_premium,premium_until,target_exams,total_xp"
+              "id,email,full_name,avatar_url,plan,is_premium,premium_until,target_exams,total_xp,education_level,grade"
             )
             .eq("id", user.id)
             .maybeSingle(),
@@ -570,13 +580,16 @@ export default function StudentOverviewPage() {
           supabase
             .from("exam_packages")
             .select(
-              "id,title,start_time,end_time,instructor_name,is_published,category,level"
+              "id,title,start_time,end_time,created_at,instructor_name,category,level,grade,premium,total_questions,duration_minutes"
             )
             .eq("is_published", true)
-            .not("start_time", "is", null)
-            .order("start_time", {
-              ascending: true,
-            }),
+            .eq("is_active", true)
+            .eq("status", "Published")
+            // Tryout TKA punya portal sendiri (/dashboard/tka).
+            .neq("category", "TKA Matematika")
+            .neq("category", "TKA Bahasa Indonesia")
+            .order("category", { ascending: true })
+            .order("title", { ascending: true }),
 
           // EXAM ATTEMPTS
           fetchAllAttempts(user.id),
@@ -683,6 +696,14 @@ export default function StudentOverviewPage() {
               total_xp:
                 Number(rawProfile.total_xp ?? 0),
 
+              education_level:
+                rawProfile.education_level ?? null,
+
+              grade:
+                rawProfile.grade != null &&
+                Number.isFinite(Number(rawProfile.grade))
+                  ? Number(rawProfile.grade)
+                  : null,
             }
           : {
               id: user.id,
@@ -697,6 +718,8 @@ export default function StudentOverviewPage() {
               premium_until: null,
               target_exams: 10,
               total_xp: 0,
+              education_level: null,
+              grade: null,
             };
 
         setProfile(nextProfile);
@@ -778,33 +801,49 @@ export default function StudentOverviewPage() {
         // EXAM SCHEDULES
         // ----------------------------------------------
 
+        setExamAttempts(attempts);
+
         setSchedules(
           (examsResult.data ?? [])
+            .map((exam) => {
+              // start_time kosong = sudah tersedia sejak paket
+              // dibuat (semantik sama halaman Paket Ujian).
+              const startTime =
+                exam.start_time || exam.created_at;
+
+              return {
+                id: exam.id,
+                title: exam.title || "Ujian",
+                start_time: startTime,
+                end_time: exam.end_time ?? null,
+                instructor:
+                  exam.instructor_name ||
+                  "Tim Academic GradeUp",
+                category: exam.category || "Umum",
+                level: exam.level || "Semua Jenjang",
+                dateStr: getJakartaDateKey(startTime),
+                grade:
+                  exam.grade != null &&
+                  Number.isFinite(Number(exam.grade))
+                    ? Number(exam.grade)
+                    : null,
+                premium: exam.premium === true,
+                total_questions:
+                  exam.total_questions != null
+                    ? Number(exam.total_questions)
+                    : null,
+                duration_minutes:
+                  exam.duration_minutes != null
+                    ? Number(exam.duration_minutes)
+                    : null,
+              };
+            })
             .filter(
               (exam) =>
                 exam.start_time &&
                 !Number.isNaN(
                   new Date(exam.start_time).getTime()
                 )
-            )
-            .map((exam) => ({
-              id: exam.id,
-              title: exam.title || "Ujian",
-              start_time: exam.start_time,
-              end_time: exam.end_time ?? null,
-              instructor:
-                exam.instructor_name ||
-                "Tim Academic GradeUp",
-              category: exam.category || "Umum",
-              level: exam.level || "Semua Jenjang",
-              dateStr: getJakartaDateKey(
-                exam.start_time
-              ),
-            }))
-            .sort(
-              (a, b) =>
-                new Date(a.start_time).getTime() -
-                new Date(b.start_time).getTime()
             )
         );
 
@@ -1031,39 +1070,108 @@ export default function StudentOverviewPage() {
         new Date(b.start_time).getTime()
     );
 
-  const upcomingSchedules = [
-    ...schedulesWithStatus
-      .filter((schedule) => schedule.status === "upcoming")
-      .sort(
-        (a, b) =>
-          new Date(a.start_time).getTime() -
-          new Date(b.start_time).getTime()
-      ),
-    ...schedulesWithStatus
-      .filter((schedule) => schedule.status === "available")
-      .sort(
-        (a, b) =>
-          new Date(b.start_time).getTime() -
-          new Date(a.start_time).getTime()
-      ),
-  ];
+  // Katalog ujian sudah lengkap dan tidak bertambah terus,
+  // jadi rekomendasi berbasis progres siswa sendiri: paket
+  // kelasnya yang sedang berjalan, lalu yang belum pernah
+  // dikerjakan, terakhir nilai terendah untuk diulang.
+  const classSchedules =
+    profile?.grade != null
+      ? schedulesWithStatus.filter(
+          (schedule) => schedule.grade === profile.grade
+        )
+      : schedulesWithStatus;
 
-  const nextExam = upcomingSchedules[0];
+  const bestScoreByExam = new Map<string, number>();
+  const inProgressExamIds = new Set<string>();
 
-  const upcomingCount =
-    schedulesWithStatus.filter(
-      (item) => item.status === "upcoming"
-    ).length;
+  examAttempts.forEach((attempt) => {
+    if (!attempt.exam_id) return;
 
-  const availableCount =
-    schedulesWithStatus.filter(
-      (item) => item.status === "available"
-    ).length;
+    const status = (attempt.status ?? "").toLowerCase();
 
-  const finishedCount =
-    schedulesWithStatus.filter(
-      (item) => item.status === "finished"
-    ).length;
+    if (
+      status === "in_progress" ||
+      status === "in-progress" ||
+      status === "started"
+    ) {
+      inProgressExamIds.add(attempt.exam_id);
+    }
+
+    if (status === "completed" || status === "finished") {
+      const score = Number(attempt.score ?? 0);
+      const previous = bestScoreByExam.get(attempt.exam_id);
+
+      if (previous == null || score > previous) {
+        bestScoreByExam.set(attempt.exam_id, score);
+      }
+    }
+  });
+
+  const availableClassExams = classSchedules.filter(
+    (schedule) => schedule.status === "available"
+  );
+
+  const doneClassCount = classSchedules.filter((schedule) =>
+    bestScoreByExam.has(schedule.id)
+  ).length;
+
+  const classExamTotal = classSchedules.length;
+
+  const classExamProgress =
+    classExamTotal > 0
+      ? Math.round((doneClassCount / classExamTotal) * 100)
+      : 0;
+
+  const inProgressExam = availableClassExams.find((schedule) =>
+    inProgressExamIds.has(schedule.id)
+  );
+
+  const untouchedExam = availableClassExams.find(
+    (schedule) => !bestScoreByExam.has(schedule.id)
+  );
+
+  const lowestScoreExam = [...availableClassExams]
+    .filter((schedule) => bestScoreByExam.has(schedule.id))
+    .sort(
+      (a, b) =>
+        (bestScoreByExam.get(a.id) ?? 0) -
+        (bestScoreByExam.get(b.id) ?? 0)
+    )[0];
+
+  const recommendedExam =
+    inProgressExam ?? untouchedExam ?? lowestScoreExam;
+
+  const recommendationReason = !recommendedExam
+    ? ""
+    : inProgressExam
+      ? "Sedang kamu kerjakan — lanjutkan sampai selesai."
+      : untouchedExam
+        ? "Belum pernah kamu kerjakan."
+        : `Semua paket kelasmu sudah dikerjakan. Nilai terendahmu ${Math.round(
+            bestScoreByExam.get(recommendedExam.id) ?? 0
+          )} — coba lagi untuk menaikkannya.`;
+
+  // Kartu hero memakai rekomendasi yang sama; ujian terjadwal
+  // terdekat hanya bila belum ada rekomendasi tersedia.
+  const nextUpcomingExam = classSchedules
+    .filter((schedule) => schedule.status === "upcoming")
+    .sort(
+      (a, b) =>
+        new Date(a.start_time).getTime() -
+        new Date(b.start_time).getTime()
+    )[0];
+
+  const nextExam = recommendedExam ?? nextUpcomingExam;
+
+  const upcomingCount = classSchedules.filter(
+    (item) => item.status === "upcoming"
+  ).length;
+
+  const availableCount = availableClassExams.length;
+
+  const finishedCount = classSchedules.filter(
+    (item) => item.status === "finished"
+  ).length;
 
   // ====================================================
   // BADGE RARITY
@@ -1235,7 +1343,7 @@ export default function StudentOverviewPage() {
                 <div className="mb-1 flex flex-wrap items-center gap-2">
                   <p className="text-xs font-bold uppercase tracking-wide text-teal-700 dark:text-emerald-300">
                     {nextExam.status === "available"
-                      ? "Ujian Tersedia"
+                      ? "Ujian Berikutnya untukmu"
                       : "Ujian Berikutnya"}
                   </p>
 
@@ -1271,18 +1379,24 @@ export default function StudentOverviewPage() {
                         nextExam.start_time,
                         clockNow
                       )
-                    : "Sudah tersedia — kerjakan kapan saja dari halaman ujian."}
+                    : recommendationReason}
                 </p>
               </div>
             </div>
 
             <Button
               onClick={() =>
-                navigate("/dashboard/exams")
+                navigate(
+                  nextExam.status === "available"
+                    ? `/dashboard/exams/${nextExam.id}`
+                    : "/dashboard/exams"
+                )
               }
               className={`shrink-0 gap-2 ${primaryBtn}`}
             >
-              Lihat Ujian
+              {nextExam.status === "available"
+                ? "Kerjakan Sekarang"
+                : "Lihat Ujian"}
               <ChevronRight className="h-4 w-4" />
             </Button>
           </CardContent>
@@ -2025,7 +2139,7 @@ export default function StudentOverviewPage() {
             </CardContent>
           </Card>
 
-          {/* EXAM SCHEDULE */}
+          {/* UJIAN BERIKUTNYA UNTUKMU */}
 
           <Card className="card-premium">
             <CardAccent tone="teal" />
@@ -2035,19 +2149,13 @@ export default function StudentOverviewPage() {
                 <CardTitle
                   className={`text-lg font-extrabold tracking-tight ${headingText}`}
                 >
-                  Jadwal Ujian
+                  Ujian Berikutnya untukmu
                 </CardTitle>
 
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {selectedDate.toLocaleDateString(
-                    "id-ID",
-                    {
-                      timeZone: TIME_ZONE,
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                    }
-                  )}
+                  {profile?.grade != null
+                    ? `Paket ujian Kelas ${profile.grade} sesuai progresmu`
+                    : "Sesuai progres belajarmu"}
                 </p>
               </div>
 
@@ -2064,100 +2172,146 @@ export default function StudentOverviewPage() {
             </CardHeader>
 
             <CardContent className="space-y-3">
-              {selectedSchedules.length === 0 ? (
-                upcomingSchedules[0] ? (
-                  <div className={`space-y-2 p-3.5 ${listItem}`}>
-                    <p className="text-[11px] font-bold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
-                      {upcomingSchedules[0].status === "upcoming"
-                        ? "Ujian berikutnya"
-                        : "Ujian tersedia terbaru"}
-                    </p>
-
+              {recommendedExam ? (
+                <div className={`space-y-2 p-3.5 ${listItem}`}>
+                  <div className="flex items-start justify-between gap-2">
                     <h5
                       className={`text-sm font-bold leading-snug ${headingText}`}
                     >
-                      {upcomingSchedules[0].title}
+                      {recommendedExam.title}
                     </h5>
 
-                    <p className="text-xs font-bold text-teal-700 dark:text-emerald-300">
-                      {upcomingSchedules[0].status === "upcoming"
-                        ? formatCountdown(
-                            upcomingSchedules[0].start_time,
-                            clockNow
-                          )
-                        : "Sudah tersedia — kerjakan kapan saja."}
-                    </p>
-
-                    <p className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
-                      <Clock className="h-3.5 w-3.5 text-emerald-500" />
-                      {formatDate(upcomingSchedules[0].start_time)} ·{" "}
-                      {formatTime(upcomingSchedules[0].start_time)} WIB
-                    </p>
-                  </div>
-                ) : (
-                  <div className="rounded-2xl border border-dashed border-teal-300/70 bg-white/50 p-4 text-center dark:border-slate-700 dark:bg-slate-900/50">
-                    <CalendarIcon className="mx-auto mb-2 h-6 w-6 text-slate-400 dark:text-slate-500" />
-
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Tidak ada agenda ujian pada tanggal ini.
-                    </p>
-                  </div>
-                )
-              ) : (
-                selectedSchedules.map((schedule) => (
-                  <div
-                    key={schedule.id}
-                    className={`space-y-2 p-3.5 ${listItem}`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <h5
-                        className={`text-sm font-bold leading-snug ${headingText}`}
-                      >
-                        {schedule.title}
-                      </h5>
-
+                    {recommendedExam.premium && (
                       <Badge
                         variant="outline"
-                        className={`shrink-0 text-[10px] ${getStatusClass(
-                          schedule.status
-                        )}`}
+                        className="shrink-0 border-amber-500/30 bg-amber-500/10 text-[10px] text-amber-600 dark:text-amber-400"
                       >
-                        {getStatusLabel(
-                          schedule.status
-                        )}
+                        Premium
                       </Badge>
-                    </div>
-
-                    <p className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
-                      <Clock className="h-3.5 w-3.5 text-emerald-500" />
-
-                      {formatTime(schedule.start_time)} WIB
-
-                      {schedule.end_time
-                        ? ` - ${formatTime(
-                            schedule.end_time
-                          )} WIB`
-                        : " - tanpa batas waktu"}
-                    </p>
-
-                    <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                      {schedule.category} · {schedule.level}
-                    </p>
-
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Pengajar: {schedule.instructor}
-                    </p>
-
-                    {schedule.status === "upcoming" && (
-                      <p className="text-xs font-bold text-teal-700 dark:text-emerald-300">
-                        {formatCountdown(
-                          schedule.start_time,
-                          clockNow
-                        )}
-                      </p>
                     )}
                   </div>
-                ))
+
+                  <p className="text-xs font-bold text-teal-700 dark:text-emerald-300">
+                    {recommendationReason}
+                  </p>
+
+                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    {recommendedExam.category}
+                    {recommendedExam.total_questions
+                      ? ` · ${recommendedExam.total_questions} soal`
+                      : ""}
+                    {recommendedExam.duration_minutes
+                      ? ` · ${recommendedExam.duration_minutes} menit`
+                      : ""}
+                  </p>
+
+                  <Button
+                    asChild
+                    size="sm"
+                    className={`w-full gap-2 ${primaryBtn}`}
+                  >
+                    <Link
+                      to={`/dashboard/exams/${recommendedExam.id}`}
+                    >
+                      <PlayCircle className="h-4 w-4" />
+                      Kerjakan Sekarang
+                    </Link>
+                  </Button>
+                </div>
+              ) : nextUpcomingExam ? (
+                <div className={`space-y-2 p-3.5 ${listItem}`}>
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
+                    Ujian berikutnya
+                  </p>
+
+                  <h5
+                    className={`text-sm font-bold leading-snug ${headingText}`}
+                  >
+                    {nextUpcomingExam.title}
+                  </h5>
+
+                  <p className="text-xs font-bold text-teal-700 dark:text-emerald-300">
+                    {formatCountdown(
+                      nextUpcomingExam.start_time,
+                      clockNow
+                    )}
+                  </p>
+
+                  <p className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
+                    <Clock className="h-3.5 w-3.5 text-emerald-500" />
+                    {formatDate(nextUpcomingExam.start_time)} ·{" "}
+                    {formatTime(nextUpcomingExam.start_time)} WIB
+                  </p>
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-dashed border-teal-300/70 bg-white/50 p-4 text-center dark:border-slate-700 dark:bg-slate-900/50">
+                  <CalendarIcon className="mx-auto mb-2 h-6 w-6 text-slate-400 dark:text-slate-500" />
+
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Belum ada paket ujian untuk kelasmu.
+                  </p>
+                </div>
+              )}
+
+              {classExamTotal > 0 && (
+                <div className="space-y-1.5 px-0.5">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                    <span>
+                      Sudah dikerjakan {doneClassCount} dari{" "}
+                      {classExamTotal} paket
+                      {profile?.grade != null
+                        ? ` Kelas ${profile.grade}`
+                        : ""}
+                    </span>
+                    <span>{classExamProgress}%</span>
+                  </div>
+
+                  <Progress
+                    value={classExamProgress}
+                    aria-label={`Progres ujian ${classExamProgress}%`}
+                  />
+                </div>
+              )}
+
+              {selectedSchedules.length > 0 && (
+                <div className="space-y-2 border-t border-slate-200/70 pt-3 dark:border-slate-800">
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                    Pada tanggal terpilih
+                  </p>
+
+                  {selectedSchedules.map((schedule) => (
+                    <Link
+                      key={schedule.id}
+                      to={`/dashboard/exams/${schedule.id}`}
+                      className={`block space-y-1 p-3 ${listItem}`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <h5
+                          className={`text-sm font-bold leading-snug ${headingText}`}
+                        >
+                          {schedule.title}
+                        </h5>
+
+                        <Badge
+                          variant="outline"
+                          className={`shrink-0 text-[10px] ${getStatusClass(
+                            schedule.status
+                          )}`}
+                        >
+                          {getStatusLabel(schedule.status)}
+                        </Badge>
+                      </div>
+
+                      <p className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
+                        <Clock className="h-3.5 w-3.5 text-emerald-500" />
+                        {formatTime(schedule.start_time)} WIB
+                        {schedule.end_time
+                          ? ` - ${formatTime(schedule.end_time)} WIB`
+                          : " - tanpa batas waktu"}
+                      </p>
+                    </Link>
+                  ))}
+                </div>
               )}
             </CardContent>
           </Card>
@@ -2168,7 +2322,11 @@ export default function StudentOverviewPage() {
             <CardAccent tone="slate" />
 
             <CardContent className="grid grid-cols-3 gap-2 p-4 text-center">
-              <div className="rounded-2xl border border-teal-500/15 bg-teal-500/10 px-2 py-3">
+              <Link
+                to="/dashboard/exams"
+                aria-label={`Lihat ${upcomingCount} ujian akan dimulai`}
+                className="rounded-2xl border border-teal-500/15 bg-teal-500/10 px-2 py-3 transition-colors hover:border-teal-500/40 hover:bg-teal-500/15"
+              >
                 <CalendarClock className="mx-auto h-4 w-4 text-teal-600 dark:text-teal-400" />
 
                 <p
@@ -2180,9 +2338,13 @@ export default function StudentOverviewPage() {
                 <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                   Akan Dimulai
                 </span>
-              </div>
+              </Link>
 
-              <div className="rounded-2xl border border-emerald-500/15 bg-emerald-500/10 px-2 py-3">
+              <Link
+                to="/dashboard/exams"
+                aria-label={`Lihat ${availableCount} ujian tersedia`}
+                className="rounded-2xl border border-emerald-500/15 bg-emerald-500/10 px-2 py-3 transition-colors hover:border-emerald-500/40 hover:bg-emerald-500/15"
+              >
                 <PlayCircle className="mx-auto h-4 w-4 text-emerald-500" />
 
                 <p
@@ -2194,9 +2356,13 @@ export default function StudentOverviewPage() {
                 <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                   Tersedia
                 </span>
-              </div>
+              </Link>
 
-              <div className="rounded-2xl border border-emerald-900/10 bg-emerald-900/5 px-2 py-3 dark:border-white/10 dark:bg-white/5">
+              <Link
+                to="/dashboard/exams"
+                aria-label={`Lihat ${finishedCount} ujian berakhir`}
+                className="rounded-2xl border border-emerald-900/10 bg-emerald-900/5 px-2 py-3 transition-colors hover:border-emerald-900/25 hover:bg-emerald-900/10 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10"
+              >
                 <CheckCircle2 className="mx-auto h-4 w-4 text-emerald-900/50 dark:text-slate-400" />
 
                 <p
@@ -2208,7 +2374,7 @@ export default function StudentOverviewPage() {
                 <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                   Berakhir
                 </span>
-              </div>
+              </Link>
             </CardContent>
           </Card>
         </div>
