@@ -27,11 +27,13 @@ import { EmptyState, ErrorState, PageSkeleton } from "@/components/shared/states
 import { supabase } from "@/lib/supabase";
 import {
   TKA_TRYOUT_NAMES,
-  TRYOUT_DURASI_MENIT,
-  TRYOUT_JUMLAH_SOAL,
+  getTkaJenjang,
   getTkaSubject,
+  parseTkaJenjang,
   parseTkaSubject,
+  tkaMapelTersedia,
   tkaTryoutKomposisiRincian,
+  tkaTryoutDetailPath,
   tkaTryoutListPath,
   tkaTryoutTitle,
   validasiTryoutPackage,
@@ -45,24 +47,35 @@ import { TKA_TRYOUT_GRATIS, tkaTryoutGratis } from "@/data/tka/akses";
 export const TKA_IDENTITAS_KEY = "gradeup:tka-identitas";
 
 /**
- * Tryout TKA ini khusus SD/MI kelas 6. Nama sekolah jenjang
- * menengah (SMP/MTs/SMA/MA/SMK) tidak konsisten dengan konteks
- * itu — jangan dipakai sebagai nilai awal Data Diri dan jangan
- * diterima saat dikirim (tahap 4: profil ber-sekolah SMA sempat
- * tampil berpasangan dengan Kelas 6).
+ * Nama sekolah harus sesuai jenjang tryout (SD/MI, SMP/MTs,
+ * SMA/MA) — nama sekolah jenjang lain tidak konsisten dengan
+ * konteks tryout dan tidak diterima saat dikirim.
  */
-const SEKOLAH_MENENGAH = /\b(SMP|MTS|SMK|SMA|MA)\b|sekolah menengah/i;
+const SEKOLAH_TIDAK_SESUAI: Record<string, RegExp> = {
+  sd: /\b(SMP|MTS|SMK|SMA|MA)\b|sekolah menengah/i,
+  smp: /\b(SD|MI|SMK|SMA|MA)\b|sekolah dasar|madrasah ibtidaiyah/i,
+  sma: /\b(SD|MI|SMP|MTS)\b|sekolah dasar|madrasah ibtidaiyah/i,
+};
+export function sekolahTidakSesuaiJenjang(
+  jenjang: string,
+  namaSekolah: string
+): boolean {
+  const pola = SEKOLAH_TIDAK_SESUAI[jenjang];
+  return pola ? pola.test(namaSekolah.trim()) : false;
+}
 export function sekolahTidakSesuaiSdMi(namaSekolah: string): boolean {
-  return SEKOLAH_MENENGAH.test(namaSekolah.trim());
+  return sekolahTidakSesuaiJenjang("sd", namaSekolah);
 }
 
-/** Kelas Data Diri harus kelas 6 (boleh "6", "6A", "6 B", dst.). */
-export function kelasSesuaiTka(kelas: string): boolean {
-  return /^6(\s*[A-Za-z])?$/.test(kelas.trim());
+/** Kelas Data Diri harus kelas akhir jenjang (mis. "9", "9A"). */
+export function kelasSesuaiTka(kelas: string, grade = 6): boolean {
+  return new RegExp(`^${grade}(\\s*[A-Za-z])?$`).test(kelas.trim());
 }
 
 export default function TkaTryoutDetailPage() {
-  const { mapel: mapelParam, tryout: tryoutParam } = useParams();
+  const { jenjang: jenjangParam, mapel: mapelParam, tryout: tryoutParam } =
+    useParams();
+  const jenjang = parseTkaJenjang(jenjangParam);
   const navigate = useNavigate();
   const mapel = parseTkaSubject(mapelParam);
   const tryoutName = (tryoutParam ?? "").toUpperCase();
@@ -73,7 +86,8 @@ export default function TkaTryoutDetailPage() {
 
   const [nama, setNama] = useState("");
   const [sekolah, setSekolah] = useState("");
-  const [kelas, setKelas] = useState("6");
+  const gradeTarget = jenjang ? getTkaJenjang(jenjang).grade : 6;
+  const [kelas, setKelas] = useState(String(gradeTarget));
   const [noPresensi, setNoPresensi] = useState("");
   const [loadingProfil, setLoadingProfil] = useState(true);
   const { isPremium, isLoading: memuatMembership } = useStudentMembership();
@@ -86,9 +100,9 @@ export default function TkaTryoutDetailPage() {
   const [menyimpan, setMenyimpan] = useState(false);
 
   useEffect(() => {
-    if (!mapel || !tryoutValid) return;
+    if (!jenjang || !mapel || !tryoutValid) return;
     let active = true;
-    fetchTkaTryouts(mapel)
+    fetchTkaTryouts(jenjang, mapel)
       .then((rows) => {
         if (!active) return;
         setPkg(rows.find((r) => r.name === tryoutName) ?? null);
@@ -99,7 +113,7 @@ export default function TkaTryoutDetailPage() {
     return () => {
       active = false;
     };
-  }, [mapel, tryoutName, tryoutValid]);
+  }, [jenjang, mapel, tryoutName, tryoutValid]);
 
   // Isi otomatis Data Diri dari profil (nama, sekolah, kelas),
   // tetapi hanya yang konsisten dengan konteks TKA SD/MI
@@ -128,17 +142,27 @@ export default function TkaTryoutDetailPage() {
           education_level?: string | null;
         };
         setNama(row.full_name || row.name || "");
-        const jenjangMenengah = /^(SMP|MTS|SMK|SMA|MA)$/i.test(
-          String(row.education_level ?? "").trim()
-        );
+        const levelProfil = String(row.education_level ?? "")
+          .trim()
+          .toUpperCase();
+        const jenjangProfil =
+          levelProfil === "SD" || levelProfil === "MI"
+            ? "sd"
+            : levelProfil === "SMP" || levelProfil === "MTS"
+              ? "smp"
+              : levelProfil === "SMA" || levelProfil === "MA" || levelProfil === "SMK"
+                ? "sma"
+                : null;
         if (
           row.school &&
-          !jenjangMenengah &&
-          !sekolahTidakSesuaiSdMi(row.school)
+          jenjang &&
+          (jenjangProfil === null || jenjangProfil === jenjang) &&
+          !sekolahTidakSesuaiJenjang(jenjang, row.school)
         ) {
           setSekolah(row.school);
         }
-        if (row.class && kelasSesuaiTka(row.class)) setKelas(row.class.trim());
+        if (row.class && kelasSesuaiTka(row.class, gradeTarget))
+          setKelas(row.class.trim());
       })
       .catch(() => undefined)
       .finally(() => {
@@ -147,20 +171,22 @@ export default function TkaTryoutDetailPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [jenjang, gradeTarget]);
 
-  if (!mapel || !tryoutValid) return <Navigate to="/dashboard/tka" replace />;
+  if (!jenjang || !mapel || !tkaMapelTersedia(jenjang, mapel) || !tryoutValid)
+    return <Navigate to="/dashboard/tka" replace />;
 
-  const subject = getTkaSubject(mapel);
+  const subject = getTkaSubject(jenjang, mapel);
   const title = tkaTryoutTitle(tryoutName);
-  const validasi = pkg ? validasiTryoutPackage(pkg) : null;
-  const sekolahTidakSesuai = sekolahTidakSesuaiSdMi(sekolah);
-  const kelasTidakSesuai = kelas.trim() !== "" && !kelasSesuaiTka(kelas);
+  const validasi = pkg ? validasiTryoutPackage(pkg, jenjang, mapel) : null;
+  const sekolahTidakSesuai = sekolahTidakSesuaiJenjang(jenjang, sekolah);
+  const kelasTidakSesuai =
+    kelas.trim() !== "" && !kelasSesuaiTka(kelas, gradeTarget);
   const formValid =
     nama.trim() !== "" &&
     sekolah.trim() !== "" &&
     !sekolahTidakSesuai &&
-    kelasSesuaiTka(kelas) &&
+    kelasSesuaiTka(kelas, gradeTarget) &&
     noPresensi.trim() !== "";
   // Tryout yang terbukti tidak sesuai standar
   // (durasi/jumlah soal terisi tapi salah) tidak bisa dimulai.
@@ -206,7 +232,7 @@ export default function TkaTryoutDetailPage() {
     <div className="mx-auto w-full max-w-3xl space-y-5 lg:max-w-4xl">
       <nav aria-label="Jalur kembali" className="flex flex-wrap items-center gap-2 text-sm">
         <Button asChild variant="ghost" size="sm" className="gap-1 pl-1">
-          <Link to={tkaTryoutListPath(mapel)}>
+          <Link to={tkaTryoutListPath(jenjang, mapel)}>
             <ArrowLeft className="h-4 w-4" /> Tryout {subject.label}
           </Link>
         </Button>
@@ -216,14 +242,14 @@ export default function TkaTryoutDetailPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Badge>Tryout · {subject.labelLengkap}</Badge>
           <Badge variant="muted">
-            {TRYOUT_JUMLAH_SOAL} soal · {TRYOUT_DURASI_MENIT} menit
+            {subject.tryoutJumlahSoal} soal · {subject.tryoutDurasiMenit} menit
           </Badge>
           <TkaAksesBadge gratis={tryoutGratis} />
         </div>
         <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           Sebelum mulai, isi Data Diri di bawah ini — tryout TKA ini untuk
-          siswa SD/MI kelas 6. Hasil tryout tersimpan di Hasil Belajar
+          siswa {getTkaJenjang(jenjang).labelLengkap}. Hasil tryout tersimpan di Hasil Belajar
           seperti tryout GradeUp lainnya.
         </p>
       </header>
@@ -236,7 +262,7 @@ export default function TkaTryoutDetailPage() {
           description={`${title} belum bisa dibuka untuk akunmu. Coba tryout lain, atau kerjakan dulu materi dan latihannya dari portal TKA. Bila semua tryout tidak tampil, hubungi admin GradeUp.`}
           action={
             <Button asChild variant="outline">
-              <Link to={tkaTryoutListPath(mapel)}>Kembali ke Daftar Tryout</Link>
+              <Link to={tkaTryoutListPath(jenjang, mapel)}>Kembali ke Daftar Tryout</Link>
             </Button>
           }
         />
@@ -257,8 +283,8 @@ export default function TkaTryoutDetailPage() {
                 </span>
               </div>
               <p className="text-xs leading-relaxed text-muted-foreground">
-                Standar tryout: {tkaTryoutKomposisiRincian(mapel)} dalam{" "}
-                {TRYOUT_DURASI_MENIT} menit.
+                Standar tryout: {tkaTryoutKomposisiRincian(jenjang, mapel)} dalam{" "}
+                {subject.tryoutDurasiMenit} menit.
               </p>
               {validasi && !validasi.ok && (
                 <p className="flex items-start gap-1.5 rounded-xl border border-amber-500/40 bg-amber-50/80 p-3 text-xs leading-relaxed text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
@@ -292,7 +318,7 @@ export default function TkaTryoutDetailPage() {
                     <Crown className="h-4 w-4" /> Aktifkan Premium
                   </Button>
                   <Button asChild variant="outline" className="gap-2">
-                    <Link to={`/dashboard/tka/tryout/${mapel}/${TKA_TRYOUT_GRATIS.toLowerCase()}`}>
+                    <Link to={tkaTryoutDetailPath(jenjang, mapel, TKA_TRYOUT_GRATIS)}>
                       Kerjakan {TKA_TRYOUT_GRATIS} yang Gratis
                     </Link>
                   </Button>
@@ -323,12 +349,12 @@ export default function TkaTryoutDetailPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="tka-sekolah">Asal sekolah (SD/MI)</Label>
+                  <Label htmlFor="tka-sekolah">Asal sekolah ({getTkaJenjang(jenjang).label})</Label>
                   <Input
                     id="tka-sekolah"
                     value={sekolah}
                     onChange={(e) => setSekolah(e.target.value)}
-                    placeholder="Contoh: SDN 1 Tanjunganom / MI Al-Hikmah"
+                    placeholder="Contoh: nama sekolah kamu"
                     autoComplete="organization"
                     disabled={loadingProfil}
                     aria-invalid={sekolahTidakSesuai}
@@ -336,27 +362,27 @@ export default function TkaTryoutDetailPage() {
                   />
                   {sekolahTidakSesuai && (
                     <p className="text-xs font-semibold text-red-600 dark:text-red-400">
-                      Tryout TKA ini untuk SD/MI kelas 6 — isi nama sekolah
-                      SD/MI kamu, bukan sekolah menengah.
+                      Tryout TKA ini untuk {getTkaJenjang(jenjang).labelLengkap} —
+                      isi nama sekolah jenjang tersebut.
                     </p>
                   )}
                 </div>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <Label htmlFor="tka-kelas">Kelas (SD/MI)</Label>
+                    <Label htmlFor="tka-kelas">Kelas ({getTkaJenjang(jenjang).label})</Label>
                     <Input
                       id="tka-kelas"
                       value={kelas}
                       onChange={(e) => setKelas(e.target.value)}
-                      placeholder="6"
+                      placeholder={String(gradeTarget)}
                       disabled={loadingProfil}
                       aria-invalid={kelasTidakSesuai}
                       required
                     />
                     {kelasTidakSesuai && (
                       <p className="text-xs font-semibold text-red-600 dark:text-red-400">
-                        Kelas harus 6 (mis. 6 atau 6A).
+                        Kelas harus {gradeTarget} (mis. {gradeTarget} atau {gradeTarget}A).
                       </p>
                     )}
                   </div>

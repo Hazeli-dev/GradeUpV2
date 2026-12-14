@@ -21,6 +21,7 @@ import {
   ChevronRight,
   Search,
   Calculator,
+  Globe,
   Languages,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -30,20 +31,24 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import {
   TKA_GROUP_ORDER,
+  TKA_JENJANGS,
   TKA_JUMLAH_TRYOUT,
   TKA_LEVELS_LATIHAN,
-  TKA_SUBJECTS,
   TKA_TRYOUT_NAMES,
-  TRYOUT_DURASI_MENIT,
-  TRYOUT_JUMLAH_SOAL,
+  getTkaJenjang,
   getTkaLevelInfo,
+  getTkaSubjects,
   getTkaTopics,
   hitungStatistikPortalTka,
   hitungStatistikTka,
   getTkaSubject,
+  parseTkaJenjang,
   parseTkaSubject,
+  tkaJenjangPath,
   tkaLatihanPath,
+  tkaMapelTersedia,
   tkaMateriPath,
+  tkaPortalPath,
   tkaTryoutDetailPath,
   tkaTryoutListPath,
   type TkaSubject,
@@ -55,8 +60,8 @@ import {
 import { TkaAksesBadge } from "@/components/student/tka/tka-akses-badge";
 import { fetchTkaTryouts } from "./tka-tryout-list-page";
 import {
-  TKA_LATIHAN_GRATIS,
   TKA_TRYOUT_GRATIS,
+  tkaLatihanGratisInfo,
   tkaTopikPunyaLatihanGratis,
   tkaTryoutGratis,
 } from "@/data/tka/akses";
@@ -64,29 +69,37 @@ import {
 const SUBJECT_ICON: Record<TkaSubject, typeof Calculator> = {
   matematika: Calculator,
   "bahasa-indonesia": Languages,
+  "bahasa-inggris": Globe,
 };
 
 export default function TkaPortalPage() {
-  const { mapel: mapelParam } = useParams();
-  // Mata pelajaran dibaca dari URL (bukan state lokal) supaya
-  // tautan menu /dashboard/tka/:mapel selalu menampilkan mapel
-  // yang benar walau komponen tidak di-mount ulang.
-  const mapel: TkaSubject = parseTkaSubject(mapelParam) ?? "matematika";
+  const { jenjang: jenjangParam, mapel: mapelParam } = useParams();
+  // Jenjang + mata pelajaran dibaca dari URL (bukan state lokal)
+  // supaya tautan /dashboard/tka/:jenjang/:mapel selalu
+  // menampilkan yang benar walau komponen tidak di-mount ulang.
+  const jenjang = parseTkaJenjang(jenjangParam) ?? "sd";
+  const mapelParamParsed = parseTkaSubject(mapelParam);
+  const mapel: TkaSubject =
+    mapelParamParsed && tkaMapelTersedia(jenjang, mapelParamParsed)
+      ? mapelParamParsed
+      : getTkaSubjects(jenjang)[0].id;
+  const jenjangInfo = getTkaJenjang(jenjang);
+  const subjects = getTkaSubjects(jenjang);
   const [query, setQuery] = useState("");
 
-  const subject = getTkaSubject(mapel);
-  const allTopics = useMemo(() => getTkaTopics(mapel), [mapel]);
+  const subject = getTkaSubject(jenjang, mapel);
+  const allTopics = useMemo(() => getTkaTopics(jenjang, mapel), [jenjang, mapel]);
   // Ketersediaan set latihan dari database (satu kueri per mapel).
   const [tersedia, setTersedia] = useState<Set<string> | null>(null);
   useEffect(() => {
     let active = true;
-    fetchTkaLatihanTersedia(mapel).then((hasil) => {
+    fetchTkaLatihanTersedia(jenjang, mapel).then((hasil) => {
       if (active) setTersedia(hasil);
     });
     return () => {
       active = false;
     };
-  }, [mapel]);
+  }, [jenjang, mapel]);
   // Ketersediaan tryout dari database yang sama dengan halaman
   // daftar tryout, supaya kartu portal tidak menjanjikan
   // "Mulai Tryout" untuk tryout yang belum bisa dibuka akun ini.
@@ -98,7 +111,7 @@ export default function TkaPortalPage() {
   useEffect(() => {
     let active = true;
     setTryoutStatus({ kind: "memuat" });
-    fetchTkaTryouts(mapel)
+    fetchTkaTryouts(jenjang, mapel)
       .then((rows) => {
         if (active)
           setTryoutStatus({ kind: "siap", names: new Set(rows.map((r) => r.name)) });
@@ -109,12 +122,12 @@ export default function TkaPortalPage() {
     return () => {
       active = false;
     };
-  }, [mapel]);
+  }, [jenjang, mapel]);
   // Total portal — dihitung dari data topik per mata pelajaran
   // (hitungStatistikTka), bukan angka tetap: Matematika
   // 23 topik/69 set + Bahasa Indonesia 12 topik/36 set =
   // 35 topik/105 set/16 tryout.
-  const statistikPortal = hitungStatistikPortalTka();
+  const statistikPortal = hitungStatistikPortalTka(jenjang);
   const jumlahTopikPortal = statistikPortal.jumlahTopik;
   const jumlahSetPortal = statistikPortal.jumlahSetLatihan;
   const jumlahTryoutPortal = statistikPortal.jumlahTryout;
@@ -131,14 +144,14 @@ export default function TkaPortalPage() {
 
   const groups = useMemo(
     () =>
-      TKA_GROUP_ORDER[mapel].map((group) => ({
+      (TKA_GROUP_ORDER[jenjang][mapel] ?? []).map((group) => ({
         group,
         items: topics.filter((t) => t.kelompok === group),
       })).filter((g) => g.items.length > 0),
     [topics, mapel]
   );
 
-  const statistikMapel = hitungStatistikTka(mapel);
+  const statistikMapel = hitungStatistikTka(jenjang, mapel);
   const jumlahTopik = statistikMapel.jumlahTopik;
   const jumlahSetLatihan = statistikMapel.jumlahSetLatihan;
 
@@ -150,7 +163,7 @@ export default function TkaPortalPage() {
           <div className="max-w-3xl">
             <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-teal-700 dark:text-emerald-300">
               <GraduationCap className="h-4 w-4" />
-              Persiapan TKA · SD/MI Kelas 6 · Fase C
+              Persiapan TKA · {jenjangInfo.labelLengkap}
             </p>
             <h1 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
               Portal Persiapan TKA
@@ -159,12 +172,12 @@ export default function TkaPortalPage() {
               Belajar bertahap seperti OneDumind: pilih mata pelajaran, baca
               materinya, kerjakan 15 soal latihannya di tiap level, lalu uji
               dirimu lewat tryout. Tiap mata pelajaran ada 1 set latihan
-              gratis ({TKA_LATIHAN_GRATIS[mapel].label}) dan tryout{" "}
+              gratis ({tkaLatihanGratisInfo(jenjang, mapel).label}) dan tryout{" "}
               {TKA_TRYOUT_GRATIS} gratis; set latihan dan tryout lainnya
               khusus Premium.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <Badge variant="muted">{TKA_SUBJECTS.length} mata pelajaran</Badge>
+              <Badge variant="muted">{subjects.length} mata pelajaran</Badge>
               <Badge variant="muted">{jumlahTopikPortal} topik</Badge>
               <Badge variant="muted">{jumlahSetPortal} set latihan</Badge>
               <Badge variant="muted">{jumlahTryoutPortal} tryout</Badge>
@@ -186,19 +199,54 @@ export default function TkaPortalPage() {
         </div>
       </div>
 
+      {/* Pilih jenjang — satu menu Persiapan TKA, jenjang dipilih
+          di dalam portal. */}
+      <div
+        className="grid grid-cols-3 gap-2"
+        role="tablist"
+        aria-label="Pilih jenjang TKA"
+      >
+        {TKA_JENJANGS.map((j) => {
+          const aktif = jenjang === j.id;
+          const tujuan = tkaMapelTersedia(j.id, mapel)
+            ? tkaPortalPath(j.id, mapel)
+            : tkaJenjangPath(j.id);
+          return (
+            <Link
+              key={j.id}
+              to={tujuan}
+              role="tab"
+              aria-selected={aktif}
+              className={cn(
+                "card-premium rounded-2xl border p-3 text-center transition-shadow hover:shadow-md sm:p-4",
+                aktif &&
+                  "border-teal-600 bg-emerald-50 ring-2 ring-teal-600/30 dark:border-emerald-400 dark:bg-emerald-950/40"
+              )}
+            >
+              <span className="block text-base font-extrabold sm:text-lg">
+                {j.label}
+              </span>
+              <span className="mt-0.5 block text-[11px] font-semibold text-muted-foreground sm:text-xs">
+                {j.labelLengkap}
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+
       {/* Pilih mata pelajaran. */}
       <div className="flex flex-col gap-3">
-        <div className="grid gap-3 sm:grid-cols-2" role="tablist" aria-label="Pilih mata pelajaran TKA">
-          {TKA_SUBJECTS.map((s) => {
+        <div className={cn("grid gap-3 sm:grid-cols-2", subjects.length > 2 && "lg:grid-cols-3")} role="tablist" aria-label="Pilih mata pelajaran TKA">
+          {subjects.map((s) => {
             const Icon = SUBJECT_ICON[s.id];
             const aktif = mapel === s.id;
             // Pil statistik per mata pelajaran — dihitung dari
             // data topik mapel ini, bukan angka tetap.
-            const statistik = hitungStatistikTka(s.id);
+            const statistik = hitungStatistikTka(jenjang, s.id);
             return (
               <Link
                 key={s.id}
-                to={`/dashboard/tka/${s.id}`}
+                to={tkaPortalPath(jenjang, s.id)}
                 role="tab"
                 aria-selected={aktif}
                 className={cn(
@@ -233,7 +281,7 @@ export default function TkaPortalPage() {
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari topik, misal pecahan…"
+            placeholder="Cari topik…"
             aria-label="Cari topik TKA"
             className="pl-9"
           />
@@ -277,7 +325,7 @@ export default function TkaPortalPage() {
           <CardContent className="text-sm text-muted-foreground">
             {TKA_JUMLAH_TRYOUT} tryout ({TKA_TRYOUT_NAMES[0]} sampai{" "}
             {TKA_TRYOUT_NAMES[TKA_TRYOUT_NAMES.length - 1]}), masing-masing{" "}
-            {TRYOUT_JUMLAH_SOAL} soal dalam {TRYOUT_DURASI_MENIT} menit. Isi
+            {subject.tryoutJumlahSoal} soal dalam {subject.tryoutDurasiMenit} menit. Isi
             Data Diri dulu, lalu kerjakan seperti tryout GradeUp biasa —
             hasilnya tersimpan.
           </CardContent>
@@ -299,7 +347,7 @@ export default function TkaPortalPage() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {items.map((topic) => {
               const latihanTersedia = TKA_LEVELS_LATIHAN.some((level) =>
-                tkaLatihanTersedia(tersedia, mapel, topic.slug, level.id)
+                tkaLatihanTersedia(tersedia, jenjang, mapel, topic.slug, level.id)
               );
               return (
                 <Card key={topic.slug} className="card-premium group flex flex-col overflow-hidden border-emerald-100 transition-shadow hover:shadow-md dark:border-emerald-900/60">
@@ -312,10 +360,10 @@ export default function TkaPortalPage() {
                     <span className="min-w-0 flex-1 truncate text-[11px] font-bold uppercase tracking-wider text-emerald-50">
                       {topic.kelompok}
                     </span>
-                    {tkaTopikPunyaLatihanGratis(mapel, topic.slug) ? (
+                    {tkaTopikPunyaLatihanGratis(jenjang, mapel, topic.slug) ? (
                       <TkaAksesBadge
                         gratis
-                        label={`${getTkaLevelInfo(TKA_LATIHAN_GRATIS[mapel].level).label} Gratis`}
+                        label={`${getTkaLevelInfo(tkaLatihanGratisInfo(jenjang, mapel).level).label} Gratis`}
                       />
                     ) : (
                       <TkaAksesBadge gratis={false} />
@@ -330,13 +378,13 @@ export default function TkaPortalPage() {
                     </div>
                     <div className="mt-auto grid grid-cols-2 gap-2 pt-1">
                       <Button asChild size="sm" className="h-auto min-h-11 w-full whitespace-normal break-words py-2 leading-snug">
-                        <Link to={tkaMateriPath(mapel, topic.slug)}>
+                        <Link to={tkaMateriPath(jenjang, mapel, topic.slug)}>
                           <BookOpen className="h-4 w-4 shrink-0" />
                           <span className="min-w-0 break-words">Materi</span>
                         </Link>
                       </Button>
                       <Button asChild size="sm" variant="outline" className="h-auto min-h-11 w-full whitespace-normal break-words border-emerald-200 bg-white/80 py-2 leading-snug hover:bg-emerald-50 dark:border-emerald-800 dark:bg-transparent dark:hover:bg-emerald-950/50">
-                        <Link to={tkaLatihanPath(mapel, topic.slug)}>
+                        <Link to={tkaLatihanPath(jenjang, mapel, topic.slug)}>
                           <PenLine className="h-4 w-4 shrink-0" />
                           <span className="min-w-0 break-words">
                             Latihan{latihanTersedia ? "" : " · segera hadir"}
@@ -363,10 +411,10 @@ export default function TkaPortalPage() {
           </h2>
           <Badge variant="muted">{TKA_JUMLAH_TRYOUT} tryout</Badge>
           <Badge variant="muted">
-            {TRYOUT_JUMLAH_SOAL} soal · {TRYOUT_DURASI_MENIT} menit
+            {subject.tryoutJumlahSoal} soal · {subject.tryoutDurasiMenit} menit
           </Badge>
           <Button asChild variant="link" size="sm" className="ml-auto gap-1">
-            <Link to={tkaTryoutListPath(mapel)}>
+            <Link to={tkaTryoutListPath(jenjang, mapel)}>
               Lihat semua tryout <ChevronRight className="h-4 w-4" />
             </Link>
           </Button>
@@ -380,7 +428,7 @@ export default function TkaPortalPage() {
               return (
               <Link
                 key={name}
-                to={tersedia ? tkaTryoutDetailPath(mapel, name) : tkaTryoutListPath(mapel)}
+                to={tersedia ? tkaTryoutDetailPath(jenjang, mapel, name) : tkaTryoutListPath(jenjang, mapel)}
                 aria-label={
                   tersedia
                     ? `Mulai tryout ${name}`
@@ -402,9 +450,9 @@ export default function TkaPortalPage() {
                   </span>
                   <span className="block text-xs text-muted-foreground">
                     {tersedia
-                      ? `Mulai Tryout · ${TRYOUT_JUMLAH_SOAL} soal · ${TRYOUT_DURASI_MENIT} menit`
+                      ? `Mulai Tryout · ${subject.tryoutJumlahSoal} soal · ${subject.tryoutDurasiMenit} menit`
                       : belumTersedia
-                        ? `Belum tersedia · ${TRYOUT_JUMLAH_SOAL} soal · ${TRYOUT_DURASI_MENIT} menit`
+                        ? `Belum tersedia · ${subject.tryoutJumlahSoal} soal · ${subject.tryoutDurasiMenit} menit`
                         : tryoutStatus.kind === "galat"
                           ? "Lihat daftar tryout"
                           : "Memeriksa ketersediaan…"}

@@ -121,6 +121,13 @@ const GAME_LABELS: Record<string, string> = {
 const MAPEL_LABELS: Record<string, string> = {
   matematika: "Matematika",
   "bahasa-indonesia": "Bahasa Indonesia",
+  "bahasa-inggris": "Bahasa Inggris",
+};
+
+const JENJANG_LABELS: Record<string, string> = {
+  sd: "SD",
+  smp: "SMP",
+  sma: "SMA",
 };
 
 /** Slug topik TKA -> label terbaca, mis. "bilangan-bulat" -> "Bilangan Bulat". */
@@ -189,38 +196,48 @@ export function breadcrumbItemsForPath(pathname: string): BreadcrumbItem[] | nul
       ];
     }
     if (section === "tka") {
-      // tka/:mapel | tka/materi|latihan/:mapel/:topik[/:level] | tka/tryout/:mapel[/:tryout]
-      if (seg[2] === "materi" || seg[2] === "latihan") {
-        const kind = seg[2] === "materi" ? "Materi" : "Latihan";
+      // tka/:jenjang[/:mapel[/materi|latihan/:topik[/:level]|/tryout[/:tryout]]]
+      const jenjang = seg[2] ?? "";
+      const jenjangLabel = JENJANG_LABELS[jenjang];
+      if (!jenjangLabel) return [root, sectionItem, { label: humanizeSlug(jenjang) }];
+      const jenjangItem: BreadcrumbItem = {
+        label: jenjangLabel,
+        to: `/dashboard/tka/${jenjang}`,
+      };
+      if (!seg[3]) return [root, sectionItem, { label: jenjangLabel }];
+      const mapelItem: BreadcrumbItem = {
+        label: mapelLabel(seg[3]),
+        to: `/dashboard/tka/${jenjang}/${seg[3]}`,
+      };
+      if (!seg[4]) return [root, sectionItem, jenjangItem, { label: mapelLabel(seg[3]) }];
+      if (seg[4] === "materi" || seg[4] === "latihan") {
+        const kind = seg[4] === "materi" ? "Materi" : "Latihan";
         const items: BreadcrumbItem[] = [
           root,
           sectionItem,
-          { label: mapelLabel(seg[3] ?? ""), to: `/dashboard/tka/${seg[3] ?? ""}` },
-          { label: `${kind}: ${humanizeSlug(seg[4] ?? "")}` },
+          jenjangItem,
+          mapelItem,
+          { label: `${kind}: ${humanizeSlug(seg[5] ?? "")}` },
         ];
-        if (seg[5]) {
-          items[3] = { ...items[3], to: path.split("/").slice(0, -1).join("/") };
-          items.push({ label: `Level ${humanizeSlug(seg[5])}` });
+        if (seg[6]) {
+          items[4] = { ...items[4], to: path.split("/").slice(0, -1).join("/") };
+          items.push({ label: `Level ${humanizeSlug(seg[6])}` });
         }
         return items;
       }
-      if (seg[2] === "tryout") {
-        const items: BreadcrumbItem[] = [
-          root,
-          sectionItem,
-          { label: mapelLabel(seg[3] ?? ""), to: `/dashboard/tka/${seg[3] ?? ""}` },
-        ];
-        if (seg[4]) {
+      if (seg[4] === "tryout") {
+        const items: BreadcrumbItem[] = [root, sectionItem, jenjangItem, mapelItem];
+        if (seg[5]) {
           items.push(
-            { label: "Tryout", to: `/dashboard/tka/tryout/${seg[3]}` },
-            { label: `Tryout ${humanizeSlug(seg[4])}` },
+            { label: "Tryout", to: `/dashboard/tka/${jenjang}/${seg[3]}/tryout` },
+            { label: `Tryout ${humanizeSlug(seg[5])}` },
           );
         } else {
           items.push({ label: "Tryout" });
         }
         return items;
       }
-      return [root, sectionItem, { label: mapelLabel(seg[2]) }];
+      return [root, sectionItem, jenjangItem, mapelItem];
     }
     return [root, sectionItem, { label: humanizeSlug(seg[2]) }];
   }

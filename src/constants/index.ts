@@ -109,8 +109,9 @@ export const STUDENT_NAV: NavGroup[] = [
     // Menu TKA berdiri sendiri (penegasan user 2026-12-11): jalur
     // Persiapan TKA punya navigasi tersendiri, bukan filter di
     // daftar ujian biasa. CUKUP SATU item "Persiapan TKA" menuju
-    // portal (/dashboard/tka) — pemilihan mata pelajaran hanya
-    // di dalam portal, tidak ada item menu per mata pelajaran
+    // portal (/dashboard/tka) — pemilihan jenjang (SD/SMP/SMA)
+    // dan mata pelajaran hanya di dalam portal, tidak ada item
+    // menu per jenjang/mata pelajaran
     // (perintah user 2026-12-11). SidebarShell memakai daftar
     // ini untuk sidebar desktop DAN drawer mobile, jadi satu
     // item ini berlaku untuk keduanya.

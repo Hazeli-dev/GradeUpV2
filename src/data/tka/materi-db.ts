@@ -79,7 +79,7 @@ export function extractCodePreviewHtml(contentJson: unknown): string | null {
 export async function fetchTkaMateriBahasaIndonesia(
   topicSlug: string
 ): Promise<TkaMateriDb | null> {
-  const topic = getTkaTopic("bahasa-indonesia", topicSlug);
+  const topic = getTkaTopic("sd", "bahasa-indonesia", topicSlug);
   if (!topic) return null;
   const kode = tkaKodeBahasaIndonesia(topic.nomor);
 

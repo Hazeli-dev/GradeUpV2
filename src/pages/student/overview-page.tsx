@@ -586,8 +586,7 @@ export default function StudentOverviewPage() {
             .eq("is_active", true)
             .eq("status", "Published")
             // Tryout TKA punya portal sendiri (/dashboard/tka).
-            .neq("category", "TKA Matematika")
-            .neq("category", "TKA Bahasa Indonesia")
+            .not("category", "like", "TKA %")
             .order("category", { ascending: true })
             .order("title", { ascending: true }),
 

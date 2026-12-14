@@ -22,7 +22,7 @@ import { TkaQuiz } from "@/components/student/tka/tka-quiz";
 import { TkaAksesBadge } from "@/components/student/tka/tka-akses-badge";
 import { useStudentMembership } from "@/hooks/use-student-membership";
 import { useUpgradeModal } from "@/hooks/use-upgrade-modal";
-import { TKA_LATIHAN_GRATIS, tkaLatihanGratis } from "@/data/tka/akses";
+import { tkaLatihanGratis, tkaLatihanGratisInfo } from "@/data/tka/akses";
 import {
   fetchTkaLatihanSet,
   fetchTkaLatihanTersedia,
@@ -36,7 +36,9 @@ import {
   getTkaTopic,
   getTkaTopics,
   parseTkaLevel,
+  parseTkaJenjang,
   parseTkaSubject,
+  tkaMapelTersedia,
   tkaLatihanLevelPath,
   tkaLatihanPath,
   tkaMateriPath,
@@ -45,9 +47,14 @@ import {
 } from "@/data/tka/topics";
 
 export default function TkaLatihanPage() {
-  const { mapel: mapelParam, topik: slug, level: levelParam } = useParams();
+  const { jenjang: jenjangParam, mapel: mapelParam, topik: slug, level: levelParam } =
+    useParams();
+  const jenjang = parseTkaJenjang(jenjangParam);
   const mapel = parseTkaSubject(mapelParam);
-  const topic = mapel && slug ? getTkaTopic(mapel, slug) : undefined;
+  const topic =
+    jenjang && mapel && tkaMapelTersedia(jenjang, mapel) && slug
+      ? getTkaTopic(jenjang, mapel, slug)
+      : undefined;
   const level: TkaLevelLatihan | null = levelParam
     ? parseTkaLevel(levelParam)
     : null;
@@ -55,7 +62,7 @@ export default function TkaLatihanPage() {
   const { openUpgrade } = useUpgradeModal();
   // 1 set gratis per mapel, sisanya Premium (akses.ts).
   const setGratis =
-    !!mapel && !!topic && !!level && tkaLatihanGratis(mapel, topic.slug, level);
+    !!jenjang && !!mapel && !!topic && !!level && tkaLatihanGratis(jenjang, mapel, topic.slug, level);
   const terhalangPremium =
     !!level && !setGratis && !memuatMembership && isPremium !== true;
 
@@ -65,11 +72,11 @@ export default function TkaLatihanPage() {
   const [memuat, setMemuat] = useState(false);
 
   useEffect(() => {
-    if (!mapel || !topic) return;
+    if (!jenjang || !mapel || !topic) return;
     // Pemilih level: satu kueri ketersediaan untuk seluruh mapel.
     if (!levelParam) {
       let active = true;
-      fetchTkaLatihanTersedia(mapel).then((hasil) => {
+      fetchTkaLatihanTersedia(jenjang, mapel).then((hasil) => {
         if (active) setTersedia(hasil);
       });
       return () => {
@@ -84,7 +91,7 @@ export default function TkaLatihanPage() {
     let active = true;
     setMemuat(true);
     setStatus(null);
-    fetchTkaLatihanSet(mapel, topic.slug, level)
+    fetchTkaLatihanSet(jenjang, mapel, topic.slug, level)
       .then((hasil) => {
         if (active) setStatus(hasil);
       })
@@ -94,14 +101,14 @@ export default function TkaLatihanPage() {
     return () => {
       active = false;
     };
-  }, [mapel, topic?.slug, levelParam, level, setGratis, memuatMembership, isPremium]);
+  }, [jenjang, mapel, topic?.slug, levelParam, level, setGratis, memuatMembership, isPremium]);
 
-  if (!mapel || !topic) {
+  if (!jenjang || !mapel || !topic) {
     return <Navigate to="/dashboard/tka" replace />;
   }
 
-  const subject = getTkaSubject(mapel);
-  const jumlahTopik = getTkaTopics(mapel).length;
+  const subject = getTkaSubject(jenjang, mapel);
+  const jumlahTopik = getTkaTopics(jenjang, mapel).length;
 
   // Tanpa segmen :level → halaman pemilih level.
   if (!levelParam) {
@@ -109,7 +116,7 @@ export default function TkaLatihanPage() {
       <div className="mx-auto w-full max-w-5xl space-y-5 xl:max-w-6xl">
         <nav aria-label="Jalur kembali" className="flex flex-wrap items-center gap-2 text-sm">
           <Button asChild variant="ghost" size="sm" className="gap-1 pl-1">
-            <Link to={tkaPortalPath(mapel)}>
+            <Link to={tkaPortalPath(jenjang, mapel)}>
               <ArrowLeft className="h-4 w-4" /> Portal TKA · {subject.label}
             </Link>
           </Button>
@@ -129,7 +136,7 @@ export default function TkaLatihanPage() {
           </h1>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
             {subject.labelLengkap} · 1 set latihan gratis per mata pelajaran
-            ({TKA_LATIHAN_GRATIS[mapel].label}); set lainnya Premium. Pilih
+            ({tkaLatihanGratisInfo(jenjang, mapel).label}); set lainnya Premium. Pilih
             satu level. Setiap level berisi{" "}
             {LATIHAN_JUMLAH_SOAL} soal — 5 Pilihan Ganda, 5 Benar/Salah, dan
             5 Jawaban Ganda — dengan jawaban terkunci setelah dipilih dan
@@ -139,8 +146,8 @@ export default function TkaLatihanPage() {
 
         <div className="grid gap-4 sm:grid-cols-3">
           {TKA_LEVELS_LATIHAN.map((levelInfo, i) => {
-            const ada = tkaLatihanTersedia(tersedia, mapel, topic.slug, levelInfo.id);
-            const gratis = tkaLatihanGratis(mapel, topic.slug, levelInfo.id);
+            const ada = tkaLatihanTersedia(tersedia, jenjang, mapel, topic.slug, levelInfo.id);
+            const gratis = tkaLatihanGratis(jenjang, mapel, topic.slug, levelInfo.id);
             return (
               <Card key={levelInfo.id} className="card-premium flex flex-col">
                 <CardHeader className="pb-2">
@@ -158,7 +165,7 @@ export default function TkaLatihanPage() {
                     {LATIHAN_JUMLAH_SOAL} soal · 5 PG + 5 Benar/Salah + 5 Jawaban Ganda
                   </p>
                   <Button asChild className="mt-auto h-auto min-h-11 w-full max-w-full justify-between gap-2 whitespace-normal break-words py-2 text-left leading-snug" disabled={!ada}>
-                    <Link to={tkaLatihanLevelPath(mapel, topic.slug, levelInfo.id)}>
+                    <Link to={tkaLatihanLevelPath(jenjang, mapel, topic.slug, levelInfo.id)}>
                       {!ada
                         ? "Segera hadir"
                         : !gratis && isPremium === false
@@ -179,7 +186,7 @@ export default function TkaLatihanPage() {
         </p>
         <div className="flex justify-center">
           <Button asChild variant="outline" className="gap-2">
-            <Link to={tkaMateriPath(mapel, topic.slug)}>
+            <Link to={tkaMateriPath(jenjang, mapel, topic.slug)}>
               <BookOpen className="h-4 w-4" /> Pelajari Materi Dulu
             </Link>
           </Button>
@@ -190,7 +197,7 @@ export default function TkaLatihanPage() {
 
   // Dengan segmen :level → kuis 15 soal dari database.
   if (!level) {
-    return <Navigate to={tkaLatihanPath(mapel, topic.slug)} replace />;
+    return <Navigate to={tkaLatihanPath(jenjang, mapel, topic.slug)} replace />;
   }
   const levelInfo = TKA_LEVELS_LATIHAN.find((l) => l.id === level) ?? TKA_LEVELS_LATIHAN[0];
 
@@ -198,7 +205,7 @@ export default function TkaLatihanPage() {
     <div className="mx-auto w-full max-w-4xl space-y-5 xl:max-w-5xl">
       <nav aria-label="Jalur kembali" className="flex flex-wrap items-center gap-2 text-sm">
         <Button asChild variant="ghost" size="sm" className="gap-1 pl-1">
-          <Link to={tkaLatihanPath(mapel, topic.slug)}>
+          <Link to={tkaLatihanPath(jenjang, mapel, topic.slug)}>
             <ArrowLeft className="h-4 w-4" /> Pilih Level
           </Link>
         </Button>
@@ -236,7 +243,7 @@ export default function TkaLatihanPage() {
               Set latihan {topic.judul} level {levelInfo.label} (
               {subject.label}) hanya bisa dikerjakan siswa dengan Premium
               aktif. Yang gratis untuk {subject.label}:{" "}
-              {TKA_LATIHAN_GRATIS[mapel].label} — atau aktifkan Premium untuk
+              {tkaLatihanGratisInfo(jenjang, mapel).label} — atau aktifkan Premium untuk
               membuka semua set latihan dan tryout TKA.
             </p>
             <div className="flex flex-wrap gap-2">
@@ -246,9 +253,10 @@ export default function TkaLatihanPage() {
               <Button asChild variant="outline" className="gap-2">
                 <Link
                   to={tkaLatihanLevelPath(
+                    jenjang,
                     mapel,
-                    TKA_LATIHAN_GRATIS[mapel].slug,
-                    TKA_LATIHAN_GRATIS[mapel].level
+                    tkaLatihanGratisInfo(jenjang, mapel).slug,
+                    tkaLatihanGratisInfo(jenjang, mapel).level
                   )}
                 >
                   Kerjakan yang Gratis
@@ -290,7 +298,7 @@ export default function TkaLatihanPage() {
               ))}
             </ul>
             <Button asChild variant="outline" className="gap-2">
-              <Link to={tkaLatihanPath(mapel, topic.slug)}>
+              <Link to={tkaLatihanPath(jenjang, mapel, topic.slug)}>
                 <ArrowLeft className="h-4 w-4" /> Pilih Level Lain
               </Link>
             </Button>
@@ -302,7 +310,7 @@ export default function TkaLatihanPage() {
           description={`${LATIHAN_JUMLAH_SOAL} soal latihan level ${levelInfo.label} untuk topik ${topic.judul} (${subject.label}) belum tersedia. Sambil menunggu, pelajari dulu materinya — soalnya menyusul dari Divisi Riset & Materi.`}
           action={
             <Button asChild className="gap-2">
-              <Link to={tkaMateriPath(mapel, topic.slug)}>
+              <Link to={tkaMateriPath(jenjang, mapel, topic.slug)}>
                 <BookOpen className="h-4 w-4" /> Pelajari Materi Dulu
               </Link>
             </Button>

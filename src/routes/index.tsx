@@ -8,6 +8,7 @@ import {
   Route,
   Routes,
   useLocation,
+  useParams,
 } from "react-router-dom";
 
 import { supabase } from "@/lib/supabase";
@@ -136,7 +137,7 @@ const TekaTekiSilangPage = lazyWithReload(
   () => import("@/pages/student/games/teka-teki-silang-page"),
 );
 
-// Persiapan TKA — portal sendiri (Matematika SD/MI Kelas 6).
+// Persiapan TKA — satu portal, pemilih jenjang SD/SMP/SMA di dalam.
 const TkaPortalPage = lazyWithReload(
   () => import("@/pages/student/tka/tka-portal-page"),
 );
@@ -152,6 +153,43 @@ const TkaTryoutListPage = lazyWithReload(
 const TkaTryoutDetailPage = lazyWithReload(
   () => import("@/pages/student/tka/tka-tryout-detail-page"),
 );
+
+/**
+ * Redirect rute TKA lama (tanpa jenjang, era SD saja) ke rute
+ * baru berjenjang SD:
+ * - tka/:mapel -> tka/sd/:mapel
+ * - tka/materi/:mapel/:topik -> tka/sd/:mapel/materi/:topik
+ * - tka/latihan/:mapel/:topik[/:level] -> tka/sd/:mapel/latihan/...
+ * - tka/tryout/:mapel[/:tryout] -> tka/sd/:mapel/tryout[/...]
+ */
+function TkaRedirectLama({ kind }: { kind: "portal" | "materi" | "latihan" | "tryout" }) {
+  const params = useParams();
+  const mapel = params.mapel ?? "matematika";
+  if (kind === "portal") {
+    return <Navigate to={`/dashboard/tka/sd/${mapel}`} replace />;
+  }
+  if (kind === "materi") {
+    return (
+      <Navigate
+        to={`/dashboard/tka/sd/${mapel}/materi/${params.topik ?? ""}`}
+        replace
+      />
+    );
+  }
+  if (kind === "latihan") {
+    const level = params.level ? `/${params.level}` : "";
+    return (
+      <Navigate
+        to={`/dashboard/tka/sd/${mapel}/latihan/${params.topik ?? ""}${level}`}
+        replace
+      />
+    );
+  }
+  const tryout = params.tryout ? `/${params.tryout}` : "";
+  return (
+    <Navigate to={`/dashboard/tka/sd/${mapel}/tryout${tryout}`} replace />
+  );
+}
 
 // Halaman Admin
 const AdminOverviewPage = lazyWithReload(() => import("@/pages/admin/overview-page"));
@@ -552,16 +590,64 @@ export function AppRoutes() {
               element={<TekaTekiSilangPage />}
             />
 
-            {/* Persiapan TKA — menu & portal sendiri, bukan filter ujian.
-                Navigasi: pilih mata pelajaran dulu, lalu topik, lalu
-                level latihan. */}
+            {/* Persiapan TKA — satu menu & portal sendiri, bukan filter
+                ujian. Navigasi: pilih jenjang (SD/SMP/SMA), lalu mata
+                pelajaran, lalu topik, lalu level latihan.
+                Rute lama tanpa jenjang di-redirect ke jenjang SD. */}
             <Route path="tka" element={<TkaPortalPage />} />
-            <Route path="tka/:mapel" element={<TkaPortalPage />} />
-            <Route path="tka/materi/:mapel/:topik" element={<TkaMateriPage />} />
-            <Route path="tka/latihan/:mapel/:topik" element={<TkaLatihanPage />} />
-            <Route path="tka/latihan/:mapel/:topik/:level" element={<TkaLatihanPage />} />
-            <Route path="tka/tryout/:mapel" element={<TkaTryoutListPage />} />
-            <Route path="tka/tryout/:mapel/:tryout" element={<TkaTryoutDetailPage />} />
+            <Route path="tka/:jenjang" element={<TkaPortalPage />} />
+            <Route path="tka/:jenjang/:mapel" element={<TkaPortalPage />} />
+            <Route
+              path="tka/:jenjang/:mapel/materi/:topik"
+              element={<TkaMateriPage />}
+            />
+            <Route
+              path="tka/:jenjang/:mapel/latihan/:topik"
+              element={<TkaLatihanPage />}
+            />
+            <Route
+              path="tka/:jenjang/:mapel/latihan/:topik/:level"
+              element={<TkaLatihanPage />}
+            />
+            <Route
+              path="tka/:jenjang/:mapel/tryout"
+              element={<TkaTryoutListPage />}
+            />
+            <Route
+              path="tka/:jenjang/:mapel/tryout/:tryout"
+              element={<TkaTryoutDetailPage />}
+            />
+            {/* Redirect lama (SD): segmen statis menang atas :jenjang. */}
+            <Route
+              path="tka/matematika"
+              element={<Navigate to="/dashboard/tka/sd/matematika" replace />}
+            />
+            <Route
+              path="tka/bahasa-indonesia"
+              element={
+                <Navigate to="/dashboard/tka/sd/bahasa-indonesia" replace />
+              }
+            />
+            <Route
+              path="tka/materi/:mapel/:topik"
+              element={<TkaRedirectLama kind="materi" />}
+            />
+            <Route
+              path="tka/latihan/:mapel/:topik"
+              element={<TkaRedirectLama kind="latihan" />}
+            />
+            <Route
+              path="tka/latihan/:mapel/:topik/:level"
+              element={<TkaRedirectLama kind="latihan" />}
+            />
+            <Route
+              path="tka/tryout/:mapel"
+              element={<TkaRedirectLama kind="tryout" />}
+            />
+            <Route
+              path="tka/tryout/:mapel/:tryout"
+              element={<TkaRedirectLama kind="tryout" />}
+            />
 
             {/* Paket Ujian */}
             <Route path="exams" element={<StudentExamsPage />} />

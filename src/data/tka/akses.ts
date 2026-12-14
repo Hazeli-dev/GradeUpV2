@@ -1,65 +1,110 @@
 // ============================================================
 // Akses Gratis / Premium portal TKA — keputusan harga user
-// 2026-12-11: tiap mata pelajaran memberi 1 set latihan GRATIS
-// dan 1 tryout GRATIS; set latihan dan tryout lainnya Premium.
-//
-// Pilihan gratis (satu per mata pelajaran):
-// - Matematika: latihan Pecahan Senilai level Mudah,
-//   tryout ANCHOR.
-// - Bahasa Indonesia: latihan topik B01 (Sampah Plastik di
-//   Laut) level Mudah, tryout ANCHOR.
+// 2026-12-11, diperluas ke SMP/SMA: tiap mata pelajaran pada
+// tiap jenjang memberi 1 set latihan GRATIS (topik pertama,
+// level Mudah) dan 1 tryout GRATIS (ANCHOR); set latihan dan
+// tryout lainnya Premium.
 //
 // Berkas ini sumber kebenaran di frontend untuk lencana
 // "Gratis"/"Premium" dan gerbang halaman. Penegakan di server:
-// - Latihan: RPC `get_tka_latihan_set` (migrasi 20261211090000)
+// - Latihan: RPC `get_tka_latihan_set(p_title, p_grade)`
 //   menolak set Premium untuk siswa tanpa Premium aktif,
-//   kecuali judul set gratis di bawah / flag `premium=false`.
-// - Tryout: flag `exam_packages.premium` (SQL tahap 2 berkas 06
-//   / migrasi yang sama) — ANCHOR kedua mapel `premium=false`,
-//   tujuh tryout lain per mapel `premium=true`; mesin attempt
-//   yang sudah ada menegakkan flag itu.
-// Bila pilihan gratis berubah, ubah berkas ini, migrasi/SQL 06,
-// dan docs/tka-revisi-komposisi.md bersama-sama.
+//   kecuali judul set gratis / flag `premium=false`.
+// - Tryout: flag `exam_packages.premium` + pengecualian
+//   ANCHOR di `start_exam_secure` (kategori `TKA %`).
+// Bila pilihan gratis berubah, ubah berkas ini, migrasi SQL
+// akses TKA, dan docs/tka-smp-sma.md bersama-sama.
 // ============================================================
 
-import type { TkaLevelLatihan, TkaSubject } from "./topics";
+import type { TkaJenjang, TkaLevelLatihan, TkaSubject } from "./topics";
 
-/** Set latihan gratis per mata pelajaran (slug topik + level). */
+export interface TkaLatihanGratisInfo {
+  slug: string;
+  level: TkaLevelLatihan;
+  label: string;
+}
+
+/** Set latihan gratis per jenjang dan mata pelajaran. */
 export const TKA_LATIHAN_GRATIS: Record<
-  TkaSubject,
-  { slug: string; level: TkaLevelLatihan; label: string }
+  TkaJenjang,
+  Partial<Record<TkaSubject, TkaLatihanGratisInfo>>
 > = {
-  matematika: {
-    slug: "pecahan-senilai",
-    level: "mudah",
-    label: "Pecahan Senilai · Level Mudah",
+  sd: {
+    matematika: {
+      slug: "pecahan-senilai",
+      level: "mudah",
+      label: "Pecahan Senilai · Level Mudah",
+    },
+    "bahasa-indonesia": {
+      slug: "b01-sampah-plastik-di-laut",
+      level: "mudah",
+      label: "Sampah Plastik di Laut (B01) · Level Mudah",
+    },
   },
-  "bahasa-indonesia": {
-    slug: "b01-sampah-plastik-di-laut",
-    level: "mudah",
-    label: "Sampah Plastik di Laut (B01) · Level Mudah",
+  smp: {
+    matematika: {
+      slug: "bilangan-real-dan-perbandingan",
+      level: "mudah",
+      label: "Bilangan Real dan Perbandingan · Level Mudah",
+    },
+    "bahasa-indonesia": {
+      slug: "istilah-dalam-teks",
+      level: "mudah",
+      label: "Mengidentifikasi Istilah dalam Teks · Level Mudah",
+    },
+  },
+  sma: {
+    matematika: {
+      slug: "bilangan-berpangkat-dan-bentuk-akar",
+      level: "mudah",
+      label: "Bilangan Berpangkat dan Bentuk Akar · Level Mudah",
+    },
+    "bahasa-indonesia": {
+      slug: "kata-serapan-dan-istilah",
+      level: "mudah",
+      label: "Mengidentifikasi Kata Serapan dan Istilah · Level Mudah",
+    },
+    "bahasa-inggris": {
+      slug: "descriptive-text-explicit-information",
+      level: "mudah",
+      label: "Descriptive Text: Informasi Eksplisit · Level Mudah",
+    },
   },
 };
 
-/** Tryout gratis per mata pelajaran (nama tryout). */
+/** Tryout gratis per mata pelajaran-jenjang (nama tryout). */
 export const TKA_TRYOUT_GRATIS = "ANCHOR";
+
+/** Info set latihan gratis satu jenjang-mapel (selalu ada). */
+export function tkaLatihanGratisInfo(
+  jenjang: TkaJenjang,
+  mapel: TkaSubject
+): TkaLatihanGratisInfo {
+  const info = TKA_LATIHAN_GRATIS[jenjang][mapel];
+  if (!info) {
+    throw new Error(`Set latihan gratis TKA ${jenjang}/${mapel} belum diatur.`);
+  }
+  return info;
+}
 
 /** Apakah satu set latihan termasuk yang gratis. */
 export function tkaLatihanGratis(
+  jenjang: TkaJenjang,
   mapel: TkaSubject,
   topicSlug: string,
   level: TkaLevelLatihan
 ): boolean {
-  const gratis = TKA_LATIHAN_GRATIS[mapel];
-  return gratis.slug === topicSlug && gratis.level === level;
+  const gratis = TKA_LATIHAN_GRATIS[jenjang][mapel];
+  return !!gratis && gratis.slug === topicSlug && gratis.level === level;
 }
 
 /** Apakah topik ini memuat set latihan gratis (untuk kartu topik). */
 export function tkaTopikPunyaLatihanGratis(
+  jenjang: TkaJenjang,
   mapel: TkaSubject,
   topicSlug: string
 ): boolean {
-  return TKA_LATIHAN_GRATIS[mapel].slug === topicSlug;
+  return TKA_LATIHAN_GRATIS[jenjang][mapel]?.slug === topicSlug;
 }
 
 /** Apakah satu tryout termasuk yang gratis. */
