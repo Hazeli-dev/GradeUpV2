@@ -252,11 +252,43 @@ function createPreviewDocument(
         height: auto !important;
         min-height: 0 !important;
       }
+      /* Pengaman rata tengah: sebagian materi punya wadah gambar
+         (.fig) ber-text-align:center yang tidak tertutup, sehingga
+         paragraf dan daftar sesudahnya ikut rata tengah karena
+         warisan (inheritance). Aturan langsung pada elemen teks ini
+         memutus warisan tersebut. Sengaja tanpa !important dan
+         disuntik sebelum <style> materi, jadi rata tengah yang
+         memang ditulis eksplisit oleh materi (style sesudahnya
+         atau inline) tetap menang. */
+      p,
+      li,
+      dt,
+      dd,
+      ul,
+      ol {
+        text-align: start;
+      }
       /* Materi TKA BI: larik puisi (B11) tersimpan sebagai baris
          baru mentah di dalam <p>; pre-line menampilkannya sebagai
-         pindah baris, bukan melipatnya menjadi spasi. */
+         pindah baris, bukan melipatnya menjadi spasi. Sekalian
+         ditegaskan rata kiri (start) agar tidak ikut rata tengah
+         dari wadah di sekitarnya. */
       .tka-materi p {
         white-space: pre-line;
+        text-align: start;
+      }
+      /* Keterangan gambar dan rumus memang seharusnya rata
+         tengah, jadi dikembalikan center secara eksplisit —
+         pengaman di atas tidak boleh meratakannya ke kiri.
+         Ditaruh sesudah aturan .tka-materi agar keterangan/rumus
+         di dalam materi TKA pun tetap rata tengah. */
+      figcaption,
+      p.caption,
+      p.figcaption,
+      p.keterangan-gambar,
+      p.formula,
+      p.rumus {
+        text-align: center;
       }
     </style>
   `;
