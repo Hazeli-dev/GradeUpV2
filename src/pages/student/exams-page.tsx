@@ -365,9 +365,27 @@ const LEVEL_SERVER_VARIANTS: Record<string, string[]> = {
  * atas subset ini. Tanpa range/limit: pengelompokan status, urutan
  * sisa hari, dan total hasil membutuhkan seluruh subset terfilter.
  */
+/**
+ * Cache subset paket per kunci filter dalam memori sesi SPA
+ * (staleTime 5 menit): mengganti filter bolak-balik atau
+ * kembali ke halaman Paket Ujian tidak mengunduh ulang
+ * subset yang sama. Data katalog publik, bukan data siswa;
+ * paket baru tampil maks. 5 menit kemudian.
+ */
+const PACKAGE_CACHE_MS = 5 * 60_000;
+const packageCache = new Map<
+  string,
+  { at: number; packages: ExamPackageItem[] }
+>();
+
 async function fetchFilteredPackages(
   filters: ExamFilters
 ): Promise<ExamPackageItem[]> {
+  const cacheKey = examFilterKey(filters);
+  const cached = packageCache.get(cacheKey);
+  if (cached && Date.now() - cached.at < PACKAGE_CACHE_MS) {
+    return cached.packages;
+  }
   let query: any = supabase
     .from("exam_packages")
     .select(
@@ -420,7 +438,11 @@ async function fetchFilteredPackages(
   if (error) throw error;
 
   const now = Date.now();
-  return (data ?? []).map((pkg: any) => formatExamPackage(pkg, now));
+  const packages = (data ?? []).map((pkg: any) =>
+    formatExamPackage(pkg, now)
+  );
+  packageCache.set(cacheKey, { at: now, packages });
+  return packages;
 }
 
 function examFilterKey(filters: ExamFilters) {

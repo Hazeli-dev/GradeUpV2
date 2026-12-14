@@ -19,6 +19,11 @@ import {
   Trash2,
 } from "lucide-react";
 
+import {
+  courseThumbnailSrcSet,
+  courseThumbnailWebp,
+  fallbackToOriginalThumbnail,
+} from "@/lib/course-thumbnail";
 import { supabase } from "@/lib/supabase";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -634,9 +639,23 @@ export default function StudentCollectionsPage() {
                   <div className="relative h-48 overflow-hidden bg-gradient-to-br from-emerald-100 to-teal-50 dark:from-emerald-950 dark:to-slate-800">
                     {course.thumbnail ? (
                       <img
-                        src={course.thumbnail}
+                        // Kartu koleksi: turunan WebP 640 + srcset,
+                        // fallback onError ke JPG asli.
+                        src={
+                          courseThumbnailWebp(course.thumbnail, 640) ??
+                          course.thumbnail
+                        }
+                        srcSet={courseThumbnailSrcSet(course.thumbnail)}
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
                         alt={course.title}
                         loading="lazy"
+                        decoding="async"
+                        onError={(event) => {
+                          fallbackToOriginalThumbnail(
+                            event,
+                            course.thumbnail
+                          );
+                        }}
                         className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                       />
                     ) : (

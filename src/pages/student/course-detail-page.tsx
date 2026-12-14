@@ -35,6 +35,11 @@ import {
 } from "@/components/shared/states";
 
 import { useUpgradeModal } from "@/hooks/use-upgrade-modal";
+import {
+  courseThumbnailSrcSet,
+  courseThumbnailWebp,
+  fallbackToOriginalThumbnail,
+} from "@/lib/course-thumbnail";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 import { formatDuration } from "@/utils/format";
@@ -523,11 +528,20 @@ useEffect(() => {
           <div className="group relative aspect-[16/10] overflow-hidden bg-brand-deep dark:bg-brand-deep-dark sm:aspect-[16/8] lg:aspect-auto lg:min-h-[420px]">
             {course.thumbnail ? (
               <img
-                src={course.thumbnail}
+                // Detail memakai turunan WebP 1024 (srcset agar layar
+                // kecil cukup mengambil 640); JPG asli tetap sumbernya
+                // dan menjadi fallback onError.
+                src={
+                  courseThumbnailWebp(course.thumbnail, 1024) ??
+                  course.thumbnail
+                }
+                srcSet={courseThumbnailSrcSet(course.thumbnail)}
+                sizes="(max-width: 1024px) 100vw, 640px"
                 alt={course.title}
+                decoding="async"
                 className="absolute inset-0 h-full w-full object-contain transition-transform duration-700 group-hover:scale-105"
                 onError={(event) => {
-                  event.currentTarget.style.display = "none";
+                  fallbackToOriginalThumbnail(event, course.thumbnail);
                 }}
               />
             ) : (

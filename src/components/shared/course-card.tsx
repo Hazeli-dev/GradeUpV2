@@ -15,6 +15,10 @@ import { memo, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import {
+  courseThumbnailSrcSet,
+  courseThumbnailWebp,
+} from "@/lib/course-thumbnail";
 import { cn } from "@/lib/utils";
 import { formatDuration } from "@/utils/format";
 import type { Course } from "@/types";
@@ -74,14 +78,28 @@ export function CourseThumbnail({
   course: CourseCardData;
   className?: string;
 }) {
-  const [imageError, setImageError] = useState(false);
+  // Tahap gambar: 0 = turunan WebP ringan, 1 = JPG asli (fallback
+  // bila turunan belum ada/gagal), 2 = placeholder. Tahap terikat
+  // pada URL agar kartu yang dipakai ulang untuk kursus lain mulai
+  // lagi dari turunan.
+  const [fallback, setFallback] = useState<{
+    forThumbnail: string;
+    stage: number;
+  } | null>(null);
 
   const thumbnail = course.thumbnail;
+  const stage =
+    fallback && fallback.forThumbnail === thumbnail ? fallback.stage : 0;
+
+  const webp640 = courseThumbnailWebp(thumbnail, 640);
+  const imageSrc = stage === 0 && webp640 ? webp640 : thumbnail;
+  const imageSrcSet =
+    stage === 0 ? courseThumbnailSrcSet(thumbnail) : undefined;
 
   const isImage =
     typeof thumbnail === "string" &&
     /^https?:\/\//i.test(thumbnail) &&
-    !imageError;
+    stage < 2;
 
   return (
     <div
@@ -92,10 +110,18 @@ export function CourseThumbnail({
     >
       {isImage ? (
         <img
-          src={thumbnail}
+          src={imageSrc ?? undefined}
+          srcSet={imageSrcSet}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
           alt={`Ilustrasi ${course.title}`}
           loading="lazy"
-          onError={() => setImageError(true)}
+          decoding="async"
+          onError={() =>
+            setFallback({
+              forThumbnail: thumbnail as string,
+              stage: webp640 && stage === 0 ? 1 : 2,
+            })
+          }
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
       ) : (
