@@ -77,7 +77,11 @@ export default function TkaPortalPage() {
   // Jenjang + mata pelajaran dibaca dari URL (bukan state lokal)
   // supaya tautan /dashboard/tka/:jenjang/:mapel selalu
   // menampilkan yang benar walau komponen tidak di-mount ulang.
-  const jenjang = parseTkaJenjang(jenjangParam) ?? "sd";
+  const jenjangTersimpan =
+    typeof window !== "undefined"
+      ? parseTkaJenjang(window.localStorage.getItem("gradeup:tka-jenjang") ?? undefined)
+      : null;
+  const jenjang = parseTkaJenjang(jenjangParam) ?? jenjangTersimpan ?? "sd";
   const mapelParamParsed = parseTkaSubject(mapelParam);
   const mapel: TkaSubject =
     mapelParamParsed && tkaMapelTersedia(jenjang, mapelParamParsed)
@@ -86,6 +90,9 @@ export default function TkaPortalPage() {
   const jenjangInfo = getTkaJenjang(jenjang);
   const subjects = getTkaSubjects(jenjang);
   const [query, setQuery] = useState("");
+  useEffect(() => {
+    window.localStorage.setItem("gradeup:tka-jenjang", jenjang);
+  }, [jenjang]);
 
   const subject = getTkaSubject(jenjang, mapel);
   const allTopics = useMemo(() => getTkaTopics(jenjang, mapel), [jenjang, mapel]);
@@ -93,6 +100,9 @@ export default function TkaPortalPage() {
   const [tersedia, setTersedia] = useState<Set<string> | null>(null);
   useEffect(() => {
     let active = true;
+    // Jangan pakai peta jenjang/mapel sebelumnya: judulnya berbeda,
+    // sehingga semua kartu sempat berkedip "segera hadir".
+    setTersedia(null);
     fetchTkaLatihanTersedia(jenjang, mapel).then((hasil) => {
       if (active) setTersedia(hasil);
     });
@@ -169,7 +179,7 @@ export default function TkaPortalPage() {
               Portal Persiapan TKA
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              Belajar bertahap seperti OneDumind: pilih mata pelajaran, baca
+              Belajar bertahap: pilih mata pelajaran, baca
               materinya, kerjakan 15 soal latihannya di tiap level, lalu uji
               dirimu lewat tryout. Tiap mata pelajaran ada 1 set latihan
               gratis ({tkaLatihanGratisInfo(jenjang, mapel).label}) dan tryout{" "}
@@ -250,7 +260,7 @@ export default function TkaPortalPage() {
                 role="tab"
                 aria-selected={aktif}
                 className={cn(
-                  "card-premium flex items-start gap-3 rounded-2xl border p-4 text-left transition-shadow hover:shadow-md",
+                  "card-premium flex h-full items-start gap-3 rounded-2xl border p-4 text-left transition-shadow hover:shadow-md",
                   aktif && "border-teal-600 ring-2 ring-teal-600/30 dark:border-emerald-400"
                 )}
               >
@@ -350,14 +360,14 @@ export default function TkaPortalPage() {
                 tkaLatihanTersedia(tersedia, jenjang, mapel, topic.slug, level.id)
               );
               return (
-                <Card key={topic.slug} className="card-premium group flex flex-col overflow-hidden border-emerald-100 transition-shadow hover:shadow-md dark:border-emerald-900/60">
+                <Card key={topic.slug} className="card-premium group flex h-full flex-col overflow-hidden border-emerald-100 transition-shadow hover:shadow-md dark:border-emerald-900/60">
                   {/* Kepala kartu: satu baris — nomor, kelompok, akses.
                       Badge tidak lagi bertumpuk di pojok. */}
-                  <div className="flex items-center gap-2.5 bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-600 px-4 py-3 text-white dark:from-emerald-900 dark:via-teal-900 dark:to-emerald-800">
+                  <div className="flex min-h-16 items-center gap-2.5 bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-600 px-4 py-3 text-white dark:from-emerald-900 dark:via-teal-900 dark:to-emerald-800">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/95 text-sm font-extrabold text-emerald-800">
                       {topic.nomor}
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-[11px] font-bold uppercase tracking-wider text-emerald-50">
+                    <span className="min-w-0 flex-1 break-words text-[11px] font-bold uppercase leading-snug tracking-wider text-emerald-50">
                       {topic.kelompok}
                     </span>
                     {tkaTopikPunyaLatihanGratis(jenjang, mapel, topic.slug) ? (
@@ -371,8 +381,8 @@ export default function TkaPortalPage() {
                   </div>
                   <CardContent className="flex flex-1 flex-col gap-3 bg-gradient-to-b from-emerald-50/60 to-white p-4 dark:from-emerald-950/30 dark:to-transparent sm:p-5">
                     <div>
-                      <h3 className="font-extrabold leading-snug group-hover:text-teal-800 dark:group-hover:text-emerald-300">{topic.judul}</h3>
-                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                      <h3 className="min-h-12 break-words font-extrabold leading-snug group-hover:text-teal-800 dark:group-hover:text-emerald-300">{topic.judul}</h3>
+                      <p className="mt-1 min-h-16 text-sm leading-relaxed text-muted-foreground">
                         {topic.deskripsi}
                       </p>
                     </div>
@@ -437,7 +447,7 @@ export default function TkaPortalPage() {
                       : `Lihat daftar tryout ${name}`
                 }
                 className={cn(
-                  "card-premium group flex items-center gap-3 overflow-hidden rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50/80 to-white p-4 transition-shadow hover:shadow-md dark:border-amber-900/50 dark:from-amber-950/30 dark:to-transparent",
+                  "card-premium group flex h-full items-center gap-3 overflow-hidden rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50/80 to-white p-4 transition-shadow hover:shadow-md dark:border-amber-900/50 dark:from-amber-950/30 dark:to-transparent",
                   belumTersedia && "opacity-70"
                 )}
               >
@@ -445,7 +455,7 @@ export default function TkaPortalPage() {
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-extrabold group-hover:text-teal-700 dark:group-hover:text-emerald-300">
+                  <span className="block break-words text-sm font-extrabold leading-snug group-hover:text-teal-700 dark:group-hover:text-emerald-300">
                     {name}
                   </span>
                   <span className="block text-xs text-muted-foreground">

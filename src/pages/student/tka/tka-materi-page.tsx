@@ -57,6 +57,12 @@ export default function TkaMateriPage() {
   const [materiDb, setMateriDb] = useState<MateriDbState>({ status: "memuat" });
   const [tinggiIframe, setTinggiIframe] = useState(640);
 
+  // Materi selalu dibuka dari atas, bukan mewarisi posisi gulir
+  // daftar topik portal yang panjang.
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [jenjang, mapel, slug]);
+
   // Materi dari database untuk semua topik kecuali Matematika
   // SD (terstruktur di topics.ts).
   const materiDariDb = !(jenjang === "sd" && mapel === "matematika");
@@ -112,7 +118,7 @@ export default function TkaMateriPage() {
 
       <header className="card-premium rounded-3xl bg-gradient-to-br from-emerald-50 via-white to-amber-50 p-6 dark:from-emerald-950/60 dark:via-slate-900 dark:to-slate-900">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge>{topic.kelompok}</Badge>
+          <Badge className="h-auto max-w-full whitespace-normal break-words text-left leading-snug">{topic.kelompok}</Badge>
           <Badge variant="muted">{subject.labelLengkap}</Badge>
         </div>
         <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">

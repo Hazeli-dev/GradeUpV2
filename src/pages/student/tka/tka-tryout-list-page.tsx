@@ -155,7 +155,7 @@ export default function TkaTryoutListPage() {
 
       <header>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge>Tryout · {subject.labelLengkap}</Badge>
+          <Badge className="h-auto max-w-full whitespace-normal break-words text-left leading-snug">Tryout · {subject.labelLengkap}</Badge>
           <Badge variant="muted">
             {TKA_JUMLAH_TRYOUT} tryout · {subject.tryoutJumlahSoal} soal · {subject.tryoutDurasiMenit} menit
           </Badge>
@@ -169,7 +169,7 @@ export default function TkaTryoutListPage() {
           menit. Tryout {TKA_TRYOUT_GRATIS} gratis untuk semua siswa;
           tryout lainnya khusus Premium. Sebelum mulai, kamu diminta mengisi
           Data Diri (nama, sekolah,
-          kelas, dan nomor presensi) — sama seperti tryout di OneDumind. Hasil
+          kelas, dan nomor presensi). Hasil
           tryout tersimpan di Hasil Belajar seperti tryout GradeUp lainnya.
         </p>
       </header>
@@ -182,8 +182,8 @@ export default function TkaTryoutListPage() {
             const pkg = byName.get(name);
             const validasi = pkg ? validasiTryoutPackage(pkg, jenjang, mapel) : null;
             return (
-              <Card key={name} className="card-premium">
-                <CardContent className="flex flex-col gap-3 p-5">
+              <Card key={name} className="card-premium flex h-full flex-col">
+                <CardContent className="flex flex-1 flex-col gap-3 p-5">
                   <div className="flex items-start justify-between gap-2">
                     <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white dark:from-amber-400 dark:to-orange-400 dark:text-slate-950">
                       <Trophy className="h-5 w-5" />

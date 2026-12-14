@@ -3,7 +3,7 @@
 // Alasan komponen baru: mesin ujian GradeUp yang ada hanya
 // mendukung pilihan ganda tunggal, satu soal per halaman, dan
 // bertimer (RPC start/submit_exam_secure). Latihan TKA meniru
-// OneDumind: 15 soal dalam satu halaman panjang, tanpa timer,
+// 15 soal dalam satu halaman panjang, tanpa timer,
 // 3 format soal (5 Pilihan Ganda + 5 Benar/Salah +
 // 5 Jawaban Ganda), jawaban terkunci setelah dipilih,
 // pembahasan langsung per soal, dan panel laporan skor.
@@ -174,7 +174,7 @@ export function TkaQuiz({
 
   return (
     <div className="space-y-5">
-      {/* Panel laporan skor — mengikuti pola OneDumind. */}
+      {/* Panel laporan skor. */}
       <Card className="card-premium">
         {/* sm:p-6 wajib: CardContent bawaan "p-5 pt-0 sm:p-6 sm:pt-0"
             (pt-0 untuk sesudah CardHeader); kartu skor ini tanpa header,
@@ -188,7 +188,7 @@ export function TkaQuiz({
             </p>
             <p className="mt-1 text-2xl font-extrabold tracking-tight">
               {benar} benar dari {questions.length} soal
-              <span className="ml-2 text-base font-bold text-muted-foreground">({skor})</span>
+              <span className="ml-2 text-base font-bold text-muted-foreground">({skor}%)</span>
             </p>
             <div className="mt-2 flex flex-wrap gap-2 text-xs font-semibold">
               <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">Benar: {benar}</span>
@@ -242,7 +242,7 @@ export function TkaQuiz({
                 <Badge variant="outline">Level {q.level}</Badge>
                 {isLocked &&
                   (correct ? (
-                    <Badge className="gap-1 bg-emerald-600 hover:bg-emerald-600"><CheckCircle2 className="h-3.5 w-3.5" /> Benar</Badge>
+                    <Badge className="gap-1 bg-emerald-600 text-white hover:bg-emerald-600"><CheckCircle2 className="h-3.5 w-3.5" /> Benar</Badge>
                   ) : (
                     <Badge variant="danger" className="gap-1"><XCircle className="h-3.5 w-3.5" /> Salah</Badge>
                   ))}
@@ -391,7 +391,7 @@ export function TkaQuiz({
           <CardContent className="flex flex-col items-center gap-3 p-6 text-center">
             <CircleHelp className="h-8 w-8 text-teal-600 dark:text-emerald-400" />
             <p className="text-lg font-extrabold">
-              Selesai! Skor kamu {skor} ({benar} dari {questions.length} benar)
+              Selesai! Skor kamu {skor}% ({benar} dari {questions.length} benar)
             </p>
             <p className="text-sm text-muted-foreground">
               {skor >= 80

@@ -28,9 +28,35 @@ import { cn } from "@/lib/utils";
 const INLINE_PATTERN =
   /`([^`\n]+)`|\*\*\*([^\s*](?:[^*\n]*[^\s*])?)\*\*\*|\*\*([^\s*](?:(?:[^*\n]|\*(?!\*))*[^\s*])?)\*\*|\*([^\s*](?:[^*\n]*[^\s*])?)\*|(?<![\p{L}\p{N}_])_([^\s_](?:[^_\n]*[^\s_])?)_(?![\p{L}\p{N}_])/gu;
 
-/** Teks biasa: pecahan di dalamnya ditumpuk, sisanya apa adanya. */
+/** Pangkat mentah "3^3", "x^2", "10^-3" ditampilkan sebagai superskrip. */
+function renderExponents(text: string, keyPrefix: string): ReactNode[] {
+  const pattern = /([A-Za-z0-9)\]])\^(-?\d+|-?[A-Za-z]|\([^()\n]+\))/g;
+  const nodes: ReactNode[] = [];
+  let last = 0;
+  let match: RegExpExecArray | null;
+  let i = 0;
+  while ((match = pattern.exec(text)) !== null) {
+    const [full, base, exponent] = match;
+    if (match.index > last) {
+      nodes.push(<Fragment key={`${keyPrefix}-e${i++}`}>{text.slice(last, match.index)}</Fragment>);
+    }
+    nodes.push(
+      <Fragment key={`${keyPrefix}-e${i++}`}>
+        {base}
+        <sup className="text-[0.72em] leading-none">{exponent}</sup>
+      </Fragment>,
+    );
+    last = match.index + full.length;
+  }
+  if (last < text.length) {
+    nodes.push(<Fragment key={`${keyPrefix}-e${i}`}>{text.slice(last)}</Fragment>);
+  }
+  return nodes.length ? nodes : [text];
+}
+
+/** Teks biasa: pecahan ditumpuk dan pangkat jadi superskrip. */
 function renderPlainText(text: string, keyPrefix: string): ReactNode[] {
-  return parseFractionText(text).map((segment, index) =>
+  return parseFractionText(text).flatMap((segment, index) =>
     segment.type === "fraction" ? (
       <Fraction
         key={`${keyPrefix}-f${index}`}
@@ -40,7 +66,7 @@ function renderPlainText(text: string, keyPrefix: string): ReactNode[] {
         label={segment.label}
       />
     ) : (
-      <Fragment key={`${keyPrefix}-p${index}`}>{segment.value}</Fragment>
+      renderExponents(segment.value, `${keyPrefix}-p${index}`)
     ),
   );
 }

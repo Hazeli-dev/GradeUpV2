@@ -8,7 +8,7 @@ export function Toaster() {
   return (
     <Sonner
       theme={theme === "system" ? "system" : theme}
-      position="top-right"
+      position="bottom-left"
       richColors
       closeButton
       toastOptions={{

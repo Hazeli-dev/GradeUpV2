@@ -76,6 +76,7 @@ export default function TkaLatihanPage() {
     // Pemilih level: satu kueri ketersediaan untuk seluruh mapel.
     if (!levelParam) {
       let active = true;
+      setTersedia(null);
       fetchTkaLatihanTersedia(jenjang, mapel).then((hasil) => {
         if (active) setTersedia(hasil);
       });
@@ -149,7 +150,7 @@ export default function TkaLatihanPage() {
             const ada = tkaLatihanTersedia(tersedia, jenjang, mapel, topic.slug, levelInfo.id);
             const gratis = tkaLatihanGratis(jenjang, mapel, topic.slug, levelInfo.id);
             return (
-              <Card key={levelInfo.id} className="card-premium flex flex-col">
+              <Card key={levelInfo.id} className="card-premium flex h-full flex-col">
                 <CardHeader className="pb-2">
                   <span className="flex items-start justify-between gap-2">
                     <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-700 text-lg font-extrabold text-white dark:bg-emerald-500 dark:text-slate-950">

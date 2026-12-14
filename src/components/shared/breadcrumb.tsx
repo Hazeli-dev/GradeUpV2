@@ -11,7 +11,7 @@ export interface BreadcrumbItem {
 /**
  * Breadcrumb bersama GradeUp: tautan induk bisa diklik, halaman aktif
  * ditandai aria-current="page". Di HP daftar boleh membungkus (flex-wrap)
- * dan label panjang terpotong rapi, jadi tidak menimbulkan overflow.
+ * dan label panjang membungkus utuh, jadi tidak terpotong.
  */
 export function Breadcrumb({
   items,
@@ -37,7 +37,7 @@ export function Breadcrumb({
               {item.to && !isLast ? (
                 <Link
                   to={item.to}
-                  className="max-w-[180px] truncate rounded-md px-1 py-0.5 font-medium text-emerald-700 underline-offset-4 transition-colors hover:bg-emerald-100/70 hover:text-emerald-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:text-emerald-300 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-100 sm:max-w-[260px]"
+                  className="max-w-full break-words rounded-md px-1 py-0.5 font-medium text-emerald-700 underline-offset-4 transition-colors hover:bg-emerald-100/70 hover:text-emerald-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:text-emerald-300 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-100 sm:max-w-[260px]"
                 >
                   {item.label}
                 </Link>
@@ -45,7 +45,7 @@ export function Breadcrumb({
                 <span
                   aria-current={isLast ? "page" : undefined}
                   className={cn(
-                    "max-w-[200px] truncate px-1 py-0.5 sm:max-w-[320px]",
+                    "max-w-full break-words px-1 py-0.5",
                     isLast
                       ? "font-semibold text-emerald-800 dark:text-emerald-200"
                       : "text-muted-foreground",
@@ -138,10 +138,18 @@ function humanizeSlug(slug: string): string {
   } catch {
     /* biarkan apa adanya */
   }
+  const singkatan = new Set([
+    "tka", "sd", "smp", "sma", "mi", "mts", "ma", "smk", "kpk", "fpb",
+    "bi", "ipa", "ips", "pjok", "pai", "pkn", "ppkn", "ict", "ai",
+  ]);
   return text
     .split("-")
     .filter(Boolean)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .map((word) =>
+      singkatan.has(word.toLowerCase())
+        ? word.toUpperCase()
+        : word.charAt(0).toUpperCase() + word.slice(1),
+    )
     .join(" ");
 }
 

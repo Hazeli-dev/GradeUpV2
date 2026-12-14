@@ -773,9 +773,9 @@ export default function ExamAttemptPage() {
                   Skor akhir
                 </p>
                 <p className="mt-2 text-3xl font-black tracking-tight text-foreground">
-                  {finalScore}
+                  {finalScore}%
                   <span className="text-base font-semibold text-muted-foreground">
-                    {" "}/ 100
+                    {" "}/ 100%
                   </span>
                 </p>
               </div>
@@ -873,7 +873,7 @@ export default function ExamAttemptPage() {
             <Logo compact />
 
             <div className="min-w-0 border-l border-border pl-3 sm:pl-4">
-              <p className="max-w-[180px] truncate text-sm font-bold text-foreground sm:max-w-md">
+              <p className="max-w-[180px] break-words text-sm font-bold leading-snug text-foreground sm:max-w-md">
                 {exam.title}
               </p>
               <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
@@ -934,7 +934,7 @@ export default function ExamAttemptPage() {
             <div className="flex min-w-0 max-w-full flex-1 flex-wrap items-center justify-end gap-2">
               <Badge
                 variant="outline"
-                className="border-border bg-card px-3 py-1 text-muted-foreground"
+                className="h-auto max-w-full whitespace-normal break-words border-border bg-card px-3 py-1 text-left leading-snug text-muted-foreground"
               >
                 {currentQuestion.category || exam.category || "Umum"}
               </Badge>
