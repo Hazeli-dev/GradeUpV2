@@ -1,6 +1,6 @@
 // ============================================================
 // Persiapan TKA SD/MI Kelas 6 — data portal
-// Meniru pola OneDumind (sd.onedumind.com): 2 mata pelajaran
+// Portal TKA GradeUp: 2 mata pelajaran
 // (Matematika, Bahasa Indonesia), 3 jalur (Materi, Latihan,
 // Tryout). Navigasi portal: pilih mata pelajaran dulu, lalu
 // topik, lalu level latihan.

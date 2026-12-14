@@ -3,7 +3,7 @@
  *
  * Dipakai halaman Latihan TKA bila bank soal belum punya soal TKA
  * (atau RPC `get_tka_practice_questions` belum tersedia karena migrasi
- * belum diterapkan). Komposisi mengikuti OneDumind: 10 soal satu
+ * belum diterapkan). Komposisi latihan GradeUp: 10 soal satu
  * halaman, urutan menanjak 1–2 Level 1, 3–4 Level 2, 5–6 Level 3,
  * 7–8 Level 4, 9–10 Level 5, campuran 4 Pilihan Ganda + 3 Benar/Salah
  * + 3 Jawaban Ganda.

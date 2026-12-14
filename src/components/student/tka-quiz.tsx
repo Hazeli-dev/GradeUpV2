@@ -1,5 +1,5 @@
 /**
- * Kuis Latihan TKA — 10 soal satu halaman (model OneDumind).
+ * Kuis Latihan TKA GradeUp — 10 soal satu halaman.
  *
  * - Urutan menanjak Level 1 → 5 (diurutkan sekali saat muat).
  * - Jawaban terkunci sesudah dipilih; pembahasan langsung muncul.
@@ -15,7 +15,7 @@
  *   (SVG murni, tanpa dependensi grafik) + tombol Ulangi Latihan.
  *
  * Komponen ini murni latihan klien (kunci & pembahasan memang dimuat
- * bersama soal, seperti OneDumind). BUKAN jalur ujian resmi: ujian
+ * bersama soal). BUKAN jalur ujian resmi: ujian
  * berwaktu tetap lewat mesin ujian server (`submit_exam_session_secure`)
  * yang tidak pernah mengirim kunci ke browser.
  */

@@ -10,8 +10,7 @@
  * yang tampil adalah soal contoh.
  *
  * Ini jalur LATIHAN, bukan ujian resmi: kunci & pembahasan memang
- * dimuat bersama soal supaya umpan balik langsung muncul seperti
- * OneDumind. Ujian berwaktu / tryout tetap lewat mesin ujian server.
+ * dimuat bersama soal supaya umpan balik langsung muncul. Ujian berwaktu / tryout tetap lewat mesin ujian server.
  */
 
 import { useEffect, useState } from "react";

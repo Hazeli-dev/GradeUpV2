@@ -1,7 +1,7 @@
 /**
  * Mesin soal kompleks GradeUp — jenis soal baru untuk latihan TKA.
  *
- * Tiga jenis soal (model OneDumind, sd.onedumind.com):
+ * Tiga jenis soal sesuai kerangka asesmen TKA:
  *  1. `pilihan_ganda` — Pilihan Ganda Sederhana, 4 opsi A–D, satu kunci
  *     (jenis lama GradeUp, tidak berubah).
  *  2. `kompleks_benar_salah` — Pilihan Ganda Kompleks Kategori: 3
@@ -298,7 +298,7 @@ export function isQuestionAnswered(
 /**
  * Urutkan kuis menanjak Level 1 → 5 (stabil: urutan semula dipertahankan
  * di dalam satu level). Soal tanpa level diletakkan paling akhir.
- * Komposisi OneDumind: 1–2 L1, 3–4 L2, 5–6 L3, 7–8 L4, 9–10 L5.
+ * Komposisi latihan GradeUp: 1–2 L1, 3–4 L2, 5–6 L3, 7–8 L4, 9–10 L5.
  */
 export function sortQuizByLevel<T extends { level?: number | null }>(
   questions: T[]

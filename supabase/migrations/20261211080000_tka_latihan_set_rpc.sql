@@ -13,7 +13,7 @@
 -- RPC baru ini mengambil soal berdasarkan judul set.
 --
 -- KEAMANAN: RPC ini SENGAJA mengembalikan kunci & pembahasan
--- (latihan klien ala OneDumind: umpan balik langsung).
+-- (latihan klien GradeUp: umpan balik langsung).
 -- JANGAN dipakai untuk ujian resmi/tryout — ujian tetap lewat
 -- start/submit_exam_secure yang tidak pernah mengirim kunci.
 -- RPC ini hanya melayani set Latihan TKA yang aktif dan
