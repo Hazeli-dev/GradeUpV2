@@ -1163,16 +1163,6 @@ export default function StudentOverviewPage() {
 
   const nextExam = recommendedExam ?? nextUpcomingExam;
 
-  const upcomingCount = classSchedules.filter(
-    (item) => item.status === "upcoming"
-  ).length;
-
-  const availableCount = availableClassExams.length;
-
-  const finishedCount = classSchedules.filter(
-    (item) => item.status === "finished"
-  ).length;
-
   // ====================================================
   // BADGE RARITY
   // ====================================================
@@ -2313,68 +2303,6 @@ export default function StudentOverviewPage() {
                   ))}
                 </div>
               )}
-            </CardContent>
-          </Card>
-
-          {/* SCHEDULE COUNTS */}
-
-          <Card className="card-premium">
-            <CardAccent tone="slate" />
-
-            <CardContent className="grid grid-cols-3 gap-2 p-4 text-center">
-              <Link
-                to="/dashboard/exams"
-                aria-label={`Lihat ${upcomingCount} ujian akan dimulai`}
-                className="rounded-2xl border border-teal-500/15 bg-teal-500/10 px-2 py-3 transition-colors hover:border-teal-500/40 hover:bg-teal-500/15"
-              >
-                <CalendarClock className="mx-auto h-4 w-4 text-teal-600 dark:text-teal-400" />
-
-                <p
-                  className={`mt-1.5 text-2xl font-black ${headingText}`}
-                >
-                  {upcomingCount}
-                </p>
-
-                <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  Akan Dimulai
-                </span>
-              </Link>
-
-              <Link
-                to="/dashboard/exams"
-                aria-label={`Lihat ${availableCount} ujian tersedia`}
-                className="rounded-2xl border border-emerald-500/15 bg-emerald-500/10 px-2 py-3 transition-colors hover:border-emerald-500/40 hover:bg-emerald-500/15"
-              >
-                <PlayCircle className="mx-auto h-4 w-4 text-emerald-500" />
-
-                <p
-                  className={`mt-1.5 text-2xl font-black ${headingText}`}
-                >
-                  {availableCount}
-                </p>
-
-                <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  Tersedia
-                </span>
-              </Link>
-
-              <Link
-                to="/dashboard/exams"
-                aria-label={`Lihat ${finishedCount} ujian berakhir`}
-                className="rounded-2xl border border-emerald-900/10 bg-emerald-900/5 px-2 py-3 transition-colors hover:border-emerald-900/25 hover:bg-emerald-900/10 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10"
-              >
-                <CheckCircle2 className="mx-auto h-4 w-4 text-emerald-900/50 dark:text-slate-400" />
-
-                <p
-                  className={`mt-1.5 text-2xl font-black ${headingText}`}
-                >
-                  {finishedCount}
-                </p>
-
-                <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  Berakhir
-                </span>
-              </Link>
             </CardContent>
           </Card>
         </div>
