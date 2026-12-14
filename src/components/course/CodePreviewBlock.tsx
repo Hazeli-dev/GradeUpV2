@@ -238,7 +238,7 @@ function createPreviewDocument(
       content="
         default-src 'none';
         style-src 'unsafe-inline' https://fonts.googleapis.com;
-        img-src data: blob: https://upload.wikimedia.org https://commons.wikimedia.org https://vthgikakwfqtmrqoqust.supabase.co;
+        img-src data: blob: https://upload.wikimedia.org https://commons.wikimedia.org https://thumb.wikimedia.org https://vthgikakwfqtmrqoqust.supabase.co;
         font-src data: https://fonts.gstatic.com;
         connect-src 'none';
         script-src 'nonce-gradeup-preview-resize';
