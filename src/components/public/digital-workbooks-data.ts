@@ -207,6 +207,16 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
   },
   {
     title:
+      "Siap UTBK SNBT 2027: 7 Subtes, 648 Soal + 4 Simulasi dan Pembahasan",
+    detail: "SMA & gap year • 7 subtes • 648 soal • 4 simulasi",
+    description:
+      "Program persiapan UTBK SNBT 2027 berisi latihan 7 subtes, 648 soal dengan pembahasan, dan 4 simulasi untuk mengukur kesiapan.",
+    cover: "buku-siap-utbk-snbt-2027.webp",
+    price: 99000,
+    url: "https://lynk.id/gradeupstudio/j897go2emgv8",
+  },
+  {
+    title:
       "7 Hari Lancar Berhitung — Mini Workbook Matematika SD Kelas 4–6 (70 Soal, Gratis)",
     detail: "Kelas 4–6 SD • 70 soal • 7 hari",
     description:
@@ -217,23 +227,12 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     featured: true,
   },
   {
-    title:
-      "Paket 25 Kisah Nabi & Rasul Bergambar untuk Anak — 625 Halaman + Aktivitas",
-    detail: "Usia 4–8 tahun • 25 buku • 625 halaman",
+    title: "Ramadan Ceria 30 Hari — Jurnal dan Aktivitas Anak 5–9 Tahun",
+    detail: "Usia 5–9 tahun • 30 hari • 98 halaman",
     description:
-      "Paket 25 buku kisah Nabi dan Rasul bergambar untuk anak, dari Nabi Adam AS sampai Nabi Muhammad SAW, dilengkapi aktivitas seru.",
-    cover: "buku-paket-25-kisah-nabi-rasul.webp",
-    price: 99000,
-    url: "https://lynk.id/gradeupstudio/rkdwydew28yr",
-  },
-  {
-    title:
-      "Paket Belajar Anak TK Siap SD — 12 Buku Bergambar, 400 Halaman + Panduan Orang Tua",
-    detail: "Usia 4–6 tahun • 12 buku • 400 halaman",
-    description:
-      "Paket belajar anak TK siap masuk SD berisi 12 buku bergambar dan panduan orang tua untuk mendampingi belajar di rumah.",
-    cover: "buku-paket-belajar-anak-tk-siap-sd.webp",
-    price: 69000,
-    url: "https://lynk.id/gradeupstudio/k4rnq7k4e8qe",
+      "Jurnal dan aktivitas Ramadan selama 30 hari untuk anak usia 5–9 tahun, dilengkapi pelacak ibadah, kisah, dan doa harian.",
+    cover: "buku-ramadan-ceria-30-hari.webp",
+    price: 39000,
+    url: "https://lynk.id/gradeupstudio/4peq9wmqp33l",
   },
 ];
