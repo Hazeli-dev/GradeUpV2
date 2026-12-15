@@ -27,7 +27,7 @@ export function isValidYoutubeVideoId(
 export function parseYoutubeVideoId(input: string): string | null {
   const trimmed = input.trim();
   if (!trimmed) return null;
-  if (isValidYoutubeVideoId(trimmed)) return trimmed;
+  if (YOUTUBE_VIDEO_ID_PATTERN.test(trimmed)) return trimmed;
 
   const match = trimmed.match(
     /(?:youtube(?:-nocookie)?\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/
