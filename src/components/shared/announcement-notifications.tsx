@@ -29,6 +29,7 @@ type Announcement = {
   content: string;
   category: string;
   published_at: string | null;
+  expires_at: string | null;
   created_at: string;
   // Target penerima; null/kosong = semua siswa. Bisa belum
   // ada sebelum SQL admin kelompok 3 diterapkan.
@@ -66,15 +67,22 @@ export function AnnouncementNotifications() {
       }
 
       const baseColumns =
-        "id, title, content, category, published_at, created_at";
+        "id, title, content, category, published_at, expires_at, created_at";
+      // Hanya pengumuman yang jendela tampilnya sedang berjalan:
+      // published_at null/sudah lewat dan expires_at null/belum
+      // lewat. RLS di server menegakkan aturan yang sama.
+      const nowIso = new Date().toISOString();
       const publishedQuery = (columns: string) =>
         supabase
           .from("announcements")
           .select(columns)
           .eq("status", "Published")
-          .not("published_at", "is", null)
-          .lte("published_at", new Date().toISOString())
-          .order("published_at", { ascending: false })
+          .or(`published_at.is.null,published_at.lte.${nowIso}`)
+          .or(`expires_at.is.null,expires_at.gt.${nowIso}`)
+          .order("published_at", {
+            ascending: false,
+            nullsFirst: false,
+          })
           .limit(50);
 
       // RLS di server sudah menyaring pengumuman sesuai

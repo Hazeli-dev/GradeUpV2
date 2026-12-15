@@ -86,6 +86,7 @@ type Announcement = {
   content: string;
   category: string;
   published_at: string | null;
+  expires_at: string | null;
   created_at: string;
 };
 
@@ -292,15 +293,22 @@ export function SidebarShell({
         return;
       }
 
+      // Hanya pengumuman yang jendela tampilnya sedang berjalan:
+      // published_at null/sudah lewat dan expires_at null/belum
+      // lewat. RLS di server menegakkan aturan yang sama.
+      const nowIso = new Date().toISOString();
       const announcementResult = await supabase
         .from("announcements")
         .select(
-          "id, title, content, category, published_at, created_at"
+          "id, title, content, category, published_at, expires_at, created_at"
         )
         .eq("status", "Published")
-        .not("published_at", "is", null)
-        .lte("published_at", new Date().toISOString())
-        .order("published_at", { ascending: false })
+        .or(`published_at.is.null,published_at.lte.${nowIso}`)
+        .or(`expires_at.is.null,expires_at.gt.${nowIso}`)
+        .order("published_at", {
+          ascending: false,
+          nullsFirst: false,
+        })
         .limit(20);
 
       if (announcementResult.error) throw announcementResult.error;
@@ -341,6 +349,7 @@ export function SidebarShell({
             item.content === next.content &&
             item.category === next.category &&
             item.published_at === next.published_at &&
+            item.expires_at === next.expires_at &&
             item.created_at === next.created_at
           );
         })

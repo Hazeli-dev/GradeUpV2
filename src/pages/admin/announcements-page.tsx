@@ -60,7 +60,11 @@ interface Announcement {
   content: string;
   category: AnnouncementCategory;
   status: AnnouncementStatus;
+  // Jendela tampil: published_at = mulai tampil (null = langsung
+  // tampil bila Published), expires_at = berakhir tampil
+  // (null = tanpa batas akhir, pengumuman lama tetap tampil).
   published_at: string | null;
+  expires_at: string | null;
   created_by: string | null;
   created_at: string;
   updated_at: string;
@@ -75,7 +79,9 @@ interface AnnouncementDraft {
   title: string;
   content: string;
   category: AnnouncementCategory;
+  // Tanggal/jam Asia/Jakarta (WIB), format datetime-local.
   scheduledAt: string;
+  expiresAt: string;
   // "" = semua jenjang / semua kelas di jenjang itu.
   targetEducationLevel: string;
   targetGrade: string;
@@ -156,29 +162,41 @@ const getErrorMessage = (error: unknown) =>
     ? error.message
     : "Terjadi kesalahan. Silakan coba kembali.";
 
-// Mengubah ISO date menjadi format datetime-local sesuai zona waktu browser.
-const toLocalDateTime = (value: string | null) => {
+// Semua jadwal pengumuman diisi dan ditampilkan dalam
+// Asia/Jakarta (WIB), apa pun zona waktu perangkat admin.
+// Asia/Jakarta selalu UTC+7 (tanpa DST), jadi konversinya tetap.
+const toJakartaDateTime = (value: string | null) => {
   if (!value) return "";
 
   const date = new Date(value);
 
   if (Number.isNaN(date.getTime())) return "";
 
-  const offset = date.getTimezoneOffset() * 60000;
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const part = (type: string) =>
+    parts.find((item) => item.type === type)?.value ?? "00";
 
-  return new Date(date.getTime() - offset)
-    .toISOString()
-    .slice(0, 16);
+  return `${part("year")}-${part("month")}-${part("day")}T${part("hour")}:${part("minute")}`;
 };
 
-// Mengambil waktu lokal saat ini untuk batas minimum jadwal.
-const getLocalNow = () => {
-  const now = new Date();
-  const offset = now.getTimezoneOffset() * 60000;
+// Waktu sekarang dalam Asia/Jakarta, untuk batas minimum jadwal.
+const getJakartaNow = () => toJakartaDateTime(new Date().toISOString());
 
-  return new Date(now.getTime() - offset)
-    .toISOString()
-    .slice(0, 16);
+// Mengubah isian datetime-local (dibaca sebagai WIB) menjadi ISO.
+const jakartaDateTimeToIso = (value: string) => {
+  if (!value) return null;
+
+  const date = new Date(`${value}:00+07:00`);
+
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
 };
 
 const formatDate = (value: string | null) => {
@@ -198,13 +216,34 @@ const formatDate = (value: string | null) => {
   }).format(date) + " WIB";
 };
 
-const isScheduled = (item: Announcement) => {
-  return (
-    item.status === "Published" &&
-    !!item.published_at &&
-    new Date(item.published_at).getTime() > Date.now()
-  );
+// Status tampil yang dilihat admin, diturunkan dari jendela
+// published_at..expires_at (status database tetap Draft/Published).
+type DisplayStatus = "Draft" | "Terjadwal" | "Aktif" | "Berakhir";
+
+const displayStatus = (item: Announcement): DisplayStatus => {
+  if (item.status === "Draft") return "Draft";
+
+  const now = Date.now();
+
+  if (
+    item.published_at &&
+    new Date(item.published_at).getTime() > now
+  ) {
+    return "Terjadwal";
+  }
+
+  if (
+    item.expires_at &&
+    new Date(item.expires_at).getTime() <= now
+  ) {
+    return "Berakhir";
+  }
+
+  return "Aktif";
 };
+
+const isScheduled = (item: Announcement) =>
+  displayStatus(item) === "Terjadwal";
 
 export default function AdminAnnouncementsPage() {
   const [items, setItems] = useState<Announcement[]>([]);
@@ -217,7 +256,7 @@ export default function AdminAnnouncementsPage() {
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<
-    "Semua" | "Draft" | "Published" | "Terjadwal"
+    "Semua" | DisplayStatus
   >("Semua");
 
   const [formError, setFormError] = useState("");
@@ -237,7 +276,7 @@ export default function AdminAnnouncementsPage() {
 
     try {
       const baseColumns =
-        "id, title, content, category, status, published_at, created_by, created_at, updated_at";
+        "id, title, content, category, status, published_at, expires_at, created_by, created_at, updated_at";
 
       // Coba dengan kolom target dulu; bila SQL kelompok 3
       // belum diterapkan, ulangi tanpa kolom itu supaya
@@ -300,23 +339,16 @@ export default function AdminAnnouncementsPage() {
   }, [fetchData]);
 
   // Statistik.
-  const publishedCount = useMemo(
-    () =>
-      items.filter(
-        (item) => item.status === "Published" && !isScheduled(item)
-      ).length,
+  const countByDisplayStatus = useCallback(
+    (status: DisplayStatus) =>
+      items.filter((item) => displayStatus(item) === status).length,
     [items]
   );
 
-  const scheduledCount = useMemo(
-    () => items.filter(isScheduled).length,
-    [items]
-  );
-
-  const draftCount = useMemo(
-    () => items.filter((item) => item.status === "Draft").length,
-    [items]
-  );
+  const activeCount = countByDisplayStatus("Aktif");
+  const scheduledCount = countByDisplayStatus("Terjadwal");
+  const endedCount = countByDisplayStatus("Berakhir");
+  const draftCount = countByDisplayStatus("Draft");
 
   const filteredItems = useMemo(() => {
     const keyword = search.trim().toLocaleLowerCase("id-ID");
@@ -328,15 +360,9 @@ export default function AdminAnnouncementsPage() {
           value.toLocaleLowerCase("id-ID").includes(keyword)
         );
 
-      const scheduled = isScheduled(item);
-
       const matchesStatus =
         statusFilter === "Semua" ||
-        (statusFilter === "Terjadwal" && scheduled) ||
-        (statusFilter === "Draft" && item.status === "Draft") ||
-        (statusFilter === "Published" &&
-          item.status === "Published" &&
-          !scheduled);
+        displayStatus(item) === statusFilter;
 
       return matchesSearch && matchesStatus;
     });
@@ -351,6 +377,7 @@ export default function AdminAnnouncementsPage() {
       content: "",
       category: "Umum",
       scheduledAt: "",
+      expiresAt: "",
       targetEducationLevel: "",
       targetGrade: "",
     });
@@ -365,7 +392,8 @@ export default function AdminAnnouncementsPage() {
       title: item.title,
       content: item.content,
       category: item.category,
-      scheduledAt: toLocalDateTime(item.published_at),
+      scheduledAt: toJakartaDateTime(item.published_at),
+      expiresAt: toJakartaDateTime(item.expires_at),
       targetEducationLevel: item.target_education_level ?? "",
       targetGrade:
         item.target_grade != null ? String(item.target_grade) : "",
@@ -399,33 +427,79 @@ export default function AdminAnnouncementsPage() {
       return;
     }
 
+    // Jendela tampil (Asia/Jakarta): scheduledAt = mulai tampil,
+    // expiresAt = berakhir tampil (kosong = tanpa batas akhir).
+    const scheduledIso = jakartaDateTimeToIso(draft.scheduledAt);
+    const expiresAt = jakartaDateTimeToIso(draft.expiresAt);
+
+    if (draft.scheduledAt && !scheduledIso) {
+      setFormError("Tanggal dan jam mulai tampil tidak valid.");
+      return;
+    }
+
+    if (draft.expiresAt && !expiresAt) {
+      setFormError("Tanggal dan jam berakhir tampil tidak valid.");
+      return;
+    }
+
     let publishedAt: string | null = null;
 
     if (mode === "Now") {
-      publishedAt = new Date().toISOString();
+      // Mulai tampil yang sudah lewat dipertahankan (edit
+      // pengumuman aktif tidak menggeser tanggal terbitnya);
+      // kosong = tampil sekarang.
+      publishedAt =
+        scheduledIso &&
+        new Date(scheduledIso).getTime() <= Date.now()
+          ? scheduledIso
+          : new Date().toISOString();
     }
 
     if (mode === "Schedule") {
-      if (!draft.scheduledAt) {
-        setFormError("Silakan tentukan tanggal dan jam penerbitan.");
-        return;
-      }
-
-      const selectedDate = new Date(draft.scheduledAt);
-
-      if (Number.isNaN(selectedDate.getTime())) {
-        setFormError("Tanggal dan waktu penerbitan tidak valid.");
-        return;
-      }
-
-      if (selectedDate.getTime() <= Date.now()) {
+      if (!scheduledIso) {
         setFormError(
-          "Jadwal penerbitan harus lebih dari waktu sekarang."
+          "Silakan tentukan tanggal dan jam mulai tampil."
         );
         return;
       }
 
-      publishedAt = selectedDate.toISOString();
+      if (new Date(scheduledIso).getTime() <= Date.now()) {
+        setFormError(
+          "Jadwal mulai tampil harus lebih dari waktu sekarang (WIB)."
+        );
+        return;
+      }
+
+      publishedAt = scheduledIso;
+    }
+
+    if (mode === "Draft") {
+      // Jadwal disimpan apa adanya di draft; draft tidak tampil
+      // ke siswa sampai diterbitkan/dijadwalkan.
+      publishedAt = scheduledIso;
+    }
+
+    if (expiresAt) {
+      const startMs = publishedAt
+        ? new Date(publishedAt).getTime()
+        : Date.now();
+
+      if (new Date(expiresAt).getTime() <= startMs) {
+        setFormError(
+          "Berakhir tampil harus sesudah mulai tampil (WIB)."
+        );
+        return;
+      }
+
+      if (
+        mode !== "Draft" &&
+        new Date(expiresAt).getTime() <= Date.now()
+      ) {
+        setFormError(
+          "Berakhir tampil harus lebih dari waktu sekarang (WIB)."
+        );
+        return;
+      }
     }
 
     setSaving(true);
@@ -468,6 +542,7 @@ export default function AdminAnnouncementsPage() {
         category: draft.category,
         status: targetStatus,
         published_at: publishedAt,
+        expires_at: expiresAt,
         updated_at: new Date().toISOString(),
       };
 
@@ -507,7 +582,9 @@ export default function AdminAnnouncementsPage() {
         );
       } else {
         toast.success(
-          "Pengumuman berhasil dijadwalkan."
+          expiresAt
+            ? `Pengumuman dijadwalkan tampil ${formatDate(publishedAt)} sampai ${formatDate(expiresAt)}.`
+            : `Pengumuman dijadwalkan tampil mulai ${formatDate(publishedAt)}.`
         );
       }
 
@@ -527,13 +604,25 @@ export default function AdminAnnouncementsPage() {
     const publishing = item.status === "Draft";
 
     try {
+      // Menerbitkan draft sekarang: batas akhir yang sudah lewat
+      // dibersihkan supaya tidak langsung berakhir; batas akhir
+      // mendatang dipertahankan. Menarik ke draft mempertahankan
+      // jendela tampilnya untuk diterbitkan lagi nanti.
+      const expiresStillValid =
+        !!item.expires_at &&
+        new Date(item.expires_at).getTime() > Date.now();
+
       const { error: updateError } = await supabase
         .from("announcements")
         .update({
           status: publishing ? "Published" : "Draft",
           published_at: publishing
             ? new Date().toISOString()
-            : null,
+            : item.published_at,
+          expires_at:
+            publishing && !expiresStillValid
+              ? null
+              : item.expires_at,
           updated_at: new Date().toISOString(),
         })
         .eq("id", item.id);
@@ -544,8 +633,10 @@ export default function AdminAnnouncementsPage() {
         publishing
           ? `Pengumuman berhasil diterbitkan untuk ${targetLabel(item).toLowerCase()}.`
           : isScheduled(item)
-            ? "Jadwal penerbitan berhasil dibatalkan."
-            : "Pengumuman berhasil ditarik dari publikasi."
+            ? "Jadwal tampil berhasil dibatalkan."
+            : displayStatus(item) === "Berakhir"
+              ? "Pengumuman berakhir dipindahkan ke draft."
+              : "Pengumuman berhasil ditarik dari publikasi."
       );
 
       await fetchData();
@@ -581,7 +672,7 @@ export default function AdminAnnouncementsPage() {
       {/* HEADER */}
       <PageHeader
         title="Manajemen Pengumuman"
-        description="Buat, terbitkan, dan jadwalkan informasi resmi GradeUp untuk semua siswa atau jenjang/kelas tertentu."
+        description="Buat, terbitkan, dan jadwalkan mulai/berakhir tampil informasi resmi GradeUp untuk semua siswa atau jenjang/kelas tertentu."
         actions={
           <div className="flex flex-wrap gap-2">
             <Button
@@ -643,8 +734,9 @@ export default function AdminAnnouncementsPage() {
               <p
                 className={`max-w-xl text-xs leading-relaxed sm:text-sm ${mutedText}`}
               >
-                Buat pengumuman sekarang atau atur tanggal dan jam agar
-                informasi tersedia otomatis pada waktu yang ditentukan.
+                Buat pengumuman sekarang atau atur mulai dan berakhir
+                tampil (WIB) agar informasi hanya tersedia untuk
+                siswa di dalam jendela itu.
               </p>
             </div>
           </div>
@@ -656,7 +748,7 @@ export default function AdminAnnouncementsPage() {
       </section>
 
       {/* STATISTIK */}
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <Card className={statCard}>
           <CardAccent via="via-teal-400/70" />
           <CardContent className="flex items-center gap-3 p-4">
@@ -688,10 +780,10 @@ export default function AdminAnnouncementsPage() {
               <p
                 className={`text-2xl font-extrabold tabular-nums ${headingText}`}
               >
-                {loading ? "—" : publishedCount}
+                {loading ? "—" : activeCount}
               </p>
               <p className={`text-xs ${mutedSoft}`}>
-                Sudah diterbitkan
+                Aktif tampil
               </p>
             </div>
           </CardContent>
@@ -713,6 +805,24 @@ export default function AdminAnnouncementsPage() {
               <p className={`text-xs ${mutedSoft}`}>
                 Terjadwal
               </p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className={statCard}>
+          <CardAccent via="via-slate-400/60" />
+          <CardContent className="flex items-center gap-3 p-4">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-500/10 text-slate-600 transition-transform duration-300 group-hover:scale-105 dark:text-slate-400">
+              <EyeOff className="h-5 w-5" />
+            </div>
+
+            <div>
+              <p
+                className={`text-2xl font-extrabold tabular-nums ${headingText}`}
+              >
+                {loading ? "—" : endedCount}
+              </p>
+              <p className={`text-xs ${mutedSoft}`}>Berakhir</p>
             </div>
           </CardContent>
         </Card>
@@ -748,7 +858,7 @@ export default function AdminAnnouncementsPage() {
               Daftar Pengumuman
             </h3>
             <p className={`text-xs ${mutedSoft}`}>
-              Pantau pengumuman aktif, jadwal mendatang, dan draft.
+              Pantau pengumuman terjadwal, aktif, berakhir, dan draft.
             </p>
           </div>
 
@@ -787,19 +897,16 @@ export default function AdminAnnouncementsPage() {
             value={statusFilter}
             onChange={(event) =>
               setStatusFilter(
-                event.target.value as
-                  | "Semua"
-                  | "Draft"
-                  | "Published"
-                  | "Terjadwal"
+                event.target.value as "Semua" | DisplayStatus
               )
             }
             className={`h-11 sm:w-48 ${nativeField}`}
             aria-label="Filter status pengumuman"
           >
             <option value="Semua">Semua Status</option>
-            <option value="Published">Sudah Terbit</option>
+            <option value="Aktif">Aktif</option>
             <option value="Terjadwal">Terjadwal</option>
+            <option value="Berakhir">Berakhir</option>
             <option value="Draft">Draft</option>
           </select>
         </div>
@@ -853,9 +960,10 @@ export default function AdminAnnouncementsPage() {
         ) : (
           <div className="grid gap-4">
             {filteredItems.map((item) => {
-              const scheduled = isScheduled(item);
-              const isPublished =
-                item.status === "Published" && !scheduled;
+              const status = displayStatus(item);
+              const scheduled = status === "Terjadwal";
+              const isPublished = status === "Aktif";
+              const ended = status === "Berakhir";
 
               return (
                 <Card
@@ -868,7 +976,9 @@ export default function AdminAnnouncementsPage() {
                         ? "via-emerald-400/70"
                         : scheduled
                           ? "via-blue-400/60"
-                          : "via-amber-400/70"
+                          : ended
+                            ? "via-slate-400/60"
+                            : "via-amber-400/70"
                     }
                   />
 
@@ -882,11 +992,15 @@ export default function AdminAnnouncementsPage() {
                               ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                               : scheduled
                                 ? "bg-blue-500/10 text-blue-600 dark:text-blue-400"
-                                : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                                : ended
+                                  ? "bg-slate-500/10 text-slate-600 dark:text-slate-400"
+                                  : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
                           }`}
                         >
                           {scheduled ? (
                             <CalendarClock className="h-5 w-5" />
+                          ) : ended ? (
+                            <EyeOff className="h-5 w-5" />
                           ) : (
                             <Megaphone className="h-5 w-5" />
                           )}
@@ -915,7 +1029,12 @@ export default function AdminAnnouncementsPage() {
                             ) : isPublished ? (
                               <Badge variant="success">
                                 <Eye className="mr-1 h-3 w-3" />
-                                Published
+                                Aktif
+                              </Badge>
+                            ) : ended ? (
+                              <Badge variant="outline" className="border-slate-500/30 text-slate-600 dark:text-slate-400">
+                                <EyeOff className="mr-1 h-3 w-3" />
+                                Berakhir
                               </Badge>
                             ) : (
                               <Badge variant="warning">
@@ -932,11 +1051,17 @@ export default function AdminAnnouncementsPage() {
                       >
                         <CalendarDays className="h-3.5 w-3.5" />
                         <span>
-                          {scheduled
-                            ? `Terbit ${formatDate(item.published_at)}`
-                            : isPublished
-                              ? formatDate(item.published_at)
-                              : `Dibuat ${formatDate(item.created_at)}`}
+                          {item.status === "Draft"
+                            ? `Dibuat ${formatDate(item.created_at)}`
+                            : `Mulai ${
+                                item.published_at
+                                  ? formatDate(item.published_at)
+                                  : "langsung"
+                              } · ${
+                                item.expires_at
+                                  ? `Berakhir ${formatDate(item.expires_at)}`
+                                  : "Tanpa batas akhir"
+                              }`}
                         </span>
                       </div>
                     </div>
@@ -954,8 +1079,21 @@ export default function AdminAnnouncementsPage() {
                     {scheduled && (
                       <div className="flex items-center gap-2 rounded-2xl bg-blue-500/5 px-3 py-2 text-xs text-blue-700 dark:text-blue-300">
                         <Clock3 className="h-4 w-4 shrink-0" />
-                        Pengumuman akan tersedia otomatis pada jadwal yang
-                        ditentukan.
+                        Belum tampil ke siswa. Tampil otomatis{" "}
+                        {formatDate(item.published_at)}
+                        {item.expires_at
+                          ? ` sampai ${formatDate(item.expires_at)}`
+                          : " tanpa batas akhir"}
+                        .
+                      </div>
+                    )}
+
+                    {ended && (
+                      <div className="flex items-center gap-2 rounded-2xl bg-slate-500/5 px-3 py-2 text-xs text-slate-700 dark:text-slate-300">
+                        <EyeOff className="h-4 w-4 shrink-0" />
+                        Sudah berakhir {formatDate(item.expires_at)} dan
+                        tidak lagi tampil ke siswa. Edit untuk
+                        memperpanjang jendela tampilnya.
                       </div>
                     )}
 
@@ -963,7 +1101,12 @@ export default function AdminAnnouncementsPage() {
                       <div className="flex items-center gap-2 rounded-2xl bg-emerald-500/5 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-300">
                         <Bell className="h-4 w-4 shrink-0" />
                         <span>
-                          Tersedia untuk {targetLabel(item).toLowerCase()}.
+                          Sedang tampil untuk{" "}
+                          {targetLabel(item).toLowerCase()}
+                          {item.expires_at
+                            ? ` sampai ${formatDate(item.expires_at)}`
+                            : " tanpa batas akhir"}
+                          .
                           {readStats?.[item.id]
                             ? ` Dibaca ${readStats[item.id].readCount} dari ${readStats[item.id].audienceCount} siswa sasaran${
                                 readStats[item.id].audienceCount > 0
@@ -1005,7 +1148,11 @@ export default function AdminAnnouncementsPage() {
                         {item.status === "Published" ? (
                           <>
                             <EyeOff className="h-3.5 w-3.5" />
-                            {scheduled ? "Batalkan Jadwal" : "Tarik Publikasi"}
+                            {scheduled
+                              ? "Batalkan Jadwal"
+                              : ended
+                                ? "Jadikan Draft"
+                                : "Tarik Publikasi"}
                           </>
                         ) : (
                           <>
@@ -1140,7 +1287,7 @@ export default function AdminAnnouncementsPage() {
                   </p>
                 </div>
 
-                {/* JADWAL PENERBITAN */}
+                {/* JENDELA TAMPIL */}
                 <div className="space-y-3 rounded-2xl border border-blue-200/70 bg-gradient-to-br from-blue-50/70 to-transparent p-4 dark:border-blue-900/50 dark:from-blue-950/30">
                   <div className="flex items-start gap-3">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
@@ -1149,51 +1296,76 @@ export default function AdminAnnouncementsPage() {
 
                     <div>
                       <p className={`text-sm font-bold ${headingText}`}>
-                        Jadwal Penerbitan
+                        Jadwal Tampil (WIB)
                       </p>
                       <p
                         className={`mt-1 text-xs leading-relaxed ${mutedSoft}`}
                       >
-                        Tentukan kapan pengumuman tersedia untuk seluruh siswa.
-                        Kosongkan jika ingin menerbitkan sekarang.
+                        Pengumuman hanya tampil ke siswa di dalam
+                        jendela ini. Mulai kosong = tampil sekarang,
+                        berakhir kosong = tanpa batas akhir. Semua
+                        tanggal dan jam dalam Asia/Jakarta (WIB),
+                        apa pun zona waktu perangkat admin.
                       </p>
                     </div>
                   </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="announcement-schedule">
-                      Tanggal dan Jam Terbit
-                    </Label>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="announcement-schedule">
+                        Mulai Tampil
+                      </Label>
 
-                    <Input
-                      id="announcement-schedule"
-                      type="datetime-local"
-                      value={draft.scheduledAt}
-                      min={getLocalNow()}
-                      onChange={(event) => {
-                        setDraft({
-                          ...draft,
-                          scheduledAt: event.target.value,
-                        });
-                        setFormError("");
-                      }}
-                      disabled={saving}
-                      className={`h-11 ${inputField}`}
-                    />
+                      <Input
+                        id="announcement-schedule"
+                        type="datetime-local"
+                        value={draft.scheduledAt}
+                        onChange={(event) => {
+                          setDraft({
+                            ...draft,
+                            scheduledAt: event.target.value,
+                          });
+                          setFormError("");
+                        }}
+                        disabled={saving}
+                        className={`h-11 ${inputField}`}
+                      />
+                    </div>
 
-                    <p
-                      className={`text-[11px] leading-relaxed ${mutedSoft}`}
-                    >
-                      Zona waktu mengikuti pengaturan perangkat admin.
-                      Jadwal ditampilkan dalam WIB (Asia/Jakarta).
-                    </p>
+                    <div className="space-y-2">
+                      <Label htmlFor="announcement-expires">
+                        Berakhir Tampil
+                      </Label>
+
+                      <Input
+                        id="announcement-expires"
+                        type="datetime-local"
+                        value={draft.expiresAt}
+                        min={draft.scheduledAt || getJakartaNow()}
+                        onChange={(event) => {
+                          setDraft({
+                            ...draft,
+                            expiresAt: event.target.value,
+                          });
+                          setFormError("");
+                        }}
+                        disabled={saving}
+                        className={`h-11 ${inputField}`}
+                      />
+                    </div>
                   </div>
 
-                  {draft.scheduledAt && (
+                  {(draft.scheduledAt || draft.expiresAt) && (
                     <div className="flex items-center gap-2 rounded-xl bg-blue-500/5 px-3 py-2 text-xs text-blue-700 dark:text-blue-300">
                       <Clock3 className="h-4 w-4 shrink-0" />
-                      Jadwal:{" "}
-                      {formatDate(new Date(draft.scheduledAt).toISOString())}
+                      Tampil{" "}
+                      {draft.scheduledAt
+                        ? `mulai ${formatDate(jakartaDateTimeToIso(draft.scheduledAt))}`
+                        : "sekarang"}{" "}
+                      {draft.expiresAt
+                        ? `sampai ${formatDate(jakartaDateTimeToIso(draft.expiresAt))}`
+                        : "tanpa batas akhir"}
+                      .
                     </div>
                   )}
                 </div>
@@ -1328,7 +1500,10 @@ export default function AdminAnnouncementsPage() {
                   Simpan Draft
                 </Button>
 
-                {draft.scheduledAt ? (
+                {jakartaDateTimeToIso(draft.scheduledAt) &&
+                new Date(
+                  jakartaDateTimeToIso(draft.scheduledAt) as string
+                ).getTime() > Date.now() ? (
                   <Button
                     onClick={() => void save("Schedule")}
                     disabled={saving}
@@ -1352,7 +1527,9 @@ export default function AdminAnnouncementsPage() {
                     ) : (
                       <Send className="h-4 w-4" />
                     )}
-                    Terbitkan Sekarang
+                    {draft.id
+                      ? "Simpan & Tampilkan"
+                      : "Terbitkan Sekarang"}
                   </Button>
                 )}
               </DialogFooter>
