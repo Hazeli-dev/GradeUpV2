@@ -16,9 +16,11 @@ interface PromoPublicStatus {
  * Banner promo 100 pendaftar pertama untuk halaman publik
  * (beranda, halaman harga, halaman daftar).
  *
- * Angka sisa kuota nyata dari RPC publik
+ * Status promo nyata dari RPC publik
  * get_first100_promo_public_status (hanya agregat, tanpa data
  * penerima), dimuat sekali tiap halaman dibuka, tanpa polling.
+ * Angka sisa kuota TIDAK ditampilkan ke pengunjung; cukup
+ * disebutkan kuotanya tinggal sedikit lagi.
  *
  * Banner TIDAK tampil sama sekali bila promo nonaktif, kuota
  * habis, RPC belum tersedia/gagal, atau pengunjung sudah login
@@ -112,11 +114,8 @@ export function First100PromoPublicBanner({
           <span className="font-black text-teal-900 dark:text-emerald-200">
             {status.quota} pendaftar pertama gratis Premium {durationLabel}
           </span>{" "}
-          — sisa{" "}
-          <span className="font-black text-teal-800 dark:text-emerald-300">
-            {status.remaining} kuota
-          </span>
-          , langsung aktif setelah daftar.
+          — kuotanya tinggal sedikit lagi, langsung aktif
+          setelah daftar.
         </p>
 
         {!compact && (

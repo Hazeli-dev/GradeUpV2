@@ -4,6 +4,12 @@ import { Check, Crown, Loader2, Minus, RefreshCw } from "lucide-react";
 
 import { supabase } from "@/lib/supabase";
 import { pricingPlans } from "@/data/marketing";
+import {
+  buildFreeVsPremiumRows,
+  freePlanFeatures,
+  premiumPlanFeatures,
+} from "@/data/premium-comparison";
+import { useCatalogCounts } from "@/hooks/use-catalog-counts";
 import { formatRupiah } from "@/utils/format";
 import { discountPercent } from "@/utils/pricing";
 import {
@@ -45,14 +51,8 @@ export function PricingCards() {
   const [searchParams] = useSearchParams();
 
   const [plans, setPlans] = useState<PremiumPlan[]>([]);
-  // Angka nyata katalog untuk tabel perbandingan (dimuat dari data,
-  // bukan ditulis tangan, agar tidak basi saat materi bertambah).
-  const [catalogCounts, setCatalogCounts] = useState<{
-    courses: number;
-    freeCourses: number;
-    lessons: number;
-    exams: number;
-  } | null>(null);
+  const catalogCounts = useCatalogCounts();
+  const [promoActive, setPromoActive] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [loadingError, setLoadingError] = useState("");
   const [upgradePlanId, setUpgradePlanId] = useState<string | null>(null);
@@ -110,55 +110,24 @@ export function PricingCards() {
     };
   }, []);
 
-  // Memuat jumlah kursus, pelajaran, dan paket ujian terbit.
+  // Status promo 100 pendaftar pertama untuk catatan di bawah
+  // tabel: hanya tampil bila promo memang aktif dan kuotanya
+  // masih ada; angka sisa kuota tidak ditampilkan.
   useEffect(() => {
     let mounted = true;
 
-    async function loadCounts() {
-      const [courses, freeCourses, exams, lessonCounts] =
-        await Promise.all([
-          supabase
-            .from("courses")
-            .select("id", { count: "exact", head: true })
-            .eq("status", "Published"),
-          supabase
-            .from("courses")
-            .select("id", { count: "exact", head: true })
-            .eq("status", "Published")
-            .eq("premium", false),
-          // Jumlah paket ujian lewat RPC agregat: count langsung dari
-          // client terbatasi RLS (siswa login hanya membaca paket
-          // kelasnya), sehingga angkanya salah. RPC hanya
-          // mengembalikan total paket terbit.
-          supabase.rpc("get_published_exam_package_count"),
-          supabase.rpc("get_course_lesson_counts"),
-        ]);
-
-      if (!mounted) return;
-      if (
-        courses.error ||
-        freeCourses.error ||
-        exams.error ||
-        lessonCounts.error
-      ) {
-        // Angka gagal dimuat: tabel tetap tampil tanpa angka,
-        // bukan dengan angka karangan.
-        return;
-      }
-
-      const lessons = (
-        (lessonCounts.data ?? []) as { lesson_count: number }[]
-      ).reduce((total, row) => total + Number(row.lesson_count || 0), 0);
-
-      setCatalogCounts({
-        courses: courses.count ?? 0,
-        freeCourses: freeCourses.count ?? 0,
-        lessons,
-        exams: Number(exams.data ?? 0),
-      });
+    async function loadPromo() {
+      const { data, error } = await supabase.rpc(
+        "get_first100_promo_public_status"
+      );
+      if (!mounted || error || !data) return;
+      const status = data as { enabled?: boolean; remaining?: number };
+      setPromoActive(
+        status.enabled === true && Number(status.remaining ?? 0) > 0
+      );
     }
 
-    loadCounts();
+    loadPromo();
 
     return () => {
       mounted = false;
@@ -280,87 +249,11 @@ export function PricingCards() {
 
   const freePlan = pricingPlans.find((plan) => plan.price === 0);
 
-  // Perbandingan Gratis vs Premium sesuai gating nyata:
-  // yang terkunci Premium hanya materi kursus Premium dan paket
-  // ujian — kecuali jatah coba Persiapan TKA (1 latihan Matematika,
-  // 1 latihan Bahasa Indonesia, tryout ANCHOR) yang gratis; sisa
-  // 105 set latihan + 16 tryout TKA (35 topik) Premium. Fitur
-  // belajar lain terbuka untuk akun Gratis yang sudah daftar.
-  // Angka kursus/pelajaran/paket dimuat live dari database.
-  const fmt = (n: number) => n.toLocaleString("id-ID");
-  const comparisonRows: {
-    feature: string;
-    free: string | boolean;
-    premium: string | boolean;
-  }[] = [
-    {
-      feature: "Materi belajar",
-      free: catalogCounts
-        ? `${fmt(catalogCounts.freeCourses)} kursus gratis SD fase awal`
-        : "Kursus gratis SD fase awal",
-      premium: catalogCounts
-        ? `Semua ${fmt(catalogCounts.courses)} kursus · ${fmt(catalogCounts.lessons)} pelajaran SD, SMP & SMA`
-        : "Semua kursus SD, SMP & SMA",
-    },
-    {
-      feature: "Paket ujian & try out",
-      free: "Hanya jatah coba TKA di bawah",
-      premium: catalogCounts
-        ? `${fmt(catalogCounts.exams)} paket ujian SD, SMP & SMA`
-        : "Paket ujian SD, SMP & SMA",
-    },
-    {
-      feature: "Persiapan TKA SD/MI Kelas 6",
-      free: "Coba gratis: 1 latihan Matematika + 1 latihan Bahasa Indonesia + tryout ANCHOR",
-      premium:
-        "Semua 105 set latihan + 16 tryout (35 topik Matematika & Bahasa Indonesia)",
-    },
-    {
-      feature: "Pembahasan setiap soal ujian",
-      free: false,
-      premium: true,
-    },
-    {
-      feature: "Ulangi soal yang salah sampai bisa",
-      free: false,
-      premium: true,
-    },
-    {
-      feature: "Coba soal gratis tanpa daftar",
-      free: true,
-      premium: true,
-    },
-    {
-      feature: "Target belajar mingguan, streak, XP & badge",
-      free: true,
-      premium: true,
-    },
-    {
-      feature: "Rekomendasi materi sesuai kelas",
-      free: true,
-      premium: true,
-    },
-    {
-      feature: "Game belajar (Matematika Kilat, Teka-Teki Silang, dll.)",
-      free: true,
-      premium: true,
-    },
-    {
-      feature: "Sertifikat kursus & laporan untuk orang tua",
-      free: true,
-      premium: true,
-    },
-    {
-      feature: "Riwayat pembayaran, invoice & email bukti bayar",
-      free: false,
-      premium: true,
-    },
-    {
-      feature: "Pengingat sebelum Premium berakhir",
-      free: false,
-      premium: true,
-    },
-  ];
+  // Perbandingan Gratis vs Premium dari satu sumber data
+  // (@/data/premium-comparison), sama dengan kartu Gratis,
+  // daftar fitur Premium, dan modal Upgrade Premium. Angka
+  // kursus/pelajaran/paket dimuat live dari database.
+  const comparisonRows = buildFreeVsPremiumRows(catalogCounts);
   const hasAnyPromo = plans.some(
     (plan) =>
       discountPercent(plan.price, plan.compare_at_price) !== null ||
@@ -503,7 +396,7 @@ export function PricingCards() {
               </p>
 
               <ul className="mt-6 flex-1 space-y-3 text-sm">
-                {freePlan.features.map((feature) => (
+                {freePlanFeatures(catalogCounts).map((feature) => (
                   <li
                     key={feature}
                     className="flex items-start gap-2.5"
@@ -545,14 +438,7 @@ export function PricingCards() {
             const features =
               planFeatures.length > 0
                 ? planFeatures
-                : [
-                    "Semua materi SD, SMP & SMA",
-                    catalogCounts
-                      ? `${catalogCounts.exams.toLocaleString("id-ID")} paket ujian + pembahasan`
-                      : "Paket ujian + pembahasan",
-                    "Ulangi soal yang salah sampai bisa",
-                    "Sertifikat, laporan orang tua & pengingat Premium",
-                  ];
+                : premiumPlanFeatures(catalogCounts);
 
             const hemat = discountPercent(
               plan.price,
@@ -762,6 +648,13 @@ export function PricingCards() {
               </tbody>
             </table>
           </div>
+          {promoActive && (
+            <p className="border-t border-border/60 px-5 py-4 text-sm text-muted-foreground sm:px-7">
+              Promo pendaftaran: 100 pendaftar pertama mendapat
+              Premium gratis 30 hari, langsung aktif setelah
+              daftar — kuotanya tinggal sedikit lagi.
+            </p>
+          )}
         </div>
       )}
 

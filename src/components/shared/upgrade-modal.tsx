@@ -32,6 +32,8 @@ import {
   isMethodAllowedForAmount,
 } from "@/utils/payment-methods";
 import { cn } from "@/lib/utils";
+import { premiumPlanFeatures } from "@/data/premium-comparison";
+import { useCatalogCounts } from "@/hooks/use-catalog-counts";
 
 interface PremiumPlan {
   id: string;
@@ -155,6 +157,19 @@ export function UpgradeModal({
 
   const plan =
     plans.find((item) => item.id === selected) ?? plans[0];
+
+  // Angka katalog live untuk daftar fitur Premium, dari satu
+  // sumber data yang sama dengan tabel perbandingan di
+  // beranda & halaman harga; hanya dimuat saat modal dibuka.
+  const catalogCounts = useCatalogCounts(open);
+  const planFeatures = (plan?.features ?? []).filter(
+    (feature) =>
+      typeof feature === "string" && feature.trim()
+  );
+  const shownFeatures =
+    planFeatures.length > 0
+      ? planFeatures
+      : premiumPlanFeatures(catalogCounts);
 
   // =================================================
   // LOAD PREMIUM PLANS
@@ -537,7 +552,7 @@ export function UpgradeModal({
           </DialogTitle>
 
           <DialogDescription>
-            Buka seluruh materi, paket ujian, dan statistik belajar lengkap.
+            Buka seluruh materi SD, SMP & SMA, paket ujian, Persiapan TKA lengkap, dan video penjelasan pada pelajaran yang sudah ada videonya.
           </DialogDescription>
         </DialogHeader>
 
@@ -745,24 +760,18 @@ export function UpgradeModal({
                   Akses Premium selama {plan.duration_months} bulan
                 </li>
 
-                {(plan.features ?? [])
-                  .filter(
-                    (feature) =>
-                      typeof feature === "string" &&
-                      feature.trim()
-                  )
-                  .map((feature) => (
-                    <li
-                      key={feature}
-                      className="flex items-start gap-2"
-                    >
-                      <Check
-                        className="mt-0.5 h-4 w-4 shrink-0 text-secondary"
-                        strokeWidth={3}
-                      />
-                      {feature}
-                    </li>
-                  ))}
+                {shownFeatures.map((feature) => (
+                  <li
+                    key={feature}
+                    className="flex items-start gap-2"
+                  >
+                    <Check
+                      className="mt-0.5 h-4 w-4 shrink-0 text-secondary"
+                      strokeWidth={3}
+                    />
+                    {feature}
+                  </li>
+                ))}
               </ul>
             )}
 

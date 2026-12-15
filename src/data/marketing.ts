@@ -14,6 +14,7 @@ import type {
   PricingPlan,
   Testimonial,
 } from "@/types";
+import { FREE_PLAN_FEATURES } from "@/data/premium-comparison";
 
 export interface Feature {
   icon: LucideIcon;
@@ -168,7 +169,7 @@ export const faqs: FaqItem[] = [
     category: "Umum",
     question: "Apakah GradeUp menyediakan latihan persiapan TKA?",
     answer:
-      "GradeUp mengembangkan latihan dan simulasi persiapan ujian, termasuk materi terkait TKA. Periksa kategori serta deskripsi setiap paket untuk mengetahui jenjang, cakupan materi, jumlah soal, dan ketentuan pengerjaannya.",
+      "Ya. Persiapan TKA tersedia untuk SD, SMP, dan SMA: Matematika dan Bahasa Indonesia untuk semua jenjang, ditambah Bahasa Inggris untuk SMA. Di tiap jenjang, 1 latihan dan tryout ANCHOR untuk tiap mapel bisa dicoba gratis; set latihan dan tryout lainnya khusus Premium.",
   },
   {
     id: "f-8",
@@ -208,7 +209,7 @@ export const faqs: FaqItem[] = [
     category: "Akun",
     question: "Apakah pendaftaran akun GradeUp gratis?",
     answer:
-      "Kamu dapat membuat akun untuk mulai menggunakan layanan GradeUp. Akses terhadap materi dan paket tertentu dapat mengikuti ketentuan akun Gratis maupun Premium.",
+      "Ya, pendaftaran akun gratis. Akun Gratis mendapat 11 kursus gratis SD fase awal (termasuk PAI dan PJOK Level 1), coba soal tanpa daftar, fitur belajar harian, dan jatah coba Persiapan TKA (1 latihan + tryout ANCHOR per mapel-jenjang). Paket ujian selain jatah coba TKA itu khusus Premium.",
   },
   {
     id: "f-13",
@@ -379,21 +380,21 @@ export const faqs: FaqItem[] = [
     category: "Pembayaran",
     question: "Apa itu GradeUp Premium?",
     answer:
-      "GradeUp Premium adalah pilihan berlangganan yang memberikan akses ke paket atau fitur khusus sesuai manfaat yang tercantum pada halaman Upgrade Premium.",
+      "GradeUp Premium adalah pilihan berlangganan yang membuka semua 217 kursus SD, SMP, dan SMA (termasuk PAI, PJOK, dan mata pelajaran pilihan), 1.305 paket ujian beserta pembahasannya, Persiapan TKA SD, SMP, dan SMA secara lengkap, serta video penjelasan pada pelajaran yang sudah ada videonya.",
   },
   {
     id: "f-36",
     category: "Pembayaran",
     question: "Apa perbedaan akun Gratis dan Premium?",
     answer:
-      "Akun Gratis dapat menggunakan fitur dan konten yang disediakan untuk pengguna reguler. Premium memberikan akses tambahan sesuai paket berlangganan yang dipilih. Periksa halaman Upgrade Premium untuk mengetahui rincian manfaatnya.",
+      "Akun Gratis mendapat 11 kursus gratis SD fase awal, coba soal tanpa daftar, target belajar, game belajar, sertifikat, laporan orang tua, dan jatah coba Persiapan TKA (1 latihan + tryout ANCHOR per mapel-jenjang). Premium membuka seluruh kursus dan paket ujian, Persiapan TKA lengkap, pembahasan setiap soal, dan pengulangan soal yang salah. Tabel perbandingan lengkapnya ada di halaman Harga.",
   },
   {
     id: "f-37",
     category: "Pembayaran",
     question: "Apa saja pilihan paket GradeUp Premium?",
     answer:
-      "GradeUp menyediakan pilihan paket bulanan, 3 bulan, 6 bulan, dan tahunan. Harga serta masa aktif setiap paket dapat dilihat pada halaman Upgrade Premium sebelum melakukan pembelian.",
+      "GradeUp menyediakan paket Premium Bulanan Rp10.000, 3 Bulan Rp25.000, 6 Bulan Rp45.000, dan 1 Tahun Rp85.000 (harga Grand Opening; harga coretnya Rp18.000, Rp33.000, Rp65.000, dan Rp130.000). Periksa kembali nominal pada halaman Harga atau modal Upgrade Premium sebelum menyelesaikan pembayaran.",
   },
   {
     id: "f-38",
@@ -432,12 +433,6 @@ export const pricingPlans: PricingPlan[] = [
     price: 0,
     period: "selamanya",
     description: "Mulai belajar dan kenali fitur GradeUp tanpa biaya.",
-    features: [
-      "Coba soal gratis, tanpa perlu daftar",
-      "Materi gratis untuk SD fase awal",
-      "Target belajar mingguan, streak, XP & badge",
-      "Game belajar & rekomendasi sesuai kelas",
-      "Sertifikat kursus & laporan untuk orang tua",
-    ],
+    features: FREE_PLAN_FEATURES,
   },
 ];
