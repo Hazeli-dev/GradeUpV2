@@ -117,6 +117,7 @@ import { FieldError } from "@/components/auth/auth-bits";
 import { LEVELS } from "@/constants";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
+import { parseYoutubeVideoId } from "@/components/course/VideoPenjelasan";
 
 import type { Level } from "@/types";
 
@@ -613,6 +614,7 @@ interface SectionData {
   title: string;
   content_json: JSONContent;
   sort_order: number;
+  youtube_video_id?: string | null;
 }
 
 const emptyContent: JSONContent = {
@@ -700,6 +702,13 @@ export default function AdminCoursesPage() {
 
   const [lessonTitle, setLessonTitle] = useState("");
   const [sectionTitle, setSectionTitle] = useState("");
+
+  // ID video YouTube bagian aktif (disimpan terpisah dari autosave
+  // materi lewat tombol "Simpan Video"; kosong = tidak ada video).
+  const [sectionVideoId, setSectionVideoId] = useState("");
+  const [savedSectionVideoId, setSavedSectionVideoId] =
+    useState("");
+  const [videoSaving, setVideoSaving] = useState(false);
 
   const [lessonContent, setLessonContent] =
     useState<JSONContent>(emptyContent);
@@ -1395,6 +1404,51 @@ export default function AdminCoursesPage() {
   );
 
   /* =========================================
+     SAVE SECTION VIDEO (terpisah dari autosave materi)
+  ========================================= */
+
+  const handleSaveSectionVideo = async () => {
+    if (!activeSectionId || !activeLessonId || videoSaving) return;
+
+    const trimmed = sectionVideoId.trim();
+    const parsed = trimmed ? parseYoutubeVideoId(trimmed) : null;
+
+    if (trimmed && !parsed) {
+      toast.error(
+        "ID/tautan video YouTube tidak dikenali. Tempel ID 11 karakter atau tautan videonya."
+      );
+      return;
+    }
+
+    setVideoSaving(true);
+    try {
+      const { error } = await supabase
+        .from("lesson_sections")
+        .update({ youtube_video_id: parsed })
+        .eq("id", activeSectionId)
+        .eq("lesson_id", activeLessonId);
+
+      if (error) throw error;
+
+      setSectionVideoId(parsed ?? "");
+      setSavedSectionVideoId(parsed ?? "");
+      toast.success(
+        parsed
+          ? "Video Penjelasan bagian ini tersimpan."
+          : "Video Penjelasan bagian ini dikosongkan."
+      );
+    } catch (err: unknown) {
+      console.error("Save section video error:", err);
+      toast.error(
+        "Gagal menyimpan video: " +
+          (err instanceof Error ? err.message : "Terjadi kesalahan")
+      );
+    } finally {
+      setVideoSaving(false);
+    }
+  };
+
+  /* =========================================
      LOAD SECTION
   ========================================= */
 
@@ -1410,7 +1464,7 @@ export default function AdminCoursesPage() {
           await supabase
             .from("lesson_sections")
             .select(
-              "id, lesson_id, title, content_json, sort_order"
+              "id, lesson_id, title, content_json, sort_order, youtube_video_id"
             )
             .eq("id", sectionId)
             .eq("lesson_id", lessonId)
@@ -1444,6 +1498,8 @@ export default function AdminCoursesPage() {
 
         setActiveSectionId(section.id);
         setSectionTitle(section.title);
+        setSectionVideoId(section.youtube_video_id ?? "");
+        setSavedSectionVideoId(section.youtube_video_id ?? "");
         setLessonContent(contentRef.current);
 
         setDirty(false);
@@ -1499,7 +1555,7 @@ export default function AdminCoursesPage() {
           await supabase
             .from("lesson_sections")
             .select(
-              "id, lesson_id, title, content_json, sort_order"
+              "id, lesson_id, title, content_json, sort_order, youtube_video_id"
             )
             .eq("lesson_id", lessonId)
             .order("sort_order", { ascending: true })
@@ -1527,7 +1583,7 @@ export default function AdminCoursesPage() {
               is_published: false,
             })
             .select(
-              "id, lesson_id, title, content_json, sort_order"
+              "id, lesson_id, title, content_json, sort_order, youtube_video_id"
             )
             .single();
 
@@ -1566,6 +1622,8 @@ export default function AdminCoursesPage() {
 
         setLessonTitle(lesson.title);
         setSectionTitle(sectionTitleRef.current);
+        setSectionVideoId(section?.youtube_video_id ?? "");
+        setSavedSectionVideoId(section?.youtube_video_id ?? "");
         setLessonContent(content);
 
         setDirty(false);
@@ -1781,6 +1839,8 @@ export default function AdminCoursesPage() {
 
             setLessonTitle("");
             setSectionTitle("");
+            setSectionVideoId("");
+            setSavedSectionVideoId("");
             setLessonContent(emptyContent);
 
             setDirty(false);
@@ -1919,6 +1979,8 @@ export default function AdminCoursesPage() {
 
           setLessonTitle("");
           setSectionTitle("");
+            setSectionVideoId("");
+            setSavedSectionVideoId("");
           setLessonContent(emptyContent);
 
           setDirty(false);
@@ -2134,6 +2196,8 @@ export default function AdminCoursesPage() {
 
       setLessonTitle("");
       setSectionTitle("");
+            setSectionVideoId("");
+            setSavedSectionVideoId("");
       setLessonContent(emptyContent);
 
       lessonIdRef.current = null;
@@ -2421,6 +2485,52 @@ export default function AdminCoursesPage() {
                       disabled={studioClosing}
                       placeholder="Masukkan judul bagian materi..."
                     />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="section-video-id">
+                      Video Penjelasan (YouTube, opsional)
+                    </Label>
+
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                      <Input
+                        id="section-video-id"
+                        value={sectionVideoId}
+                        onChange={(event) =>
+                          setSectionVideoId(event.target.value)
+                        }
+                        disabled={studioClosing || videoSaving}
+                        placeholder="Tempel ID video atau tautan YouTube; kosongkan untuk menghapus"
+                        className="flex-1"
+                      />
+
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => void handleSaveSectionVideo()}
+                        disabled={
+                          studioClosing ||
+                          videoSaving ||
+                          sectionVideoId.trim() ===
+                            savedSectionVideoId
+                        }
+                        className="gap-2 rounded-xl"
+                      >
+                        {videoSaving ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Save className="h-4 w-4" />
+                        )}
+                        Simpan Video
+                      </Button>
+                    </div>
+
+                    <p className="text-xs text-muted-foreground">
+                      Video tampil di atas teks bagian materi ini untuk
+                      siswa yang berhak. Kosong berarti tidak ada blok
+                      video. Gunakan video berstatus Tidak Terdaftar
+                      (Unlisted).
+                    </p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
