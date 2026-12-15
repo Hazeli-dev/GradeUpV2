@@ -26,7 +26,7 @@ const TOPICS = [
   {
     icon: GraduationCap,
     title: "Persiapan TKA",
-    body: "Berlatih menghadapi Tes Kemampuan Akademik (TKA) Matematika dan Bahasa Indonesia. Ada jatah latihan dan tryout yang bisa dicoba gratis, selebihnya untuk Premium.",
+    body: "Berlatih menghadapi Tes Kemampuan Akademik (TKA) SD, SMP, dan SMA: Matematika dan Bahasa Indonesia, ditambah Bahasa Inggris untuk SMA. Ada jatah 1 latihan + tryout ANCHOR per mapel-jenjang yang bisa dicoba gratis, selebihnya untuk Premium.",
   },
   {
     icon: ClipboardList,

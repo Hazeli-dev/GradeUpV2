@@ -9,7 +9,7 @@ import { QuestionText } from "@/components/shared/question-text";
  * Coba Soal Gratis di beranda.
  *
  * Soal berasal dari bank demo khusus di berkas ini, BUKAN dari bank
- * soal ujian/materi: seluruh 752 paket ujian berstatus Premium dan
+ * soal ujian/materi: paket ujian selain jatah coba TKA berstatus Premium dan
  * kursus gratis hanya ada di SD fase awal, jadi mengambil soal nyata
  * untuk semua jenjang akan membocorkan konten Premium. Setiap soal
  * demo di bawah diverifikasi manual (soal, kunci, pembahasan).
@@ -269,7 +269,7 @@ export function TryFreeQuiz() {
           {promo?.enabled && promo.remaining > 0 && !loggedIn && (
             <p className="mx-auto mt-4 flex max-w-md items-center justify-center gap-2 rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-teal-900 dark:bg-emerald-950 dark:text-emerald-100">
               <Gift className="h-5 w-5 shrink-0" />
-              {promo.quota} pendaftar pertama gratis Premium 1 bulan — sisa {promo.remaining} kuota.
+              {promo.quota} pendaftar pertama gratis Premium 1 bulan — kuotanya tinggal sedikit lagi.
             </p>
           )}
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">

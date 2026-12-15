@@ -25,6 +25,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { First100PromoPublicBanner } from "@/components/public/first100-promo-public-banner";
 import { faqs, features } from "@/data/marketing";
+import { TKA_TOTALS } from "@/data/premium-comparison";
 import { useGuestGate } from "@/hooks/use-guest-gate";
 import { useAuthSession } from "@/hooks/use-auth-session";
 import {
@@ -519,9 +520,10 @@ export default function HomePage() {
 
             {/* PROMOSI PERSIAPAN TKA — kartu statis ringan (tanpa gambar,
                 animasi, atau permintaan jaringan) agar hero tetap cepat
-                di HP RAM kecil. Angka sesuai isi portal TKA yang live:
-                105 set latihan 3 level dan 16 tryout; yang gratis hanya
-                1 latihan per mapel + tryout ANCHOR, sisanya Premium. */}
+                di HP RAM kecil. Angka dari satu sumber data
+                (@/data/premium-comparison) sesuai isi portal TKA
+                SD, SMP & SMA yang live; yang gratis hanya 1 latihan
+                + tryout ANCHOR per mapel-jenjang, sisanya Premium. */}
             <div className="mx-auto mt-8 max-w-xl rounded-3xl border border-amber-300/80 bg-gradient-to-br from-white via-[#fdf6e3] to-amber-100/80 p-5 text-left shadow-[0_24px_55px_-28px_rgba(146,64,14,0.55)] dark:border-amber-700/50 dark:from-slate-900 dark:via-amber-950/60 dark:to-slate-900 sm:p-6 lg:mx-0">
               <div className="flex items-start gap-3.5">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-500 text-white shadow-lg shadow-amber-500/30">
@@ -529,7 +531,7 @@ export default function HomePage() {
                 </span>
                 <div className="min-w-0">
                   <p className="text-[10px] font-black uppercase tracking-[0.18em] text-amber-700 dark:text-amber-300">
-                    Baru • Persiapan TKA Kelas 6
+                    Persiapan TKA SD, SMP & SMA
                   </p>
                   <h2 className="mt-1 text-lg font-black leading-snug tracking-tight text-slate-950 dark:text-white sm:text-xl">
                     Siap Hadapi TKA? Latihan &amp; Tryout-nya Sudah Ada!
@@ -538,27 +540,28 @@ export default function HomePage() {
               </div>
 
               <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                Matematika dan Bahasa Indonesia dalam satu portal khusus,
-                lengkap dengan materi per topik sebelum berlatih.
+                Matematika dan Bahasa Indonesia untuk SD, SMP & SMA,
+                ditambah Bahasa Inggris untuk SMA — dalam satu portal
+                khusus, lengkap dengan materi per topik sebelum berlatih.
               </p>
 
               <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
                 <div className="rounded-2xl border border-amber-200/80 bg-white/80 px-4 py-3 dark:border-amber-800/50 dark:bg-slate-900/70">
                   <p className="flex items-center gap-2 text-base font-black text-teal-800 dark:text-emerald-300">
                     <Layers3 className="h-4 w-4 shrink-0" />
-                    105 set latihan
+{TKA_TOTALS.latihan.toLocaleString("id-ID")} set latihan
                   </p>
                   <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
-                    3 level kesulitan untuk tiap topik kedua mapel.
+                    Latihan per topik untuk ketiga jenjang.
                   </p>
                 </div>
                 <div className="rounded-2xl border border-amber-200/80 bg-white/80 px-4 py-3 dark:border-amber-800/50 dark:bg-slate-900/70">
                   <p className="flex items-center gap-2 text-base font-black text-teal-800 dark:text-emerald-300">
                     <ClipboardList className="h-4 w-4 shrink-0" />
-                    16 tryout
+{TKA_TOTALS.tryout.toLocaleString("id-ID")} tryout
                   </p>
                   <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
-                    30 soal dengan batas waktu 75 menit per tryout.
+                    Simulasi berbatas waktu untuk ketiga jenjang.
                   </p>
                 </div>
               </div>
@@ -569,8 +572,8 @@ export default function HomePage() {
                   <strong className="font-bold text-slate-900 dark:text-white">
                     Gratis dicoba:
                   </strong>{" "}
-                  1 latihan Matematika, 1 latihan Bahasa Indonesia, dan
-                  tryout ANCHOR. Set dan tryout lainnya khusus Premium.
+                  di tiap jenjang, 1 latihan + tryout ANCHOR untuk tiap
+                  mapel TKA. Set dan tryout lainnya khusus Premium.
                 </span>
               </p>
 

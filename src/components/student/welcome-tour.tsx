@@ -473,7 +473,7 @@ export function WelcomeTour() {
       {
         icon: GraduationCap,
         title: "Persiapan TKA",
-        body: "Menu ini untuk berlatih menghadapi Tes Kemampuan Akademik (TKA) Matematika dan Bahasa Indonesia. Ada jatah latihan dan tryout yang bisa dicoba gratis, selebihnya untuk Premium.",
+        body: "Menu ini untuk berlatih menghadapi Tes Kemampuan Akademik (TKA) SD, SMP, dan SMA: Matematika dan Bahasa Indonesia, ditambah Bahasa Inggris untuk SMA. Ada jatah 1 latihan + tryout ANCHOR per mapel-jenjang yang bisa dicoba gratis, selebihnya untuk Premium.",
         target: "persiapan-tka",
       },
       {
