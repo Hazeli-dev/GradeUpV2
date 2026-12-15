@@ -51,6 +51,7 @@ import {
   withStackedFractions,
 } from "@/components/shared/fraction-node";
 import { CodePreviewBlock } from "@/components/course/CodePreviewBlock";
+import { VideoPenjelasan } from "@/components/course/VideoPenjelasan";
 
 // =====================================================
 // TYPES
@@ -88,6 +89,7 @@ type LessonSection = {
   checkpoints: CheckpointProgress[];
   checkpoint_completed: boolean;
   content_json?: JSONContent;
+  youtube_video_id?: string | null;
 };
 
 type AssessmentInfo = {
@@ -1057,7 +1059,7 @@ export default function LessonLearningPage() {
       ] = await Promise.all([
         supabase
           .from("lesson_sections")
-          .select("id,title,content_json,sort_order,is_published")
+          .select("id,title,content_json,sort_order,is_published,youtube_video_id")
           .eq("lesson_id", lessonId)
           .eq("is_published", true)
           .order("sort_order", { ascending: true }),
@@ -1100,6 +1102,10 @@ export default function LessonLearningPage() {
 
             checkpoint_completed:
               sectionProgress?.checkpoint_completed ?? false,
+
+            // ID video penjelasan bagian ini (null = tidak ada video).
+            // Terbaca hanya oleh siswa berhak lewat RLS lesson_sections.
+            youtube_video_id: section.youtube_video_id ?? null,
 
             // Konten materi langsung dari tabel lesson_sections
             content_json: section.content_json || {
@@ -2200,6 +2206,14 @@ export default function LessonLearningPage() {
 
                     <div className="mt-4 h-1 w-14 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400" />
                   </div>
+
+                  {/* VIDEO PENJELASAN (hanya tampil bila bagian ini
+                      punya youtube_video_id; di atas teks materi) */}
+                  <VideoPenjelasan
+                    key={selectedSection.section_id}
+                    videoId={selectedSection.youtube_video_id}
+                    sectionTitle={selectedSection.title}
+                  />
 
                   {/* LESSON CONTENT */}
                   <div className="min-w-0 px-4 py-5 sm:px-7 sm:py-9 lg:px-9 lg:py-10">
