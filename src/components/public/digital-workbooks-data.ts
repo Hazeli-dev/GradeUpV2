@@ -235,4 +235,105 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 39000,
     url: "https://lynk.id/gradeupstudio/4peq9wmqp33l",
   },
+  {
+    title:
+      "Paket 25 Kisah Nabi & Rasul Bergambar untuk Anak — 625 Halaman + Aktivitas",
+    detail: "Usia 4–8 tahun • 25 buku • 625 halaman",
+    description:
+      "Paket 25 kisah Nabi dan Rasul bergambar untuk anak, dari Nabi Adam a.s. sampai Nabi Muhammad saw., dilengkapi aktivitas seru di tiap kisah.",
+    cover: "buku-paket-25-kisah-nabi-rasul.webp",
+    price: 99000,
+    url: "https://lynk.id/gradeupstudio/rkdwydew28yr",
+  },
+  {
+    title:
+      "Paket Belajar Anak TK Siap SD — 12 Buku Bergambar, 400 Halaman + Panduan Orang Tua",
+    detail: "Usia 4–6 tahun • 12 buku • 400 halaman",
+    description:
+      "Paket belajar anak TK menuju SD berisi 12 buku bergambar dan panduan orang tua untuk mendampingi anak belajar di rumah.",
+    cover: "buku-paket-belajar-anak-tk-siap-sd.webp",
+    price: 69000,
+    url: "https://lynk.id/gradeupstudio/k4rnq7k4e8qe",
+  },
+  {
+    title: "Mewarnai Seru Hewan dan Alam — 42 Gambar + Contoh Warna Anak TK",
+    detail: "Anak TK usia 4–6 tahun • 42 gambar mewarnai",
+    description:
+      "Buku mewarnai hewan dan alam untuk anak TK dengan 42 gambar besar dan contoh warna yang mudah diikuti.",
+    cover: "buku-mewarnai-seru-hewan-alam.webp",
+    price: 22000,
+    url: "https://lynk.id/gradeupstudio/7dpy634gj8k0",
+  },
+  {
+    title: "Gunting Tempel dan Motorik Ceria — Aktivitas Anak TK 56 Halaman",
+    detail: "Anak TK • 56 halaman aktivitas motorik",
+    description:
+      "Aktivitas menggunting, menempel, dan melatih motorik halus anak TK dalam 56 halaman yang ceria dan aman didampingi orang tua.",
+    cover: "buku-gunting-tempel-motorik-ceria.webp",
+    price: 19000,
+    url: "https://lynk.id/gradeupstudio/2zd08y76p8d5",
+  },
+  {
+    title: "Labirin dan Mencari Jalan Seru — 32 Labirin Anak TK + Kunci",
+    detail: "Anak TK • 32 labirin + kunci jawaban",
+    description:
+      "32 labirin mencari jalan untuk anak TK yang melatih fokus dan logika, lengkap dengan kunci jawaban.",
+    cover: "buku-labirin-mencari-jalan-seru.webp",
+    price: 19000,
+    url: "https://lynk.id/gradeupstudio/lz2eoqw91o49",
+  },
+  {
+    title: "Cerita Sebelum Tidur Anak Hebat — 9 Cerita Bergambar TK",
+    detail: "Usia 4–6 tahun • 9 cerita bergambar",
+    description:
+      "Sembilan cerita bergambar sebelum tidur untuk anak TK, menemani waktu bercerita bersama orang tua.",
+    cover: "buku-cerita-sebelum-tidur-anak-hebat.webp",
+    price: 29000,
+    url: "https://lynk.id/gradeupstudio/w0x3ly57243w",
+  },
+  {
+    title: "Hijaiyah dan Doa Anak Saleh — 28 Huruf + 10 Doa Harian TK",
+    detail: "Anak TK • 28 huruf hijaiyah • 10 doa harian",
+    description:
+      "Mengenal 28 huruf hijaiyah dan 10 doa harian untuk anak TK dengan ilustrasi lembut dan mudah diikuti.",
+    cover: "buku-hijaiyah-doa-anak-saleh.webp",
+    price: 25000,
+    url: "https://lynk.id/gradeupstudio/rez7jvz5rooe",
+  },
+  {
+    title: "CPNS SKD Level 1 Fondasi: 220 Soal TWK TIU TKP + Pembahasan",
+    detail: "CPNS SKD • Level 1 Fondasi • 220 soal",
+    description:
+      "Latihan fondasi SKD CPNS berisi 220 soal TWK, TIU, dan TKP lengkap dengan pembahasan untuk membangun dasar sebelum drill.",
+    cover: "buku-cpns-skd-level-1-fondasi.webp",
+    price: 29000,
+    url: "https://lynk.id/gradeupstudio/p0xzg4l0r79o",
+  },
+  {
+    title: "CPNS SKD Level 2 Drill: 440 Soal TWK TIU TKP + Pembahasan",
+    detail: "CPNS SKD • Level 2 Drill • 440 soal",
+    description:
+      "Drill SKD CPNS berisi 440 soal TWK, TIU, dan TKP per indikator lengkap dengan pembahasan dan pelacak skor per topik.",
+    cover: "buku-cpns-skd-level-2-drill.webp",
+    price: 49000,
+    url: "https://lynk.id/gradeupstudio/1kew7j57er5y",
+  },
+  {
+    title: "CPNS SKD Level 3 Simulasi: 3 Paket 110 Soal + Strategi",
+    detail: "CPNS SKD • Level 3 Simulasi • 3 paket 110 soal",
+    description:
+      "Tiga simulasi penuh SKD CPNS format CAT, masing-masing 110 soal, lengkap dengan strategi dan pembahasan.",
+    cover: "buku-cpns-skd-level-3-simulasi.webp",
+    price: 69000,
+    url: "https://lynk.id/gradeupstudio/w7xerjxplxvk",
+  },
+  {
+    title: "Bundle CPNS SKD Level 1-3: 990 Soal + Pembahasan",
+    detail: "CPNS SKD • Level 1–3 • 990 soal",
+    description:
+      "Bundle lengkap persiapan SKD CPNS dari fondasi, drill, sampai simulasi: 990 soal TWK, TIU, dan TKP lengkap dengan pembahasan.",
+    cover: "buku-bundle-cpns-skd-level-1-3.webp",
+    price: 99000,
+    url: "https://lynk.id/gradeupstudio/3mekn0ok468x",
+  },
 ];
