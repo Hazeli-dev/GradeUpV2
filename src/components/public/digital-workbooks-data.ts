@@ -216,6 +216,15 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     url: "https://lynk.id/gradeupstudio/j897go2emgv8",
   },
   {
+    title: "Matematika SMA Kelas 10-12: 810 Soal + Pembahasan",
+    detail: "Kelas 10–12 SMA • 810 soal • 18 bab",
+    description:
+      "Latihan Matematika SMA kelas 10–12 berisi 810 soal dari 18 bab lengkap dengan pembahasan, termasuk paket ujian/TKA dan fondasi UTBK.",
+    cover: "buku-matematika-sma-kelas-10-12.webp",
+    price: 69000,
+    url: "https://lynk.id/gradeupstudio/gxwl63rlrxdo",
+  },
+  {
     title:
       "7 Hari Lancar Berhitung — Mini Workbook Matematika SD Kelas 4–6 (70 Soal, Gratis)",
     detail: "Kelas 4–6 SD • 70 soal • 7 hari",
@@ -335,5 +344,23 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     cover: "buku-bundle-cpns-skd-level-1-3.webp",
     price: 99000,
     url: "https://lynk.id/gradeupstudio/3mekn0ok468x",
+  },
+  {
+    title: "BUMN RBB Level 1 Fondasi: 220 Soal TKD AKHLAK + Pembahasan",
+    detail: "Rekrutmen Bersama BUMN • Level 1 Fondasi • 220 soal",
+    description:
+      "Latihan fondasi Rekrutmen Bersama BUMN berisi 220 soal TKD, AKHLAK, wawasan kebangsaan, dan English lengkap dengan pembahasan dan pelacak skor.",
+    cover: "buku-bumn-rbb-level-1-fondasi.webp",
+    price: 29000,
+    url: "https://lynk.id/gradeupstudio/8neogvvn3zyl",
+  },
+  {
+    title: "BUMN RBB Level 2 Drill: 440 Soal TKD AKHLAK English + Pembahasan",
+    detail: "Rekrutmen Bersama BUMN • Level 2 Drill • 440 soal",
+    description:
+      "Drill Rekrutmen Bersama BUMN berisi 440 soal TKD, AKHLAK, English, wawasan kebangsaan, dan learning agility lengkap dengan pembahasan dan tracker skor.",
+    cover: "buku-bumn-rbb-level-2-drill.webp",
+    price: 49000,
+    url: "https://lynk.id/gradeupstudio/2reqwen85oq1",
   },
 ];
