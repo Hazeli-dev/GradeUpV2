@@ -86,6 +86,16 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
   },
   {
     title:
+      "Perkalian Cepat Anak SD — 120 Soal Kelas 2–4 + Trik Jari & Kunci Jawaban (Gratis)",
+    detail: "Kelas 2–4 SD • 120 soal • Gratis",
+    description:
+      "120 soal perkalian cepat untuk kelas 2–4 SD dengan trik jari dan kunci jawaban, gratis untuk melatih anak hafal perkalian dengan cara yang menyenangkan.",
+    cover: "buku-perkalian-cepat-anak-sd.webp",
+    price: 0,
+    url: "https://lynk.id/gradeupstudio/ddzqnr543gzw",
+  },
+  {
+    title:
       "Bundle Worksheet Matematika SD Kelas 4–6 + Kunci & Cara Singkat (600 Soal)",
     detail: "Kelas 4–6 SD • 600 soal",
     description:
@@ -394,6 +404,16 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     url: "https://lynk.id/gradeupstudio/rez7jvz5rooe",
   },
   {
+    title:
+      "Menebalkan Huruf Anak TK — Huruf A–Z Titik-Titik Usia 4–6 Tahun Siap SD (Gratis)",
+    detail: "Usia 4–6 tahun • Huruf A–Z • 16 halaman • Gratis",
+    description:
+      "Latihan menebalkan huruf A–Z titik-titik untuk anak TK usia 4–6 tahun, gratis untuk menyiapkan anak masuk SD dengan motorik halus yang terlatih.",
+    cover: "buku-menebalkan-huruf-anak-tk.webp",
+    price: 0,
+    url: "https://lynk.id/gradeupstudio/4qe78ogwn654",
+  },
+  {
     title: "CPNS SKD Level 1 Fondasi: 220 Soal TWK TIU TKP + Pembahasan",
     detail: "CPNS SKD • Level 1 Fondasi • 220 soal",
     description:
@@ -430,6 +450,16 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     url: "https://lynk.id/gradeupstudio/3mekn0ok468x",
   },
   {
+    title:
+      "Simulasi Mini CPNS SKD 30 Soal — TWK, TIU, TKP + Kunci & Pembahasan (Gratis)",
+    detail: "CPNS SKD • 30 soal • TWK, TIU, TKP • Gratis",
+    description:
+      "Simulasi mini SKD CPNS berisi 30 soal TWK, TIU, dan TKP lengkap dengan kunci jawaban dan pembahasan, gratis untuk mengukur kesiapan awal sebelum drill penuh.",
+    cover: "buku-simulasi-mini-cpns-skd.webp",
+    price: 0,
+    url: "https://lynk.id/gradeupstudio/yoxepm12do81",
+  },
+  {
     title: "BUMN RBB Level 1 Fondasi: 220 Soal TKD AKHLAK + Pembahasan",
     detail: "Rekrutmen Bersama BUMN • Level 1 Fondasi • 220 soal",
     description:
@@ -446,5 +476,23 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     cover: "buku-bumn-rbb-level-2-drill.webp",
     price: 43000,
     url: "https://lynk.id/gradeupstudio/2reqwen85oq1",
+  },
+  {
+    title: "BUMN RBB Level 3 Simulasi: 450 Soal TKD AKHLAK + Pembahasan",
+    detail: "Rekrutmen Bersama BUMN • Level 3 Simulasi • 450 soal",
+    description:
+      "Simulasi Rekrutmen Bersama BUMN berisi 450 soal TKD, AKHLAK, wawasan kebangsaan, English, dan learning agility lengkap dengan pembahasan dan lembar skor.",
+    cover: "buku-bumn-rbb-level-3-simulasi.webp",
+    price: 59000,
+    url: "https://lynk.id/gradeupstudio/85e4v0e5w88x",
+  },
+  {
+    title: "Bundle BUMN RBB Level 1-3: 1.110 Soal + Pembahasan",
+    detail: "Rekrutmen Bersama BUMN • Level 1–3 • 1.110 soal",
+    description:
+      "Bundle lengkap persiapan Rekrutmen Bersama BUMN dari fondasi, drill, sampai simulasi: 1.110 soal TKD, AKHLAK, wawasan kebangsaan, English, dan learning agility lengkap dengan pembahasan.",
+    cover: "buku-bundle-bumn-rbb-level-1-3.webp",
+    price: 89000,
+    url: "https://lynk.id/gradeupstudio/11eo45ze8w72",
   },
 ];
