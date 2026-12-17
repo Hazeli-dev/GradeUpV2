@@ -67,6 +67,24 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     url: "https://lynk.id/gradeupstudio/9qgl6dk7dgjp",
   },
   {
+    title: "Paket Perangkat Ajar PAI SD Kelas 1–6 Pembelajaran Mendalam",
+    detail: "Kelas 1–6 SD • Pembelajaran Mendalam",
+    description:
+      "Paket perangkat ajar Pendidikan Agama Islam untuk kelas 1–6 SD dengan pendekatan Pembelajaran Mendalam, siap membantu guru menyiapkan pembelajaran.",
+    cover: "buku-paket-perangkat-ajar-pai-sd.webp",
+    price: 39000,
+    url: "https://lynk.id/gradeupstudio/r5kex9njjegg",
+  },
+  {
+    title: "Kalkulator Jari Anak SD: 600 Latihan Tambah Kurang Kali Bagi",
+    detail: "Anak SD • 600 latihan berhitung",
+    description:
+      "600 latihan tambah, kurang, kali, dan bagi dengan metode kalkulator jari untuk membantu anak SD berhitung lebih cepat dan percaya diri.",
+    cover: "buku-kalkulator-jari-anak-sd.webp",
+    price: 25000,
+    url: "https://lynk.id/gradeupstudio/qlx41xnqexg0",
+  },
+  {
     title:
       "Bundle Worksheet Matematika SD Kelas 4–6 + Kunci & Cara Singkat (600 Soal)",
     detail: "Kelas 4–6 SD • 600 soal",
@@ -85,7 +103,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Latihan Matematika kelas 5 SD dengan kunci jawaban dan cara singkat, PDF siap cetak A4 untuk belajar di rumah.",
     cover: "buku-latihan-matematika-kelas-5-sd.webp",
-    price: 25000,
+    price: 22000,
     url: "https://lynk.id/gradeupstudio/6p3kllzgl2mm",
   },
   {
@@ -94,7 +112,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Latihan Matematika kelas 4 SD dengan kunci jawaban dan cara singkat, siap cetak untuk belajar di rumah.",
     cover: "buku-latihan-matematika-kelas-4-sd.webp",
-    price: 19000,
+    price: 17000,
     url: "https://lynk.id/gradeupstudio/mw08ee7jemqw",
   },
   {
@@ -103,7 +121,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Latihan Matematika kelas 6 SD dengan kunci jawaban dan cara singkat, jembatan menuju SMP yang siap cetak.",
     cover: "buku-latihan-matematika-kelas-6-sd.webp",
-    price: 22000,
+    price: 19000,
     url: "https://lynk.id/gradeupstudio/m18044m8e6ok",
   },
   {
@@ -123,7 +141,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Workbook Bahasa Inggris 90 hari untuk kelas 4–6 SD, berisi latihan harian, proyek mini, dan kunci jawaban lengkap.",
     cover: "buku-bahasa-inggris-sd-4-6.webp",
-    price: 29000,
+    price: 25000,
     url: "https://lynk.id/gradeupstudio/p31kzzerzjp2",
   },
   {
@@ -132,7 +150,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Latihan Bahasa Indonesia dan literasi untuk kelas 4–6 SD dengan teks berilustrasi dan soal berbasis teks.",
     cover: "buku-bahasa-indonesia-literasi-sd-4-6.webp",
-    price: 39000,
+    price: 35000,
     url: "https://lynk.id/gradeupstudio/4z54enl5z7vz",
   },
   {
@@ -142,7 +160,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Worksheet IPAS kelas 4–6 SD lengkap dengan ringkasan konsep, kunci jawaban, dan pembahasan ringkas.",
     cover: "buku-bundle-worksheet-ipas-sd-4-6.webp",
-    price: 35000,
+    price: 29000,
     url: "https://lynk.id/gradeupstudio/l713kr6dn879",
   },
   {
@@ -154,6 +172,72 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     cover: "buku-planner-belajar-30-hari.webp",
     price: 10000,
     url: "https://lynk.id/gradeupstudio/4rlky75r0lee",
+  },
+  {
+    title:
+      "LKPD Matematika Kelas 1 SD Semester 1 dan 2 (68 Halaman • 324 Butir Soal)",
+    detail: "Kelas 1 SD • Semester 1 dan 2 • 68 halaman • 324 butir soal",
+    description:
+      "Lembar Kerja Peserta Didik Matematika kelas 1 SD untuk semester 1 dan 2, berisi 324 butir soal dalam 68 halaman yang siap dicetak dan dikerjakan.",
+    cover: "buku-lkpd-matematika-kelas-1-sd.webp",
+    price: 22000,
+    normalPrice: 45000,
+    url: "https://lynk.id/gradeupstudio/81e9xx6ygj0e",
+  },
+  {
+    title:
+      "LKPD Matematika Kelas 2 SD Semester 1 dan 2 (68 Halaman • 299 Butir Soal)",
+    detail: "Kelas 2 SD • Semester 1 dan 2 • 68 halaman • 299 butir soal",
+    description:
+      "Lembar Kerja Peserta Didik Matematika kelas 2 SD untuk semester 1 dan 2, berisi 299 butir soal dalam 68 halaman yang siap dicetak dan dikerjakan.",
+    cover: "buku-lkpd-matematika-kelas-2-sd.webp",
+    price: 22000,
+    normalPrice: 45000,
+    url: "https://lynk.id/gradeupstudio/p4x300jzj71d",
+  },
+  {
+    title:
+      "LKPD Matematika Kelas 3 SD Semester 1 dan 2 (74 Halaman • 470 Butir Soal)",
+    detail: "Kelas 3 SD • Semester 1 dan 2 • 74 halaman • 470 butir soal",
+    description:
+      "Lembar Kerja Peserta Didik Matematika kelas 3 SD untuk semester 1 dan 2, berisi 470 butir soal dalam 74 halaman yang siap dicetak dan dikerjakan.",
+    cover: "buku-lkpd-matematika-kelas-3-sd.webp",
+    price: 25000,
+    normalPrice: 49000,
+    url: "https://lynk.id/gradeupstudio/97kp11kemnd9",
+  },
+  {
+    title:
+      "LKPD Matematika Kelas 4 SD Semester 1 dan 2 (80 Halaman • 359 Butir Soal)",
+    detail: "Kelas 4 SD • Semester 1 dan 2 • 80 halaman • 359 butir soal",
+    description:
+      "Lembar Kerja Peserta Didik Matematika kelas 4 SD untuk semester 1 dan 2, berisi 359 butir soal dalam 80 halaman yang siap dicetak dan dikerjakan.",
+    cover: "buku-lkpd-matematika-kelas-4-sd.webp",
+    price: 29000,
+    normalPrice: 59000,
+    url: "https://lynk.id/gradeupstudio/ygxrlrz0qrkn",
+  },
+  {
+    title:
+      "LKPD Matematika Kelas 5 SD Semester 1 dan 2 (94 Halaman • 414 Butir Soal)",
+    detail: "Kelas 5 SD • Semester 1 dan 2 • 94 halaman • 414 butir soal",
+    description:
+      "Lembar Kerja Peserta Didik Matematika kelas 5 SD untuk semester 1 dan 2, berisi 414 butir soal dalam 94 halaman yang siap dicetak dan dikerjakan.",
+    cover: "buku-lkpd-matematika-kelas-5-sd.webp",
+    price: 29000,
+    normalPrice: 59000,
+    url: "https://lynk.id/gradeupstudio/g4l3x30dqzgl",
+  },
+  {
+    title:
+      "LKPD Matematika Kelas 6 SD Semester 1 dan 2 (87 Halaman • 372 Butir Soal)",
+    detail: "Kelas 6 SD • Semester 1 dan 2 • 87 halaman • 372 butir soal",
+    description:
+      "Lembar Kerja Peserta Didik Matematika kelas 6 SD untuk semester 1 dan 2, berisi 372 butir soal dalam 87 halaman yang siap dicetak dan dikerjakan.",
+    cover: "buku-lkpd-matematika-kelas-6-sd.webp",
+    price: 29000,
+    normalPrice: 59000,
+    url: "https://lynk.id/gradeupstudio/wlxn3nkvnqmz",
   },
   {
     title:
@@ -172,7 +256,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Worksheet Bahasa Inggris kelas 7–9 SMP berisi latihan grammar, reading, dan writing lengkap dengan kunci jawaban dan pembahasan.",
     cover: "buku-bundle-worksheet-bahasa-inggris-smp-7-9.webp",
-    price: 45000,
+    price: 39000,
     url: "https://lynk.id/gradeupstudio/lml83e01qgln",
   },
   {
@@ -182,7 +266,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Worksheet IPA kelas 7–9 SMP dengan ringkasan konsep visual dan eksperimen sederhana yang bisa dilakukan di rumah.",
     cover: "buku-bundle-worksheet-ipa-smp-7-9.webp",
-    price: 49000,
+    price: 43000,
     url: "https://lynk.id/gradeupstudio/01gkrq5myz54",
   },
   {
@@ -192,7 +276,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Worksheet IPS kelas 7–9 SMP mencakup Geografi, Sejarah, dan Ekonomi, lengkap dengan kunci jawaban dan pembahasan.",
     cover: "buku-bundle-worksheet-ips-smp-7-9.webp",
-    price: 45000,
+    price: 39000,
     url: "https://lynk.id/gradeupstudio/kw9xz7je7018",
   },
   {
@@ -202,7 +286,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Worksheet Bahasa Indonesia kelas 7–9 SMP berisi latihan membaca, menulis, dan literasi kritis lengkap dengan kunci jawaban dan pembahasan.",
     cover: "buku-bundle-worksheet-bahasa-indonesia-smp-7-9.webp",
-    price: 45000,
+    price: 39000,
     url: "https://lynk.id/gradeupstudio/4w6edvv6r993",
   },
   {
@@ -212,7 +296,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Program persiapan UTBK SNBT 2027 berisi latihan 7 subtes, 648 soal dengan pembahasan, dan 4 simulasi untuk mengukur kesiapan.",
     cover: "buku-siap-utbk-snbt-2027.webp",
-    price: 99000,
+    price: 89000,
     url: "https://lynk.id/gradeupstudio/j897go2emgv8",
   },
   {
@@ -221,7 +305,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Latihan Matematika SMA kelas 10–12 berisi 810 soal dari 18 bab lengkap dengan pembahasan, termasuk paket ujian/TKA dan fondasi UTBK.",
     cover: "buku-matematika-sma-kelas-10-12.webp",
-    price: 69000,
+    price: 59000,
     url: "https://lynk.id/gradeupstudio/gxwl63rlrxdo",
   },
   {
@@ -241,7 +325,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Jurnal dan aktivitas Ramadan selama 30 hari untuk anak usia 5–9 tahun, dilengkapi pelacak ibadah, kisah, dan doa harian.",
     cover: "buku-ramadan-ceria-30-hari.webp",
-    price: 39000,
+    price: 35000,
     url: "https://lynk.id/gradeupstudio/4peq9wmqp33l",
   },
   {
@@ -251,7 +335,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Paket 25 kisah Nabi dan Rasul bergambar untuk anak, dari Nabi Adam a.s. sampai Nabi Muhammad saw., dilengkapi aktivitas seru di tiap kisah.",
     cover: "buku-paket-25-kisah-nabi-rasul.webp",
-    price: 99000,
+    price: 89000,
     url: "https://lynk.id/gradeupstudio/rkdwydew28yr",
   },
   {
@@ -261,7 +345,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Paket belajar anak TK menuju SD berisi 12 buku bergambar dan panduan orang tua untuk mendampingi anak belajar di rumah.",
     cover: "buku-paket-belajar-anak-tk-siap-sd.webp",
-    price: 69000,
+    price: 59000,
     url: "https://lynk.id/gradeupstudio/k4rnq7k4e8qe",
   },
   {
@@ -270,7 +354,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Buku mewarnai hewan dan alam untuk anak TK dengan 42 gambar besar dan contoh warna yang mudah diikuti.",
     cover: "buku-mewarnai-seru-hewan-alam.webp",
-    price: 22000,
+    price: 19000,
     url: "https://lynk.id/gradeupstudio/7dpy634gj8k0",
   },
   {
@@ -279,7 +363,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Aktivitas menggunting, menempel, dan melatih motorik halus anak TK dalam 56 halaman yang ceria dan aman didampingi orang tua.",
     cover: "buku-gunting-tempel-motorik-ceria.webp",
-    price: 19000,
+    price: 17000,
     url: "https://lynk.id/gradeupstudio/2zd08y76p8d5",
   },
   {
@@ -288,7 +372,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "32 labirin mencari jalan untuk anak TK yang melatih fokus dan logika, lengkap dengan kunci jawaban.",
     cover: "buku-labirin-mencari-jalan-seru.webp",
-    price: 19000,
+    price: 17000,
     url: "https://lynk.id/gradeupstudio/lz2eoqw91o49",
   },
   {
@@ -297,7 +381,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Sembilan cerita bergambar sebelum tidur untuk anak TK, menemani waktu bercerita bersama orang tua.",
     cover: "buku-cerita-sebelum-tidur-anak-hebat.webp",
-    price: 29000,
+    price: 25000,
     url: "https://lynk.id/gradeupstudio/w0x3ly57243w",
   },
   {
@@ -306,7 +390,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Mengenal 28 huruf hijaiyah dan 10 doa harian untuk anak TK dengan ilustrasi lembut dan mudah diikuti.",
     cover: "buku-hijaiyah-doa-anak-saleh.webp",
-    price: 25000,
+    price: 22000,
     url: "https://lynk.id/gradeupstudio/rez7jvz5rooe",
   },
   {
@@ -315,7 +399,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Latihan fondasi SKD CPNS berisi 220 soal TWK, TIU, dan TKP lengkap dengan pembahasan untuk membangun dasar sebelum drill.",
     cover: "buku-cpns-skd-level-1-fondasi.webp",
-    price: 29000,
+    price: 25000,
     url: "https://lynk.id/gradeupstudio/p0xzg4l0r79o",
   },
   {
@@ -324,7 +408,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Drill SKD CPNS berisi 440 soal TWK, TIU, dan TKP per indikator lengkap dengan pembahasan dan pelacak skor per topik.",
     cover: "buku-cpns-skd-level-2-drill.webp",
-    price: 49000,
+    price: 43000,
     url: "https://lynk.id/gradeupstudio/1kew7j57er5y",
   },
   {
@@ -333,7 +417,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Tiga simulasi penuh SKD CPNS format CAT, masing-masing 110 soal, lengkap dengan strategi dan pembahasan.",
     cover: "buku-cpns-skd-level-3-simulasi.webp",
-    price: 69000,
+    price: 59000,
     url: "https://lynk.id/gradeupstudio/w7xerjxplxvk",
   },
   {
@@ -342,7 +426,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Bundle lengkap persiapan SKD CPNS dari fondasi, drill, sampai simulasi: 990 soal TWK, TIU, dan TKP lengkap dengan pembahasan.",
     cover: "buku-bundle-cpns-skd-level-1-3.webp",
-    price: 99000,
+    price: 89000,
     url: "https://lynk.id/gradeupstudio/3mekn0ok468x",
   },
   {
@@ -351,7 +435,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Latihan fondasi Rekrutmen Bersama BUMN berisi 220 soal TKD, AKHLAK, wawasan kebangsaan, dan English lengkap dengan pembahasan dan pelacak skor.",
     cover: "buku-bumn-rbb-level-1-fondasi.webp",
-    price: 29000,
+    price: 25000,
     url: "https://lynk.id/gradeupstudio/8neogvvn3zyl",
   },
   {
@@ -360,7 +444,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     description:
       "Drill Rekrutmen Bersama BUMN berisi 440 soal TKD, AKHLAK, English, wawasan kebangsaan, dan learning agility lengkap dengan pembahasan dan tracker skor.",
     cover: "buku-bumn-rbb-level-2-drill.webp",
-    price: 49000,
+    price: 43000,
     url: "https://lynk.id/gradeupstudio/2reqwen85oq1",
   },
 ];
