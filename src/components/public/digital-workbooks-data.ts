@@ -314,6 +314,116 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
   },
   {
     title:
+      "LKPD Bahasa Indonesia Kelas 1 SD Semester 1 dan 2 (65 Halaman • 204 Butir Soal)",
+    detail: "Kelas 1 SD • Semester 1 dan 2 • 65 halaman • 204 butir soal",
+    description:
+      "Lembar Kerja Peserta Didik Bahasa Indonesia kelas 1 SD untuk semester 1 dan 2, berisi 204 butir soal dalam 65 halaman yang siap dicetak dan dikerjakan.",
+    cover: "buku-lkpd-bahasa-indonesia-kelas-1-sd.webp",
+    price: 22000,
+    normalPrice: 45000,
+    url: "https://lynk.id/gradeupstudio/gvrgl5ydyppe",
+  },
+  {
+    title:
+      "LKPD Bahasa Indonesia Kelas 2 SD Semester 1 dan 2 (69 Halaman • 270 Butir Soal)",
+    detail: "Kelas 2 SD • Semester 1 dan 2 • 69 halaman • 270 butir soal",
+    description:
+      "Lembar Kerja Peserta Didik Bahasa Indonesia kelas 2 SD untuk semester 1 dan 2, berisi 270 butir soal dalam 69 halaman yang siap dicetak dan dikerjakan.",
+    cover: "buku-lkpd-bahasa-indonesia-kelas-2-sd.webp",
+    price: 22000,
+    normalPrice: 45000,
+    url: "https://lynk.id/gradeupstudio/ydx632le4od6",
+  },
+  {
+    title:
+      "LKPD Bahasa Indonesia Kelas 3 SD Semester 1 dan 2 (75 Halaman • 192 Butir Soal)",
+    detail: "Kelas 3 SD • Semester 1 dan 2 • 75 halaman • 192 butir soal",
+    description:
+      "Lembar Kerja Peserta Didik Bahasa Indonesia kelas 3 SD untuk semester 1 dan 2, berisi 192 butir soal dalam 75 halaman yang siap dicetak dan dikerjakan.",
+    cover: "buku-lkpd-bahasa-indonesia-kelas-3-sd.webp",
+    price: 25000,
+    normalPrice: 49000,
+    url: "https://lynk.id/gradeupstudio/xvx23r2o1w41",
+  },
+  {
+    title:
+      "LKPD Bahasa Indonesia Kelas 4 SD Semester 1 dan 2 (81 Halaman • 252 Butir Soal)",
+    detail: "Kelas 4 SD • Semester 1 dan 2 • 81 halaman • 252 butir soal",
+    description:
+      "Lembar Kerja Peserta Didik Bahasa Indonesia kelas 4 SD untuk semester 1 dan 2, berisi 252 butir soal dalam 81 halaman yang siap dicetak dan dikerjakan.",
+    cover: "buku-lkpd-bahasa-indonesia-kelas-4-sd.webp",
+    price: 29000,
+    normalPrice: 59000,
+    url: "https://lynk.id/gradeupstudio/nkerdn0xok93",
+  },
+  {
+    title:
+      "LKPD Bahasa Indonesia Kelas 5 SD Semester 1 dan 2 (86 Halaman • 226 Butir Soal)",
+    detail: "Kelas 5 SD • Semester 1 dan 2 • 86 halaman • 226 butir soal",
+    description:
+      "Lembar Kerja Peserta Didik Bahasa Indonesia kelas 5 SD untuk semester 1 dan 2, berisi 226 butir soal dalam 86 halaman yang siap dicetak dan dikerjakan.",
+    cover: "buku-lkpd-bahasa-indonesia-kelas-5-sd.webp",
+    price: 29000,
+    normalPrice: 59000,
+    url: "https://lynk.id/gradeupstudio/64eyvxq0jd3n",
+  },
+  {
+    title:
+      "LKPD Bahasa Indonesia Kelas 6 SD Semester 1 dan 2 (87 Halaman • 234 Butir Soal)",
+    detail: "Kelas 6 SD • Semester 1 dan 2 • 87 halaman • 234 butir soal",
+    description:
+      "Lembar Kerja Peserta Didik Bahasa Indonesia kelas 6 SD untuk semester 1 dan 2, berisi 234 butir soal dalam 87 halaman yang siap dicetak dan dikerjakan.",
+    cover: "buku-lkpd-bahasa-indonesia-kelas-6-sd.webp",
+    price: 29000,
+    normalPrice: 59000,
+    url: "https://lynk.id/gradeupstudio/wex1yj8dxq9v",
+  },
+  {
+    title:
+      "LKPD IPAS Kelas 3 SD Semester 1 dan 2 (72 Halaman • 238 Butir Soal)",
+    detail: "Kelas 3 SD • Semester 1 dan 2 • 72 halaman • 238 butir soal",
+    description:
+      "Lembar Kerja Peserta Didik IPAS kelas 3 SD untuk semester 1 dan 2, berisi 238 butir soal dalam 72 halaman yang siap dicetak dan dikerjakan.",
+    cover: "buku-lkpd-ipas-kelas-3-sd.webp",
+    price: 25000,
+    normalPrice: 49000,
+    url: "https://lynk.id/gradeupstudio/k7xw3v9k2mkl",
+  },
+  {
+    title:
+      "LKPD IPAS Kelas 4 SD Semester 1 dan 2 (77 Halaman • 266 Butir Soal)",
+    detail: "Kelas 4 SD • Semester 1 dan 2 • 77 halaman • 266 butir soal",
+    description:
+      "Lembar Kerja Peserta Didik IPAS kelas 4 SD untuk semester 1 dan 2, berisi 266 butir soal dalam 77 halaman yang siap dicetak dan dikerjakan.",
+    cover: "buku-lkpd-ipas-kelas-4-sd.webp",
+    price: 29000,
+    normalPrice: 59000,
+    url: "https://lynk.id/gradeupstudio/jwxd21gjjmq1",
+  },
+  {
+    title:
+      "LKPD IPAS Kelas 5 SD Semester 1 dan 2 (80 Halaman • 268 Butir Soal)",
+    detail: "Kelas 5 SD • Semester 1 dan 2 • 80 halaman • 268 butir soal",
+    description:
+      "Lembar Kerja Peserta Didik IPAS kelas 5 SD untuk semester 1 dan 2, berisi 268 butir soal dalam 80 halaman yang siap dicetak dan dikerjakan.",
+    cover: "buku-lkpd-ipas-kelas-5-sd.webp",
+    price: 29000,
+    normalPrice: 59000,
+    url: "https://lynk.id/gradeupstudio/kvx6yllrv737",
+  },
+  {
+    title:
+      "LKPD IPAS Kelas 6 SD Semester 1 dan 2 (82 Halaman • 239 Butir Soal)",
+    detail: "Kelas 6 SD • Semester 1 dan 2 • 82 halaman • 239 butir soal",
+    description:
+      "Lembar Kerja Peserta Didik IPAS kelas 6 SD untuk semester 1 dan 2, berisi 239 butir soal dalam 82 halaman yang siap dicetak dan dikerjakan.",
+    cover: "buku-lkpd-ipas-kelas-6-sd.webp",
+    price: 29000,
+    normalPrice: 59000,
+    url: "https://lynk.id/gradeupstudio/gx0w79z3qre5",
+  },
+  {
+    title:
       "Bundle Worksheet Matematika SMP Kelas 7–9 + Kunci & Cara Singkat (480 Soal)",
     detail: "Kelas 7–9 SMP • 480 soal",
     description:
