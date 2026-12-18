@@ -168,8 +168,7 @@ export function DigitalWorkbooks() {
           </h2>
 
           <p className="mt-4 text-sm leading-7 text-slate-600 dark:text-slate-300 sm:text-base sm:leading-8">
-            Ini buku unggulan dari {digitalWorkbooks.length} workbook
-            digital GradeUp Studio yang bisa dikerjakan dan dicetak di
+            Ini buku unggulan dari workbook digital GradeUp Studio yang bisa dikerjakan dan dicetak di
             rumah, melengkapi materi dan latihan yang sudah kamu
             kerjakan di GradeUp.
           </p>
