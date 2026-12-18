@@ -181,8 +181,8 @@ export default function BooksPage() {
           </h1>
 
           <p className="mt-4 text-sm leading-7 text-slate-600 dark:text-slate-300 sm:text-base sm:leading-8">
-            {showcaseBooks.length} buku yang paling dicari dari{" "}
-            {digitalWorkbooks.length} workbook digital kami — merata
+            Buku-buku yang paling dicari dari workbook digital kami —
+            merata
             dari TK, SD, SMP, SMA, sampai CPNS dan BUMN, yang bisa
             dikerjakan dan dicetak di rumah. Setiap pembelian buku
             berbayar mendapat bonus Premium GradeUp 1 bulan gratis.
@@ -195,10 +195,6 @@ export default function BooksPage() {
           aria-label="Filter kelompok buku"
         >
           {FILTERS.map((filter) => {
-            const count =
-              filter.id === "semua"
-                ? digitalWorkbooks.length
-                : (groupedBooks.get(filter.id)?.length ?? 0);
             const active = group === filter.id;
             return (
               <button
@@ -212,7 +208,7 @@ export default function BooksPage() {
                     : "rounded-full border border-teal-200 bg-white/80 px-4 py-2 text-xs font-bold text-teal-900 transition-colors hover:border-teal-400 hover:bg-teal-50 dark:border-teal-800 dark:bg-slate-900/70 dark:text-teal-100 dark:hover:bg-teal-950 sm:text-sm"
                 }
               >
-                {filter.label} ({count})
+                {filter.label}
               </button>
             );
           })}
@@ -220,7 +216,7 @@ export default function BooksPage() {
 
         {group !== "semua" && (
           <p className="mt-4 text-center text-sm text-slate-600 dark:text-slate-300">
-            Menampilkan {visibleBooks.length} buku{" "}
+            Menampilkan buku{" "}
             {FILTERS.find((f) => f.id === group)?.label}, berurutan per
             kelas.
           </p>
@@ -245,12 +241,11 @@ export default function BooksPage() {
               aria-expanded={showAll}
               className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-6 py-3 text-sm font-bold text-white transition-colors duration-300 hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 dark:focus-visible:ring-emerald-400"
             >
-              Lihat Semua Koleksi ({digitalWorkbooks.length} buku)
+              Lihat Semua Koleksi
               <ChevronDown className="h-4 w-4" />
             </button>
             <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-              Masih ada {remainingBooks.length} buku lainnya di
-              koleksi kami.
+              Masih ada buku lainnya di koleksi kami.
             </p>
           </div>
         )}
