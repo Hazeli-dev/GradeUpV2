@@ -86,11 +86,86 @@ const remainingBooks = digitalWorkbooks.filter(
   (book) => !showcaseBooks.includes(book),
 );
 
+type BookGroup =
+  | "semua"
+  | "sd-1-3"
+  | "sd-4-6"
+  | "smp"
+  | "sma-utbk"
+  | "tka"
+  | "tk-paud"
+  | "cpns-bumn"
+  | "gratis";
+
+const FILTERS: { id: BookGroup; label: string }[] = [
+  { id: "semua", label: "Semua" },
+  { id: "sd-1-3", label: "SD Kelas 1–3" },
+  { id: "sd-4-6", label: "SD Kelas 4–6" },
+  { id: "smp", label: "SMP" },
+  { id: "sma-utbk", label: "SMA & UTBK" },
+  { id: "tka", label: "TKA" },
+  { id: "tk-paud", label: "TK & PAUD" },
+  { id: "cpns-bumn", label: "CPNS/BUMN" },
+  { id: "gratis", label: "Gratis" },
+];
+
+type Book = (typeof digitalWorkbooks)[number];
+
+/** Kelompok filter sebuah buku; buku lintas kelas/jenjang bisa masuk
+ * lebih dari satu kelompok (mis. bundel kelas 1–6 tampil di kedua
+ * kelompok SD, produk gratis CPNS tampil di CPNS/BUMN dan Gratis). */
+function groupsOf(book: Book): BookGroup[] {
+  const text = `${book.title} ${book.detail}`.toLowerCase();
+  const groups: BookGroup[] = [];
+  if (book.price === 0) groups.push("gratis");
+  if (/\btka\b/.test(text)) groups.push("tka");
+  if (/cpns|bumn/.test(text)) groups.push("cpns-bumn");
+  if (/utbk|\bsma\b|kelas 10/.test(text)) groups.push("sma-utbk");
+  if (/\bsmp\b|kelas 7/.test(text)) groups.push("smp");
+  if (/\btk\b|paud|usia 4|usia 5|anak hebat|kisah nabi|ramadan ceria/.test(text))
+    groups.push("tk-paud");
+  const sdRange = text.match(/kelas (\d)(?:\s*[–-]\s*(\d))?\s*(?:sd|\/|$|\s)/);
+  const isSd = /\bsd\b|anak sd/.test(text) && !groups.includes("tka");
+  if (isSd) {
+    if (sdRange) {
+      const start = Number(sdRange[1]);
+      const end = Number(sdRange[2] ?? sdRange[1]);
+      if (start <= 3) groups.push("sd-1-3");
+      if (end >= 4) groups.push("sd-4-6");
+    } else {
+      groups.push("sd-1-3", "sd-4-6");
+    }
+  }
+  return groups;
+}
+
+/** Urutan dalam kelompok: per kelas mulai dari kelas terkecil. */
+function classOrder(book: Book): number {
+  const match = `${book.title} ${book.detail}`.match(/kelas (\d+)/i);
+  return match ? Number(match[1]) : 99;
+}
+
+const groupedBooks = new Map<BookGroup, Book[]>(
+  FILTERS.filter((f) => f.id !== "semua").map((f) => [
+    f.id,
+    digitalWorkbooks
+      .filter((book) => groupsOf(book).includes(f.id))
+      .sort(
+        (a, b) =>
+          classOrder(a) - classOrder(b) || a.title.localeCompare(b.title),
+      ),
+  ]),
+);
+
 export default function BooksPage() {
   const [showAll, setShowAll] = useState(false);
-  const visibleBooks = showAll
-    ? [...showcaseBooks, ...remainingBooks]
-    : showcaseBooks;
+  const [group, setGroup] = useState<BookGroup>("semua");
+  const visibleBooks =
+    group !== "semua"
+      ? (groupedBooks.get(group) ?? [])
+      : showAll
+        ? [...showcaseBooks, ...remainingBooks]
+        : showcaseBooks;
 
   return (
     <section className="relative isolate overflow-hidden bg-gradient-to-b from-[#cfeae3] via-[#fdf6e3] to-[#cfeae3] transition-colors duration-300 ease-in-out dark:from-[#0b1f19] dark:via-[#12241a] dark:to-[#0b1f19]">
@@ -114,7 +189,44 @@ export default function BooksPage() {
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        <div
+          className="mt-10 flex flex-wrap justify-center gap-2"
+          role="group"
+          aria-label="Filter kelompok buku"
+        >
+          {FILTERS.map((filter) => {
+            const count =
+              filter.id === "semua"
+                ? digitalWorkbooks.length
+                : (groupedBooks.get(filter.id)?.length ?? 0);
+            const active = group === filter.id;
+            return (
+              <button
+                key={filter.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setGroup(filter.id)}
+                className={
+                  active
+                    ? "rounded-full bg-teal-700 px-4 py-2 text-xs font-bold text-white transition-colors dark:bg-emerald-500 dark:text-slate-950 sm:text-sm"
+                    : "rounded-full border border-teal-200 bg-white/80 px-4 py-2 text-xs font-bold text-teal-900 transition-colors hover:border-teal-400 hover:bg-teal-50 dark:border-teal-800 dark:bg-slate-900/70 dark:text-teal-100 dark:hover:bg-teal-950 sm:text-sm"
+                }
+              >
+                {filter.label} ({count})
+              </button>
+            );
+          })}
+        </div>
+
+        {group !== "semua" && (
+          <p className="mt-4 text-center text-sm text-slate-600 dark:text-slate-300">
+            Menampilkan {visibleBooks.length} buku{" "}
+            {FILTERS.find((f) => f.id === group)?.label}, berurutan per
+            kelas.
+          </p>
+        )}
+
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {visibleBooks.map((book) => (
             <DigitalWorkbookCard
               key={book.url}
@@ -125,7 +237,7 @@ export default function BooksPage() {
           ))}
         </div>
 
-        {!showAll && remainingBooks.length > 0 && (
+        {group === "semua" && !showAll && remainingBooks.length > 0 && (
           <div className="mt-10 text-center">
             <button
               type="button"
