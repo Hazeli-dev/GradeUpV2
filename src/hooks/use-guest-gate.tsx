@@ -7,7 +7,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { supabase } from "@/lib/supabase";
 import { Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -32,14 +33,13 @@ const GuestGateContext = createContext<GuestGateContextValue>(
 );
 
 export function GuestGateProvider({ children }: { children: ReactNode }) {
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [activity, setActivity] = useState("mengakses fitur ini");
   const [redirectPath, setRedirectPath] = useState("/dashboard");
 
   const requireLogin = useCallback(
     (a?: string, redirect?: string) => {
-      setActivity(a ?? "mengakses fitur ini");
-
       // Hanya izinkan tujuan internal agar tidak terjadi external redirect.
       const safeRedirect =
         redirect &&
@@ -48,10 +48,31 @@ export function GuestGateProvider({ children }: { children: ReactNode }) {
           ? redirect
           : "/dashboard";
 
-      setRedirectPath(safeRedirect);
-      setOpen(true);
+      // Sesi login harus dikenali di halaman publik: pengguna yang
+      // sudah masuk (mis. membuka katalog lalu klik materi) langsung
+      // diarahkan ke tujuannya, bukan diminta masuk lagi. Gerbang
+      // Premium/akses materi tetap dijaga halaman tujuan + RLS.
+      // Dialog hanya untuk pengunjung yang benar-benar belum login
+      // (atau sesi gagal diperiksa).
+      void supabase.auth
+        .getSession()
+        .then(({ data, error }) => {
+          if (!error && data.session?.user) {
+            setOpen(false);
+            navigate(safeRedirect);
+            return;
+          }
+          setActivity(a ?? "mengakses fitur ini");
+          setRedirectPath(safeRedirect);
+          setOpen(true);
+        })
+        .catch(() => {
+          setActivity(a ?? "mengakses fitur ini");
+          setRedirectPath(safeRedirect);
+          setOpen(true);
+        });
     },
-    []
+    [navigate]
   );
 
   const value = useMemo(

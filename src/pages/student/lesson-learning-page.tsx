@@ -48,6 +48,7 @@ import { QuestionText } from "@/components/shared/question-text";
 import { Breadcrumb } from "@/components/shared/breadcrumb";
 import {
   FractionNode,
+  MathNode,
   withStackedFractions,
 } from "@/components/shared/fraction-node";
 import { CodePreviewBlock } from "@/components/course/CodePreviewBlock";
@@ -977,6 +978,7 @@ export default function LessonLearningPage() {
       TableCell,
       CodePreviewBlock,
       FractionNode,
+      MathNode,
     ],
     content: {
       type: "doc",

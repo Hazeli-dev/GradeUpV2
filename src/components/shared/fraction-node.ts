@@ -1,6 +1,6 @@
 import { Node, mergeAttributes, type JSONContent } from "@tiptap/core";
 
-import { parseFractionText } from "@/lib/fraction-text";
+import { parseMathText, type MathSegment } from "@/lib/math-text";
 
 /**
  * Node inline pecahan bertumpuk untuk materi (TipTap read-only).
@@ -62,10 +62,131 @@ export const FractionNode = Node.create({
   },
 });
 
+/** Spesifikasi renderHTML TipTap dari segmen rumus. */
+function segmentSpec(segment: MathSegment): unknown {
+  switch (segment.type) {
+    case "text":
+      return segment.value;
+    case "fraction": {
+      const inner: unknown[] = [
+        "span",
+        { class: "gu-fraction__inner", "aria-hidden": "true" },
+      ];
+      if (segment.whole) {
+        inner.push([
+          "span",
+          { class: "gu-fraction__whole" },
+          segment.whole,
+        ]);
+      }
+      inner.push([
+        "span",
+        { class: "gu-fraction__stack" },
+        [
+          "span",
+          { class: "gu-fraction__num" },
+          ...segment.numerator.map(segmentSpec),
+        ],
+        [
+          "span",
+          { class: "gu-fraction__den" },
+          ...segment.denominator.map(segmentSpec),
+        ],
+      ]);
+      return [
+        "span",
+        {
+          "data-type": "math",
+          class: "gu-fraction",
+          role: "math",
+          "aria-label": segment.label,
+        },
+        inner,
+      ];
+    }
+    case "sqrt": {
+      const tall = segment.radicand.some((s) => s.type === "fraction");
+      return [
+        "span",
+        {
+          "data-type": "math",
+          class: tall ? "gu-sqrt gu-sqrt--tall" : "gu-sqrt",
+          role: "math",
+          "aria-label": segment.label,
+        },
+        ["span", { class: "gu-sqrt__sign", "aria-hidden": "true" }, "√"],
+        [
+          "span",
+          { class: "gu-sqrt__radicand", "aria-hidden": "true" },
+          ...segment.radicand.map(segmentSpec),
+        ],
+      ];
+    }
+    case "sup":
+      return [
+        "span",
+        { "data-type": "math" },
+        ...segment.base.map(segmentSpec),
+        [
+          "sup",
+          { class: "gu-sup" },
+          ...segment.exponent.map(segmentSpec),
+        ],
+      ];
+    case "sub":
+      return [
+        "span",
+        { "data-type": "math" },
+        ...segment.base.map(segmentSpec),
+        [
+          "sub",
+          { class: "gu-sub" },
+          ...segment.subscript.map(segmentSpec),
+        ],
+      ];
+    default:
+      return "";
+  }
+}
+
 /**
- * Salin content_json materi dengan teks pecahan menjadi node
- * pecahan. Teks di dalam blok kode serta teks ber-mark kode/tautan
- * dibiarkan apa adanya. Dokumen asli tidak dimutasi.
+ * Node inline rumus untuk materi (TipTap read-only): pecahan
+ * bertumpuk, akar bervinculum, superskrip pangkat, dan
+ * subskrip basis logaritma. Segmen hasil parseMathText
+ * disimpan di attrs hanya untuk render sesaat di halaman
+ * belajar — content_json tersimpan tidak diubah.
+ */
+export const MathNode = Node.create({
+  name: "math",
+  group: "inline",
+  inline: true,
+  atom: true,
+  selectable: false,
+
+  addAttributes() {
+    return {
+      segment: { default: null },
+    };
+  },
+
+  parseHTML() {
+    return [{ tag: 'span[data-type="math"]' }];
+  },
+
+  renderHTML({ HTMLAttributes }) {
+    const segment = (HTMLAttributes as Record<string, unknown>)
+      .segment as MathSegment | null;
+    if (!segment) return ["span", { "data-type": "math" }, ""] as never;
+    return segmentSpec(segment) as never;
+  },
+});
+
+/**
+ * Salin content_json materi dengan teks rumus menjadi node
+ * rumus: pecahan "1/2"/"1 5/6", akar "√3/2"/"√(16/25)",
+ * pangkat "a^m", subskrip "log_a". Teks di dalam blok kode
+ * serta teks ber-mark kode/tautan dibiarkan apa adanya.
+ * Dokumen asli tidak dimutasi.
  */
 export function withStackedFractions(content: JSONContent): JSONContent {
   const walk = (node: JSONContent): JSONContent => {
@@ -87,24 +208,16 @@ export function withStackedFractions(content: JSONContent): JSONContent {
       parentType === "codeBlock" ||
       marks.some((mark) => mark.type === "code" || mark.type === "link");
     if (skip) return [node];
-    const segments = parseFractionText(node.text);
-    if (!segments.some((segment) => segment.type === "fraction")) {
+    const segments = parseMathText(node.text);
+    if (!segments.some((segment) => segment.type !== "text")) {
       return [node];
     }
     return segments
-      .filter((segment) => segment.type === "fraction" || segment.value !== "")
+      .filter((segment) => segment.type !== "text" || segment.value !== "")
       .map((segment) =>
-        segment.type === "fraction"
-          ? {
-              type: "fraction",
-              attrs: {
-                whole: segment.whole,
-                numerator: segment.numerator,
-                denominator: segment.denominator,
-                label: segment.label,
-              },
-            }
-          : { type: "text", text: segment.value, marks: node.marks },
+        segment.type === "text"
+          ? { type: "text", text: segment.value, marks: node.marks }
+          : { type: "math", attrs: { segment } },
       );
   };
 
