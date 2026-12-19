@@ -205,6 +205,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
       "Worksheet Matematika visual untuk kelas 1–3 SD dengan huruf besar sesuai usia, lengkap dengan kunci dan cara singkat.",
     cover: "buku-bundle-worksheet-matematika-sd-1-3.webp",
     price: 35000,
+    normalPrice: 69000,
     url: "https://lynk.id/gradeupstudio/9l27zzgkgylg",
   },
   {
@@ -421,6 +422,116 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 29000,
     normalPrice: 59000,
     url: "https://lynk.id/gradeupstudio/gx0w79z3qre5",
+  },
+  {
+    title:
+      "LKPD PAI Kelas 1 SD Semester 1 dan 2 (66 Halaman • 236 Butir Soal)",
+    detail: "Kelas 1 SD • Semester 1 dan 2 • 66 halaman • 236 butir soal",
+    description:
+      "Lembar Kerja Peserta Didik Pendidikan Agama Islam kelas 1 SD untuk semester 1 dan 2, berisi 236 butir soal dalam 66 halaman yang siap dicetak dan dikerjakan.",
+    cover: "buku-lkpd-pai-kelas-1-sd.webp",
+    price: 22000,
+    normalPrice: 45000,
+    url: "https://lynk.id/gradeupstudio/wlxgg8x3k58q",
+  },
+  {
+    title:
+      "LKPD PAI Kelas 2 SD Semester 1 dan 2 (67 Halaman • 320 Butir Soal)",
+    detail: "Kelas 2 SD • Semester 1 dan 2 • 67 halaman • 320 butir soal",
+    description:
+      "Lembar Kerja Peserta Didik Pendidikan Agama Islam kelas 2 SD untuk semester 1 dan 2, berisi 320 butir soal dalam 67 halaman yang siap dicetak dan dikerjakan.",
+    cover: "buku-lkpd-pai-kelas-2-sd.webp",
+    price: 22000,
+    normalPrice: 45000,
+    url: "https://lynk.id/gradeupstudio/ey2xxnxrz42k",
+  },
+  {
+    title:
+      "LKPD PAI Kelas 3 SD Semester 1 dan 2 (78 Halaman • 285 Butir Soal)",
+    detail: "Kelas 3 SD • Semester 1 dan 2 • 78 halaman • 285 butir soal",
+    description:
+      "Lembar Kerja Peserta Didik Pendidikan Agama Islam kelas 3 SD untuk semester 1 dan 2, berisi 285 butir soal dalam 78 halaman yang siap dicetak dan dikerjakan.",
+    cover: "buku-lkpd-pai-kelas-3-sd.webp",
+    price: 25000,
+    normalPrice: 49000,
+    url: "https://lynk.id/gradeupstudio/6reoo6wzx0r0",
+  },
+  {
+    title:
+      "LKPD PAI Kelas 4 SD Semester 1 dan 2 (76 Halaman • 230 Butir Soal)",
+    detail: "Kelas 4 SD • Semester 1 dan 2 • 76 halaman • 230 butir soal",
+    description:
+      "Lembar Kerja Peserta Didik Pendidikan Agama Islam kelas 4 SD untuk semester 1 dan 2, berisi 230 butir soal dalam 76 halaman yang siap dicetak dan dikerjakan.",
+    cover: "buku-lkpd-pai-kelas-4-sd.webp",
+    price: 29000,
+    normalPrice: 59000,
+    url: "https://lynk.id/gradeupstudio/7leggzkjp7vq",
+  },
+  {
+    title:
+      "LKPD PAI Kelas 5 SD Semester 1 dan 2 (84 Halaman • 278 Butir Soal)",
+    detail: "Kelas 5 SD • Semester 1 dan 2 • 84 halaman • 278 butir soal",
+    description:
+      "Lembar Kerja Peserta Didik Pendidikan Agama Islam kelas 5 SD untuk semester 1 dan 2, berisi 278 butir soal dalam 84 halaman yang siap dicetak dan dikerjakan.",
+    cover: "buku-lkpd-pai-kelas-5-sd.webp",
+    price: 29000,
+    normalPrice: 59000,
+    url: "https://lynk.id/gradeupstudio/60e223dogv2w",
+  },
+  {
+    title:
+      "LKPD PAI Kelas 6 SD Semester 1 dan 2 (82 Halaman • 216 Butir Soal)",
+    detail: "Kelas 6 SD • Semester 1 dan 2 • 82 halaman • 216 butir soal",
+    description:
+      "Lembar Kerja Peserta Didik Pendidikan Agama Islam kelas 6 SD untuk semester 1 dan 2, berisi 216 butir soal dalam 82 halaman yang siap dicetak dan dikerjakan.",
+    cover: "buku-lkpd-pai-kelas-6-sd.webp",
+    price: 29000,
+    normalPrice: 59000,
+    url: "https://lynk.id/gradeupstudio/8kepp5p6p7wv",
+  },
+  {
+    title:
+      "LKPD Bahasa Inggris Kelas 3 SD Semester 1 dan 2 (76 Halaman • 318 Butir Soal)",
+    detail: "Kelas 3 SD • Semester 1 dan 2 • 76 halaman • 318 butir soal",
+    description:
+      "Lembar Kerja Peserta Didik Bahasa Inggris kelas 3 SD untuk semester 1 dan 2, berisi 318 butir soal dalam 76 halaman yang siap dicetak dan dikerjakan.",
+    cover: "buku-lkpd-bahasa-inggris-kelas-3-sd.webp",
+    price: 25000,
+    normalPrice: 49000,
+    url: "https://lynk.id/gradeupstudio/jjx33z8klxdk",
+  },
+  {
+    title:
+      "LKPD Bahasa Inggris Kelas 4 SD Semester 1 dan 2 (77 Halaman • 336 Butir Soal)",
+    detail: "Kelas 4 SD • Semester 1 dan 2 • 77 halaman • 336 butir soal",
+    description:
+      "Lembar Kerja Peserta Didik Bahasa Inggris kelas 4 SD untuk semester 1 dan 2, berisi 336 butir soal dalam 77 halaman yang siap dicetak dan dikerjakan.",
+    cover: "buku-lkpd-bahasa-inggris-kelas-4-sd.webp",
+    price: 29000,
+    normalPrice: 59000,
+    url: "https://lynk.id/gradeupstudio/nne22l3n1ex8",
+  },
+  {
+    title:
+      "LKPD Bahasa Inggris Kelas 5 SD Semester 1 dan 2 (86 Halaman • 242 Butir Soal)",
+    detail: "Kelas 5 SD • Semester 1 dan 2 • 86 halaman • 242 butir soal",
+    description:
+      "Lembar Kerja Peserta Didik Bahasa Inggris kelas 5 SD untuk semester 1 dan 2, berisi 242 butir soal dalam 86 halaman yang siap dicetak dan dikerjakan.",
+    cover: "buku-lkpd-bahasa-inggris-kelas-5-sd.webp",
+    price: 29000,
+    normalPrice: 59000,
+    url: "https://lynk.id/gradeupstudio/ggl990d110yz",
+  },
+  {
+    title:
+      "LKPD Bahasa Inggris Kelas 6 SD Semester 1 dan 2 (84 Halaman • 292 Butir Soal)",
+    detail: "Kelas 6 SD • Semester 1 dan 2 • 84 halaman • 292 butir soal",
+    description:
+      "Lembar Kerja Peserta Didik Bahasa Inggris kelas 6 SD untuk semester 1 dan 2, berisi 292 butir soal dalam 84 halaman yang siap dicetak dan dikerjakan.",
+    cover: "buku-lkpd-bahasa-inggris-kelas-6-sd.webp",
+    price: 29000,
+    normalPrice: 59000,
+    url: "https://lynk.id/gradeupstudio/vyxqqg60rp4x",
   },
   {
     title:
@@ -667,5 +778,16 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     cover: "buku-bundle-bumn-rbb-level-1-3.webp",
     price: 89000,
     url: "https://lynk.id/gradeupstudio/11eo45ze8w72",
+  },
+  {
+    title:
+      "Paket Perangkat Ajar Guru Kelas SD Kelas 1–6 Pembelajaran Mendalam Tahun Pelajaran 2026/2027",
+    detail: "Guru kelas 1–6 SD • Pembelajaran Mendalam • 2026/2027",
+    description:
+      "Paket perangkat ajar untuk guru kelas 1–6 SD dengan pendekatan Pembelajaran Mendalam tahun pelajaran 2026/2027, siap membantu guru menyiapkan pembelajaran.",
+    cover: "buku-paket-perangkat-ajar-guru-kelas-sd.webp",
+    price: 69000,
+    normalPrice: 199000,
+    url: "https://lynk.id/gradeupstudio/ndeyy162pm0w",
   },
 ];
