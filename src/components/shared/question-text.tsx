@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 
-import { Fraction } from "@/components/shared/fraction";
-import { parseFractionText } from "@/lib/fraction-text";
+import { Fraction, Sqrt } from "@/components/shared/fraction";
+import { parseMathText, type MathSegment } from "@/lib/math-text";
 import { cn } from "@/lib/utils";
 
 /**
@@ -23,52 +23,71 @@ import { cn } from "@/lib/utils";
  * - Pecahan "1/2" dan bilangan campuran "1 5/6" ditampilkan
  *   bertumpuk (lihat lib/fraction-text untuk aturan hati-hatinya:
  *   tanggal, satuan km/jam, URL, dan penomoran tidak diubah).
+ * - Akar "√3/2" / "√(16/25)" dirender dengan garis atas
+ *   (vinculum) menutupi radikan, pangkat "a^m" menjadi
+ *   superskrip, dan basis logaritma "log_a" menjadi subskrip
+ *   (lihat lib/math-text).
  */
 
 const INLINE_PATTERN =
   /`([^`\n]+)`|\*\*\*([^\s*](?:[^*\n]*[^\s*])?)\*\*\*|\*\*([^\s*](?:(?:[^*\n]|\*(?!\*))*[^\s*])?)\*\*|\*([^\s*](?:[^*\n]*[^\s*])?)\*|(?<![\p{L}\p{N}_])_([^\s_](?:[^_\n]*[^\s_])?)_(?![\p{L}\p{N}_])/gu;
 
-/** Pangkat mentah "3^3", "x^2", "10^-3" ditampilkan sebagai superskrip. */
-function renderExponents(text: string, keyPrefix: string): ReactNode[] {
-  const pattern = /([A-Za-z0-9)\]])\^(-?\d+|-?[A-Za-z]|\([^()\n]+\))/g;
-  const nodes: ReactNode[] = [];
-  let last = 0;
-  let match: RegExpExecArray | null;
-  let i = 0;
-  while ((match = pattern.exec(text)) !== null) {
-    const [full, base, exponent] = match;
-    if (match.index > last) {
-      nodes.push(<Fragment key={`${keyPrefix}-e${i++}`}>{text.slice(last, match.index)}</Fragment>);
+/** Segmen rumus (akar/pecahan/pangkat/subskrip) menjadi elemen React. */
+function renderMathSegments(
+  segments: MathSegment[],
+  keyPrefix: string,
+): ReactNode[] {
+  return segments.map((segment, index) => {
+    const key = `${keyPrefix}-m${index}`;
+    switch (segment.type) {
+      case "text":
+        return <Fragment key={key}>{segment.value}</Fragment>;
+      case "fraction":
+        return (
+          <Fraction
+            key={key}
+            whole={segment.whole}
+            numerator={renderMathSegments(segment.numerator, `${key}-n`)}
+            denominator={renderMathSegments(segment.denominator, `${key}-d`)}
+            label={segment.label}
+          />
+        );
+      case "sqrt":
+        return (
+          <Sqrt
+            key={key}
+            radicand={renderMathSegments(segment.radicand, `${key}-r`)}
+            label={segment.label}
+            tall={segment.radicand.some((s) => s.type === "fraction")}
+          />
+        );
+      case "sup":
+        return (
+          <Fragment key={key}>
+            {renderMathSegments(segment.base, `${key}-b`)}
+            <sup className="gu-sup">
+              {renderMathSegments(segment.exponent, `${key}-e`)}
+            </sup>
+          </Fragment>
+        );
+      case "sub":
+        return (
+          <Fragment key={key}>
+            {renderMathSegments(segment.base, `${key}-b`)}
+            <sub className="gu-sub">
+              {renderMathSegments(segment.subscript, `${key}-s`)}
+            </sub>
+          </Fragment>
+        );
+      default:
+        return null;
     }
-    nodes.push(
-      <Fragment key={`${keyPrefix}-e${i++}`}>
-        {base}
-        <sup className="text-[0.72em] leading-none">{exponent}</sup>
-      </Fragment>,
-    );
-    last = match.index + full.length;
-  }
-  if (last < text.length) {
-    nodes.push(<Fragment key={`${keyPrefix}-e${i}`}>{text.slice(last)}</Fragment>);
-  }
-  return nodes.length ? nodes : [text];
+  });
 }
 
-/** Teks biasa: pecahan ditumpuk dan pangkat jadi superskrip. */
+/** Teks biasa: rumus dirender, sisanya apa adanya. */
 function renderPlainText(text: string, keyPrefix: string): ReactNode[] {
-  return parseFractionText(text).flatMap((segment, index) =>
-    segment.type === "fraction" ? (
-      <Fraction
-        key={`${keyPrefix}-f${index}`}
-        whole={segment.whole}
-        numerator={segment.numerator}
-        denominator={segment.denominator}
-        label={segment.label}
-      />
-    ) : (
-      renderExponents(segment.value, `${keyPrefix}-p${index}`)
-    ),
-  );
+  return renderMathSegments(parseMathText(text), keyPrefix);
 }
 
 function renderInline(text: string, keyPrefix: string): ReactNode[] {

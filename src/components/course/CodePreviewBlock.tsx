@@ -26,6 +26,11 @@ import {
   type NodeViewProps,
 } from "@tiptap/react";
 
+import {
+  MATH_HTML_CSS,
+  renderMathInHtml,
+} from "@/lib/math-html";
+
 export const DEFAULT_HTML = `<!DOCTYPE html>
 <html lang="id">
 <head>
@@ -232,6 +237,10 @@ function createPreviewDocument(
   code: string,
   previewId: string
 ) {
+  // Rumus mentah materi (a^m, log_a, √3/2) dirender pada simpul
+  // teks saja; tag/atribut/style/skrip materi tidak disentuh dan
+  // CSP di bawah tidak berubah.
+  code = renderMathInHtml(code);
   const securityPolicy = `
     <meta
       http-equiv="Content-Security-Policy"
@@ -290,6 +299,7 @@ function createPreviewDocument(
       p.rumus {
         text-align: center;
       }
+      ${MATH_HTML_CSS}
     </style>
   `;
 

@@ -2213,3 +2213,36 @@ body {
 .gu-fraction__den {
   padding-top: 0.05em;
 }
+
+/* Akar bervinculum + pangkat/subskrip rumus mentah.
+   Garis atas menutupi seluruh radikan agar √3/2 (pecahan
+   berakar) dan √(16/25) (pecahan di dalam akar) tidak ambigu.
+   Kelas yang sama disuntik ke iframe materi lewat
+   MATH_HTML_CSS di lib/math-html.ts — jaga keduanya selaras. */
+.gu-sqrt {
+  display: inline-flex;
+  align-items: flex-start;
+  white-space: nowrap;
+}
+.gu-sqrt__sign {
+  line-height: 1.15;
+}
+.gu-sqrt--tall .gu-sqrt__sign {
+  font-size: 1.55em;
+  line-height: 1;
+}
+.gu-sqrt__radicand {
+  border-top: 0.09em solid currentColor;
+  padding: 0.06em 0.16em 0 0.08em;
+  line-height: 1.15;
+}
+.gu-sup {
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: super;
+}
+.gu-sub {
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: sub;
+}
