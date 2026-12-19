@@ -200,7 +200,7 @@ export default function PublicCoursesPage() {
               </p>
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {filtered.slice(0, visibleCount).map((c) => (
-                  <CourseCard key={c.id} course={c} onClick={() => requireLogin(`mempelajari materi "${c.title}"`)} />
+                  <CourseCard key={c.id} course={c} onClick={() => requireLogin(`mempelajari materi "${c.title}"`, `/dashboard/courses/${c.id}`)} />
                 ))}
               </div>
               {visibleCount < filtered.length && (

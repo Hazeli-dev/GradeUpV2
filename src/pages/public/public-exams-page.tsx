@@ -248,7 +248,7 @@ export default function PublicExamsPage() {
                     exam={e}
                     actionLabel="Mulai"
                     onAction={() =>
-                      requireLogin(`mengerjakan paket "${e.title}"`)
+                      requireLogin(`mengerjakan paket "${e.title}"`, `/dashboard/exams/${e.id}`)
                     }
                   />
                 ))}

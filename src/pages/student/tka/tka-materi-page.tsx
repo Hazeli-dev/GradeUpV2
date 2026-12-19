@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState, ErrorState, PageSkeleton } from "@/components/shared/states";
 import { QuestionText } from "@/components/shared/question-text";
+import { MATH_HTML_CSS, renderMathInHtml } from "@/lib/math-html";
 import {
   fetchTkaMateri,
   type TkaMateriDb,
@@ -155,7 +156,7 @@ export default function TkaMateriPage() {
               <iframe
                 title={materiDb.materi.title}
                 sandbox="allow-same-origin"
-                srcDoc={`<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body{margin:0;padding:0;background:#fffdf5;}.tka-materi p{white-space:pre-line;}</style></head><body>${materiDb.materi.html}</body></html>`}
+                srcDoc={`<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body{margin:0;padding:0;background:#fffdf5;}.tka-materi p{white-space:pre-line;}${MATH_HTML_CSS}</style></head><body>${renderMathInHtml(materiDb.materi.html)}</body></html>`}
                 style={{ height: tinggiIframe }}
                 className="block w-full border-0 bg-[#fffdf5]"
                 onLoad={(event) => {
