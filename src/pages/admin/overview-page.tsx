@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import {
@@ -211,12 +211,33 @@ type RecentTransaction = {
   createdAt: string;
 };
 
+type RecentExamActivity = {
+  id: string;
+  studentName: string;
+  examTitle: string;
+  // "in_progress" hanya untuk sesi yang masih dalam batas durasi
+  // paket; sesi kedaluwarsa / paketnya hilang berstatus "expired"
+  // dari server dan tidak boleh ditampilkan sebagai sedang
+  // mengerjakan. "completed" berarti ujian selesai.
+  status: string;
+  // Waktu MULAI sesi (exam_attempts.created_at). Tabel attempt
+  // tidak punya completed_at, jadi ini bukan waktu selesai.
+  startedAt: string;
+  expiresAt: string | null;
+};
+
 // Bentuk hasil RPC get_admin_overview(): seluruh statistik
 // dihitung di server, browser tidak lagi menarik semua profil,
 // paket, attempt, dan transaksi (mentok 1.000 baris PostgREST).
 type OverviewData = {
+  // Waktu server menghasilkan data (generated_at dari RPC),
+  // bukan jam render browser.
+  generatedAt: string | null;
   totalStudents: number;
   activeStudents30d: number;
+  examStudentsInProgress: number;
+  examSessionsInProgress: number;
+  recentExamActivity: RecentExamActivity[];
   premiumActive: number;
   examPackagesTotal: number;
   examPackagesPublished: number;
@@ -228,8 +249,12 @@ type OverviewData = {
 };
 
 const emptyData: OverviewData = {
+  generatedAt: null,
   totalStudents: 0,
   activeStudents30d: 0,
+  examStudentsInProgress: 0,
+  examSessionsInProgress: 0,
+  recentExamActivity: [],
   premiumActive: 0,
   examPackagesTotal: 0,
   examPackagesPublished: 0,
@@ -252,6 +277,19 @@ function getMonthLabel(date: Date) {
   });
 }
 
+function formatDateTime(iso: string | null): string {
+  if (!iso) return "Tanggal tidak tersedia";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "Tanggal tidak tersedia";
+  return date.toLocaleString("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 function normalizeOverview(raw: Record<string, unknown>): OverviewData {
   const monthly = Array.isArray(raw.monthly) ? raw.monthly : [];
   const revenueByPlan = Array.isArray(raw.revenue_by_plan)
@@ -263,10 +301,35 @@ function normalizeOverview(raw: Record<string, unknown>): OverviewData {
   const recentTransactions = Array.isArray(raw.recent_transactions)
     ? raw.recent_transactions
     : [];
+  const recentExamActivity = Array.isArray(raw.recent_exam_activity)
+    ? raw.recent_exam_activity
+    : [];
 
   return {
+    generatedAt:
+      typeof raw.generated_at === "string" && raw.generated_at
+        ? raw.generated_at
+        : null,
     totalStudents: num(raw.total_students),
     activeStudents30d: num(raw.active_students_30d),
+    examStudentsInProgress: num(raw.exam_students_in_progress),
+    examSessionsInProgress: num(raw.exam_sessions_in_progress),
+    recentExamActivity: recentExamActivity.map((point) => {
+      const item = (point ?? {}) as Record<string, unknown>;
+      return {
+        id: String(item.id ?? ""),
+        studentName: String(item.student_name ?? "Siswa GradeUp"),
+        examTitle: String(
+          item.exam_title ?? "Paket ujian sudah tidak tersedia"
+        ),
+        status: String(item.status ?? ""),
+        startedAt: String(item.started_at ?? ""),
+        expiresAt:
+          typeof item.expires_at === "string" && item.expires_at
+            ? item.expires_at
+            : null,
+      };
+    }),
     premiumActive: num(raw.premium_active),
     examPackagesTotal: num(raw.exam_packages_total),
     examPackagesPublished: num(raw.exam_packages_published),
@@ -318,41 +381,107 @@ function normalizeOverview(raw: Record<string, unknown>): OverviewData {
 
 export default function AdminOverviewPage() {
   const [data, setData] = useState<OverviewData>(emptyData);
+  // loading hanya untuk muatan pertama (skeleton). Refresh
+  // berikutnya memakai refreshing agar data lama tetap tampil.
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [refreshError, setRefreshError] = useState<string | null>(
+    null
+  );
+  const hasDataRef = useRef(false);
+  const inFlightRef = useRef(false);
 
   const loadOverview = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
 
-    const { data: result, error: rpcError } = await supabase.rpc(
-      "get_admin_overview"
-    );
-
-    if (rpcError) {
-      const message = rpcError.message || "";
-      setError(
-        rpcError.code === "PGRST202" ||
-          /get_admin_overview/i.test(message)
-          ? "Overview belum tersedia di database. Fungsi get_admin_overview belum diterapkan."
-          : `Gagal memuat overview admin: ${message}`
-      );
-      setData(emptyData);
-    } else if (result && typeof result === "object") {
-      setData(normalizeOverview(result as Record<string, unknown>));
+    if (hasDataRef.current) {
+      setRefreshing(true);
     } else {
-      setError("Data overview tidak diterima dari server.");
-      setData(emptyData);
+      setLoading(true);
     }
 
-    setLoading(false);
+    try {
+      const { data: result, error: rpcError } = await supabase.rpc(
+        "get_admin_overview"
+      );
+
+      if (rpcError) {
+        const message = rpcError.message || "";
+        const friendly =
+          rpcError.code === "PGRST202" ||
+          /get_admin_overview/i.test(message)
+            ? "Overview belum tersedia di database. Fungsi get_admin_overview belum diterapkan."
+            : `Gagal memuat overview admin: ${message}`;
+        if (hasDataRef.current) {
+          // Refresh gagal: data lama dipertahankan, cukup
+          // tampilkan peringatan kecil di strip status.
+          setRefreshError(friendly);
+        } else {
+          setError(friendly);
+        }
+      } else if (result && typeof result === "object") {
+        setData(
+          normalizeOverview(result as Record<string, unknown>)
+        );
+        hasDataRef.current = true;
+        setError(null);
+        setRefreshError(null);
+      } else if (hasDataRef.current) {
+        setRefreshError("Data overview tidak diterima dari server.");
+      } else {
+        setError("Data overview tidak diterima dari server.");
+      }
+    } catch (err) {
+      const friendly = `Gagal memuat overview admin: ${
+        err instanceof Error ? err.message : String(err)
+      }`;
+      if (hasDataRef.current) {
+        setRefreshError(friendly);
+      } else {
+        setError(friendly);
+      }
+    } finally {
+      inFlightRef.current = false;
+      setLoading(false);
+      setRefreshing(false);
+    }
   }, []);
 
   useEffect(() => {
     void loadOverview();
   }, [loadOverview]);
 
-  const now = new Date();
+  // Auto-refresh tiap 30 detik, hanya saat tab terlihat.
+  // Saat tab kembali terlihat, langsung refresh sekali agar
+  // angka "sedang mengerjakan" tidak basi.
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void loadOverview();
+      }
+    }, 30_000);
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        void loadOverview();
+      }
+    };
+    document.addEventListener(
+      "visibilitychange",
+      onVisibilityChange
+    );
+
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener(
+        "visibilitychange",
+        onVisibilityChange
+      );
+    };
+  }, [loadOverview]);
+
   const totalUsers = data.totalStudents;
   const activeStudents = data.activeStudents30d;
   const publishedPackages = data.examPackagesPublished;
@@ -374,7 +503,7 @@ export default function AdminOverviewPage() {
     return (
       <ErrorState
         message={error}
-        onRetry={loadOverview}
+        onRetry={() => void loadOverview()}
       />
     );
   }
@@ -392,16 +521,21 @@ export default function AdminOverviewPage() {
 
         <PageHeader
           title="Overview Admin"
-          description="Pantau kondisi dan perkembangan platform GradeUp secara real-time."
+          description="Pantau kondisi dan perkembangan platform GradeUp. Data diperbarui otomatis tiap 30 detik saat tab terlihat."
           actions={
             <Button
               variant="outline"
               size="sm"
-              onClick={loadOverview}
-              disabled={loading}
+              onClick={() => void loadOverview()}
+              disabled={loading || refreshing}
               className="gap-2 rounded-xl border-slate-300 bg-white/80 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900/80 dark:hover:border-teal-700 dark:hover:bg-slate-800"
             >
-              <RefreshCw className="h-4 w-4" />
+              <RefreshCw
+                className={cn(
+                  "h-4 w-4",
+                  refreshing && "animate-spin"
+                )}
+              />
               Muat Ulang
             </Button>
           }
@@ -431,17 +565,22 @@ export default function AdminOverviewPage() {
               </span>
             </p>
             <p className="text-xs text-muted-foreground">
-              Terhubung langsung dengan database Supabase
+              Terhubung langsung dengan database Supabase,
+              diperbarui otomatis tiap 30 detik saat tab terlihat
             </p>
+            {refreshError ? (
+              <p className="mt-1 text-xs font-medium text-amber-700 dark:text-amber-300">
+                Pembaruan terakhir gagal, menampilkan data
+                terakhir yang berhasil dimuat. {refreshError}
+              </p>
+            ) : null}
           </div>
         </div>
 
         <Badge variant="outline">
-          Diperbarui{" "}
-          {now.toLocaleTimeString("id-ID", {
-            hour: "2-digit",
-            minute: "2-digit",
-          })}
+          {data.generatedAt
+            ? `Diperbarui ${formatDateTime(data.generatedAt)}`
+            : "Waktu pembaruan tidak tersedia"}
         </Badge>
       </div>
 
@@ -459,10 +598,10 @@ export default function AdminOverviewPage() {
 
         <StatFrame delay="gu-reveal-1">
           <StatCard
-            label="Siswa Aktif"
+            label="Siswa Aktif 30 Hari"
             value={activeStudents.toLocaleString("id-ID")}
             icon={GraduationCap}
-            hint="Mengerjakan ujian dalam 30 hari"
+            hint="Menyelesaikan ujian dalam 30 hari"
           />
         </StatFrame>
 
@@ -484,6 +623,119 @@ export default function AdminOverviewPage() {
           />
         </StatFrame>
       </div>
+
+      {/* SEDANG MENGERJAKAN UJIAN + AKTIVITAS UJIAN TERBARU */}
+
+      <Card className={cn(chartSurface, "overflow-hidden")}>
+        <CardHeader className="flex-row items-center justify-between space-y-0 border-b border-emerald-200/50 bg-emerald-50/50 dark:border-emerald-900/40 dark:bg-slate-800/40">
+          <CardTitle>Sedang Mengerjakan Ujian</CardTitle>
+
+          <Badge
+            variant={
+              data.examSessionsInProgress > 0
+                ? "default"
+                : "muted"
+            }
+          >
+            Sekarang
+          </Badge>
+        </CardHeader>
+
+        <CardContent className="space-y-5 pt-5">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <p className="text-3xl font-bold tracking-tight">
+              {data.examStudentsInProgress.toLocaleString(
+                "id-ID"
+              )}{" "}
+              siswa
+              <span className="text-muted-foreground">
+                {" "}
+                /{" "}
+                {data.examSessionsInProgress.toLocaleString(
+                  "id-ID"
+                )}{" "}
+                sesi
+              </span>
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {data.examSessionsInProgress > 0
+                ? "Sesi ujian yang masih dalam batas durasi paketnya."
+                : "Saat ini tidak ada siswa yang sedang mengerjakan ujian."}
+            </p>
+          </div>
+
+          <div>
+            <p className="text-sm font-semibold">
+              Aktivitas Ujian Terbaru
+            </p>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Maksimal 5 sesi terakhir menurut waktu mulai
+              ujian.
+            </p>
+
+            {data.recentExamActivity.length > 0 ? (
+              <div className="mt-3 space-y-1">
+                {data.recentExamActivity.map((activity) => (
+                  <div
+                    key={activity.id}
+                    className={`flex items-center gap-3 ${rowHover}`}
+                  >
+                    <Avatar className="h-9 w-9 shrink-0 ring-2 ring-emerald-200/70 dark:ring-emerald-900/60">
+                      <AvatarFallback>
+                        {initials(activity.studentName)}
+                      </AvatarFallback>
+                    </Avatar>
+
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold">
+                        {activity.studentName}
+                      </p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {activity.examTitle}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground">
+                        Mulai{" "}
+                        {formatDateTime(activity.startedAt)}
+                        {activity.status === "in_progress" &&
+                        activity.expiresAt
+                          ? `, batas ${formatDateTime(
+                              activity.expiresAt
+                            )}`
+                          : ""}
+                      </p>
+                    </div>
+
+                    <Badge
+                      variant={
+                        activity.status === "in_progress"
+                          ? "default"
+                          : activity.status === "completed"
+                            ? "muted"
+                            : "outline"
+                      }
+                      className={
+                        activity.status === "expired"
+                          ? "shrink-0 border-amber-300 text-amber-700 dark:border-amber-700 dark:text-amber-300"
+                          : "shrink-0"
+                      }
+                    >
+                      {activity.status === "in_progress"
+                        ? "Sedang mengerjakan"
+                        : activity.status === "completed"
+                          ? "Selesai"
+                          : "Belum selesai (kedaluwarsa)"}
+                    </Badge>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-3 py-4 text-center text-sm text-muted-foreground">
+                Belum ada aktivitas ujian.
+              </p>
+            )}
+          </div>
+        </CardContent>
+      </Card>
 
       {/* STATUS SISTEM: database, backup, pembersihan, cron */}
       <SystemStatusPanel />
@@ -816,15 +1068,25 @@ export default function AdminOverviewPage() {
 
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
             Pendapatan dan grafik transaksi hanya menghitung
-            transaksi Duitku Production dengan Merchant Code D25895
-            yang berstatus settlement. Transaksi Sandbox dan transaksi
-            tanpa identitas Merchant Code Production tidak disertakan.
-            Siswa aktif adalah siswa unik yang menyelesaikan ujian
-            dalam 30 hari terakhir. Paket ujian dihitung dari seluruh
+            transaksi Duitku Production yang berstatus settlement.
+            Transaksi Sandbox dan transaksi tanpa identitas Merchant
+            Code Production tidak disertakan. Siswa Aktif 30 Hari
+            adalah siswa unik yang menyelesaikan ujian dalam 30 hari
+            terakhir, bukan yang sedang online. Sedang Mengerjakan
+            Ujian menghitung sesi berstatus in_progress yang paketnya
+            masih ada dan waktu mulainya ditambah durasi paket
+            (duration atau duration_minutes, bawaan 30 menit, minimal
+            1 menit) belum lewat; sesi yang sudah kedaluwarsa atau
+            paketnya sudah tidak tersedia tidak dihitung dan pada
+            daftar aktivitas ditandai Belum selesai (kedaluwarsa).
+            Waktu pada daftar aktivitas adalah waktu mulai sesi,
+            bukan waktu selesai. Paket ujian dihitung dari seluruh
             data exam_packages, sedangkan jumlah paket dipublikasikan
-            menggunakan is_published atau status Published.
-            Grafik pertumbuhan menampilkan data registrasi, bukan
-            jumlah pengunjung website.
+            menggunakan is_published atau status Published. Grafik
+            pertumbuhan menampilkan data registrasi, bukan jumlah
+            pengunjung website. Seluruh data diperbarui otomatis tiap
+            30 detik saat tab terlihat, dan badge Diperbarui memakai
+            waktu server menghasilkan data.
           </p>
         </div>
       </div>
