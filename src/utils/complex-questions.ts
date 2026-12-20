@@ -57,6 +57,8 @@ export interface TkaQuestion {
   grade?: number | null;
   question_text: string;
   image_url?: string | null;
+  /** Teks alternatif gambar pendukung (null = alt bawaan). */
+  image_alt?: string | null;
   question_type: QuestionType;
   /** Level TKA 1–5 (null = belum diisi, soal lama). */
   level?: number | null;
@@ -474,6 +476,8 @@ export function fromDbRow(row: Record<string, unknown>): TkaQuestion {
     question_text: String(row.question_text ?? ""),
     image_url:
       typeof row.image_url === "string" ? row.image_url : null,
+    image_alt:
+      typeof row.image_alt === "string" ? row.image_alt : null,
     question_type,
     level:
       typeof row.level === "number"
@@ -502,7 +506,14 @@ export function toDbPayload(input: ComplexQuestionInput & {
   level?: number | null;
   indicator?: string | null;
   explanation?: string | null;
+  image_url?: string | null;
+  image_alt?: string | null;
 }): Record<string, unknown> {
+  const imageUrl = input.image_url?.trim() || null;
+  const image = {
+    image_url: imageUrl,
+    image_alt: imageUrl ? input.image_alt?.trim() || null : null,
+  };
   const canonical = canonicalCorrectAnswer(input);
   if (input.question_type === "kompleks_benar_salah") {
     return {
@@ -521,6 +532,7 @@ export function toDbPayload(input: ComplexQuestionInput & {
       level: input.level ?? null,
       indicator: input.indicator?.trim() || null,
       explanation: input.explanation?.trim() || null,
+      ...image,
     };
   }
   if (input.question_type === "kompleks_jawaban_ganda") {
@@ -542,6 +554,7 @@ export function toDbPayload(input: ComplexQuestionInput & {
       level: input.level ?? null,
       indicator: input.indicator?.trim() || null,
       explanation: input.explanation?.trim() || null,
+      ...image,
     };
   }
   return {
@@ -557,5 +570,6 @@ export function toDbPayload(input: ComplexQuestionInput & {
     level: input.level ?? null,
     indicator: input.indicator?.trim() || null,
     explanation: input.explanation?.trim() || null,
+    ...image,
   };
 }

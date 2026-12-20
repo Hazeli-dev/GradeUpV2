@@ -1275,6 +1275,7 @@ export interface TkaQuestion {
   indicator: string;
   text: string;
   imageUrl?: string | null;
+  imageAlt?: string | null;
   /** Pilihan ganda & jawaban ganda (id huruf A-D). */
   options?: TkaOption[];
   /** Kunci kanonis: PG "A"; Benar/Salah "B,S,B"; Jawaban Ganda "A,C". */
@@ -1297,6 +1298,7 @@ export interface DbQuestionRow {
   correct_answers?: unknown;
   explanation: string | null;
   image_url: string | null;
+  image_alt?: string | null;
   question_type?: string | null;
   level?: number | null;
   indicator?: string | null;
@@ -1360,6 +1362,7 @@ export function fromDbQuestion(row: DbQuestionRow): TkaQuestion {
     indicator: row.indicator ?? "Memahami konsep",
     text: row.question_text,
     imageUrl: row.image_url,
+    imageAlt: row.image_alt ?? null,
     options,
     correct_answer: (row.correct_answer ?? "").trim().toUpperCase(),
     correct_answers,

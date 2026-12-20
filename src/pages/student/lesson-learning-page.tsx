@@ -45,6 +45,7 @@ import {
 
 import { supabase } from "@/lib/supabase";
 import { QuestionText } from "@/components/shared/question-text";
+import { QuestionImage } from "@/components/shared/question-image";
 import { Breadcrumb } from "@/components/shared/breadcrumb";
 import {
   FractionNode,
@@ -110,6 +111,8 @@ type AssessmentQuestion = {
   id: string;
   question_text: string;
   options: QuestionOption[];
+  image_url?: string | null;
+  image_alt?: string | null;
   sort_order: number;
 };
 
@@ -1705,6 +1708,15 @@ export default function LessonLearningPage() {
                   <h2 className="text-lg font-bold leading-relaxed md:text-xl">
                     <QuestionText text={currentQuestion.question_text} />
                   </h2>
+
+                  {currentQuestion.image_url && (
+                    <QuestionImage
+                      key={currentQuestion.id}
+                      src={currentQuestion.image_url}
+                      alt={currentQuestion.image_alt}
+                      className="mt-4"
+                    />
+                  )}
 
                   <div className="mt-6 grid gap-3">
                     {options.map((option) => {

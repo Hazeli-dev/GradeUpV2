@@ -13,6 +13,10 @@ import {
   type ComplexQuestionType,
   type ComplexStatement,
 } from "./complex-questions";
+import {
+  questionImageForSave,
+  validateQuestionImageUrl,
+} from "./question-image";
 
 export interface ExcelQuestionRow {
   category?: string;
@@ -23,6 +27,10 @@ export interface ExcelQuestionRow {
   option_d: string;
   correct_answer: string;
   explanation?: string;
+  /** Link gambar pendukung soal (https://...), boleh kosong. */
+  image_url?: string;
+  /** Teks alternatif gambar, boleh kosong. */
+  image_alt?: string;
   /** Kolom baru soal kompleks (kosong = Pilihan Ganda, file lama tetap lolos). */
   question_type?: string;
   level?: string | number;
@@ -44,6 +52,7 @@ export type ParsedExamQuestion = {
   correct_answer: string;
   explanation: string | null;
   image_url: string | null;
+  image_alt: string | null;
   question_type: ComplexQuestionType;
   level: number | null;
   indicator: string | null;
@@ -118,6 +127,8 @@ export const downloadQuestionTemplate = () => {
       option_d: "45",
       correct_answer: "C",
       explanation: "15 + 25 = 40.",
+      image_url: "",
+      image_alt: "",
     },
     {
       category: "Bahasa Indonesia",
@@ -178,6 +189,8 @@ export interface ParsedBankQuestion {
   options: { id: string; text: string }[];
   correct_answer: string;
   explanation: string | null;
+  image_url: string | null;
+  image_alt: string | null;
   question_type: ComplexQuestionType;
   level: number | null;
   indicator: string | null;
@@ -205,6 +218,8 @@ interface ParsedQuestionRow {
   options: { id: string; text: string }[];
   correct_answer: string;
   explanation: string | null;
+  image_url: string | null;
+  image_alt: string | null;
   question_type: ComplexQuestionType;
   level: number | null;
   indicator: string | null;
@@ -257,6 +272,8 @@ const parseQuestionRows = (
 
     const correctAnswer = normalize(row.correct_answer).toUpperCase();
     const explanation = normalize(row.explanation) || null;
+    const image = questionImageForSave(row.image_url, row.image_alt);
+    const imageError = validateQuestionImageUrl(row.image_url);
     const questionType = normalizeQuestionType(row.question_type);
     const level = parseLevel(row.level);
     const indicator = normalize(row.indicator) || null;
@@ -270,8 +287,14 @@ const parseQuestionRows = (
       !normalize(row.pernyataan_1) &&
       !normalize(row.pernyataan_2) &&
       !normalize(row.pernyataan_3) &&
-      !normalize(row.kunci_jawaban_ganda)
+      !normalize(row.kunci_jawaban_ganda) &&
+      !image.image_url
     ) {
+      return;
+    }
+
+    if (imageError) {
+      errors.push(`Baris ${index + 2}: ${imageError}`);
       return;
     }
 
@@ -324,6 +347,7 @@ const parseQuestionRows = (
           correct_option_ids: correctOptionIds,
         }),
         explanation,
+        ...image,
         question_type: questionType,
         level,
         indicator,
@@ -354,6 +378,7 @@ const parseQuestionRows = (
       options: filledOptions(options),
       correct_answer: correctAnswer,
       explanation,
+      ...image,
       question_type: "pilihan_ganda",
       level,
       indicator,
@@ -390,8 +415,7 @@ export const parseQuestionsExcelPreview = async (
     ...result,
     questions: result.questions.map((question) => ({
       ...question,
-      image_url: null,
-      image_enabled: false,
+      image_enabled: Boolean(question.image_url),
     })),
   };
 };
@@ -418,6 +442,7 @@ export const parseQuestionsExcelForExam = async (
     correct_answer: question.correct_answer,
     explanation: question.explanation,
     image_url: question.image_url,
+    image_alt: question.image_alt,
     question_type: question.question_type,
     level: question.level,
     indicator: question.indicator,

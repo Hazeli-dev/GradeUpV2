@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { QuestionText } from "@/components/shared/question-text";
+import { QuestionImage } from "@/components/shared/question-image";
 import {
   ArrowRight,
   BookOpen,
@@ -25,6 +26,7 @@ type AdventureQuestion = {
   question_text: string;
   options: { id: string; text: string }[];
   image_url: string | null;
+  image_alt: string | null;
   checkpoint: number;
 };
 
@@ -403,10 +405,10 @@ export default function GradeUpAdventureGame() {
             </h2>
 
             {currentQuestion.image_url && (
-              <img
+              <QuestionImage
                 src={currentQuestion.image_url}
-                alt="Ilustrasi soal"
-                className="mt-5 max-h-80 w-full rounded-2xl border border-gray-200 object-contain dark:border-gray-700"
+                alt={currentQuestion.image_alt}
+                className="mt-5"
               />
             )}
 

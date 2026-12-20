@@ -14,10 +14,10 @@ import {
   AlertCircle,
   LayoutGrid,
   Trophy,
-  ImageOff,
 } from "lucide-react";
 import { toast } from "sonner";
 import { QuestionText } from "@/components/shared/question-text";
+import { QuestionImage } from "@/components/shared/question-image";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -59,6 +59,7 @@ interface QuestionItem {
   category: string;
   question_text: string;
   image_url: string | null;
+  image_alt: string | null;
   options: QuestionOption[];
   question_type: "pilihan_ganda" | "kompleks_benar_salah" | "kompleks_jawaban_ganda";
   level: number | null;
@@ -193,6 +194,7 @@ export default function ExamAttemptPage() {
     category: question.category,
     question_text: question.question_text,
     image_url: question.image_url,
+    image_alt: question.image_alt,
     question_type: normalizeQuestionType(question.question_type),
     level: question.level,
     indicator: question.indicator,
@@ -427,6 +429,10 @@ export default function ExamAttemptPage() {
             category: String(question.category || ""),
             question_text: String(question.question_text || ""),
             image_url: rawImageUrl || null,
+            image_alt:
+              typeof question.image_alt === "string"
+                ? question.image_alt
+                : null,
             options: options.map((option: any, index: number) => ({
               id: String(
                 option?.id || String.fromCharCode(65 + index)
@@ -1025,6 +1031,7 @@ export default function ExamAttemptPage() {
                 <QuestionImage
                   key={currentQuestion.id}
                   src={currentQuestion.image_url}
+                  alt={currentQuestion.image_alt}
                 />
               )}
 
@@ -1446,33 +1453,3 @@ export default function ExamAttemptPage() {
     </div>
   );
 }
-
-// Komponen gambar terpisah agar kegagalan gambar tidak mengganggu halaman CBT.
-function QuestionImage({ src }: { src: string }) {
-  const [failed, setFailed] = useState(false);
-
-  if (failed) {
-    return (
-      <div className="flex min-h-24 items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-muted/30 p-5 text-sm text-muted-foreground">
-        <ImageOff className="h-5 w-5 shrink-0" />
-        <span>Gambar soal tidak dapat dimuat.</span>
-      </div>
-    );
-  }
-
-  return (
-    <figure className="overflow-hidden rounded-2xl border border-border bg-muted/20 p-2 sm:p-3">
-      <img
-        src={src}
-        alt="Gambar pendukung soal"
-        loading="eager"
-        onError={() => setFailed(true)}
-        className="mx-auto max-h-[520px] w-auto max-w-full rounded-xl object-contain"
-      />
-      <figcaption className="mt-2 text-center text-xs text-muted-foreground">
-        Gambar pendukung soal
-      </figcaption>
-    </figure>
-  );
-}
-

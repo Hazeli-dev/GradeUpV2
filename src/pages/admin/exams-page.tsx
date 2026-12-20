@@ -62,6 +62,12 @@ import {
 } from "@/components/shared/states";
 import { FieldError } from "@/components/auth/auth-bits";
 import { SymbolWarning } from "@/components/admin/symbol-warning";
+import { QuestionImageField } from "@/components/admin/question-image-field";
+import {
+  normalizeQuestionImageUrl,
+  questionImageForSave,
+  validateQuestionImageUrl,
+} from "@/utils/question-image";
 import { ExcelImportReport } from "@/components/admin/excel-import-report";
 import {
   filledOptions,
@@ -253,17 +259,9 @@ const emptyDraft: Draft = {
 // HELPER
 // =====================================================
 
-const normalizeImageUrl = (value: string | null | undefined) =>
-  (value ?? "").trim();
-
-const isValidImageUrl = (value: string) => {
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return false;
-  }
-};
+// Validasi gambar soal memakai sumber bersama (https saja, alt text):
+// lihat src/utils/question-image.ts.
+const normalizeImageUrl = normalizeQuestionImageUrl;
 
 const normalizeOptions = (
   value: unknown
@@ -350,6 +348,7 @@ const createBlankQuestion = (
   correct_answer: "A",
   explanation: "",
   image_url: null,
+  image_alt: null,
   image_enabled: false,
   isExisting: false,
   question_type: "pilihan_ganda",
@@ -999,8 +998,7 @@ export default function AdminExamsPage() {
       const newQuestions: EditableQuestion[] = parsed.map(
         (question) => ({
           ...question,
-          image_url: null,
-          image_enabled: false,
+          image_enabled: Boolean(normalizeImageUrl(question.image_url)),
           isExisting: false,
         })
       );
@@ -1197,9 +1195,9 @@ export default function AdminExamsPage() {
         if (!imageUrl) {
           validation[`image_${index}`] =
             `URL gambar soal nomor ${index + 1} belum diisi.`;
-        } else if (!isValidImageUrl(imageUrl)) {
+        } else if (validateQuestionImageUrl(imageUrl)) {
           validation[`image_${index}`] =
-            `URL gambar soal nomor ${index + 1} tidak valid.`;
+            `Soal nomor ${index + 1}: ${validateQuestionImageUrl(imageUrl)}`;
         }
       }
     });
@@ -1337,8 +1335,10 @@ export default function AdminExamsPage() {
                   category: question.category || draft.category,
                   question_text: question.question_text.trim(),
                   explanation: question.explanation?.trim() || null,
-                  image_url:
-                    question.image_enabled && imageUrl ? imageUrl : null,
+                  ...questionImageForSave(
+                    question.image_enabled ? imageUrl : null,
+                    question.image_alt
+                  ),
                 }
               : {
                   grade: Number(draft.grade),
@@ -1349,8 +1349,10 @@ export default function AdminExamsPage() {
                   options: filledOptions(question.options),
                   correct_answer: question.correct_answer,
                   explanation: question.explanation?.trim() || null,
-                  image_url:
-                    question.image_enabled && imageUrl ? imageUrl : null,
+                  ...questionImageForSave(
+                    question.image_enabled ? imageUrl : null,
+                    question.image_alt
+                  ),
                 }
           )
           .eq("id", question.id!)
@@ -1372,10 +1374,10 @@ export default function AdminExamsPage() {
             options: filledOptions(question.options),
             correct_answer: question.correct_answer,
             explanation: question.explanation?.trim() || null,
-            image_url:
-              question.image_enabled && imageUrl
-                ? imageUrl
-                : null,
+            ...questionImageForSave(
+              question.image_enabled ? imageUrl : null,
+              question.image_alt
+            ),
             question_type: normalizeQuestionType(question.question_type),
             level:
               typeof question.level === "number" ? question.level : null,
@@ -1633,7 +1635,7 @@ export default function AdminExamsPage() {
       const { data, error: questionError } = await supabase
         .from("questions")
         .select(
-          "id, category, question_text, options, correct_answer, explanation, image_url, question_type, level, indicator, statements, correct_answers"
+          "id, category, question_text, options, correct_answer, explanation, image_url, image_alt, question_type, level, indicator, statements, correct_answers"
         )
         .eq("exam_package_id", exam.id)
         .order("created_at", { ascending: true })
@@ -1668,6 +1670,7 @@ export default function AdminExamsPage() {
           correct_answer: question.correct_answer || "A",
           explanation: question.explanation || "",
           image_url: imageUrl || null,
+          image_alt: question.image_alt || null,
           image_enabled: Boolean(imageUrl),
           question_type: normalizeQuestionType(question.question_type),
           level:
@@ -2961,10 +2964,6 @@ export default function AdminExamsPage() {
 
                     <div className="max-h-[650px] space-y-3 overflow-y-auto pr-1">
                       {questionPreview.map((question, index) => {
-                        const imageUrl = normalizeImageUrl(
-                          question.image_url
-                        );
-
                         return (
                           <Card
                             key={question.id || `new-${index}`}
@@ -3175,65 +3174,21 @@ export default function AdminExamsPage() {
                                 />
                               </div>
 
-                              <div className="border-t pt-3">
-                                <div className="flex items-center gap-3">
-                                  <Switch
-                                    id={`question-image-${index}`}
-                                    checked={question.image_enabled}
-                                    onCheckedChange={(checked) =>
-                                      updateQuestion(index, {
-                                        image_enabled: checked,
-                                      })
-                                    }
-                                  />
-                                  <Label
-                                    htmlFor={`question-image-${index}`}
-                                    className="flex cursor-pointer items-center gap-2 font-bold"
-                                  >
-                                    <ImageIcon className="h-4 w-4 text-emerald-600" />
-                                    Tambahkan gambar
-                                  </Label>
-                                </div>
-
-                                {question.image_enabled && (
-                                  <div className="mt-3 space-y-2">
-                                    <Label className="font-semibold">
-                                      URL Gambar
-                                    </Label>
-                                    <Input
-                                      type="url"
-                                      value={imageUrl}
-                                      onChange={(e) =>
-                                        updateQuestion(index, {
-                                          image_url: e.target.value,
-                                        })
-                                      }
-                                      placeholder="https://contoh.com/gambar.jpg"
-                                      className="h-10 rounded-lg bg-background"
-                                    />
-
-                                    {errs[`image_${index}`] && (
-                                      <p className="text-xs text-destructive">
-                                        {errs[`image_${index}`]}
-                                      </p>
-                                    )}
-
-                                    {imageUrl && isValidImageUrl(imageUrl) && (
-                                      <div className="rounded-xl border bg-muted/20 p-2">
-                                        <p className="mb-2 text-[10px] font-bold text-muted-foreground">
-                                          PREVIEW GAMBAR
-                                        </p>
-                                        <img
-                                          src={imageUrl}
-                                          alt={`Gambar soal ${index + 1}`}
-                                          loading="lazy"
-                                          className="max-h-64 max-w-full rounded-lg object-contain"
-                                        />
-                                      </div>
-                                    )}
-                                  </div>
-                                )}
-                              </div>
+                              <QuestionImageField
+                                idPrefix={`question-image-${index}`}
+                                enabled={question.image_enabled}
+                                onEnabledChange={(checked) =>
+                                  updateQuestion(index, {
+                                    image_enabled: checked,
+                                  })
+                                }
+                                imageUrl={question.image_url}
+                                imageAlt={question.image_alt}
+                                onChange={(patch) =>
+                                  updateQuestion(index, patch)
+                                }
+                                error={errs[`image_${index}`] ?? null}
+                              />
                             </CardContent>
                           </Card>
                         );

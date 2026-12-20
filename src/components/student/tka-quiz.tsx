@@ -32,6 +32,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { QuestionText } from "@/components/shared/question-text";
+import { QuestionImage } from "@/components/shared/question-image";
 import { cn } from "@/lib/utils";
 import {
   gradeQuestion,
@@ -419,6 +420,13 @@ export default function TkaQuiz({
                 text={question.question_text}
                 className="text-base font-semibold leading-[1.85] sm:text-lg"
               />
+
+              {question.image_url && (
+                <QuestionImage
+                  src={question.image_url}
+                  alt={question.image_alt}
+                />
+              )}
 
               {question.question_type === "pilihan_ganda" && (
                 <div
