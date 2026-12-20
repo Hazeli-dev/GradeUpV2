@@ -23,6 +23,7 @@ import {
   withTimeout,
 } from "@/lib/with-timeout";
 import { QuestionText } from "@/components/shared/question-text";
+import { QuestionImage } from "@/components/shared/question-image";
 import { cn } from "@/lib/utils";
 
 /**
@@ -44,6 +45,7 @@ interface WrongQuestion {
   correct_answer: string;
   explanation: string | null;
   image_url: string | null;
+  image_alt: string | null;
   exam_title: string | null;
   last_wrong_at: string;
 }
@@ -346,11 +348,11 @@ export default function RetryWrongPage() {
           />
 
           {current.image_url && (
-            <img
+            <QuestionImage
+              key={current.question_id}
               src={current.image_url}
-              alt="Gambar soal"
-              className="mt-4 max-h-72 rounded-2xl border object-contain"
-              loading="lazy"
+              alt={current.image_alt}
+              className="mt-4"
             />
           )}
 

@@ -45,6 +45,7 @@ import {
 
 import { PageHeader } from "@/components/shared/page-header";
 import { QuestionText } from "@/components/shared/question-text";
+import { QuestionImage } from "@/components/shared/question-image";
 import { SearchInput } from "@/components/shared/search-input";
 import { FilterSelect } from "@/components/shared/filter-select";
 import {
@@ -82,6 +83,8 @@ interface ResultItem {
 interface QuestionReview {
   id: string;
   question_text: string;
+  image_url: string | null;
+  image_alt: string | null;
   options: { id: string; text: string }[];
   correct_answer: string;
   explanation: string | null;
@@ -482,6 +485,14 @@ export default function ResultsPage() {
         question_text: String(
           question.question_text || "Pertanyaan"
         ),
+        image_url:
+          typeof question.image_url === "string"
+            ? question.image_url
+            : null,
+        image_alt:
+          typeof question.image_alt === "string"
+            ? question.image_alt
+            : null,
         options: normalizeOptions(question.options),
         correct_answer: String(question.correct_answer ?? ""),
         explanation:
@@ -1293,6 +1304,13 @@ export default function ResultsPage() {
                                 )}
                               </div>
 
+                              {question.image_url && (
+                                <QuestionImage
+                                  src={question.image_url}
+                                  alt={question.image_alt}
+                                />
+                              )}
+
                               <div className="space-y-1.5 border-l-2 border-emerald-500/20 pl-2">
                                 {question.options.map(
                                   (option, optionIndex) => {
@@ -1473,6 +1491,13 @@ export default function ResultsPage() {
                                 </Badge>
                               )}
                             </div>
+
+                            {question.image_url && (
+                              <QuestionImage
+                                src={question.image_url}
+                                alt={question.image_alt}
+                              />
+                            )}
 
                             <div className="rounded-lg bg-emerald-500/10 p-3">
                               <p className="text-[10px] font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">

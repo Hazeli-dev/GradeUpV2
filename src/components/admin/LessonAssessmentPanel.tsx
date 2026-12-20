@@ -28,6 +28,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SymbolWarning } from "@/components/admin/symbol-warning";
 import { QuestionText } from "@/components/shared/question-text";
+import { QuestionImage } from "@/components/shared/question-image";
+import { QuestionImageField } from "@/components/admin/question-image-field";
+import {
+  questionImageForSave,
+  validateQuestionImageUrl,
+} from "@/utils/question-image";
 import { ExcelImportReport } from "@/components/admin/excel-import-report";
 import {
   filledOptions,
@@ -64,6 +70,8 @@ interface AssessmentQuestion {
   options: AssessmentOption[];
   correct_answer: string;
   explanation: string;
+  image_url: string | null;
+  image_alt: string | null;
   sort_order: number;
 }
 
@@ -73,6 +81,8 @@ interface QuestionDraft {
   options: AssessmentOption[];
   correct_answer: string;
   explanation: string;
+  image_url: string;
+  image_alt: string;
 }
 
 interface ImportQuestion {
@@ -81,6 +91,8 @@ interface ImportQuestion {
   options: AssessmentOption[];
   correct_answer: string;
   explanation: string;
+  image_url: string | null;
+  image_alt: string | null;
 }
 
 const DEFAULT_OPTIONS: AssessmentOption[] = [
@@ -100,6 +112,9 @@ const EXCEL_HEADERS = [
   "Pembahasan",
 ];
 
+// Kolom gambar opsional: file Excel lama tanpa kolom ini tetap lolos.
+const EXCEL_OPTIONAL_HEADERS = ["URL Gambar", "Alt Gambar"];
+
 const MAX_IMPORT_QUESTIONS = 500;
 
 const emptyQuestion = (): QuestionDraft => ({
@@ -107,6 +122,8 @@ const emptyQuestion = (): QuestionDraft => ({
   options: DEFAULT_OPTIONS.map((option) => ({ ...option })),
   correct_answer: "A",
   explanation: "",
+  image_url: "",
+  image_alt: "",
 });
 
 const normalizeText = (value: string) =>
@@ -250,7 +267,7 @@ export default function LessonAssessmentPanel({
         await supabase
           .from("lesson_assessment_questions")
           .select(
-            "id, assessment_id, question_text, options, correct_answer, explanation, sort_order"
+            "id, assessment_id, question_text, options, correct_answer, explanation, image_url, image_alt, sort_order"
           )
           .eq("assessment_id", selected.id)
           .order("sort_order", { ascending: true });
@@ -332,7 +349,7 @@ export default function LessonAssessmentPanel({
     try {
       const XLSX = await loadXlsx();
       const worksheet = XLSX.utils.aoa_to_sheet([
-        EXCEL_HEADERS,
+        [...EXCEL_HEADERS, ...EXCEL_OPTIONAL_HEADERS],
         [
           "Apa ibu kota Indonesia?",
           "Bandung",
@@ -341,6 +358,8 @@ export default function LessonAssessmentPanel({
           "Medan",
           "B",
           "Jakarta merupakan ibu kota Indonesia.",
+          "",
+          "",
         ],
         [
           "Hasil dari 5 x 4 adalah?",
@@ -350,6 +369,8 @@ export default function LessonAssessmentPanel({
           "25",
           "C",
           "5 dikalikan 4 menghasilkan 20.",
+          "",
+          "",
         ],
       ]);
 
@@ -361,10 +382,12 @@ export default function LessonAssessmentPanel({
         { wch: 25 },
         { wch: 12 },
         { wch: 45 },
+        { wch: 45 },
+        { wch: 35 },
       ];
 
       worksheet["!autofilter"] = {
-        ref: "A1:G3",
+        ref: "A1:I3",
       };
 
       const instructions = [
@@ -382,6 +405,9 @@ export default function LessonAssessmentPanel({
         ["7. Baris contoh dapat dihapus atau diganti."],
         ["8. Jangan mengubah nama kolom pada baris pertama."],
         ["9. Maksimal 500 soal dalam satu kali import."],
+        [
+          "10. Kolom URL Gambar (opsional): tempel link gambar https://... bila soal butuh gambar/diagram; Alt Gambar menjelaskan isi gambar. File lama tanpa kedua kolom ini tetap bisa diimpor.",
+        ],
       ];
 
       const instructionSheet =
@@ -482,6 +508,10 @@ export default function LessonAssessmentPanel({
         headers.indexOf(header.toLowerCase())
       );
 
+      const optionalHeaderIndexes = EXCEL_OPTIONAL_HEADERS.map(
+        (header) => headers.indexOf(header.toLowerCase())
+      );
+
       const missingHeaders = EXCEL_HEADERS.filter(
         (_, index) => headerIndexes[index] === -1
       );
@@ -533,6 +563,17 @@ export default function LessonAssessmentPanel({
           explanation,
         ] = values;
 
+        const imageUrlRaw =
+          optionalHeaderIndexes[0] >= 0
+            ? cellText(row[optionalHeaderIndexes[0]])
+            : "";
+        const imageAltRaw =
+          optionalHeaderIndexes[1] >= 0
+            ? cellText(row[optionalHeaderIndexes[1]])
+            : "";
+        const image = questionImageForSave(imageUrlRaw, imageAltRaw);
+        const imageError = validateQuestionImageUrl(imageUrlRaw);
+
         const rowErrors: string[] = [];
 
         const options = [
@@ -577,6 +618,8 @@ export default function LessonAssessmentPanel({
           seenQuestions.add(normalizedQuestion);
         }
 
+        if (imageError) rowErrors.push(imageError);
+
         if (validation.errors.length > 0 || rowErrors.length > 0) {
           errors.push(...validation.errors);
 
@@ -598,6 +641,7 @@ export default function LessonAssessmentPanel({
           options: filledOptions(options),
           correct_answer: correctAnswer,
           explanation,
+          ...image,
         });
       });
 
@@ -674,6 +718,8 @@ export default function LessonAssessmentPanel({
         options: question.options,
         correct_answer: question.correct_answer,
         explanation: question.explanation,
+        image_url: question.image_url,
+        image_alt: question.image_alt,
         sort_order: currentMaxOrder + index + 1,
       }));
 
@@ -879,9 +925,11 @@ export default function LessonAssessmentPanel({
         draft.correct_answer
       );
 
-    if (optionsError || correctAnswerError) {
+    const imageError = validateQuestionImageUrl(draft.image_url);
+
+    if (optionsError || correctAnswerError || imageError) {
       toast.error(
-        [optionsError, correctAnswerError]
+        [optionsError, correctAnswerError, imageError]
           .filter(Boolean)
           .join(" ")
       );
@@ -902,6 +950,7 @@ export default function LessonAssessmentPanel({
         })),
         correct_answer: draft.correct_answer,
         explanation: draft.explanation.trim(),
+        ...questionImageForSave(draft.image_url, draft.image_alt),
       };
 
       if (draft.id) {
@@ -974,6 +1023,8 @@ export default function LessonAssessmentPanel({
         : DEFAULT_OPTIONS.map((option) => ({ ...option })),
       correct_answer: question.correct_answer,
       explanation: question.explanation ?? "",
+      image_url: question.image_url ?? "",
+      image_alt: question.image_alt ?? "",
     });
   };
 
@@ -1413,6 +1464,14 @@ export default function LessonAssessmentPanel({
                             <QuestionText text={question.question_text} inline />
                           </p>
 
+                          {question.image_url && (
+                            <QuestionImage
+                              src={question.image_url}
+                              alt={question.image_alt}
+                              className="mt-2"
+                            />
+                          )}
+
                           <div className="mt-2 grid gap-2 sm:grid-cols-2">
                             {question.options.map((option) => (
                               <div
@@ -1582,6 +1641,19 @@ export default function LessonAssessmentPanel({
                     <SymbolWarning values={[draft.explanation]} />
                   </div>
 
+                  <QuestionImageField
+                    idPrefix="assessment-question-image"
+                    imageUrl={draft.image_url}
+                    imageAlt={draft.image_alt}
+                    onChange={(patch) =>
+                      setDraft({
+                        ...draft,
+                        image_url: patch.image_url ?? "",
+                        image_alt: patch.image_alt ?? "",
+                      })
+                    }
+                  />
+
                   <div className="flex flex-wrap justify-end gap-2">
                     <Button
                       variant="outline"
@@ -1667,6 +1739,14 @@ export default function LessonAssessmentPanel({
                             <p className="whitespace-pre-wrap text-sm font-medium">
                               <QuestionText text={question.question_text} inline />
                             </p>
+
+                            {question.image_url && (
+                              <QuestionImage
+                                src={question.image_url}
+                                alt={question.image_alt}
+                                className="mt-2"
+                              />
+                            )}
                           </div>
 
                           <div className="flex shrink-0 gap-1">

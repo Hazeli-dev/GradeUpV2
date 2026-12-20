@@ -28,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { QuestionText } from "@/components/shared/question-text";
+import { QuestionImage } from "@/components/shared/question-image";
 import { cn } from "@/lib/utils";
 import type { TkaQuestion } from "@/data/tka/topics";
 
@@ -256,7 +257,7 @@ export function TkaQuiz({
             </CardHeader>
             <CardContent className="space-y-3">
               {q.imageUrl && (
-                <img src={q.imageUrl} alt="" className="max-h-64 w-auto rounded-xl border" loading="lazy" />
+                <QuestionImage src={q.imageUrl} alt={q.imageAlt} />
               )}
 
               {q.question_type === "pilihan_ganda" && (

@@ -29,11 +29,14 @@ import { CHART_COLORS } from "@/constants";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
 import { QuestionText } from "@/components/shared/question-text";
+import { QuestionImage } from "@/components/shared/question-image";
 import { checkAndUnlockAchievements } from "@/services/achievement.service";
 
 interface QuestionItem {
   id: string;
   text: string;
+  image_url: string | null;
+  image_alt: string | null;
   options: string[];
   correctIndex: number;
   explanation: string;
@@ -278,6 +281,14 @@ export default function ResultDetailPage() {
             return {
               id,
               text: String(rawText),
+              image_url:
+                typeof question.image_url === "string"
+                  ? question.image_url
+                  : null,
+              image_alt:
+                typeof question.image_alt === "string"
+                  ? question.image_alt
+                  : null,
               options: parseOptions(question.options),
               correctIndex: getCorrectIndex(question.correct_answer),
               explanation: String(rawExplanation),
@@ -598,6 +609,13 @@ export default function ResultDetailPage() {
                         </CardHeader>
 
                         <CardContent className="space-y-2 pl-6">
+                          {question.image_url && (
+                            <QuestionImage
+                              src={question.image_url}
+                              alt={question.image_alt}
+                              className="mb-2"
+                            />
+                          )}
                           {(question.options || []).map((option, optionIndex) => {
                             const isCorrect =
                               optionIndex === question.correctIndex;
@@ -674,6 +692,13 @@ export default function ResultDetailPage() {
                       </CardHeader>
 
                       <CardContent className="relative space-y-4">
+                        {question.image_url && (
+                          <QuestionImage
+                            src={question.image_url}
+                            alt={question.image_alt}
+                          />
+                        )}
+
                         <div className="grid gap-2 sm:grid-cols-2">
                           {(question.options || []).map((option, optionIndex) => {
                             const isCorrect =

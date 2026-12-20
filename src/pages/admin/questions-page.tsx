@@ -64,6 +64,8 @@ import {
 } from "@/components/shared/states";
 import { FieldError } from "@/components/auth/auth-bits";
 import { SymbolWarning } from "@/components/admin/symbol-warning";
+import { QuestionImageField } from "@/components/admin/question-image-field";
+import { validateQuestionImageUrl } from "@/utils/question-image";
 import { ExcelImportReport } from "@/components/admin/excel-import-report";
 import { validateQuestionOptions } from "@/components/admin/question-validation";
 import { supabase } from "@/lib/supabase";
@@ -94,6 +96,8 @@ interface QuestionItem {
   options: QuestionOption[];
   correct_answer: string;
   explanation?: string;
+  image_url?: string | null;
+  image_alt?: string | null;
   created_at?: string;
   question_type: ComplexQuestionType;
   level: number | null;
@@ -112,6 +116,8 @@ type Draft = {
   optionD: string;
   correct_answer: string;
   explanation: string;
+  image_url: string;
+  image_alt: string;
   question_type: ComplexQuestionType;
   level: number | null;
   indicator: string;
@@ -133,6 +139,8 @@ const emptyDraft: Draft = {
   optionD: "",
   correct_answer: "A",
   explanation: "",
+  image_url: "",
+  image_alt: "",
   question_type: "pilihan_ganda",
   level: null,
   indicator: "",
@@ -260,7 +268,7 @@ export default function AdminQuestionsPage() {
       let query = supabase
         .from("questions")
         .select(
-          "id, category, grade, question_text, options, correct_answer, explanation, created_at, question_type, level, indicator, statements, correct_answers",
+          "id, category, grade, question_text, options, correct_answer, explanation, image_url, image_alt, created_at, question_type, level, indicator, statements, correct_answers",
           withCount ? { count: "exact" } : undefined
         )
         .order("created_at", { ascending: false })
@@ -442,6 +450,8 @@ export default function AdminQuestionsPage() {
         "Pernyataan 3": item.statements?.[2]?.text ?? "",
         "Kunci Kompleks": (item.correct_answers ?? []).join(", "),
         Pembahasan: item.explanation ?? "",
+        "URL Gambar": item.image_url ?? "",
+        "Alt Gambar": item.image_alt ?? "",
         "Tanggal Dibuat": item.created_at
           ? new Date(item.created_at).toLocaleString("id-ID")
           : "",
@@ -621,6 +631,9 @@ export default function AdminQuestionsPage() {
       }
     }
 
+    const imageError = validateQuestionImageUrl(draft.image_url);
+    if (imageError) e.image = imageError;
+
     setErrs(e);
 
     if (Object.keys(e).length > 0) return;
@@ -651,6 +664,8 @@ export default function AdminQuestionsPage() {
       level: draft.level,
       indicator: draft.indicator,
       explanation: draft.explanation,
+      image_url: draft.image_url,
+      image_alt: draft.image_alt,
     });
 
     try {
@@ -1112,6 +1127,8 @@ export default function AdminQuestionsPage() {
                                   )?.text || "",
                                 correct_answer: item.correct_answer || "A",
                                 explanation: item.explanation || "",
+                                image_url: item.image_url || "",
+                                image_alt: item.image_alt || "",
                                 question_type: normalizeQuestionType(
                                   item.question_type
                                 ),
@@ -1568,6 +1585,20 @@ export default function AdminQuestionsPage() {
                   />
                   <SymbolWarning values={[draft.explanation]} />
                 </div>
+
+                <QuestionImageField
+                  idPrefix="q-image"
+                  imageUrl={draft.image_url}
+                  imageAlt={draft.image_alt}
+                  onChange={(patch) =>
+                    setDraft({
+                      ...draft,
+                      image_url: patch.image_url ?? "",
+                      image_alt: patch.image_alt ?? "",
+                    })
+                  }
+                  error={errs.image ?? null}
+                />
               </div>
 
               <DialogFooter>
