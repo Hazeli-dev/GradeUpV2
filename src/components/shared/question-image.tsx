@@ -15,6 +15,9 @@ import {
  *
  * - Responsif HP: lebar maks. 100% wadah, tinggi dibatasi, object-contain
  *   (diagram/tabel tidak terpotong, tidak meluber).
+ * - compact (dialog hasil/review): tinggi maks. min(40vh, 320px) agar
+ *   gambar potret tidak mendominasi dialog; bawaan halaman penuh
+ *   (ujian/checkpoint/TKA/review/ulangi salah) tetap 520px.
  * - loading="lazy" + decoding="async" agar tidak menahan soal tampil.
  * - Alt text dari admin; kosong memakai alt bawaan yang bermakna.
  * - URL invalid/gagal dimuat: kotak penjelasan, bukan ikon gambar pecah,
@@ -24,10 +27,13 @@ export function QuestionImage({
   src,
   alt,
   className,
+  compact = false,
 }: {
   src: string | null | undefined;
   alt?: string | null;
   className?: string;
+  /** Batasi tinggi lebih ketat untuk dialog hasil/review. */
+  compact?: boolean;
 }) {
   const url = normalizeQuestionImageUrl(src);
   const altText = normalizeQuestionImageAlt(alt) || QUESTION_IMAGE_DEFAULT_ALT;
@@ -71,7 +77,10 @@ export function QuestionImage({
         decoding="async"
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
-        className="mx-auto h-auto max-h-[520px] w-auto max-w-full rounded-xl object-contain"
+        className={cn(
+          "mx-auto h-auto w-auto max-w-full rounded-xl object-contain",
+          compact ? "max-h-[min(40vh,320px)]" : "max-h-[520px]"
+        )}
       />
       <figcaption className="mt-2 text-center text-xs text-muted-foreground">
         {altText}

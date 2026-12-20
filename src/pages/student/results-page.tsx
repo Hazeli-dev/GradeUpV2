@@ -1308,6 +1308,7 @@ export default function ResultsPage() {
                                 <QuestionImage
                                   src={question.image_url}
                                   alt={question.image_alt}
+                                  compact
                                 />
                               )}
 
@@ -1496,6 +1497,7 @@ export default function ResultsPage() {
                               <QuestionImage
                                 src={question.image_url}
                                 alt={question.image_alt}
+                                compact
                               />
                             )}
 
