@@ -669,7 +669,7 @@ export default function AdminOverviewPage() {
               Aktivitas Ujian Terbaru
             </p>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              Maksimal 5 sesi terakhir menurut waktu mulai
+              Maksimal 10 sesi terakhir menurut waktu mulai
               ujian.
             </p>
 
