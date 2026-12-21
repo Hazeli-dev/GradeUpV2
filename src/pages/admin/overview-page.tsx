@@ -516,7 +516,7 @@ export default function AdminOverviewPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatFrame>
           <StatCard
-            label="Total Pengguna"
+            label="Total Siswa"
             value={totalUsers.toLocaleString("id-ID")}
             icon={Users}
             hint="Siswa terdaftar"
@@ -525,10 +525,10 @@ export default function AdminOverviewPage() {
 
         <StatFrame delay="gu-reveal-1">
           <StatCard
-            label="Siswa Aktif 30 Hari"
+            label="Siswa Belajar 30 Hari"
             value={activeStudents.toLocaleString("id-ID")}
             icon={GraduationCap}
-            hint="Menyelesaikan ujian dalam 30 hari"
+            hint="Membuka materi/latihan atau memulai ujian, 30 hari terakhir (WIB)"
           />
         </StatFrame>
 
@@ -664,7 +664,7 @@ export default function AdminOverviewPage() {
         </CardContent>
       </Card>
 
-      {/* SISWA ONLINE: heartbeat 5 menit + aktif 15 menit */}
+      {/* SISWA ONLINE: aktif 1 jam terakhir */}
       <OnlineStudentsPanel />
 
       {/* STATUS SISTEM: database, backup, pembersihan, cron */}
@@ -836,9 +836,12 @@ export default function AdminOverviewPage() {
             Pendapatan hanya menghitung transaksi Duitku
             Production yang berstatus settlement.
             Transaksi Sandbox dan transaksi tanpa identitas Merchant
-            Code Production tidak disertakan. Siswa Aktif 30 Hari
-            adalah siswa unik yang menyelesaikan ujian dalam 30 hari
-            terakhir, bukan yang sedang online. Sedang Mengerjakan
+            Code Production tidak disertakan. Siswa Belajar 30 Hari
+            adalah siswa unik yang membuka/menyelesaikan materi
+            atau latihan, atau memulai ujian, dalam 30 hari
+            kalender WIB termasuk hari ini — definisi yang sama
+            dengan Laporan &amp; Analitik, bukan yang sedang
+            online. Sedang Mengerjakan
             Ujian menghitung sesi berstatus in_progress yang paketnya
             masih ada dan waktu mulainya ditambah durasi paket
             (duration atau duration_minutes, bawaan 30 menit, minimal

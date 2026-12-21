@@ -15,7 +15,10 @@ import {
   BookOpenCheck,
   ClipboardList,
   Crown,
+  Gift,
   GraduationCap,
+  Radio,
+  Wifi,
   RefreshCw,
   UserPlus,
   Users,
@@ -43,21 +46,34 @@ import { CHART_COLORS } from "@/constants";
 // Seluruh angka dihitung di server lewat RPC
 // get_admin_analytics() (satu panggilan, admin-only).
 // Halaman ini tidak menarik baris mentah ke browser.
+// Definisi sama dengan Overview Admin: hari kalender
+// WIB, siswa belajar = membuka/menyelesaikan materi
+// atau latihan atau memulai ujian, pendapatan hanya
+// transaksi Duitku Production settlement.
 // =====================================================
 
 interface TrendPoint {
   date: string;
   registrations: number;
+  learning_students: number;
+  online: number | null;
   activities: number;
 }
 
 interface AdminAnalytics {
   generated_at: string;
   students_total: number;
+  registrations_today: number;
   students_new_7d: number;
   students_new_30d: number;
+  students_learning_today: number;
   students_active_7d: number;
   students_active_30d: number;
+  online_today: number | null;
+  online_60m: number;
+  promo100_claimed: number;
+  promo100_quota: number;
+  promo100_enabled: boolean;
   lessons_completed_total: number;
   lessons_completed_30d: number;
   exams_taken_total: number;
@@ -68,6 +84,7 @@ interface AdminAnalytics {
   free_students: number;
   revenue_success_total: number;
   revenue_success_30d: number;
+  revenue_current_month: number;
   payments_success_count: number;
   courses_published: number;
   courses_total: number;
@@ -87,10 +104,20 @@ function normalize(raw: Record<string, unknown>): AdminAnalytics {
   return {
     generated_at: String(raw.generated_at ?? ""),
     students_total: num(raw.students_total),
+    registrations_today: num(raw.registrations_today),
     students_new_7d: num(raw.students_new_7d),
     students_new_30d: num(raw.students_new_30d),
+    students_learning_today: num(raw.students_learning_today),
     students_active_7d: num(raw.students_active_7d),
     students_active_30d: num(raw.students_active_30d),
+    online_today:
+      raw.online_today === null || raw.online_today === undefined
+        ? null
+        : num(raw.online_today),
+    online_60m: num(raw.online_60m),
+    promo100_claimed: num(raw.promo100_claimed),
+    promo100_quota: num(raw.promo100_quota),
+    promo100_enabled: raw.promo100_enabled === true,
     lessons_completed_total: num(raw.lessons_completed_total),
     lessons_completed_30d: num(raw.lessons_completed_30d),
     exams_taken_total: num(raw.exams_taken_total),
@@ -104,6 +131,7 @@ function normalize(raw: Record<string, unknown>): AdminAnalytics {
     free_students: num(raw.free_students),
     revenue_success_total: num(raw.revenue_success_total),
     revenue_success_30d: num(raw.revenue_success_30d),
+    revenue_current_month: num(raw.revenue_current_month),
     payments_success_count: num(raw.payments_success_count),
     courses_published: num(raw.courses_published),
     courses_total: num(raw.courses_total),
@@ -114,6 +142,11 @@ function normalize(raw: Record<string, unknown>): AdminAnalytics {
       return {
         date: String(item.date ?? ""),
         registrations: num(item.registrations),
+        learning_students: num(item.learning_students),
+        online:
+          item.online === null || item.online === undefined
+            ? null
+            : num(item.online),
         activities: num(item.activities),
       };
     }),
@@ -205,7 +238,9 @@ export default function AdminReportsPage() {
     label: formatDayLabel(point.date),
   }));
   const hasTrend = trendData.some(
-    (point) => point.registrations > 0 || point.activities > 0
+    (point) => point.registrations > 0 ||
+      point.learning_students > 0 ||
+      (point.online ?? 0) > 0
   );
 
   const planData = [
@@ -231,25 +266,25 @@ export default function AdminReportsPage() {
         }
       />
 
-      {/* SISWA */}
+      {/* SISWA: angka yang sama dengan Overview Admin */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           label="Total Siswa"
           value={data.students_total.toLocaleString("id-ID")}
           icon={Users}
-          hint={`+${data.students_new_30d.toLocaleString("id-ID")} dalam 30 hari`}
+          hint={`+${data.students_new_30d.toLocaleString("id-ID")} dalam 30 hari terakhir`}
         />
         <StatCard
-          label="Siswa Baru 7 Hari"
-          value={data.students_new_7d.toLocaleString("id-ID")}
+          label="Pendaftar Baru Hari Ini"
+          value={data.registrations_today.toLocaleString("id-ID")}
           icon={UserPlus}
-          hint={`${data.students_new_30d.toLocaleString("id-ID")} dalam 30 hari`}
+          hint={`${data.students_new_7d.toLocaleString("id-ID")} dalam 7 hari · ${data.students_new_30d.toLocaleString("id-ID")} dalam 30 hari terakhir`}
         />
         <StatCard
-          label="Siswa Aktif 7 Hari"
-          value={data.students_active_7d.toLocaleString("id-ID")}
+          label="Siswa Belajar Hari Ini"
+          value={data.students_learning_today.toLocaleString("id-ID")}
           icon={GraduationCap}
-          hint={`${data.students_active_30d.toLocaleString("id-ID")} aktif dalam 30 hari`}
+          hint={`${data.students_active_7d.toLocaleString("id-ID")} siswa unik 7 hari · ${data.students_active_30d.toLocaleString("id-ID")} dalam 30 hari terakhir`}
         />
         <StatCard
           label="Premium Aktif"
@@ -259,19 +294,55 @@ export default function AdminReportsPage() {
         />
       </div>
 
-      {/* BELAJAR & PENDAPATAN */}
+      {/* ONLINE, PROMO, PENDAPATAN: sumber sama dengan Overview */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard
+          label="Online Hari Ini"
+          value={
+            data.online_today === null
+              ? "-"
+              : data.online_today.toLocaleString("id-ID")
+          }
+          icon={Wifi}
+          hint="Siswa unik tercatat online seharian (WIB)"
+        />
+        <StatCard
+          label="Aktif 1 Jam Terakhir"
+          value={data.online_60m.toLocaleString("id-ID")}
+          icon={Radio}
+          hint="Terakhir membuka GradeUp dalam 1 jam ini"
+        />
+        <StatCard
+          label="Promo 100 Pertama"
+          value={`${data.promo100_claimed.toLocaleString("id-ID")} dari ${data.promo100_quota.toLocaleString("id-ID")}`}
+          icon={Gift}
+          hint={
+            data.promo100_enabled
+              ? `Terpakai · sisa ${Math.max(data.promo100_quota - data.promo100_claimed, 0).toLocaleString("id-ID")} kuota`
+              : "Promo sedang nonaktif"
+          }
+        />
+        <StatCard
+          label="Pendapatan Production"
+          value={formatRupiah(data.revenue_current_month)}
+          icon={Wallet}
+          hint={`Bulan ini (WIB) · total ${formatRupiah(data.revenue_success_total)} dari ${data.payments_success_count.toLocaleString("id-ID")} transaksi settlement`}
+        />
+      </div>
+
+      {/* BELAJAR */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           label="Materi Selesai"
           value={data.lessons_completed_total.toLocaleString("id-ID")}
           icon={BookOpenCheck}
-          hint={`${data.lessons_completed_30d.toLocaleString("id-ID")} dalam 30 hari`}
+          hint={`${data.lessons_completed_30d.toLocaleString("id-ID")} dalam 30 hari terakhir`}
         />
         <StatCard
-          label="Ujian Dikerjakan"
+          label="Sesi Ujian Dimulai"
           value={data.exams_taken_total.toLocaleString("id-ID")}
           icon={ClipboardList}
-          hint={`${data.exams_taken_30d.toLocaleString("id-ID")} dalam 30 hari`}
+          hint={`${data.exams_taken_30d.toLocaleString("id-ID")} sesi dalam 30 hari terakhir`}
         />
         <StatCard
           label="Rata-rata Skor Ujian"
@@ -284,17 +355,17 @@ export default function AdminReportsPage() {
           hint={`Dari ${data.exam_answered_count.toLocaleString("id-ID")} ujian yang dijawab`}
         />
         <StatCard
-          label="Pendapatan Berhasil"
-          value={formatRupiah(data.revenue_success_total)}
+          label="Pendapatan 30 Hari"
+          value={formatRupiah(data.revenue_success_30d)}
           icon={Wallet}
-          hint={`${formatRupiah(data.revenue_success_30d)} dalam 30 hari · ${data.payments_success_count.toLocaleString("id-ID")} transaksi sukses`}
+          hint="Transaksi Production settlement, 30 hari terakhir"
         />
       </div>
 
       {/* TREN 30 HARI */}
       <ChartCard
         title="Tren 30 Hari Terakhir"
-        description="Pendaftaran siswa baru dan aktivitas belajar (materi selesai + ujian dikerjakan) per hari."
+        description="Pendaftar baru, siswa belajar (unik), dan online tercatat per hari (WIB) — sama dengan tren Perkembangan Harian di Overview."
       >
         {hasTrend ? (
           <ResponsiveContainer width="100%" height="100%">
@@ -313,8 +384,8 @@ export default function AdminReportsPage() {
               <Legend />
               <Area
                 type="monotone"
-                dataKey="activities"
-                name="Aktivitas belajar"
+                dataKey="learning_students"
+                name="Siswa belajar"
                 stroke={CHART_COLORS.primary}
                 fill={CHART_COLORS.primary}
                 fillOpacity={0.18}
@@ -327,11 +398,20 @@ export default function AdminReportsPage() {
                 fill={CHART_COLORS.accent}
                 fillOpacity={0.25}
               />
+              <Area
+                type="monotone"
+                dataKey="online"
+                name="Online tercatat"
+                stroke="#0EA5E9"
+                fill="#0EA5E9"
+                fillOpacity={0.12}
+                connectNulls={false}
+              />
             </AreaChart>
           </ResponsiveContainer>
         ) : (
           <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-            Belum ada pendaftaran atau aktivitas belajar dalam 30 hari
+            Belum ada pendaftaran, siswa belajar, atau online tercatat dalam 30 hari
             terakhir.
           </div>
         )}
@@ -399,8 +479,14 @@ export default function AdminReportsPage() {
                     timeZone: "Asia/Jakarta",
                   })} WIB)`
                 : ""}
-              . Rata-rata skor hanya dari ujian yang benar-benar
-              dijawab.
+              . Definisi sama dengan Overview Admin: hari
+              kalender WIB (7/30 hari termasuk hari ini), siswa
+              belajar adalah siswa unik yang
+              membuka/menyelesaikan materi atau latihan atau
+              memulai ujian, pendapatan hanya transaksi Duitku
+              Production berstatus settlement (Sandbox tidak
+              dihitung). Rata-rata skor hanya dari ujian yang
+              benar-benar dijawab.
             </p>
           </CardContent>
         </Card>
