@@ -297,7 +297,7 @@ export function PremiumPromoStatusPanel() {
             <h3 className="text-sm font-bold">Pengingat Premium</h3>
             {reminder?.cron ? (
               <Badge variant={reminder.cron.active ? "success" : "danger"}>
-                {reminder.cron.active ? "Cron aktif" : "Cron mati"}
+                {reminder.cron.active ? "Aktif" : "Tidak aktif"}
               </Badge>
             ) : null}
           </div>
@@ -313,49 +313,74 @@ export function PremiumPromoStatusPanel() {
             </p>
           ) : (
             <>
-              <p className="mt-3 text-2xl font-extrabold">
-                {reminder.sent_last_30_days}
+              <p className="mt-3 text-4xl font-extrabold leading-none">
+                {reminder.due_next_7_days}
                 <span className="ml-2 text-sm font-semibold text-slate-500">
-                  email terkirim 30 hari terakhir
-                  {reminder.last_sent_at
-                    ? ` · terakhir ${formatDateTime(reminder.last_sent_at)}`
-                    : " · belum pernah terkirim"}
+                  siswa Premium berakhir dalam 7 hari
                 </span>
               </p>
-              {reminder.sent_by_stage_last_30_days ? (
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {STAGE_LABELS.map(({ key, label }) => (
-                    <Badge key={key} variant="muted">
-                      {label}: {reminder.sent_by_stage_last_30_days?.[key] ?? 0}
-                    </Badge>
-                  ))}
-                </div>
-              ) : null}
-              <p className="mt-3 text-sm">
-                Gagal:{" "}
-                <strong>{reminder.failed}</strong>
-                {reminder.failed_retryable !== undefined
-                  ? ` (${reminder.failed_retryable} menunggu coba lagi, ${reminder.failed_exhausted ?? 0} habis percobaan)`
-                  : ""}
-                {reminder.claimed_pending
-                  ? ` · ${reminder.claimed_pending} sedang diproses`
+              <p className="mt-2 text-sm text-slate-500">
+                {reminder.sent_last_30_days} pengingat terkirim dalam 30 hari
+                terakhir
+                {reminder.last_sent_at
+                  ? ` · terakhir ${formatDate(reminder.last_sent_at)}`
                   : ""}
               </p>
-              {reminder.cron ? (
-                <p className="mt-1 text-sm text-slate-500">
-                  Jadwal: setiap hari 09.00 WIB
-                  {cronNext ? `, ${cronNext}` : ""}
-                  {reminder.cron.last_run_at
-                    ? ` · jalan terakhir ${formatDateTime(reminder.cron.last_run_at)} (${reminder.cron.last_status ?? "-"})`
-                    : " · belum pernah jalan"}
+              {reminder.failed > 0 ? (
+                <p className="mt-2 flex items-start gap-2 text-sm font-semibold text-red-600 dark:text-red-400">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                  {reminder.failed} pengingat gagal terkirim
+                  {reminder.failed_retryable
+                    ? ` · ${reminder.failed_retryable} menunggu dicoba lagi`
+                    : ""}
                 </p>
               ) : (
-                <p className="mt-1 text-sm font-semibold text-amber-700 dark:text-amber-400">
-                  Cron pengingat tidak ditemukan — periksa penjadwalan.
+                <p className="mt-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
+                  Tidak ada pengiriman gagal
                 </p>
               )}
+              {!reminder.cron ? (
+                <p className="mt-2 text-sm font-semibold text-amber-700 dark:text-amber-400">
+                  Penjadwalan pengingat tidak ditemukan — perlu diperiksa.
+                </p>
+              ) : null}
+              <details className="mt-3 text-sm text-slate-500">
+                <summary className="cursor-pointer font-semibold text-teal-700 dark:text-emerald-300">
+                  Rincian teknis
+                </summary>
+                <div className="mt-2 space-y-2">
+                  {reminder.sent_by_stage_last_30_days ? (
+                    <div className="flex flex-wrap gap-2">
+                      {STAGE_LABELS.map(({ key, label }) => (
+                        <Badge key={key} variant="muted">
+                          {label}:{" "}
+                          {reminder.sent_by_stage_last_30_days?.[key] ?? 0}
+                        </Badge>
+                      ))}
+                    </div>
+                  ) : null}
+                  <p>
+                    Gagal {reminder.failed}
+                    {reminder.failed_retryable !== undefined
+                      ? ` (${reminder.failed_retryable} menunggu coba lagi, ${reminder.failed_exhausted ?? 0} habis percobaan)`
+                      : ""}
+                    {reminder.claimed_pending
+                      ? ` · ${reminder.claimed_pending} sedang diproses`
+                      : ""}
+                  </p>
+                  {reminder.cron ? (
+                    <p>
+                      Jadwal setiap hari 09.00 WIB
+                      {cronNext ? `, ${cronNext}` : ""}
+                      {reminder.cron.last_run_at
+                        ? ` · jalan terakhir ${formatDateTime(reminder.cron.last_run_at)} (${reminder.cron.last_status ?? "-"})`
+                        : " · belum pernah jalan"}
+                    </p>
+                  ) : null}
+                </div>
+              </details>
               <h4 className="mt-4 text-xs font-bold uppercase tracking-wide text-slate-500">
-                Jatuh tempo 7 hari ke depan ({reminder.due_next_7_days} siswa)
+                Siswa yang akan berakhir
               </h4>
               {!reminder.due_next_7_days_list ||
               reminder.due_next_7_days_list.length === 0 ? (
@@ -392,7 +417,7 @@ export function PremiumPromoStatusPanel() {
             <h3 className="text-sm font-bold">Pengingat Belajar</h3>
             {learning?.cron ? (
               <Badge variant={learning.cron.active ? "success" : "danger"}>
-                {learning.cron.active ? "Cron aktif" : "Cron mati"}
+                {learning.cron.active ? "Aktif" : "Tidak aktif"}
               </Badge>
             ) : null}
           </div>
@@ -408,34 +433,54 @@ export function PremiumPromoStatusPanel() {
             </p>
           ) : (
             <>
-              <p className="mt-3 text-2xl font-extrabold">
+              <p className="mt-3 text-4xl font-extrabold leading-none">
                 {learning.sent_this_week}
                 <span className="ml-2 text-sm font-semibold text-slate-500">
-                  terkirim minggu ini · gagal {learning.failed_this_week}
-                  {learning.last_sent_at
-                    ? ` · terakhir ${formatDateTime(learning.last_sent_at)}`
-                    : " · belum pernah terkirim"}
+                  pengingat terkirim minggu ini
                 </span>
               </p>
-              <p className="mt-3 text-sm">
-                Hari ini: <strong>{learning.claimed_today}</strong> dari
-                batas {learning.daily_cap} email/hari · 30 hari terakhir{" "}
-                {learning.sent_last_30_days} terkirim
-              </p>
-              <p className="mt-1 text-sm text-slate-500">
-                {learning.students_enabled_with_target} siswa punya target
-                mingguan dan pengingat menyala. Maksimal 1 email per siswa
-                per minggu, hanya Jumat–Minggu 09.00 WIB.
-                {learning.cron?.last_run_at
-                  ? ` Jalan terakhir ${formatDateTime(learning.cron.last_run_at)} (${learning.cron.last_status ?? "-"}).`
+              <p className="mt-2 text-sm text-slate-500">
+                {learning.students_enabled_with_target} siswa menerima
+                pengingat belajar
+                {learning.last_sent_at
+                  ? ` · terakhir ${formatDate(learning.last_sent_at)}`
                   : ""}
               </p>
+              {learning.failed_this_week > 0 ? (
+                <p className="mt-2 flex items-start gap-2 text-sm font-semibold text-red-600 dark:text-red-400">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                  {learning.failed_this_week} pengingat gagal terkirim minggu
+                  ini
+                </p>
+              ) : (
+                <p className="mt-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
+                  Tidak ada pengiriman gagal minggu ini
+                </p>
+              )}
               {!learning.cron ? (
-                <p className="mt-1 text-sm font-semibold text-amber-700 dark:text-amber-400">
-                  Cron pengingat belajar tidak ditemukan — periksa
-                  penjadwalan.
+                <p className="mt-2 text-sm font-semibold text-amber-700 dark:text-amber-400">
+                  Penjadwalan pengingat tidak ditemukan — perlu diperiksa.
                 </p>
               ) : null}
+              <details className="mt-3 text-sm text-slate-500">
+                <summary className="cursor-pointer font-semibold text-teal-700 dark:text-emerald-300">
+                  Rincian teknis
+                </summary>
+                <div className="mt-2 space-y-2">
+                  <p>
+                    Hari ini {learning.claimed_today} dari batas{" "}
+                    {learning.daily_cap} email/hari · 30 hari terakhir{" "}
+                    {learning.sent_last_30_days} terkirim.
+                  </p>
+                  <p>
+                    Maksimal 1 email per siswa per minggu, hanya Jumat–Minggu
+                    09.00 WIB.
+                    {learning.cron?.last_run_at
+                      ? ` Jalan terakhir ${formatDateTime(learning.cron.last_run_at)} (${learning.cron.last_status ?? "-"}).`
+                      : ""}
+                  </p>
+                </div>
+              </details>
             </>
           )}
         </section>
