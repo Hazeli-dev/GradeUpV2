@@ -16,11 +16,11 @@ import { cn } from "@/lib/utils";
 /**
  * Panel Siswa Online di Overview Admin.
  *
- * Label jujur: ini BUKAN koneksi real-time. Siswa terhitung
- * "online" bila heartbeat terakhirnya <= 5 menit (browser siswa
- * mengirim ~5 menit sekali saat tab terlihat), dan "aktif
- * 15 menit" bila heartbeat terakhir <= 15 menit. Siswa yang
- * baru menutup tab tetap terhitung sampai jendelanya lewat.
+ * Label jujur: ini BUKAN koneksi real-time. Yang ditampilkan
+ * siswa yang aktivitas terakhirnya (heartbeat) dalam 1 jam
+ * terakhir; titik hijau berarti baru aktif <= 5 menit, titik
+ * kuning berarti aktif dalam 1 jam ini. Siswa yang baru
+ * menutup tab tetap terhitung sampai jendelanya lewat.
  *
  * Hemat: satu RPC kecil (hitungan + maks. 50 baris) tiap
  * 30 detik, hanya saat tab admin terlihat.
@@ -35,15 +35,13 @@ type OnlineStudent = {
 
 type OnlineData = {
   generatedAt: string | null;
-  online5m: number;
-  active15m: number;
+  active60m: number;
   students: OnlineStudent[];
 };
 
 const emptyData: OnlineData = {
   generatedAt: null,
-  online5m: 0,
-  active15m: 0,
+  active60m: 0,
   students: [],
 };
 
@@ -59,8 +57,12 @@ function normalize(raw: Record<string, unknown>): OnlineData {
       typeof raw.generated_at === "string" && raw.generated_at
         ? raw.generated_at
         : null,
-    online5m: num(raw.online_5m),
-    active15m: num(raw.active_15m),
+    // RPC lama belum punya active_60m; daftar siswa dari RPC
+    // lama tetap ditampilkan apa adanya selama masa deploy.
+    active60m:
+      raw.active_60m === undefined
+        ? students.length
+        : num(raw.active_60m),
     students: students.map((point) => {
       const item = (point ?? {}) as Record<string, unknown>;
       return {
@@ -176,27 +178,24 @@ export function OnlineStudentsPanel() {
           <Radio className="h-5 w-5 text-teal-700 dark:text-emerald-300" />
           Siswa Online
         </CardTitle>
-        <Badge variant={data.online5m > 0 ? "default" : "muted"}>
-          {data.online5m.toLocaleString("id-ID")} online
+        <Badge variant={data.active60m > 0 ? "default" : "muted"}>
+          {data.active60m.toLocaleString("id-ID")} aktif 1 jam
         </Badge>
       </CardHeader>
 
       <CardContent className="space-y-4 pt-5">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <p className="text-3xl font-bold tracking-tight">
-            {data.online5m.toLocaleString("id-ID")} siswa
+            {data.active60m.toLocaleString("id-ID")} siswa
             <span className="text-muted-foreground">
               {" "}
-              / {data.active15m.toLocaleString("id-ID")} aktif
-              15 menit
+              aktif 1 jam terakhir
             </span>
           </p>
         </div>
         <p className="text-xs text-muted-foreground">
-          Online berarti aktivitas terakhir siswa tercatat dalam
-          5 menit terakhir (sinyal dikirim berkala saat tab
-          siswa terlihat), bukan koneksi real-time. Diperbarui
-          otomatis tiap 30 detik saat tab ini terlihat.
+          Terakhir membuka GradeUp dalam 1 jam ini, bukan
+          koneksi real-time. Diperbarui otomatis tiap 30 detik.
         </p>
 
         {error ? (
@@ -258,7 +257,6 @@ export function OnlineStudentsPanel() {
                         "border-amber-300 text-amber-700 dark:border-amber-700 dark:text-amber-300",
                     )}
                   >
-                    {online ? "Online" : "Aktif"}{" "}
                     {relativeLabel(
                       student.lastSeenAt,
                       data.generatedAt,
@@ -267,18 +265,18 @@ export function OnlineStudentsPanel() {
                 </div>
               );
             })}
-            {data.active15m > data.students.length ? (
+            {data.active60m > data.students.length ? (
               <p className="pt-2 text-center text-xs text-muted-foreground">
                 Menampilkan {data.students.length} siswa
                 terakhir aktif dari{" "}
-                {data.active15m.toLocaleString("id-ID")} siswa
-                aktif 15 menit.
+                {data.active60m.toLocaleString("id-ID")} siswa
+                aktif 1 jam terakhir.
               </p>
             ) : null}
           </div>
         ) : (
           <p className="py-4 text-center text-sm text-muted-foreground">
-            Belum ada siswa yang tercatat aktif dalam 15 menit
+            Belum ada siswa yang tercatat aktif dalam 1 jam
             terakhir. Siswa yang sedang login akan muncul di
             sini.
           </p>
