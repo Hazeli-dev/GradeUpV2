@@ -6,10 +6,13 @@ import { supabase } from "@/lib/supabase";
  * Heartbeat "siswa online" yang hemat database/bandwidth.
  *
  * - Hanya pengguna login (anon tidak pernah memanggil RPC).
- * - Sekali saat sesi terdeteksi, lalu tiap 5 menit HANYA saat
- *   tab terlihat. Tab tersembunyi tidak mengirim apa pun; saat
- *   tab kembali terlihat, kirim sekali bila sudah >= 5 menit
- *   sejak kiriman terakhir dari tab ini.
+ * - Sekali saat sesi terdeteksi, lalu diperiksa tiap menit dan
+ *   dikirim ulang bila sudah >= 4 menit HANYA saat tab terlihat.
+ *   Pemeriksaan lebih sering dari jendela "online" 5 menit ini
+ *   penting: interval tepat 5 menit bisa terlewat sedikit saja
+ *   lalu tertahan throttle dan siswa hilang dari panel padahal
+ *   masih membuka situs. Tulisan database tetap maks. 1x per
+ *   4 menit (throttle server).
  * - Server (touch_last_seen) tetap men-throttle tulisan maks.
  *   1x per 4 menit per pengguna, jadi banyak tab/perangkat
  *   tidak menggandakan tulisan ke database.
@@ -17,7 +20,8 @@ import { supabase } from "@/lib/supabase";
  *   tidak boleh mengganggu belajar siswa.
  */
 
-const HEARTBEAT_INTERVAL_MS = 5 * 60_000;
+const HEARTBEAT_RESEND_MS = 4 * 60_000;
+const HEARTBEAT_CHECK_MS = 60_000;
 
 export function usePresenceHeartbeat(): void {
   useEffect(() => {
@@ -32,7 +36,7 @@ export function usePresenceHeartbeat(): void {
         !userId ||
         inFlight ||
         document.visibilityState !== "visible" ||
-        Date.now() - lastSentAt < HEARTBEAT_INTERVAL_MS
+        Date.now() - lastSentAt < HEARTBEAT_RESEND_MS
       ) {
         return;
       }
@@ -69,16 +73,17 @@ export function usePresenceHeartbeat(): void {
       if (!cancelled) applySession(session?.user?.id ?? null);
     });
 
-    const intervalId = window.setInterval(
-      send,
-      HEARTBEAT_INTERVAL_MS,
-    );
+    const intervalId = window.setInterval(send, HEARTBEAT_CHECK_MS);
     document.addEventListener("visibilitychange", send);
+    window.addEventListener("focus", send);
+    window.addEventListener("pageshow", send);
 
     return () => {
       cancelled = true;
       window.clearInterval(intervalId);
       document.removeEventListener("visibilitychange", send);
+      window.removeEventListener("focus", send);
+      window.removeEventListener("pageshow", send);
       subscription.unsubscribe();
     };
   }, []);
