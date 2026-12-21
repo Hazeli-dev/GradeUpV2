@@ -99,10 +99,13 @@ const EDUCATION_LEVELS = [
   { value: "SMP", label: "SMP / MTs", grades: [7, 8, 9] },
   { value: "SMA", label: "SMA / MA", grades: [10, 11, 12] },
   { value: "SMK", label: "SMK", grades: [10, 11, 12] },
+  { value: "BELUM_DIISI", label: "Belum isi jenjang/kelas", grades: [] },
 ] as const;
 
 const targetLabel = (item: Announcement) => {
   if (!item.target_education_level) return "Semua siswa";
+  if (item.target_education_level === "BELUM_DIISI")
+    return "Belum isi jenjang/kelas";
   return item.target_grade
     ? `${item.target_education_level} kelas ${item.target_grade}`
     : `Jenjang ${item.target_education_level}`;

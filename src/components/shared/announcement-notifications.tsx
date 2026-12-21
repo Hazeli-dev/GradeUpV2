@@ -129,11 +129,13 @@ export function AnnouncementNotifications() {
         targetColumnsAvailable
           ? allAnnouncements.filter(
               (item) =>
-                (!item.target_education_level ||
-                  item.target_education_level ===
-                    profile?.education_level) &&
-                (item.target_grade == null ||
-                  item.target_grade === profile?.grade)
+                item.target_education_level === "BELUM_DIISI"
+                  ? !profile?.education_level || profile?.grade == null
+                  : (!item.target_education_level ||
+                      item.target_education_level ===
+                        profile?.education_level) &&
+                    (item.target_grade == null ||
+                      item.target_grade === profile?.grade)
             )
           : allAnnouncements
       );
