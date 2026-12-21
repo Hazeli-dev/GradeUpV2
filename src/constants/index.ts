@@ -135,6 +135,14 @@ export const STUDENT_NAV: NavGroup[] = [
         tourId: "materi-belajar",
       },
       {
+        // Katalog buku yang sama dengan halaman publik /buku, agar
+        // siswa login/PWA tetap bisa melihat koleksi dan promo bonus
+        // Premium pembeli buku berbayar (tanpa kode, tanpa total buku).
+        label: "Buku Digital",
+        to: "/buku",
+        icon: Library,
+      },
+      {
         label: "Koleksi Saya",
         to: "/dashboard/collections",
         icon: Bookmark,
