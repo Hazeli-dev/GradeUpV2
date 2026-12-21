@@ -753,7 +753,9 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="gu-float absolute -left-5 top-[38%] hidden items-center gap-3 rounded-2xl border border-emerald-100 bg-white/90 px-4 py-3 shadow-xl shadow-emerald-900/10 backdrop-blur dark:border-slate-700 dark:bg-slate-900/90 sm:flex">
+            {/* Chip melayang dijangkar di bawah panel agar tidak menutupi
+                teks hero/kartu di dalamnya pada lebar laptop. */}
+            <div className="gu-float absolute -bottom-9 -left-5 hidden items-center gap-3 rounded-2xl border border-emerald-100 bg-white/90 px-4 py-3 shadow-xl shadow-emerald-900/10 backdrop-blur dark:border-slate-700 dark:bg-slate-900/90 sm:flex">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-teal-700 dark:bg-emerald-950 dark:text-emerald-300">
                 <Lightbulb className="h-5 w-5" />
               </div>
@@ -767,7 +769,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="gu-float-slow absolute -right-3 bottom-10 hidden items-center gap-3 rounded-2xl border border-emerald-100 bg-white/90 px-4 py-3 shadow-xl shadow-emerald-900/10 backdrop-blur dark:border-slate-700 dark:bg-slate-900/90 sm:flex">
+            <div className="gu-float-slow absolute -bottom-9 -right-3 hidden items-center gap-3 rounded-2xl border border-emerald-100 bg-white/90 px-4 py-3 shadow-xl shadow-emerald-900/10 backdrop-blur dark:border-slate-700 dark:bg-slate-900/90 sm:flex">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950 dark:text-amber-300">
                 <Star className="h-5 w-5" />
               </div>
