@@ -24,8 +24,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState, ErrorState, PageSkeleton } from "@/components/shared/states";
 import { QuestionText } from "@/components/shared/question-text";
 import { MATH_HTML_CSS, renderMathInHtml } from "@/lib/math-html";
+import { VideoPenjelasan } from "@/components/course/VideoPenjelasan";
 import {
   fetchTkaMateri,
+  fetchTkaMatematikaSdVideo,
   type TkaMateriDb,
 } from "@/data/tka/materi-db";
 import {
@@ -57,6 +59,9 @@ export default function TkaMateriPage() {
       : undefined;
   const [materiDb, setMateriDb] = useState<MateriDbState>({ status: "memuat" });
   const [tinggiIframe, setTinggiIframe] = useState(640);
+  // Video penjelasan level pelajaran Matematika SD (materi portal
+  // terstruktur, ID video dibaca dari course_lessons).
+  const [videoSdId, setVideoSdId] = useState<string | null>(null);
 
   // Materi selalu dibuka dari atas, bukan mewarisi posisi gulir
   // daftar topik portal yang panjang.
@@ -89,6 +94,23 @@ export default function TkaMateriPage() {
       active = false;
     };
   }, [jenjang, mapel, topic?.slug, materiDariDb]);
+
+  useEffect(() => {
+    if (materiDariDb || !topic) return;
+    let active = true;
+    setVideoSdId(null);
+    fetchTkaMatematikaSdVideo(topic.slug)
+      .then((hasil) => {
+        if (active) setVideoSdId(hasil);
+      })
+      .catch(() => {
+        // Video opsional: gagal memuat ID tidak menghalangi materi.
+        if (active) setVideoSdId(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [materiDariDb, topic?.slug]);
 
   if (!jenjang || !mapel || !topic) {
     return <Navigate to="/dashboard/tka" replace />;
@@ -151,6 +173,15 @@ export default function TkaMateriPage() {
             }
           />
         ) : (
+          <>
+          {materiDb.materi.youtubeVideoId ? (
+            <div className="card-premium rounded-3xl pb-5">
+              <VideoPenjelasan
+                videoId={materiDb.materi.youtubeVideoId}
+                sectionTitle={topic.judul}
+              />
+            </div>
+          ) : null}
           <Card className="card-premium overflow-hidden">
             <CardContent className="p-0">
               <iframe
@@ -170,6 +201,7 @@ export default function TkaMateriPage() {
               />
             </CardContent>
           </Card>
+          </>
         )
       ) : !materi ? (
         <EmptyState
@@ -184,6 +216,12 @@ export default function TkaMateriPage() {
           }
         />
       ) : (
+        <>
+        {videoSdId ? (
+          <div className="card-premium rounded-3xl pb-5">
+            <VideoPenjelasan videoId={videoSdId} sectionTitle={topic.judul} />
+          </div>
+        ) : null}
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start xl:pr-16">
           <div className="min-w-0 space-y-5">
           <Card className="card-premium">
@@ -262,6 +300,7 @@ export default function TkaMateriPage() {
           </Card>
           </div>
         </div>
+        </>
       )}
 
       {/* Navigasi bawah: di HP tombol selebar layar dan teks panjang

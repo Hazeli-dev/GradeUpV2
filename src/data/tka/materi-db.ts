@@ -35,6 +35,12 @@ import {
 export const TKA_KURSUS_BAHASA_INDONESIA_ID =
   "9e455ef8-675b-5e16-8eb1-fddb68cf22e0";
 
+/** Kursus TKA Matematika SD di database (Published, Premium).
+ * Materi portalnya terstruktur di topics.ts, tetapi video
+ * penjelasan level pelajaran dibaca dari kursus ini. */
+export const TKA_KURSUS_MATEMATIKA_SD_ID =
+  "b5a914ef-de31-56c7-b3c7-9aab99e38d65";
+
 /**
  * ID kursus materi TKA per jenjang dan mata pelajaran.
  * Matematika SD sengaja tidak ada (materi terstruktur di
@@ -66,6 +72,8 @@ export interface TkaMateriDb {
   moduleTitle: string;
   /** HTML mandiri dari node codePreview pelajaran. */
   html: string;
+  /** ID video penjelasan level pelajaran, null bila belum ada. */
+  youtubeVideoId: string | null;
 }
 
 /** Kode topik BI dari nomor portal: 1 -> "B01", ..., 12 -> "B12". */
@@ -132,7 +140,7 @@ export async function fetchTkaMateri(
   const moduleIds = modules.map((m) => String(m.id));
   const { data: lessons, error: lessonError } = await supabase
     .from("course_lessons")
-    .select("id, module_id, title, content_json, sort_order")
+    .select("id, module_id, title, content_json, sort_order, youtube_video_id")
     .in("module_id", moduleIds)
     .eq("is_published", true)
     .order("sort_order", { ascending: true });
@@ -152,6 +160,10 @@ export async function fetchTkaMateri(
     title: String(lesson.title),
     moduleTitle: String(moduleRow?.title ?? ""),
     html,
+    youtubeVideoId:
+      typeof lesson.youtube_video_id === "string"
+        ? lesson.youtube_video_id
+        : null,
   };
 }
 
@@ -163,4 +175,46 @@ export async function fetchTkaMateriBahasaIndonesia(
   topicSlug: string
 ): Promise<TkaMateriDb | null> {
   return fetchTkaMateri("sd", "bahasa-indonesia", topicSlug);
+}
+
+/**
+ * Mengambil ID video penjelasan level pelajaran untuk satu
+ * topik Matematika SD. Materi portal topik ini terstruktur di
+ * topics.ts, jadi yang dibaca dari database hanya kolom
+ * youtube_video_id pelajaran berkode topik yang sama — tanpa
+ * membuat lesson_sections salinan. RLS course_lessons membatasi
+ * pembacaan pada siswa Premium aktif/admin; akun belum berhak
+ * mendapat null dan blok video tidak tampil.
+ */
+export async function fetchTkaMatematikaSdVideo(
+  topicSlug: string
+): Promise<string | null> {
+  const topic = getTkaTopic("sd", "matematika", topicSlug);
+  if (!topic) return null;
+  const kode = tkaKodeTopik("sd", "matematika", topic.nomor);
+
+  const { data: modules, error: moduleError } = await supabase
+    .from("course_modules")
+    .select("id")
+    .eq("course_id", TKA_KURSUS_MATEMATIKA_SD_ID)
+    .eq("is_published", true);
+  if (moduleError) throw moduleError;
+  if (!modules || modules.length === 0) return null;
+
+  const { data: lessons, error: lessonError } = await supabase
+    .from("course_lessons")
+    .select("title, youtube_video_id")
+    .in(
+      "module_id",
+      modules.map((m) => String(m.id))
+    )
+    .eq("is_published", true);
+  if (lessonError) throw lessonError;
+
+  const lesson = (lessons ?? []).find((row) =>
+    String(row.title ?? "").startsWith(`${kode} — `)
+  );
+  return typeof lesson?.youtube_video_id === "string"
+    ? lesson.youtube_video_id
+    : null;
 }
