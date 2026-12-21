@@ -87,15 +87,29 @@ function DecorLayer({ children }: { children: ReactNode }) {
 export default function PublicExamsPage() {
   const { requireLogin } = useGuestGate();
 
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [q, setQ] = useState(searchParams.get("q") ?? "");
   const [level, setLevel] = useState("all");
   const [difficulty, setDifficulty] = useState("all");
+  // Filter akses: "semua" | "gratis" | "premium". Bisa ditautkan
+  // dari beranda/overview lewat ?akses=gratis.
+  const [access, setAccess] = useState<"semua" | "gratis" | "premium">(() => {
+    const param = searchParams.get("akses");
+    return param === "gratis" || param === "premium" ? param : "semua";
+  });
+  const changeAccess = (next: "semua" | "gratis" | "premium") => {
+    setAccess(next);
+    const params = new URLSearchParams(searchParams);
+    if (next === "semua") params.delete("akses");
+    else params.set("akses", next);
+    setSearchParams(params, { replace: true });
+  };
 
-  // Filter jenjang/kesulitan di server, cukup 10 paket yang dirender.
+  // Filter jenjang/kesulitan/akses di server. Limit 24 agar paket
+  // gratis (diurutkan di depan) dan Premium sama-sama terlihat.
   const { data, loading, error, reload } = useAsync(
-    () => listExams({ level, difficulty, limit: 10 }),
-    [level, difficulty]
+    () => listExams({ level, difficulty, access, limit: 24 }),
+    [level, difficulty, access]
   );
   const [searchResult, setSearchResult] = useState<{
     exams: ExamPackage[];
@@ -146,7 +160,7 @@ export default function PublicExamsPage() {
 
   const filtered = useMemo(
     () =>
-      searching
+      (searching
         ? (searchResult?.exams ?? [])
         : (data ?? [])
             .filter((e) => e.status === "Published")
@@ -154,8 +168,17 @@ export default function PublicExamsPage() {
             .filter(
               (e) => difficulty === "all" || e.difficulty === difficulty
             )
-            .slice(0, 10),
-    [data, level, difficulty, searching, searchResult]
+      )
+        .filter((e) =>
+          access === "gratis"
+            ? !e.premium
+            : access === "premium"
+              ? e.premium
+              : true
+        )
+        // Gratis dulu (stabil) agar jalur gratis tidak terkubur.
+        .sort((a, b) => Number(a.premium) - Number(b.premium)),
+    [data, level, difficulty, access, searching, searchResult]
   );
 
   return (
@@ -210,6 +233,15 @@ export default function PublicExamsPage() {
               options={[...DIFFICULTIES]}
               allLabel="Semua tingkat"
             />
+
+            <FilterSelect
+              value={access === "gratis" ? "Gratis Saja" : access === "premium" ? "Premium" : "all"}
+              onChange={(value) =>
+                changeAccess(value === "Gratis Saja" ? "gratis" : value === "Premium" ? "premium" : "semua")
+              }
+              options={["Gratis Saja", "Premium"]}
+              allLabel="Semua Akses"
+            />
           </div>
 
           <div className="mt-8">
@@ -229,18 +261,20 @@ export default function PublicExamsPage() {
                 title={
                   searching
                     ? `Tidak ditemukan untuk "${q.trim()}". Coba kata lain.`
-                    : "Paket ujian tidak ditemukan"
+                    : access === "gratis"
+                      ? "Belum ada paket gratis untuk filter ini. Paket gratis saat ini adalah jatah Persiapan TKA: 1 latihan + tryout ANCHOR per mapel."
+                      : "Paket ujian tidak ditemukan"
                 }
               />
             ) : (
               <>
-                {searching && searchResult && (
-                  <p className="mb-4 text-sm font-medium text-muted-foreground">
-                    {searchResult.total > filtered.length
+                <p className="mb-4 text-sm font-medium text-muted-foreground">
+                  {searching && searchResult
+                    ? searchResult.total > filtered.length
                       ? `Menampilkan ${filtered.length} dari ${searchResult.total} paket ujian. Persempit kata kunci atau filter untuk hasil lain.`
-                      : `${searchResult.total} paket ujian ditemukan`}
-                  </p>
-                )}
+                      : `${searchResult.total} paket ujian ditemukan`
+                    : `${filtered.length} paket ujian ditampilkan${access === "gratis" ? " (gratis saja)" : access === "premium" ? " (Premium)" : ", gratis di depan"}`}
+                </p>
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {filtered.map((e) => (
                   <ExamCard

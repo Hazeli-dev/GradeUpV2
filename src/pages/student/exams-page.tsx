@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   Trophy,
   Calendar,
@@ -492,6 +492,24 @@ export default function StudentExamsPage() {
   const [selectedGrade, setSelectedGrade] = useState(ALL);
   const [selectedSubject, setSelectedSubject] = useState(ALL);
   const [selectedExamType, setSelectedExamType] = useState(ALL);
+  // Filter akses: "semua" | "gratis" | "premium". Bisa ditautkan
+  // lewat ?akses=gratis. Paket non-TKA saat ini semua Premium;
+  // jatah gratisnya di portal Persiapan TKA.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [access, setAccess] = useState(() => {
+    const param = searchParams.get("akses");
+    return param === "gratis" || param === "premium" ? param : "semua";
+  });
+  const [freeDeepLink] = useState(
+    () => searchParams.get("akses") === "gratis"
+  );
+  const changeAccess = (next: string) => {
+    setAccess(next);
+    const params = new URLSearchParams(searchParams);
+    if (next === "semua") params.delete("akses");
+    else params.set("akses", next);
+    setSearchParams(params, { replace: true });
+  };
   const [searchQuery, setSearchQuery] = useState("");
   const [visibleCount, setVisibleCount] = useState(24);
 
@@ -599,8 +617,14 @@ export default function StudentExamsPage() {
         setProfileLevel(educationLevel);
         setProfileGrade(grade);
 
-        initialLevel = educationLevel || ALL;
-        initialGrade = grade != null ? String(grade) : ALL;
+        // Deep-link gratis: jangan kunci ke kelas profil, paket
+        // gratis (jatah TKA) lintas kelas.
+        initialLevel = freeDeepLink ? ALL : educationLevel || ALL;
+        initialGrade = freeDeepLink
+          ? ALL
+          : grade != null
+            ? String(grade)
+            : ALL;
 
         setUserClass(
           educationLevel
@@ -715,7 +739,7 @@ export default function StudentExamsPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [freeDeepLink]);
 
 
   useEffect(() => {
@@ -913,6 +937,7 @@ export default function StudentExamsPage() {
     setSelectedGrade(profileGrade != null ? String(profileGrade) : ALL);
     setSelectedSubject(ALL);
     setSelectedExamType(ALL);
+    changeAccess("semua");
     setSearchQuery("");
   };
 
@@ -921,6 +946,7 @@ export default function StudentExamsPage() {
     setSelectedGrade(ALL);
     setSelectedSubject(ALL);
     setSelectedExamType(ALL);
+    changeAccess("semua");
     setSearchQuery("");
   };
 
@@ -948,6 +974,13 @@ export default function StudentExamsPage() {
         loadedFilters.type === ALL ||
         pkg.category === loadedFilters.type;
 
+      const matchAccess =
+        access === "gratis"
+          ? !pkg.premium
+          : access === "premium"
+            ? Boolean(pkg.premium)
+            : true;
+
       const matchSearch =
         !query ||
         pkg.title.toLowerCase().includes(query) ||
@@ -961,6 +994,7 @@ export default function StudentExamsPage() {
         matchGrade &&
         matchSubject &&
         matchExamType &&
+        matchAccess &&
         matchSearch
       );
     });
@@ -969,17 +1003,21 @@ export default function StudentExamsPage() {
       status,
       items: filtered
         .filter((item) => item.status === status)
-        .sort((a, b) =>
-          status === "Tersedia"
+        .sort((a, b) => {
+          // Gratis dulu di dalam grup statusnya.
+          const byAccess =
+            Number(Boolean(a.premium)) - Number(Boolean(b.premium));
+          if (byAccess !== 0) return byAccess;
+          return status === "Tersedia"
             ? (a.days_left ?? Infinity) - (b.days_left ?? Infinity)
-            : 0
-        ),
+            : 0;
+        }),
     })).filter((group) => group.items.length > 0);
-  }, [examPackages, loadedFilters, searchQuery]);
+  }, [examPackages, loadedFilters, searchQuery, access]);
 
   useEffect(() => {
     setVisibleCount(24);
-  }, [selectedLevel, selectedGrade, selectedSubject, selectedExamType, searchQuery]);
+  }, [selectedLevel, selectedGrade, selectedSubject, selectedExamType, searchQuery, access]);
 
   const totalShown = groupedPackages.reduce(
     (sum, group) => sum + group.items.length,
@@ -991,6 +1029,7 @@ export default function StudentExamsPage() {
     selectedGrade !== ALL ||
     selectedSubject !== ALL ||
     selectedExamType !== ALL ||
+    access !== "semua" ||
     Boolean(searchQuery);
 
   if (loading) return <PageSkeleton />;
@@ -1331,7 +1370,7 @@ export default function StudentExamsPage() {
               </div>
             )}
 
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
               <div className="space-y-1.5">
                 <label
                   htmlFor="exam-level"
@@ -1432,6 +1471,25 @@ export default function StudentExamsPage() {
                   ))}
                 </select>
               </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="exam-access"
+                  className="text-xs font-bold text-muted-foreground"
+                >
+                  Akses
+                </label>
+                <select
+                  id="exam-access"
+                  value={access}
+                  onChange={(event) => changeAccess(event.target.value)}
+                  className={FIELD}
+                >
+                  <option value="semua">Semua Akses</option>
+                  <option value="gratis">Gratis Saja</option>
+                  <option value="premium">Premium</option>
+                </select>
+              </div>
             </div>
 
             <div className="flex flex-col gap-3 border-t border-emerald-900/10 pt-4 dark:border-emerald-400/10 sm:flex-row sm:items-center sm:justify-between">
@@ -1497,6 +1555,12 @@ export default function StudentExamsPage() {
                   </span>
                 )}
 
+                {access !== "semua" && (
+                  <span className="rounded-lg bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                    {access === "gratis" ? "Gratis saja" : "Premium"}
+                  </span>
+                )}
+
                 <button
                   type="button"
                   onClick={resetAllFilters}
@@ -1556,17 +1620,25 @@ export default function StudentExamsPage() {
                 </h3>
 
                 <p className="relative mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
-                  Tidak ada paket yang sesuai dengan kombinasi filter saat ini.
-                  Coba pilih jenjang, kelas, atau mata pelajaran lain.
+                  {access === "gratis"
+                    ? "Paket ujian reguler saat ini Premium. Jatah gratisnya ada di Persiapan TKA: 1 latihan + tryout ANCHOR per mapel."
+                    : "Tidak ada paket yang sesuai dengan kombinasi filter saat ini. Coba pilih jenjang, kelas, atau mata pelajaran lain."}
                 </p>
 
-                <Button
-                  variant="outline"
-                  onClick={resetAllFilters}
-                  className="relative mt-5 rounded-xl border-emerald-900/10 bg-white/70 hover:bg-emerald-500/10 dark:border-emerald-400/10 dark:bg-slate-950/40"
-                >
-                  Tampilkan semua ujian
-                </Button>
+                <div className="relative mt-5 flex flex-wrap items-center justify-center gap-2">
+                  {access === "gratis" && (
+                    <Button asChild className={cn("rounded-xl", BTN_PRIMARY)}>
+                      <Link to="/dashboard/tka">Buka Persiapan TKA</Link>
+                    </Button>
+                  )}
+                  <Button
+                    variant="outline"
+                    onClick={resetAllFilters}
+                    className="rounded-xl border-emerald-900/10 bg-white/70 hover:bg-emerald-500/10 dark:border-emerald-400/10 dark:bg-slate-950/40"
+                  >
+                    Tampilkan semua ujian
+                  </Button>
+                </div>
               </div>
             ) : (
               <>
@@ -1704,10 +1776,14 @@ export default function StudentExamsPage() {
                                         {pkg.category}
                                       </span>
 
-                                      {pkg.premium && (
+                                      {pkg.premium ? (
                                         <span className="inline-flex items-center gap-1 rounded-lg border border-amber-500/25 bg-amber-500/10 px-2 py-1 text-[10px] font-black text-amber-700 dark:text-amber-300">
                                           <Star className="h-3 w-3 fill-current" />
                                           PREMIUM
+                                        </span>
+                                      ) : (
+                                        <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-2 py-1 text-[10px] font-black text-emerald-700 dark:text-emerald-300">
+                                          Gratis
                                         </span>
                                       )}
 

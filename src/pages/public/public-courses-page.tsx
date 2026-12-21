@@ -89,10 +89,23 @@ export default function PublicCoursesPage() {
   const { requireLogin } = useGuestGate();
   const { data, loading, error, reload } = useAsync(listCourses);
   const { data: categories } = useAsync(listCategories);
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [q, setQ] = useState(searchParams.get("q") ?? "");
   const [category, setCategory] = useState("all");
   const [level, setLevel] = useState("all");
+  // Filter akses: "semua" | "gratis" | "premium". Bisa ditautkan
+  // dari beranda/overview lewat ?akses=gratis.
+  const [access, setAccess] = useState(() => {
+    const param = searchParams.get("akses");
+    return param === "gratis" || param === "premium" ? param : "semua";
+  });
+  const changeAccess = (next: string) => {
+    setAccess(next);
+    const params = new URLSearchParams(searchParams);
+    if (next === "semua") params.delete("akses");
+    else params.set("akses", next);
+    setSearchParams(params, { replace: true });
+  };
   const [searchResult, setSearchResult] = useState<{
     courses: CatalogCourse[];
     total: number;
@@ -102,7 +115,7 @@ export default function PublicCoursesPage() {
   const [searchNonce, setSearchNonce] = useState(0);
   // HP RAM kecil: render bertahap, jangan 177 kartu sekaligus.
   const [visibleCount, setVisibleCount] = useState(24);
-  useEffect(() => { setVisibleCount(24); }, [q, category, level]);
+  useEffect(() => { setVisibleCount(24); }, [q, category, level, access]);
 
   const searching = q.trim().length >= 2;
 
@@ -167,7 +180,7 @@ export default function PublicCoursesPage() {
 
   const filtered = useMemo(
     () =>
-      searching
+      (searching
         ? // Hasil RPC disaring lagi di klien: wajib untuk opsi
           // "Tanpa kategori" (sentinel tidak dikirim ke RPC, lihat di
           // atas), dan tidak mengubah hasil untuk kategori bernama.
@@ -177,8 +190,18 @@ export default function PublicCoursesPage() {
         : (data ?? [])
             .filter((c) => c.status === "Published")
             .filter((c) => matchesFilterOption(category, c.category))
-            .filter((c) => level === "all" || c.level === level),
-    [data, category, level, searching, searchResult]
+            .filter((c) => level === "all" || c.level === level)
+      )
+        .filter((c) =>
+          access === "gratis"
+            ? !c.premium
+            : access === "premium"
+              ? c.premium
+              : true
+        )
+        // Gratis dulu (stabil) agar jalur gratis tidak terkubur.
+        .sort((a, b) => Number(a.premium) - Number(b.premium)),
+    [data, category, level, access, searching, searchResult]
   );
 
   return (
@@ -205,6 +228,14 @@ export default function PublicCoursesPage() {
           <SearchInput value={q} onChange={setQ} placeholder="Cari materi..." className="flex-1" />
           <FilterSelect value={category} onChange={setCategory} options={categoryOptions} allLabel="Semua kategori" />
           <FilterSelect value={level} onChange={setLevel} options={[...LEVELS]} allLabel="Semua jenjang" />
+          <FilterSelect
+            value={access === "gratis" ? "Gratis Saja" : access === "premium" ? "Premium" : "all"}
+            onChange={(value) =>
+              changeAccess(value === "Gratis Saja" ? "gratis" : value === "Premium" ? "premium" : "semua")
+            }
+            options={["Gratis Saja", "Premium"]}
+            allLabel="Semua Akses"
+          />
         </div>
         <div className="mt-8">
           {searching && searchLoading && !searchResult ? (
@@ -219,7 +250,7 @@ export default function PublicCoursesPage() {
           ) : !searching && error ? (
             <ErrorState message={error} onRetry={reload} />
           ) : filtered.length === 0 ? (
-            <EmptyState title={searching ? `Tidak ditemukan untuk "${q.trim()}". Coba kata lain.` : "Materi tidak ditemukan"} action={<Button variant="outline" onClick={() => { setQ(""); setCategory("all"); setLevel("all"); }}>Reset filter</Button>} />
+            <EmptyState title={searching ? `Tidak ditemukan untuk "${q.trim()}". Coba kata lain.` : access === "gratis" ? "Belum ada materi gratis untuk filter ini. Kursus gratis saat ini untuk SD fase awal; coba longgarkan filter jenjang/kategori." : "Materi tidak ditemukan"} action={<Button variant="outline" onClick={() => { setQ(""); setCategory("all"); setLevel("all"); changeAccess("semua"); }}>Reset filter</Button>} />
           ) : (
             <>
               <p className="mb-4 text-sm font-medium text-muted-foreground">

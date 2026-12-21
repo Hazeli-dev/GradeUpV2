@@ -202,6 +202,8 @@ export async function getCourseById(
 export async function listExams(params?: {
   level?: string;
   difficulty?: string;
+  /** Filter akses: "gratis" hanya non-Premium, "premium" hanya Premium. */
+  access?: "semua" | "gratis" | "premium";
   limit?: number;
 }): Promise<ExamPackage[]> {
   let query: any = supabase
@@ -237,7 +239,17 @@ export async function listExams(params?: {
         : query.eq("difficulty", params.difficulty);
   }
 
+  // Filter akses di server: menyaring di klien sesudah limit akan
+  // menghilangkan paket gratis yang tidak masuk 10 terbaru.
+  if (params?.access === "gratis") {
+    query = query.eq("premium", false);
+  } else if (params?.access === "premium") {
+    query = query.eq("premium", true);
+  }
+
   const { data, error } = await query
+    // Gratis dulu agar jalur gratis tidak terkubur Premium terbaru.
+    .order("premium", { ascending: true })
     .order("created_at", { ascending: false })
     .limit(params?.limit ?? 10);
 

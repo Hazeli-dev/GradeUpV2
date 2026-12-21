@@ -776,9 +776,13 @@ export default function StudentOverviewPage() {
         // ----------------------------------------------
 
         // Materi Tersedia mengikuti profil: jenjang/fase kelas
-        // siswa, gratis dulu. Profil kosong -> kursus gratis
-        // (jalur masuk), bukan 3 terbaru global yang bisa jadi
-        // TKA SMA Premium untuk anak SD.
+        // siswa, dengan kursus gratis selalu di depan. Kursus
+        // gratis saat ini SD fase awal, jadi untuk kelas 6+
+        // query fase saja menghasilkan semua Premium; karena itu
+        // kursus gratis diambil terpisah lalu digabung di depan
+        // (label kelasnya tetap tampil di badge). Profil kosong
+        // -> kursus gratis saja (jalur masuk), bukan terbaru
+        // global yang bisa jadi TKA SMA Premium untuk anak SD.
         {
           const level = nextProfile.education_level;
           const grade = nextProfile.grade;
@@ -799,7 +803,10 @@ export default function StudentOverviewPage() {
                         ? [10]
                         : [11, 12];
 
-          let courseQuery = supabase
+          const hasProfilePhase =
+            Boolean(catalogLevel) && phaseGrades.length > 0;
+
+          let phaseQuery = supabase
             .from("courses")
             .select("id,title,category,status,premium,grade")
             .eq("status", "Published")
@@ -807,21 +814,45 @@ export default function StudentOverviewPage() {
             .order("created_at", { ascending: false })
             .limit(3);
 
-          if (catalogLevel && phaseGrades.length > 0) {
-            courseQuery = courseQuery
+          if (hasProfilePhase) {
+            phaseQuery = phaseQuery
               .eq("level", catalogLevel)
               .in("grade", phaseGrades);
           } else {
-            courseQuery = courseQuery.eq("premium", false);
+            phaseQuery = phaseQuery.eq("premium", false);
           }
 
-          const { data: courseRows, error: courseError } =
-            await courseQuery;
-          if (courseError) throw courseError;
+          // Kursus gratis di depan, apa pun fase siswa.
+          const freeQuery = supabase
+            .from("courses")
+            .select("id,title,category,status,premium,grade")
+            .eq("status", "Published")
+            .eq("premium", false)
+            .order("created_at", { ascending: false })
+            .limit(2);
+
+          const [phaseResult, freeResult] = await Promise.all([
+            phaseQuery,
+            freeQuery,
+          ]);
+          if (phaseResult.error) throw phaseResult.error;
+          if (freeResult.error) throw freeResult.error;
           if (cancelled) return;
 
+          const seenCourseIds = new Set<string>();
+          const courseRows = [
+            ...(freeResult.data ?? []),
+            ...(phaseResult.data ?? []),
+          ]
+            .filter((course) => {
+              if (seenCourseIds.has(course.id)) return false;
+              seenCourseIds.add(course.id);
+              return true;
+            })
+            .slice(0, 4);
+
           setCourses(
-            (courseRows ?? []).map((course) => ({
+            courseRows.map((course) => ({
               id: course.id,
               title: course.title || "Materi Belajar",
               category: course.category || "Umum",
@@ -1714,16 +1745,28 @@ export default function StudentOverviewPage() {
                 Materi Tersedia
               </CardTitle>
 
-              <Button
-                variant="ghost"
-                size="sm"
-                asChild
-                className={ghostLink}
-              >
-                <Link to="/dashboard/courses">
-                  Lihat Semua
-                </Link>
-              </Button>
+              <div className="flex items-center gap-1">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  asChild
+                  className={ghostLink}
+                >
+                  <Link to="/dashboard/courses?akses=gratis">
+                    Materi Gratis
+                  </Link>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  asChild
+                  className={ghostLink}
+                >
+                  <Link to="/dashboard/courses">
+                    Lihat Semua
+                  </Link>
+                </Button>
+              </div>
             </CardHeader>
 
             <CardContent className="space-y-3">
