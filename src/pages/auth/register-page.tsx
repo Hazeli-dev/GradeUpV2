@@ -204,6 +204,16 @@ export function RegisterPage() {
         return;
       }
 
+      // Konfirmasi email sedang dimatikan sementara selama lonjakan
+      // pendaftar: signUp langsung memberi sesi, siswa masuk dashboard.
+      // Bila konfirmasi dinyalakan lagi, sesi kosong dan alur lama
+      // (cek email) berjalan lagi tanpa ubah kode.
+      if (result.data?.session) {
+        toast.success("Pendaftaran berhasil! Selamat datang di GradeUp.");
+        navigate("/dashboard", { replace: true });
+        return;
+      }
+
       toast.success(
         "Pendaftaran berhasil! Silakan periksa email Anda."
       );
