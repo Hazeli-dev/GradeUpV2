@@ -28,6 +28,49 @@ function getAuthRedirectUrl(path: string): string {
   return `${window.location.origin}${path}`;
 }
 
+// Pesan mentah Supabase berbahasa Inggris (mis. "User already
+// registered", "Email not confirmed") membingungkan siswa baru;
+// petakan yang umum ke Bahasa Indonesia + langkah berikutnya.
+export function friendlyAuthMessage(message: string): string {
+  const normalized = message.toLowerCase();
+  if (
+    normalized.includes("already registered") ||
+    normalized.includes("already been registered") ||
+    normalized.includes("user already exists")
+  ) {
+    return "Email ini sudah terdaftar. Silakan masuk, atau gunakan menu lupa kata sandi bila lupa.";
+  }
+  if (normalized.includes("email not confirmed")) {
+    return "Email belum diverifikasi. Periksa kotak masuk atau folder spam, lalu klik tautan verifikasi dari GradeUp.";
+  }
+  if (normalized.includes("invalid login credentials")) {
+    return "Email atau kata sandi tidak cocok. Periksa kembali, atau gunakan menu lupa kata sandi.";
+  }
+  if (
+    normalized.includes("rate limit") ||
+    normalized.includes("too many requests") ||
+    normalized.includes("for security purposes")
+  ) {
+    return "Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.";
+  }
+  if (normalized.includes("password should be at least")) {
+    return "Kata sandi terlalu pendek. Gunakan minimal 8 karakter dengan huruf dan angka.";
+  }
+  if (
+    normalized.includes("unable to validate email") ||
+    normalized.includes("invalid email")
+  ) {
+    return "Alamat email tidak valid. Periksa kembali penulisannya.";
+  }
+  if (
+    normalized.includes("failed to fetch") ||
+    normalized.includes("network")
+  ) {
+    return "Koneksi bermasalah. Periksa internetmu, lalu coba lagi.";
+  }
+  return message;
+}
+
 // ======================================================
 // VALIDASI KONFIGURASI
 // ======================================================
@@ -68,7 +111,7 @@ export async function signIn(
     if (error) {
       return {
         ok: false,
-        message: error.message,
+        message: friendlyAuthMessage(error.message),
       };
     }
 
@@ -134,7 +177,7 @@ export async function signUp(
     if (error) {
       return {
         ok: false,
-        message: error.message,
+        message: friendlyAuthMessage(error.message),
       };
     }
 
@@ -180,7 +223,7 @@ export async function requestPasswordReset(
     if (error) {
       return {
         ok: false,
-        message: error.message,
+        message: friendlyAuthMessage(error.message),
       };
     }
 
@@ -219,7 +262,7 @@ export async function resetPassword(
     if (error) {
       return {
         ok: false,
-        message: error.message,
+        message: friendlyAuthMessage(error.message),
       };
     }
 
@@ -289,7 +332,7 @@ export async function resendVerification(
     if (error) {
       return {
         ok: false,
-        message: error.message,
+        message: friendlyAuthMessage(error.message),
       };
     }
 

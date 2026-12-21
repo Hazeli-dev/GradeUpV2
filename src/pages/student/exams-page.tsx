@@ -156,7 +156,12 @@ function normalizeLevel(value: unknown): string {
 
   if (level === "SMA" || level === "MA") return "SMA";
 
-  if (level === "SMK") return "SMK";
+  // Paket tersimpan berlevel SD/SMP/SMA; siswa SMK memakai paket
+  // SMA sekelas (pemetaan sama dengan RPC rekomendasi & Jadwal
+  // Belajar). Tanpa ini filter awal siswa SMK selalu 0 paket.
+  // Label profil tetap SMK karena diambil dari education_level
+  // mentah di pemanggil, bukan dari hasil normalisasi ini.
+  if (level === "SMK") return "SMA";
 
   return level;
 }
@@ -599,7 +604,11 @@ export default function StudentExamsPage() {
 
         setUserClass(
           educationLevel
-            ? `${getLevelLabel(educationLevel)}${
+            ? `${getLevelLabel(
+                String(profile.education_level ?? "")
+                  .trim()
+                  .toUpperCase() || educationLevel
+              )}${
                 grade != null ? ` • Kelas ${grade}` : ""
               }`
             : "Profil pendidikan belum dilengkapi"
