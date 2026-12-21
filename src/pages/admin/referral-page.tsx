@@ -18,13 +18,14 @@ import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState, ErrorState, PageSkeleton } from "@/components/shared/states";
 
 // =====================================================
-// REFERRAL ADMIN (read-only)
+// REFERRAL ADMIN
 // Statistik, kode referral, daftar referral, dan reward.
 // Data dibaca langsung lewat RLS admin yang sudah ada
-// (admin_manage_referral_codes/referrals/rewards), jadi
-// halaman ini tidak butuh SQL baru. Semua daftar
-// paginasi server 20 per halaman. Tidak ada ubah/hapus:
-// reward diberikan sistem, admin cukup memantau.
+// (admin_manage_referral_codes/referrals/rewards). Semua
+// daftar paginasi server 20 per halaman. Reward diberikan
+// sistem; satu-satunya ubahan dari halaman ini adalah
+// mengaktifkan/menonaktifkan referral fase 2 lewat RPC
+// admin yang menjaga kuota promo 100.
 // =====================================================
 
 const PAGE_SIZE = 20;
@@ -42,6 +43,8 @@ interface ReferralRow {
   referrer_user_id: string | null;
   referred_user_id: string | null;
   status: string;
+  campaign?: string | null;
+  invited_granted_at?: string | null;
   created_at: string;
   qualified_at: string | null;
 }
@@ -60,6 +63,13 @@ interface RewardRow {
 interface ProfileInfo {
   name: string;
   email: string | null;
+}
+
+interface ReferralPhase2Status {
+  enabled: boolean;
+  invited_days: number;
+  referrer_days: number;
+  started_at: string | null;
 }
 
 interface Stats {
@@ -201,6 +211,14 @@ export default function AdminReferralPage() {
   const [keyword, setKeyword] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [phase2, setPhase2] = useState<ReferralPhase2Status>({
+    enabled: false,
+    invited_days: 14,
+    referrer_days: 7,
+    started_at: null,
+  });
+  const [phase2Busy, setPhase2Busy] = useState(false);
+  const [phase2Message, setPhase2Message] = useState<string | null>(null);
 
   // Pencarian diberi jeda supaya tidak menembak server tiap ketikan.
   useEffect(() => {
@@ -245,7 +263,7 @@ export default function AdminReferralPage() {
       let referralsQuery = supabase
         .from("referrals")
         .select(
-          "id, referrer_user_id, referred_user_id, status, created_at, qualified_at",
+          "id, referrer_user_id, referred_user_id, status, campaign, invited_granted_at, created_at, qualified_at",
           { count: "exact" }
         )
         .order("created_at", { ascending: false })
@@ -289,6 +307,7 @@ export default function AdminReferralPage() {
         codesResult,
         referralsResult,
         rewardsResult,
+        phase2Result,
       ] = await Promise.all([
         countQuery("referral_codes"),
         countQuery("referrals"),
@@ -298,7 +317,18 @@ export default function AdminReferralPage() {
         codesQuery,
         referralsQuery,
         rewardsQuery,
+        supabase.rpc("get_referral_phase2_status"),
       ]);
+
+      if (phase2Result.data && typeof phase2Result.data === "object") {
+        const status = phase2Result.data as Partial<ReferralPhase2Status>;
+        setPhase2({
+          enabled: status.enabled === true,
+          invited_days: Number(status.invited_days || 14),
+          referrer_days: Number(status.referrer_days || 7),
+          started_at: status.started_at ?? null,
+        });
+      }
 
       const firstError =
         codesResult.error ?? referralsResult.error ?? rewardsResult.error;
@@ -367,6 +397,48 @@ export default function AdminReferralPage() {
     void load();
   }, [load]);
 
+  const togglePhase2 = async () => {
+    const nextEnabled = !phase2.enabled;
+    const confirmed = window.confirm(
+      nextEnabled
+        ? "Aktifkan referral fase 2 sekarang? Pendaftar lewat referral akan mendapat Premium gratis 14 hari, dan pengundang mendapat 7 hari setelah temannya mengisi kelas dan menyelesaikan paket pertama. Sistem akan menolak bila kuota promo 100 belum habis."
+        : "Nonaktifkan pendaftaran referral fase 2 baru? Referral fase 2 yang sudah tercatat tetap dihormati sampai pengundangnya memenuhi syarat."
+    );
+    if (!confirmed) return;
+
+    setPhase2Busy(true);
+    setPhase2Message(null);
+    try {
+      const { data, error: rpcError } = await supabase.rpc(
+        "set_referral_phase2_enabled",
+        { p_enabled: nextEnabled, p_force: false }
+      );
+      if (rpcError) throw rpcError;
+      if (data && typeof data === "object") {
+        const status = data as Partial<ReferralPhase2Status>;
+        setPhase2({
+          enabled: status.enabled === true,
+          invited_days: Number(status.invited_days || 14),
+          referrer_days: Number(status.referrer_days || 7),
+          started_at: status.started_at ?? null,
+        });
+      }
+      setPhase2Message(
+        nextEnabled
+          ? "Referral fase 2 aktif. Pengumuman untuk siswa tetap dibuat terpisah atas perintah pemilik."
+          : "Referral fase 2 dinonaktifkan untuk pendaftaran baru."
+      );
+    } catch (err) {
+      setPhase2Message(
+        err instanceof Error
+          ? err.message
+          : "Status referral fase 2 gagal diubah."
+      );
+    } finally {
+      setPhase2Busy(false);
+    }
+  };
+
   const personLabel = (id: string | null) => {
     if (!id) return "-";
     const profile = profiles[id];
@@ -414,7 +486,7 @@ export default function AdminReferralPage() {
     <div className="space-y-6">
       <PageHeader
         title="Referral"
-        description="Kode referral, daftar referral, dan reward siswa (hanya pantau)."
+        description="Kode referral, daftar referral, reward siswa, dan status referral fase 2."
         actions={
           <Button
             variant="outline"
@@ -448,6 +520,47 @@ export default function AdminReferralPage() {
           </Card>
         ))}
       </div>
+
+      <Card className={cardSurface}>
+        <CardHeader className="pb-3">
+          <CardTitle className="flex flex-wrap items-center gap-2 text-base">
+            Referral Fase 2
+            <Badge variant="outline">
+              {phase2.enabled ? "Aktif" : "Dormant"}
+            </Badge>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <p className="text-sm text-muted-foreground">
+            Pendaftar lewat referral mendapat Premium gratis{" "}
+            {phase2.invited_days} hari. Pengundang mendapat Premium{" "}
+            {phase2.referrer_days} hari setelah temannya mengisi
+            jenjang/kelas dan menyelesaikan paket pertamanya, tanpa
+            syarat pembelian.
+            {phase2.enabled && phase2.started_at
+              ? ` Aktif sejak ${formatDate(phase2.started_at)}.`
+              : " Belum diluncurkan; jangan tampilkan pengumuman sebelum kuota promo 100 habis dan pemilik memerintahkan peluncuran."}
+          </p>
+          {phase2Message && (
+            <p className="rounded-xl border border-emerald-600/20 bg-emerald-500/[0.06] p-3 text-sm">
+              {phase2Message}
+            </p>
+          )}
+          <Button
+            type="button"
+            variant={phase2.enabled ? "outline" : "default"}
+            onClick={() => void togglePhase2()}
+            disabled={phase2Busy}
+            className="rounded-xl"
+          >
+            {phase2Busy
+              ? "Memproses..."
+              : phase2.enabled
+                ? "Nonaktifkan Fase 2"
+                : "Aktifkan Fase 2"}
+          </Button>
+        </CardContent>
+      </Card>
 
       <div className="relative max-w-md">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-teal-600 dark:text-emerald-400" />

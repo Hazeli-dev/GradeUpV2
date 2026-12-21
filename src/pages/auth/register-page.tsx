@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ChangeEvent } from "react";
+import { useEffect, useState, type FormEvent, type ChangeEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { GraduationCap, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -17,6 +17,7 @@ import {
 } from "@/components/auth/auth-bits";
 
 import { signUp } from "@/services/auth.service";
+import { supabase } from "@/lib/supabase";
 import { isValidEmail } from "@/utils/format";
 
 type Errors = Partial<
@@ -54,6 +55,39 @@ export function RegisterPage() {
   const referralCode = (searchParams.get("ref") || "")
     .trim()
     .toUpperCase();
+
+  // Teks fase 2 hanya tampil sesudah admin mengaktifkannya.
+  // Selama dormant, halaman ini tetap memakai ketentuan lama.
+  const [referralPhase2, setReferralPhase2] = useState({
+    enabled: false,
+    invitedDays: 14,
+    referrerDays: 7,
+  });
+
+  useEffect(() => {
+    if (!referralCode) return;
+    let mounted = true;
+
+    void supabase
+      .rpc("get_referral_phase2_status")
+      .then(({ data }) => {
+        if (!mounted || !data || typeof data !== "object") return;
+        const status = data as {
+          enabled?: boolean;
+          invited_days?: number;
+          referrer_days?: number;
+        };
+        setReferralPhase2({
+          enabled: status.enabled === true,
+          invitedDays: Number(status.invited_days || 14),
+          referrerDays: Number(status.referrer_days || 7),
+        });
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, [referralCode]);
 
   // STATE FORM
   const [form, setForm] = useState({
@@ -239,9 +273,9 @@ export function RegisterPage() {
           </p>
 
           <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">
-            Selesaikan pendaftaran dan pembelian Premium pertama
-            sesuai ketentuan referral untuk membantu pengundang
-            memperoleh hadiah.
+            {referralPhase2.enabled
+              ? `Selesaikan pendaftaran untuk mendapat Premium gratis ${referralPhase2.invitedDays} hari. Pengundang mendapat Premium ${referralPhase2.referrerDays} hari setelah kamu mengisi jenjang/kelas dan menyelesaikan paket pertamamu, tanpa syarat pembelian.`
+              : "Selesaikan pendaftaran dan pembelian Premium pertama sesuai ketentuan referral untuk membantu pengundang memperoleh hadiah."}
           </p>
         </div>
       )}
