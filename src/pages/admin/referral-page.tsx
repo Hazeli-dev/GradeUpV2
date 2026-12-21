@@ -70,6 +70,7 @@ interface ReferralPhase2Status {
   invited_days: number;
   referrer_days: number;
   started_at: string | null;
+  auto_activate?: boolean;
 }
 
 interface Stats {
@@ -216,6 +217,7 @@ export default function AdminReferralPage() {
     invited_days: 14,
     referrer_days: 7,
     started_at: null,
+    auto_activate: true,
   });
   const [phase2Busy, setPhase2Busy] = useState(false);
   const [phase2Message, setPhase2Message] = useState<string | null>(null);
@@ -327,6 +329,7 @@ export default function AdminReferralPage() {
           invited_days: Number(status.invited_days || 14),
           referrer_days: Number(status.referrer_days || 7),
           started_at: status.started_at ?? null,
+          auto_activate: status.auto_activate === true,
         });
       }
 
@@ -401,7 +404,7 @@ export default function AdminReferralPage() {
     const nextEnabled = !phase2.enabled;
     const confirmed = window.confirm(
       nextEnabled
-        ? "Aktifkan referral fase 2 sekarang? Pendaftar lewat referral akan mendapat Premium gratis 14 hari, dan pengundang mendapat 7 hari setelah temannya mengisi kelas dan menyelesaikan paket pertama. Sistem akan menolak bila kuota promo 100 belum habis."
+        ? "Aktifkan referral fase 2 manual sekarang? Normalnya fase 2 aktif otomatis begitu kuota promo 100 habis. Sistem akan menolak aktivasi manual bila kuota promo 100 belum habis."
         : "Nonaktifkan pendaftaran referral fase 2 baru? Referral fase 2 yang sudah tercatat tetap dihormati sampai pengundangnya memenuhi syarat."
     );
     if (!confirmed) return;
@@ -421,11 +424,12 @@ export default function AdminReferralPage() {
           invited_days: Number(status.invited_days || 14),
           referrer_days: Number(status.referrer_days || 7),
           started_at: status.started_at ?? null,
+          auto_activate: status.auto_activate === true,
         });
       }
       setPhase2Message(
         nextEnabled
-          ? "Referral fase 2 aktif. Pengumuman untuk siswa tetap dibuat terpisah atas perintah pemilik."
+          ? "Referral fase 2 aktif. Pengumuman referral sudah ditampilkan dan pengumuman promo 100 sudah ditarik."
           : "Referral fase 2 dinonaktifkan untuk pendaftaran baru."
       );
     } catch (err) {
@@ -539,7 +543,9 @@ export default function AdminReferralPage() {
             syarat pembelian.
             {phase2.enabled && phase2.started_at
               ? ` Aktif sejak ${formatDate(phase2.started_at)}.`
-              : " Belum diluncurkan; jangan tampilkan pengumuman sebelum kuota promo 100 habis dan pemilik memerintahkan peluncuran."}
+              : phase2.auto_activate
+                ? " Akan aktif otomatis begitu kuota promo 100 habis, tanpa jeda; pengumuman referral tampil dan pengumuman promo 100 ditarik pada saat yang sama."
+                : " Belum diluncurkan."}
           </p>
           {phase2Message && (
             <p className="rounded-xl border border-emerald-600/20 bg-emerald-500/[0.06] p-3 text-sm">
@@ -557,7 +563,7 @@ export default function AdminReferralPage() {
               ? "Memproses..."
               : phase2.enabled
                 ? "Nonaktifkan Fase 2"
-                : "Aktifkan Fase 2"}
+                : "Aktifkan Manual"}
           </Button>
         </CardContent>
       </Card>
