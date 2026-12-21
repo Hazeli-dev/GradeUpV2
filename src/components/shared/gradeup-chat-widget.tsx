@@ -31,6 +31,7 @@ import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 import { ChatMessageText } from "@/components/shared/chat-message-text";
+import { ChatMessageActions } from "@/components/shared/chat-message-actions";
 
 type Conversation = {
   id: string;
@@ -45,6 +46,8 @@ type ChatMessage = {
   content: string;
   created_at: string;
   read_at?: string | null;
+  edited_at?: string | null;
+  deleted_at?: string | null;
 };
 
 type FAQ = {
@@ -138,7 +141,9 @@ function areMessagesEqual(
       message.content === nextMessage.content &&
       message.sender_type === nextMessage.sender_type &&
       message.created_at === nextMessage.created_at &&
-      message.read_at === nextMessage.read_at
+      message.read_at === nextMessage.read_at &&
+      message.edited_at === nextMessage.edited_at &&
+      message.deleted_at === nextMessage.deleted_at
     );
   });
 }
@@ -388,7 +393,7 @@ export function GradeUpChatWidget() {
         const { data, error } = await supabase
           .from("chat_messages")
           .select(
-            "id, conversation_id, sender_id, sender_type, content, created_at, read_at"
+            "id, conversation_id, sender_id, sender_type, content, created_at, read_at, edited_at, deleted_at"
           )
           .eq("conversation_id", conversationId)
           .order("created_at", { ascending: true });
@@ -1228,9 +1233,15 @@ export function GradeUpChatWidget() {
                               : "rounded-tl-sm border bg-card text-card-foreground"
                           )}
                         >
-                          <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">
-                            <ChatMessageText text={message.content} />
-                          </p>
+                          {message.deleted_at ? (
+                            <p className="text-sm italic leading-relaxed opacity-70">
+                              Pesan telah dihapus
+                            </p>
+                          ) : (
+                            <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">
+                              <ChatMessageText text={message.content} />
+                            </p>
+                          )}
 
                           <p
                             className={cn(
@@ -1246,7 +1257,27 @@ export function GradeUpChatWidget() {
                                 ? "Asisten GradeUp"
                                 : "Admin"}{" "}
                             · {formatTime(message.created_at)}
+                            {message.edited_at &&
+                              !message.deleted_at &&
+                              " · diedit"}
                           </p>
+
+                          {isStudent &&
+                            !message.deleted_at &&
+                            message.sender_id === userId && (
+                              <ChatMessageActions
+                                messageId={message.id}
+                                content={message.content}
+                                onChanged={async () => {
+                                  if (conversation?.id) {
+                                    await loadMessages(
+                                      conversation.id
+                                    );
+                                  }
+                                  await loadUnreadCount();
+                                }}
+                              />
+                            )}
                         </div>
 
                         {isStudent && (
