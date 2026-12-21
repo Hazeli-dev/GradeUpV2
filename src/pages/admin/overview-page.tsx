@@ -2,21 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import {
-  Area,
-  AreaChart,
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Legend,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import {
   ClipboardList,
   GraduationCap,
   Users,
@@ -38,31 +23,18 @@ import {
 } from "@/components/ui/card";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/shared/stat-card";
-import {
-  ChartCard,
-  axisProps,
-  categoryAxisProps,
-  chartTooltipStyle,
-  useNarrowChart,
-} from "@/components/shared/chart-card";
 import { ErrorState, PageSkeleton } from "@/components/shared/states";
 import { PaymentBadge } from "@/components/admin/badges";
 import { SystemStatusPanel } from "@/components/admin/system-status-panel";
 import { OnlineStudentsPanel } from "@/components/admin/online-students-panel";
+import { GrowthStatsPanel } from "@/components/admin/growth-stats-panel";
 import { PremiumPromoStatusPanel } from "@/components/admin/premium-promo-status-panel";
 import {
   formatDate,
   formatRupiah,
   initials,
 } from "@/utils/format";
-import { CHART_COLORS } from "@/constants";
 import { cn } from "@/lib/utils";
-
-const donutColors = [
-  CHART_COLORS.primary,
-  CHART_COLORS.secondary,
-  CHART_COLORS.accent,
-];
 
 // =====================================================
 // DEKORASI VISUAL (tampilan saja, tidak interaktif)
@@ -187,18 +159,6 @@ function StatFrame({
 // TYPES
 // =====================================================
 
-type MonthlyData = {
-  bulan: string;
-  pendaftar: number;
-  pengguna: number;
-  pendapatan: number;
-};
-
-type PlanRevenue = {
-  name: string;
-  value: number;
-};
-
 type RecentUser = {
   id: string;
   name: string;
@@ -245,8 +205,6 @@ type OverviewData = {
   examPackagesTotal: number;
   examPackagesPublished: number;
   revenueCurrentMonth: number;
-  monthly: MonthlyData[];
-  revenueByPlan: PlanRevenue[];
   recentStudents: RecentUser[];
   recentTransactions: RecentTransaction[];
 };
@@ -262,8 +220,6 @@ const emptyData: OverviewData = {
   examPackagesTotal: 0,
   examPackagesPublished: 0,
   revenueCurrentMonth: 0,
-  monthly: [],
-  revenueByPlan: [],
   recentStudents: [],
   recentTransactions: [],
 };
@@ -271,13 +227,6 @@ const emptyData: OverviewData = {
 function num(value: unknown): number {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : 0;
-}
-
-function getMonthLabel(date: Date) {
-  return date.toLocaleDateString("id-ID", {
-    month: "short",
-    year: "2-digit",
-  });
 }
 
 function formatDateTime(iso: string | null): string {
@@ -294,10 +243,6 @@ function formatDateTime(iso: string | null): string {
 }
 
 function normalizeOverview(raw: Record<string, unknown>): OverviewData {
-  const monthly = Array.isArray(raw.monthly) ? raw.monthly : [];
-  const revenueByPlan = Array.isArray(raw.revenue_by_plan)
-    ? raw.revenue_by_plan
-    : [];
   const recentStudents = Array.isArray(raw.recent_students)
     ? raw.recent_students
     : [];
@@ -337,25 +282,6 @@ function normalizeOverview(raw: Record<string, unknown>): OverviewData {
     examPackagesTotal: num(raw.exam_packages_total),
     examPackagesPublished: num(raw.exam_packages_published),
     revenueCurrentMonth: num(raw.revenue_current_month),
-    monthly: monthly.map((point) => {
-      const item = (point ?? {}) as Record<string, unknown>;
-      const monthStart = new Date(`${String(item.month_start ?? "")}T00:00:00`);
-      return {
-        bulan: Number.isNaN(monthStart.getTime())
-          ? String(item.month_start ?? "")
-          : getMonthLabel(monthStart),
-        pendaftar: num(item.registrations),
-        pengguna: num(item.cumulative_students),
-        pendapatan: num(item.revenue),
-      };
-    }),
-    revenueByPlan: revenueByPlan.map((point) => {
-      const item = (point ?? {}) as Record<string, unknown>;
-      return {
-        name: String(item.name ?? "Paket lainnya"),
-        value: num(item.value),
-      };
-    }),
     recentStudents: recentStudents.map((point) => {
       const item = (point ?? {}) as Record<string, unknown>;
       return {
@@ -383,7 +309,6 @@ function normalizeOverview(raw: Record<string, unknown>): OverviewData {
 // =====================================================
 
 export default function AdminOverviewPage() {
-  const narrowChart = useNarrowChart();
   const [data, setData] = useState<OverviewData>(emptyData);
   // loading hanya untuk muatan pertama (skeleton). Refresh
   // berikutnya memakai refreshing agar data lama tetap tampil.
@@ -490,8 +415,6 @@ export default function AdminOverviewPage() {
   const activeStudents = data.activeStudents30d;
   const publishedPackages = data.examPackagesPublished;
   const currentMonthRevenue = data.revenueCurrentMonth;
-  const monthlyData = data.monthly;
-  const revenueByPlan = data.revenueByPlan;
   const recentUsers = data.recentStudents;
   const recentTransactions = data.recentTransactions;
 
@@ -750,178 +673,14 @@ export default function AdminOverviewPage() {
       {/* PROMO 100 PERTAMA + PENGGINAT PREMIUM */}
       <PremiumPromoStatusPanel />
 
-      {/* GRAFIK PENDAFTAR DAN PENDAPATAN */}
+      {/* PERKEMBANGAN HARIAN: online seharian, pendaftar,
+          siswa belajar, tren 14 hari. Menggantikan grafik
+          bulanan lama (pendaftar per bulan, lingkaran
+          pendapatan per paket, akumulasi pengguna) yang
+          dibuang atas perintah user 21 Des 2026. */}
+      <GrowthStatsPanel />
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <ChartCard
-          title="Pertumbuhan Pendaftar"
-          description="Jumlah pendaftar baru setiap bulan"
-          className={cn("lg:col-span-2", chartSurface)}
-        >
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart
-              data={monthlyData}
-              margin={{
-                top: 8,
-                right: 12,
-                left: 0,
-                bottom: 0,
-              }}
-            >
-              <CartesianGrid
-                strokeDasharray="3 3"
-                vertical={false}
-                stroke="hsl(var(--border))"
-              />
-
-              <XAxis dataKey="bulan" {...axisProps} {...categoryAxisProps(narrowChart)} />
-              <YAxis {...axisProps} width={40} />
-
-              <Tooltip
-                {...chartTooltipStyle}
-                formatter={(value) => [
-                  Number(value).toLocaleString("id-ID"),
-                  "Pendaftar baru",
-                ]}
-              />
-
-              <Bar
-                dataKey="pendaftar"
-                name="Pendaftar baru"
-                fill={CHART_COLORS.primary}
-                radius={[8, 8, 0, 0]}
-              />
-            </BarChart>
-          </ResponsiveContainer>
-        </ChartCard>
-
-        <ChartCard
-          title="Pendapatan per Paket"
-          description="Komposisi transaksi Production berhasil dalam 6 bulan terakhir"
-          className={chartSurface}
-        >
-          {revenueByPlan.length > 0 ? (
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={revenueByPlan}
-                  dataKey="value"
-                  nameKey="name"
-                  innerRadius={55}
-                  outerRadius={85}
-                  paddingAngle={3}
-                  stroke="none"
-                >
-                  {revenueByPlan.map((_, index) => (
-                    <Cell
-                      key={index}
-                      fill={
-                        donutColors[index % donutColors.length]
-                      }
-                    />
-                  ))}
-                </Pie>
-
-                <Tooltip
-                  {...chartTooltipStyle}
-                  formatter={(value) =>
-                    formatRupiah(Number(value))
-                  }
-                />
-
-                <Legend
-                  iconType="circle"
-                  wrapperStyle={{ fontSize: 11 }}
-                />
-              </PieChart>
-            </ResponsiveContainer>
-          ) : (
-            <div className="flex h-full min-h-48 items-center justify-center text-center">
-              <div>
-                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-teal-700 dark:bg-emerald-950 dark:text-emerald-300">
-                  <Wallet className="h-7 w-7" />
-                </span>
-                <p className="mt-3 text-sm font-medium">
-                  Belum ada transaksi Production
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Data pendapatan akan muncul setelah pembayaran Production berhasil.
-                </p>
-              </div>
-            </div>
-          )}
-        </ChartCard>
-      </div>
-
-      {/* GRAFIK PERTUMBUHAN PENGGUNA */}
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <ChartCard
-          title="Pertumbuhan Total Pengguna"
-          description="Akumulasi siswa terdaftar selama 6 bulan"
-          className={chartSurface}
-        >
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart
-              data={monthlyData}
-              margin={{
-                top: 8,
-                right: 8,
-                left: 0,
-                bottom: 0,
-              }}
-            >
-              <defs>
-                <linearGradient
-                  id="growthFill"
-                  x1="0"
-                  y1="0"
-                  x2="0"
-                  y2="1"
-                >
-                  <stop
-                    offset="0%"
-                    stopColor={CHART_COLORS.secondary}
-                    stopOpacity={0.45}
-                  />
-                  <stop
-                    offset="100%"
-                    stopColor={CHART_COLORS.secondary}
-                    stopOpacity={0}
-                  />
-                </linearGradient>
-              </defs>
-
-              <CartesianGrid
-                strokeDasharray="3 3"
-                vertical={false}
-                stroke="hsl(var(--border))"
-              />
-
-              <XAxis dataKey="bulan" {...axisProps} {...categoryAxisProps(narrowChart)} />
-              <YAxis {...axisProps} width={40} />
-
-              <Tooltip
-                {...chartTooltipStyle}
-                formatter={(value) => [
-                  Number(value).toLocaleString("id-ID"),
-                  "Total pengguna",
-                ]}
-              />
-
-              <Area
-                type="monotone"
-                dataKey="pengguna"
-                name="Total pengguna"
-                stroke={CHART_COLORS.primary}
-                strokeWidth={3}
-                fill="url(#growthFill)"
-                activeDot={{ r: 5 }}
-              />
-            </AreaChart>
-          </ResponsiveContainer>
-        </ChartCard>
-
+      <div className="grid gap-6 lg:grid-cols-2">
         {/* REGISTRASI TERBARU */}
 
         <Card className={cn(chartSurface, "overflow-hidden")}>
@@ -1074,8 +833,8 @@ export default function AdminOverviewPage() {
           </p>
 
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            Pendapatan dan grafik transaksi hanya menghitung
-            transaksi Duitku Production yang berstatus settlement.
+            Pendapatan hanya menghitung transaksi Duitku
+            Production yang berstatus settlement.
             Transaksi Sandbox dan transaksi tanpa identitas Merchant
             Code Production tidak disertakan. Siswa Aktif 30 Hari
             adalah siswa unik yang menyelesaikan ujian dalam 30 hari
@@ -1089,9 +848,12 @@ export default function AdminOverviewPage() {
             Waktu pada daftar aktivitas adalah waktu mulai sesi,
             bukan waktu selesai. Paket ujian dihitung dari seluruh
             data exam_packages, sedangkan jumlah paket dipublikasikan
-            menggunakan is_published atau status Published. Grafik
-            pertumbuhan menampilkan data registrasi, bukan jumlah
-            pengunjung website. Seluruh data diperbarui otomatis tiap
+            menggunakan is_published atau status Published.
+            Perkembangan Harian memakai tanggal Asia/Jakarta:
+            online hari ini adalah siswa unik yang sinyal
+            aktivitas pertamanya tercatat hari itu, disimpan
+            sebagai satu angka agregat per hari. Seluruh data
+            diperbarui otomatis tiap
             30 detik saat tab terlihat, dan badge Diperbarui memakai
             waktu server menghasilkan data.
           </p>
