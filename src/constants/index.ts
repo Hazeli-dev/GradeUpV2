@@ -135,14 +135,6 @@ export const STUDENT_NAV: NavGroup[] = [
         tourId: "materi-belajar",
       },
       {
-        // Katalog buku yang sama dengan halaman publik /buku, agar
-        // siswa login/PWA tetap bisa melihat koleksi dan promo bonus
-        // Premium pembeli buku berbayar (tanpa kode, tanpa total buku).
-        label: "Buku Digital",
-        to: "/buku",
-        icon: Library,
-      },
-      {
         label: "Koleksi Saya",
         to: "/dashboard/collections",
         icon: Bookmark,
@@ -220,6 +212,21 @@ export const STUDENT_NAV: NavGroup[] = [
         label: "Panduan",
         to: "/dashboard/panduan",
         icon: CircleHelp,
+      },
+    ],
+  },
+  {
+    // Buku digital adalah produk berbayar, bukan fasilitas materi,
+    // jadi menunya di bawah dengan label Promo Buku (user 2026-12-21).
+    // Katalog yang sama dengan halaman publik /buku, agar siswa
+    // login/PWA tetap bisa melihat koleksi dan promo bonus Premium
+    // pembeli buku berbayar (tanpa kode, tanpa total buku).
+    title: "PROMO",
+    items: [
+      {
+        label: "Promo Buku",
+        to: "/buku",
+        icon: Library,
       },
     ],
   },
