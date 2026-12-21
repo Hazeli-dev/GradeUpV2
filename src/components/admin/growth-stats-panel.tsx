@@ -73,6 +73,8 @@ type GrowthData = {
   last7Registrations: number;
   last7LearningUnique: number;
   last7ExamUnique: number;
+  totalStudents: number | null;
+  registrationsThisMonth: number | null;
   days: DayStats[];
 };
 
@@ -85,6 +87,8 @@ const emptyData: GrowthData = {
   last7Registrations: 0,
   last7LearningUnique: 0,
   last7ExamUnique: 0,
+  totalStudents: null,
+  registrationsThisMonth: null,
   days: [],
 };
 
@@ -121,6 +125,7 @@ function normalizeDay(raw: unknown): DayStats | null {
 
 function normalize(raw: Record<string, unknown>): GrowthData {
   const last7 = (raw.last7 ?? {}) as Record<string, unknown>;
+  const totals = (raw.totals ?? {}) as Record<string, unknown>;
   const days = Array.isArray(raw.days) ? raw.days : [];
   return {
     recordingSince:
@@ -135,6 +140,16 @@ function normalize(raw: Record<string, unknown>): GrowthData {
     last7Registrations: num(last7.registrations),
     last7LearningUnique: num(last7.learning_unique),
     last7ExamUnique: num(last7.exam_unique),
+    totalStudents:
+      totals.total_students === null ||
+      totals.total_students === undefined
+        ? null
+        : num(totals.total_students),
+    registrationsThisMonth:
+      totals.registrations_this_month === null ||
+      totals.registrations_this_month === undefined
+        ? null
+        : num(totals.registrations_this_month),
     days: days
       .map(normalizeDay)
       .filter((day): day is DayStats => day !== null),
@@ -160,11 +175,13 @@ function MetricCard({
   icon: Icon,
   label,
   value,
+  sub,
   hint,
 }: {
   icon: typeof Wifi;
   label: string;
   value: string;
+  sub?: string;
   hint: string;
 }) {
   return (
@@ -176,6 +193,11 @@ function MetricCard({
       <p className="mt-1 text-3xl font-bold tracking-tight">
         {value}
       </p>
+      {sub ? (
+        <p className="mt-1 text-sm font-semibold text-teal-800 dark:text-emerald-200">
+          {sub}
+        </p>
+      ) : null}
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
         {hint}
       </p>
@@ -293,7 +315,8 @@ export function GrowthStatsPanel() {
                 icon={UserPlus}
                 label="Pendaftar baru hari ini"
                 value={fmt(today?.registrations)}
-                hint={`${deltaLabel(today?.registrations ?? null, yesterday?.registrations ?? null)}. Total 7 hari terakhir: ${fmt(data.last7Registrations)}.`}
+                sub={`Total semua siswa terdaftar: ${fmt(data.totalStudents)}`}
+                hint={`Angka besar di atas hanya hari ini, bukan total keseluruhan; ${deltaLabel(today?.registrations ?? null, yesterday?.registrations ?? null)}. Bulan ini: ${fmt(data.registrationsThisMonth)} pendaftar. 7 hari terakhir: ${fmt(data.last7Registrations)}.`}
               />
               <MetricCard
                 icon={BookOpenCheck}
