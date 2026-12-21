@@ -19,7 +19,7 @@ const LEVELS = [
   { value: "SMK", label: "SMK" },
 ];
 
-const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
+const SNOOZE_MS = 2 * 24 * 60 * 60 * 1000;
 
 function snoozeKey(userId: string): string {
   return `gradeup-education-onboarding-snooze:${userId}`;
@@ -43,7 +43,7 @@ function isSnoozed(userId: string): boolean {
  * pengumuman ber-target jenjang/kelas hanya sampai ke siswa yang
  * datanya terisi.
  *
- * - Sudah terisi / admin / sedang ditunda ("Nanti saja", 7 hari)
+ * - Sudah terisi / admin / sedang ditunda ("Nanti saja", 2 hari)
  *   -> tidak tampil.
  * - Banner lain (maintenance, promo 100 pertama, pengingat
  *   Premium) sedang tampil -> ajakan ini menunggu banner itu
@@ -159,6 +159,10 @@ export function EducationOnboardingBanner() {
       setVisible(false);
       // Tur panduan siswa baru menunggu onboarding ini selesai.
       window.dispatchEvent(new Event(EDUCATION_ONBOARDING_DONE_EVENT));
+      // Muat ulang agar filter/rekomendasi halaman yang sedang
+      // dibuka langsung mengikuti kelas yang baru disimpan
+      // (sebelumnya toast menjanjikan, tampilan belum berubah).
+      window.setTimeout(() => window.location.reload(), 600);
     } catch (error) {
       console.error("Gagal menyimpan jenjang/kelas:", error);
       toast.error("Gagal menyimpan. Coba lagi sebentar lagi.");

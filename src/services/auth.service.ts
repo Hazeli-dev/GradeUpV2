@@ -139,7 +139,8 @@ export async function signUp(
   name: string,
   email: string,
   password: string,
-  referralCode?: string
+  referralCode?: string,
+  education?: { level: string; grade: number }
 ): Promise<AuthResult> {
   const configurationError = checkConfiguration();
 
@@ -168,6 +169,12 @@ export async function signUp(
           ...(normalizedReferralCode
             ? {
                 referral_code: normalizedReferralCode,
+              }
+            : {}),
+          ...(education
+            ? {
+                education_level: education.level,
+                grade: education.grade,
               }
             : {}),
         },

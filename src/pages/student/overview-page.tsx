@@ -91,6 +91,8 @@ interface CourseItem {
   title: string;
   category: string;
   status: string | null;
+  premium: boolean;
+  grade: number | null;
 }
 
 interface ExamSchedule {
@@ -563,7 +565,6 @@ export default function StudentOverviewPage() {
           examsResult,
           attempts,
           learningResult,
-          coursesResult,
           achievementsResult,
           badgesResult,
         ] = await Promise.all([
@@ -609,16 +610,6 @@ export default function StudentOverviewPage() {
             .order("created_at", { ascending: false })
             .limit(1000),
 
-          // AVAILABLE COURSES
-          supabase
-            .from("courses")
-            .select("id,title,category,status")
-            .eq("status", "Published")
-            .order("created_at", {
-              ascending: false,
-            })
-            .limit(3),
-
           // STUDENT ACHIEVEMENTS
           supabase
             .from("student_achievements")
@@ -645,10 +636,6 @@ export default function StudentOverviewPage() {
 
         if (learningResult.error) {
           throw learningResult.error;
-        }
-
-        if (coursesResult.error) {
-          throw coursesResult.error;
         }
 
         if (achievementsResult.error) {
@@ -788,14 +775,62 @@ export default function StudentOverviewPage() {
         // COURSES
         // ----------------------------------------------
 
-        setCourses(
-          (coursesResult.data ?? []).map((course) => ({
-            id: course.id,
-            title: course.title || "Materi Belajar",
-            category: course.category || "Umum",
-            status: course.status ?? null,
-          }))
-        );
+        // Materi Tersedia mengikuti profil: jenjang/fase kelas
+        // siswa, gratis dulu. Profil kosong -> kursus gratis
+        // (jalur masuk), bukan 3 terbaru global yang bisa jadi
+        // TKA SMA Premium untuk anak SD.
+        {
+          const level = nextProfile.education_level;
+          const grade = nextProfile.grade;
+          const catalogLevel =
+            level === "SMK" ? "SMA" : level;
+          const phaseGrades =
+            grade == null
+              ? []
+              : grade <= 2
+                ? [1]
+                : grade <= 4
+                  ? [3]
+                  : grade <= 6
+                    ? [5, 6]
+                    : grade <= 9
+                      ? [7, 9]
+                      : grade === 10
+                        ? [10]
+                        : [11, 12];
+
+          let courseQuery = supabase
+            .from("courses")
+            .select("id,title,category,status,premium,grade")
+            .eq("status", "Published")
+            .order("premium", { ascending: true })
+            .order("created_at", { ascending: false })
+            .limit(3);
+
+          if (catalogLevel && phaseGrades.length > 0) {
+            courseQuery = courseQuery
+              .eq("level", catalogLevel)
+              .in("grade", phaseGrades);
+          } else {
+            courseQuery = courseQuery.eq("premium", false);
+          }
+
+          const { data: courseRows, error: courseError } =
+            await courseQuery;
+          if (courseError) throw courseError;
+          if (cancelled) return;
+
+          setCourses(
+            (courseRows ?? []).map((course) => ({
+              id: course.id,
+              title: course.title || "Materi Belajar",
+              category: course.category || "Umum",
+              status: course.status ?? null,
+              premium: Boolean(course.premium),
+              grade: course.grade ?? null,
+            }))
+          );
+        }
 
         // ----------------------------------------------
         // EXAM SCHEDULES
@@ -1398,7 +1433,9 @@ export default function StudentOverviewPage() {
               className={`shrink-0 gap-2 ${primaryBtn}`}
             >
               {nextExam.status === "available"
-                ? "Kerjakan Sekarang"
+                ? nextExam.premium && !isPremium
+                  ? "Lihat Premium"
+                  : "Kerjakan Sekarang"
                 : "Lihat Ujian"}
               <ChevronRight className="h-4 w-4" />
             </Button>
@@ -1734,9 +1771,16 @@ export default function StudentOverviewPage() {
                     <div className="flex items-center justify-between gap-3 sm:justify-end">
                       <Badge
                         variant="outline"
-                        className="text-[10px]"
+                        className={
+                          course.premium
+                            ? "border-amber-300 bg-amber-50 text-[10px] font-bold text-amber-700 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
+                            : "border-emerald-300 bg-emerald-50 text-[10px] font-bold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+                        }
                       >
-                        {course.status || "Tersedia"}
+                        {course.premium ? "Premium" : "Gratis"}
+                        {course.grade != null
+                          ? ` • Kelas ${course.grade}`
+                          : ""}
                       </Badge>
 
                       <Button
