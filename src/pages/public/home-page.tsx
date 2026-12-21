@@ -28,6 +28,7 @@ import { faqs, features } from "@/data/marketing";
 import { TKA_TOTALS } from "@/data/premium-comparison";
 import { useGuestGate } from "@/hooks/use-guest-gate";
 import { useAuthSession } from "@/hooks/use-auth-session";
+import { useCatalogCounts } from "@/hooks/use-catalog-counts";
 import {
   courseThumbnailSrcSet,
   courseThumbnailWebp,
@@ -299,6 +300,7 @@ function EmptyState({
 export default function HomePage() {
   const { requireLogin } = useGuestGate();
   const loggedIn = useAuthSession();
+  const catalogCounts = useCatalogCounts();
   const navigate = useNavigate();
 
   const [featuredCourses, setFeaturedCourses] = useState<FeaturedCourse[]>([]);
@@ -344,14 +346,37 @@ export default function HomePage() {
       for (let attempt = 0; attempt < 3; attempt++) {
       try {
         const [courseResult, examResult] = await Promise.all([
-          supabase
-            .from("courses")
-            .select(
-              "id, title, description, category, level, instructor, premium, thumbnail",
-            )
-            .eq("status", "Published")
-            .order("created_at", { ascending: false })
-            .limit(3),
+          // 2 kursus terbaru + 1 kursus gratis: pengunjung harus
+          // melihat contoh jalur gratisnya, bukan hanya Premium
+          // terbaru. Digabung dan didedupe di bawah.
+          Promise.all([
+            supabase
+              .from("courses")
+              .select(
+                "id, title, description, category, level, instructor, premium, thumbnail",
+              )
+              .eq("status", "Published")
+              .order("created_at", { ascending: false })
+              .limit(3),
+            supabase
+              .from("courses")
+              .select(
+                "id, title, description, category, level, instructor, premium, thumbnail",
+              )
+              .eq("status", "Published")
+              .eq("premium", false)
+              .order("created_at", { ascending: false })
+              .limit(1),
+          ]).then(([latest, free]) => ({
+            error: latest.error ?? free.error,
+            data: [
+              ...((free.data ?? []) as FeaturedCourse[]),
+              ...((latest.data ?? []) as FeaturedCourse[]).filter(
+                (course) =>
+                  !(free.data ?? []).some((item) => item.id === course.id),
+              ),
+            ].slice(0, 3),
+          })),
 
           supabase
             .from("exam_packages")
@@ -507,14 +532,13 @@ export default function HomePage() {
                 variant="outline"
                 className="h-12 rounded-xl border-slate-300 bg-white/80 px-7 font-bold text-slate-700 transition-all duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-100 dark:hover:border-teal-700 dark:hover:bg-slate-800"
                 onClick={() =>
-                  handleProtectedAction(
-                    "/dashboard/exams",
-                    "mencoba simulasi ujian",
-                  )
+                  document
+                    .getElementById("coba-soal-gratis")
+                    ?.scrollIntoView({ behavior: "smooth" })
                 }
               >
                 <Play className="mr-2 h-4 w-4 fill-current" />
-                Coba Simulasi Ujian
+                Coba 3 Soal Tanpa Daftar
               </Button>
             </div>
 
@@ -598,9 +622,11 @@ export default function HomePage() {
 
             <div className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-xs font-semibold text-slate-600 dark:text-slate-300 lg:justify-start">
               {[
-                "Belajar terstruktur",
-                "Latihan interaktif",
-                "Evaluasi progres",
+                catalogCounts
+                  ? `${catalogCounts.freeCourses} kursus gratis SD fase awal`
+                  : "Kursus gratis SD fase awal",
+                "Coba 3 soal tanpa daftar",
+                "TKA: 1 latihan + tryout ANCHOR gratis per mapel",
               ].map((item) => (
                 <span key={item} className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
@@ -760,7 +786,8 @@ export default function HomePage() {
 
       {/* COBA SOAL GRATIS */}
       <section
-        className={`relative isolate overflow-hidden bg-gradient-to-b from-[#eaf6ef] via-[#fdf6e3]/60 to-[#eaf6ef] dark:from-[#0d2116] dark:via-[#0b1c13] dark:to-[#0d2116] ${smooth}`}
+        id="coba-soal-gratis"
+        className={`relative isolate scroll-mt-24 overflow-hidden bg-gradient-to-b from-[#eaf6ef] via-[#fdf6e3]/60 to-[#eaf6ef] dark:from-[#0d2116] dark:via-[#0b1c13] dark:to-[#0d2116] ${smooth}`}
       >
         <div className="container py-14 sm:py-16">
           <div className="mx-auto max-w-2xl text-center">
@@ -1004,10 +1031,14 @@ export default function HomePage() {
                         </span>
                       </div>
 
-                      {course.premium && (
+                      {course.premium ? (
                         <span className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full bg-amber-400 px-3 py-1.5 text-[10px] font-extrabold text-amber-950 shadow-sm">
                           <Star className="h-3 w-3 fill-current" />
                           PREMIUM
+                        </span>
+                      ) : (
+                        <span className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1.5 text-[10px] font-extrabold text-white shadow-sm">
+                          GRATIS
                         </span>
                       )}
 
@@ -1123,9 +1154,11 @@ export default function HomePage() {
                       </div>
 
                       <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold text-emerald-100">
-                        {Number(exam.price ?? 0) <= 0
-                          ? "GRATIS"
-                          : formatPrice(Number(exam.price))}
+                        {exam.premium
+                          ? "Premium"
+                          : Number(exam.price ?? 0) <= 0
+                            ? "GRATIS"
+                            : formatPrice(Number(exam.price))}
                       </span>
                     </div>
 
@@ -1337,7 +1370,11 @@ export default function HomePage() {
                   </div>
                 }
               >
-                <FaqAccordion items={faqs.slice(0, 5)} />
+                <FaqAccordion
+                  items={faqs.filter((faq) =>
+                    ["f-1", "f-3", "f-12", "f-7", "f-4"].includes(faq.id),
+                  )}
+                />
               </Suspense>
             </div>
           </div>

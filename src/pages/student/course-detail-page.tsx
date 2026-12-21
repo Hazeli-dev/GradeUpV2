@@ -744,6 +744,15 @@ useEffect(() => {
                     Lihat Akses Premium
                     <ArrowUpRight className="ml-auto h-4 w-4" />
                   </Button>
+                  <Button
+                    variant="outline"
+                    className="w-full gap-2"
+                    onClick={() =>
+                      navigate("/dashboard/courses?akses=gratis")
+                    }
+                  >
+                    Lihat materi gratis
+                  </Button>
                 </div>
               ) : (
                 <div className="flex items-center gap-3">

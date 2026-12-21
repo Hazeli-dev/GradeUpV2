@@ -215,6 +215,7 @@ function getCourseSearchText(course: CatalogCourseWithGrade): string {
     course.level ? getLevelLabel(course.level) : "",
     ...phaseGrades.map((grade) => `kelas ${grade}`),
     phaseLetter ? `fase ${phaseLetter}` : "",
+    course.premium ? "premium" : "gratis",
   ]
     .join(" ")
     .toLocaleLowerCase("id-ID");
@@ -236,6 +237,12 @@ export default function StudentCoursesPage() {
   const [searchParams] = useSearchParams();
   const [q, setQ] = useState(searchParams.get("q") ?? "");
   const [category, setCategory] = useState(ALL);
+  // Filter akses: "semua" | "gratis" | "premium". Bisa ditautkan
+  // dari overview/detail terkunci lewat ?akses=gratis.
+  const [access, setAccess] = useState(() => {
+    const param = searchParams.get("akses");
+    return param === "gratis" || param === "premium" ? param : "semua";
+  });
 
   // Filter jenjang dan kelas mengikuti profil siswa.
   const [profileLevel, setProfileLevel] = useState("");
@@ -248,7 +255,7 @@ export default function StudentCoursesPage() {
   const [selectedGrade, setSelectedGrade] = useState(ALL);
   // HP RAM kecil: render bertahap, jangan semua kartu sekaligus.
   const [visibleCount, setVisibleCount] = useState(24);
-  useEffect(() => { setVisibleCount(24); }, [q, category, selectedLevel, selectedGrade]);
+  useEffect(() => { setVisibleCount(24); }, [q, category, selectedLevel, selectedGrade, access]);
 
   // Mengambil profil, katalog kursus, dan daftar favorit siswa.
   const loadCourses = useCallback(async () => {
@@ -601,13 +608,25 @@ export default function StudentCoursesPage() {
           course.level,
           course.grade
         ).includes(Number(selectedGrade));
-      });
-  }, [courses, q, category, selectedLevel, selectedGrade]);
+      })
+      .filter((course) =>
+        access === "gratis"
+          ? !course.premium
+          : access === "premium"
+            ? course.premium
+            : true,
+      )
+      // Gratis dulu (stabil, urutan terbaru dipertahankan di
+      // dalam kelompoknya) agar jalur gratis tidak terkubur
+      // di bawah Premium terbaru.
+      .sort((a, b) => Number(a.premium) - Number(b.premium));
+  }, [courses, q, category, selectedLevel, selectedGrade, access]);
 
   // Reset seluruh filter.
   const resetFilters = () => {
     setQ("");
     setCategory(ALL);
+    setAccess("semua");
     setSelectedLevel(ALL);
     setSelectedGrade(ALL);
   };
@@ -616,6 +635,7 @@ export default function StudentCoursesPage() {
   const resetToProfile = () => {
     setQ("");
     setCategory(ALL);
+    setAccess("semua");
     setSelectedLevel(
       profileLevel ? catalogLevel(profileLevel) : ALL
     );
@@ -627,6 +647,7 @@ export default function StudentCoursesPage() {
   const hasActiveFilter =
     q.trim() !== "" ||
     category !== ALL ||
+    access !== "semua" ||
     selectedLevel !== ALL ||
     selectedGrade !== ALL;
 
@@ -833,7 +854,7 @@ export default function StudentCoursesPage() {
             className="w-full [&_input]:border-emerald-100 [&_input]:bg-emerald-50/50 [&_input]:dark:border-emerald-800/50 [&_input]:dark:bg-emerald-950/30"
           />
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-1.5">
               <label className={`text-xs font-semibold ${mutedSoft}`}>
                 Kategori Materi
@@ -897,6 +918,25 @@ export default function StudentCoursesPage() {
                 ))}
               </select>
             </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="course-access"
+                className={`text-xs font-semibold ${mutedSoft}`}
+              >
+                Akses
+              </label>
+              <select
+                id="course-access"
+                value={access}
+                onChange={(event) => setAccess(event.target.value)}
+                className={nativeSelect}
+              >
+                <option value="semua">Semua Akses</option>
+                <option value="gratis">Gratis Saja</option>
+                <option value="premium">Premium</option>
+              </select>
+            </div>
           </div>
 
           {!profileLevel && (
@@ -910,9 +950,17 @@ export default function StudentCoursesPage() {
                   className={`mt-1 text-xs leading-relaxed ${mutedSoft}`}
                 >
                   Saat ini semua jenjang ditampilkan. Lengkapi jenjang dan
-                  kelas melalui Pengaturan Profil agar filter materi otomatis
-                  mengikuti profilmu.
+                  kelas agar filter materi otomatis mengikuti profilmu.
                 </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className={`mt-2 h-8 text-xs ${outlineBtn}`}
+                  onClick={() => navigate("/dashboard/settings")}
+                >
+                  Lengkapi jenjang &amp; kelas
+                </Button>
               </div>
             </div>
           )}
@@ -946,6 +994,12 @@ export default function StudentCoursesPage() {
               {selectedGrade !== ALL && (
                 <span className={filterChip}>
                   Kelas {selectedGrade}
+                </span>
+              )}
+
+              {access !== "semua" && (
+                <span className={filterChip}>
+                  {access === "gratis" ? "Gratis saja" : "Premium"}
                 </span>
               )}
 
@@ -1025,9 +1079,16 @@ export default function StudentCoursesPage() {
         ) : filtered.length === 0 ? (
           <EmptyState
             title={
-              hasActiveFilter
-                ? "Materi tidak ditemukan"
-                : "Belum ada materi tersedia"
+              access === "gratis"
+                ? "Belum ada materi gratis untuk filter ini"
+                : hasActiveFilter
+                  ? "Materi tidak ditemukan"
+                  : "Belum ada materi tersedia"
+            }
+            description={
+              access === "gratis"
+                ? "Kursus gratis saat ini untuk SD fase awal. Untuk jenjang lain, jatah gratisnya ada di Persiapan TKA: 1 latihan + tryout ANCHOR per mapel. Coba longgarkan filter jenjang/kelas, atau buka portal TKA."
+                : undefined
             }
             action={
               hasActiveFilter ? (

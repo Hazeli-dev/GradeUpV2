@@ -20,7 +20,10 @@ import { signUp } from "@/services/auth.service";
 import { isValidEmail } from "@/utils/format";
 
 type Errors = Partial<
-  Record<"name" | "email" | "password" | "confirm" | "terms", string>
+  Record<
+    "name" | "email" | "password" | "confirm" | "terms" | "education",
+    string
+  >
 >;
 
 /* ------------------------------------------------------------------ */
@@ -61,6 +64,11 @@ export function RegisterPage() {
   });
 
   const [terms, setTerms] = useState(false);
+  // Jenjang/kelas opsional saat daftar: bila diisi, materi dan
+  // ujian langsung mengikuti kelas siswa (disimpan trigger
+  // profil dari metadata). Banner onboarding tetap cadangan.
+  const [educationLevel, setEducationLevel] = useState("");
+  const [educationGrade, setEducationGrade] = useState("");
   const [errors, setErrors] = useState<Errors>({});
   const [serverError, setServerError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -114,6 +122,11 @@ export function RegisterPage() {
       next.terms = "Anda perlu menyetujui syarat dan ketentuan.";
     }
 
+    if (Boolean(educationLevel) !== Boolean(educationGrade)) {
+      next.education =
+        "Pilih jenjang dan kelas sekaligus, atau kosongkan keduanya.";
+    }
+
     return next;
   };
 
@@ -141,7 +154,13 @@ export function RegisterPage() {
         form.name.trim(),
         normalizedEmail,
         form.password,
-        referralCode || undefined
+        referralCode || undefined,
+        educationLevel && educationGrade
+          ? {
+              level: educationLevel,
+              grade: Number(educationGrade),
+            }
+          : undefined
       );
 
       if (!result?.ok) {
@@ -304,6 +323,57 @@ export function RegisterPage() {
           <FieldError message={errors.confirm} />
         </div>
 
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-2">
+            <Label htmlFor="education-level" className={labelText}>
+              Jenjang <span className="font-normal">(opsional)</span>
+            </Label>
+            <select
+              id="education-level"
+              value={educationLevel}
+              disabled={loading}
+              onChange={(event) => {
+                setEducationLevel(event.target.value);
+                setEducationGrade("");
+              }}
+              className="h-11 w-full rounded-xl border border-slate-200 bg-white/80 px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900/80 dark:text-white"
+            >
+              <option value="">Pilih jenjang</option>
+              <option value="SD">SD / MI</option>
+              <option value="SMP">SMP / MTs</option>
+              <option value="SMA">SMA / MA</option>
+              <option value="SMK">SMK</option>
+            </select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="education-grade" className={labelText}>
+              Kelas <span className="font-normal">(opsional)</span>
+            </Label>
+            <select
+              id="education-grade"
+              value={educationGrade}
+              disabled={loading || !educationLevel}
+              onChange={(event) =>
+                setEducationGrade(event.target.value)
+              }
+              className="h-11 w-full rounded-xl border border-slate-200 bg-white/80 px-3 text-sm text-slate-900 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900/80 dark:text-white"
+            >
+              <option value="">Pilih kelas</option>
+              {(educationLevel === "SD"
+                ? [1, 2, 3, 4, 5, 6]
+                : educationLevel === "SMP"
+                  ? [7, 8, 9]
+                  : [10, 11, 12]
+              ).map((grade) => (
+                <option key={grade} value={grade}>
+                  Kelas {grade}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <FieldError message={errors.education} />
+
         {/* PERSETUJUAN */}
         <div className="space-y-2">
           <div className="flex items-start gap-3">
@@ -327,13 +397,15 @@ export function RegisterPage() {
               className="text-sm font-normal leading-snug text-slate-600 dark:text-slate-300"
             >
               Saya menyetujui{" "}
-              <span className="font-semibold text-slate-900 dark:text-white">
-                Syarat & Ketentuan
-              </span>{" "}
-              dan{" "}
-              <span className="font-semibold text-slate-900 dark:text-white">
-                Kebijakan Privasi
-              </span>{" "}
+              <Link
+                to="/syarat-ketentuan"
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-teal-700 underline underline-offset-2 dark:text-emerald-400"
+                onClick={(event) => event.stopPropagation()}
+              >
+                Syarat &amp; Ketentuan
+              </Link>{" "}
               GradeUp.
             </Label>
           </div>
