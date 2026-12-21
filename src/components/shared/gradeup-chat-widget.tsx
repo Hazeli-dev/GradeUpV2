@@ -30,6 +30,7 @@ import { toast } from "sonner";
 
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
+import { ChatMessageText } from "@/components/shared/chat-message-text";
 
 type Conversation = {
   id: string;
@@ -1228,7 +1229,7 @@ export function GradeUpChatWidget() {
                           )}
                         >
                           <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">
-                            {message.content}
+                            <ChatMessageText text={message.content} />
                           </p>
 
                           <p

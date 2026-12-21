@@ -40,6 +40,7 @@ import {
   AvatarImage,
 } from "@/components/ui/avatar";
 import { resolveAvatarSrc } from "@/data/avatar-options";
+import { ChatMessageText } from "@/components/shared/chat-message-text";
 
 type ChatStatus = "waiting" | "in_progress" | "resolved";
 type SenderType = "student" | "admin" | "system";
@@ -1305,7 +1306,7 @@ export default function ChatManagementPage() {
                             </p>
 
                             <p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted-foreground">
-                              {message.content}
+                              <ChatMessageText text={message.content} />
                             </p>
 
                             <p className="mt-2 text-[10px] text-muted-foreground">
@@ -1347,7 +1348,7 @@ export default function ChatManagementPage() {
                             </p>
 
                             <p className="whitespace-pre-wrap break-words text-sm leading-6">
-                              {message.content}
+                              <ChatMessageText text={message.content} />
                             </p>
 
                             <p
