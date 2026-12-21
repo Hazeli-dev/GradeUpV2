@@ -234,7 +234,7 @@ export default function StudentCoursesPage() {
   const [error, setError] = useState<string | null>(null);
   const [favoriteError, setFavoriteError] = useState<string | null>(null);
 
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [q, setQ] = useState(searchParams.get("q") ?? "");
   const [category, setCategory] = useState(ALL);
   // Filter akses: "semua" | "gratis" | "premium". Bisa ditautkan
@@ -243,6 +243,19 @@ export default function StudentCoursesPage() {
     const param = searchParams.get("akses");
     return param === "gratis" || param === "premium" ? param : "semua";
   });
+  // Deep-link ?akses=gratis: kursus gratis saat ini SD fase awal,
+  // jadi filter jenjang/kelas profil (mis. kelas 6) tidak boleh
+  // menyembunyikannya sampai terlihat seperti tautan diabaikan.
+  const [freeDeepLink] = useState(
+    () => searchParams.get("akses") === "gratis"
+  );
+  const changeAccess = (next: string) => {
+    setAccess(next);
+    const params = new URLSearchParams(searchParams);
+    if (next === "semua") params.delete("akses");
+    else params.set("akses", next);
+    setSearchParams(params, { replace: true });
+  };
 
   // Filter jenjang dan kelas mengikuti profil siswa.
   const [profileLevel, setProfileLevel] = useState("");
@@ -304,11 +317,18 @@ export default function StudentCoursesPage() {
       setProfileLevel(educationLevel);
       setProfileGrade(grade);
 
-      // Filter awal otomatis mengikuti profil siswa.
+      // Filter awal otomatis mengikuti profil siswa, kecuali
+      // deep-link gratis (lihat freeDeepLink di atas).
       setSelectedLevel(
-        educationLevel ? catalogLevel(educationLevel) : ALL
+        freeDeepLink
+          ? ALL
+          : educationLevel
+            ? catalogLevel(educationLevel)
+            : ALL
       );
-      setSelectedGrade(grade != null ? String(grade) : ALL);
+      setSelectedGrade(
+        freeDeepLink ? ALL : grade != null ? String(grade) : ALL
+      );
 
       setUserClass(
         educationLevel
@@ -415,7 +435,7 @@ export default function StudentCoursesPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [freeDeepLink]);
 
   useEffect(() => {
     void loadCourses();
@@ -626,7 +646,7 @@ export default function StudentCoursesPage() {
   const resetFilters = () => {
     setQ("");
     setCategory(ALL);
-    setAccess("semua");
+    changeAccess("semua");
     setSelectedLevel(ALL);
     setSelectedGrade(ALL);
   };
@@ -635,7 +655,7 @@ export default function StudentCoursesPage() {
   const resetToProfile = () => {
     setQ("");
     setCategory(ALL);
-    setAccess("semua");
+    changeAccess("semua");
     setSelectedLevel(
       profileLevel ? catalogLevel(profileLevel) : ALL
     );
@@ -929,7 +949,7 @@ export default function StudentCoursesPage() {
               <select
                 id="course-access"
                 value={access}
-                onChange={(event) => setAccess(event.target.value)}
+                onChange={(event) => changeAccess(event.target.value)}
                 className={nativeSelect}
               >
                 <option value="semua">Semua Akses</option>
