@@ -41,6 +41,7 @@ import {
 } from "@/components/ui/avatar";
 import { resolveAvatarSrc } from "@/data/avatar-options";
 import { ChatMessageText } from "@/components/shared/chat-message-text";
+import { ChatMessageActions } from "@/components/shared/chat-message-actions";
 
 type ChatStatus = "waiting" | "in_progress" | "resolved";
 type SenderType = "student" | "admin" | "system";
@@ -63,6 +64,8 @@ type ChatMessage = {
   sender_type: SenderType;
   content: string;
   created_at: string;
+  edited_at?: string | null;
+  deleted_at?: string | null;
 };
 
 type StudentProfile = {
@@ -259,6 +262,7 @@ export default function ChatManagementPage() {
     "all"
   );
   const [reply, setReply] = useState("");
+  const [adminId, setAdminId] = useState<string | null>(null);
 
   const [faqDialogOpen, setFaqDialogOpen] = useState(false);
   const [editingFaq, setEditingFaq] = useState<FAQ | null>(null);
@@ -412,7 +416,7 @@ export default function ChatManagementPage() {
       const { data, error } = await supabase
         .from("chat_messages")
         .select(
-          "id, conversation_id, sender_id, sender_type, content, created_at"
+          "id, conversation_id, sender_id, sender_type, content, created_at, edited_at, deleted_at"
         )
         .eq("conversation_id", conversationId)
         .order("created_at", { ascending: false })
@@ -457,6 +461,9 @@ export default function ChatManagementPage() {
   useEffect(() => {
     void loadConversations(true);
     void loadFaqs();
+    void supabase.auth.getUser().then(({ data }) => {
+      setAdminId(data.user?.id ?? null);
+    });
   }, [loadConversations, loadFaqs]);
 
   useEffect(() => {
@@ -1347,9 +1354,17 @@ export default function ChatManagementPage() {
                                 : getStudentName(selectedStudent)}
                             </p>
 
-                            <p className="whitespace-pre-wrap break-words text-sm leading-6">
-                              <ChatMessageText text={message.content} />
-                            </p>
+                            {message.deleted_at ? (
+                              <p className="text-sm italic leading-6 opacity-70">
+                                Pesan telah dihapus
+                              </p>
+                            ) : (
+                              <p className="whitespace-pre-wrap break-words text-sm leading-6">
+                                <ChatMessageText
+                                  text={message.content}
+                                />
+                              </p>
+                            )}
 
                             <p
                               className={cn(
@@ -1361,7 +1376,25 @@ export default function ChatManagementPage() {
                             >
                               <Clock3 className="h-3 w-3" />
                               {formatDate(message.created_at)}
+                              {message.edited_at &&
+                                !message.deleted_at &&
+                                " · diedit"}
                             </p>
+
+                            {isAdmin &&
+                              !message.deleted_at &&
+                              message.sender_id === adminId && (
+                                <ChatMessageActions
+                                  messageId={message.id}
+                                  content={message.content}
+                                  onChanged={async () => {
+                                    await loadMessages(
+                                      message.conversation_id
+                                    );
+                                    await loadConversations(false);
+                                  }}
+                                />
+                              )}
                           </div>
                         </div>
                       );
