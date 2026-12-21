@@ -710,6 +710,13 @@ export default function AdminCoursesPage() {
     useState("");
   const [videoSaving, setVideoSaving] = useState(false);
 
+  // ID video YouTube level pelajaran (course_lessons), untuk
+  // pelajaran tanpa bagian materi seperti TKA; disimpan terpisah
+  // lewat tombolnya sendiri, kosong = tidak ada video.
+  const [lessonVideoId, setLessonVideoId] = useState("");
+  const [savedLessonVideoId, setSavedLessonVideoId] = useState("");
+  const [lessonVideoSaving, setLessonVideoSaving] = useState(false);
+
   const [lessonContent, setLessonContent] =
     useState<JSONContent>(emptyContent);
 
@@ -1449,6 +1456,51 @@ export default function AdminCoursesPage() {
   };
 
   /* =========================================
+     SAVE LESSON VIDEO (level pelajaran)
+  ========================================= */
+
+  const handleSaveLessonVideo = async () => {
+    if (!activeLessonId || !activeModuleId || lessonVideoSaving) return;
+
+    const trimmed = lessonVideoId.trim();
+    const parsed = trimmed ? parseYoutubeVideoId(trimmed) : null;
+
+    if (trimmed && !parsed) {
+      toast.error(
+        "ID/tautan video YouTube tidak dikenali. Tempel ID 11 karakter atau tautan videonya."
+      );
+      return;
+    }
+
+    setLessonVideoSaving(true);
+    try {
+      const { error } = await supabase
+        .from("course_lessons")
+        .update({ youtube_video_id: parsed })
+        .eq("id", activeLessonId)
+        .eq("module_id", activeModuleId);
+
+      if (error) throw error;
+
+      setLessonVideoId(parsed ?? "");
+      setSavedLessonVideoId(parsed ?? "");
+      toast.success(
+        parsed
+          ? "Video Penjelasan pelajaran ini tersimpan."
+          : "Video Penjelasan pelajaran ini dikosongkan."
+      );
+    } catch (err: unknown) {
+      console.error("Save lesson video error:", err);
+      toast.error(
+        "Gagal menyimpan video: " +
+          (err instanceof Error ? err.message : "Terjadi kesalahan")
+      );
+    } finally {
+      setLessonVideoSaving(false);
+    }
+  };
+
+  /* =========================================
      LOAD SECTION
   ========================================= */
 
@@ -1540,7 +1592,7 @@ export default function AdminCoursesPage() {
         const { data: lesson, error: lessonError } =
           await supabase
             .from("course_lessons")
-            .select("id, module_id, title, content_json")
+            .select("id, module_id, title, content_json, youtube_video_id")
             .eq("id", lessonId)
             .eq("module_id", moduleId)
             .single();
@@ -1565,37 +1617,17 @@ export default function AdminCoursesPage() {
 
         if (sectionData && sectionData.length > 0) {
           section = sectionData[0] as SectionData;
-        } else {
-          const initialContent =
-            (lesson.content_json as JSONContent | null) ??
-            emptyContent;
-
-          const {
-            data: createdSection,
-            error: createSectionError,
-          } = await supabase
-            .from("lesson_sections")
-            .insert({
-              lesson_id: lessonId,
-              title: "Bagian Materi 1",
-              content_json: initialContent,
-              sort_order: 0,
-              is_published: false,
-            })
-            .select(
-              "id, lesson_id, title, content_json, sort_order, youtube_video_id"
-            )
-            .single();
-
-          if (createSectionError) throw createSectionError;
-
-          section = createdSection as SectionData;
         }
+        // Pelajaran tanpa bagian (mis. TKA, isi di content_json
+        // pelajaran) TIDAK dibuatkan lesson_sections salinan hanya
+        // karena dibuka di studio; admin tetap bisa mengisi video
+        // level pelajaran dari kartu yang tampil.
 
         if (requestId !== loadRequestRef.current) return;
 
         const content =
           (section?.content_json as JSONContent | null) ??
+          (lesson.content_json as JSONContent | null) ??
           emptyContent;
 
         studioSessionRef.current += 1;
@@ -1624,6 +1656,8 @@ export default function AdminCoursesPage() {
         setSectionTitle(sectionTitleRef.current);
         setSectionVideoId(section?.youtube_video_id ?? "");
         setSavedSectionVideoId(section?.youtube_video_id ?? "");
+        setLessonVideoId(lesson.youtube_video_id ?? "");
+        setSavedLessonVideoId(lesson.youtube_video_id ?? "");
         setLessonContent(content);
 
         setDirty(false);
@@ -2430,21 +2464,62 @@ export default function AdminCoursesPage() {
               <Card
                 className={cn(
                   panelSurface,
-                  "flex min-h-[300px] flex-col items-center justify-center rounded-3xl p-6 text-center"
+                  "space-y-4 rounded-3xl p-4 sm:p-5"
                 )}
               >
-                <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-teal-700 dark:bg-emerald-950 dark:text-emerald-300">
-                  <FileText className="h-7 w-7" />
+                <div>
+                  <h3 className="font-semibold">{lessonTitle}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Pelajaran ini belum punya bagian materi. Video
+                    penjelasan level pelajaran tetap bisa diisi di
+                    bawah ini tanpa membuat bagian salinan. Untuk
+                    menulis teks per bagian, tambahkan bagian materi
+                    melalui panel Struktur Pembelajaran di sebelah
+                    kiri.
+                  </p>
                 </div>
 
-                <h3 className="font-semibold">
-                  Belum ada bagian materi
-                </h3>
-
-                <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-                  Tambahkan bagian materi melalui panel Struktur
-                  Pembelajaran di sebelah kiri.
-                </p>
+                <div className="space-y-2">
+                  <Label htmlFor="lesson-video-id">
+                    Video Penjelasan Pelajaran (YouTube, opsional)
+                  </Label>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <Input
+                      id="lesson-video-id"
+                      value={lessonVideoId}
+                      onChange={(event) =>
+                        setLessonVideoId(event.target.value)
+                      }
+                      disabled={studioClosing || lessonVideoSaving}
+                      placeholder="Tempel ID video atau tautan YouTube; kosongkan untuk menghapus"
+                      className="flex-1"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => void handleSaveLessonVideo()}
+                      disabled={
+                        studioClosing ||
+                        lessonVideoSaving ||
+                        lessonVideoId.trim() === savedLessonVideoId
+                      }
+                      className="gap-2 rounded-xl"
+                    >
+                      {lessonVideoSaving ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Save className="h-4 w-4" />
+                      )}
+                      Simpan Video Pelajaran
+                    </Button>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Video tampil di atas materi pelajaran ini untuk
+                    siswa yang berhak. Kosong berarti tidak ada blok
+                    video. Gunakan video berstatus Tidak Terdaftar
+                    (Unlisted).
+                  </p>
+                </div>
               </Card>
             ) : (
               <>
@@ -2485,6 +2560,46 @@ export default function AdminCoursesPage() {
                       disabled={studioClosing}
                       placeholder="Masukkan judul bagian materi..."
                     />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="lesson-video-id">
+                      Video Penjelasan Pelajaran (YouTube, opsional)
+                    </Label>
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                      <Input
+                        id="lesson-video-id"
+                        value={lessonVideoId}
+                        onChange={(event) =>
+                          setLessonVideoId(event.target.value)
+                        }
+                        disabled={studioClosing || lessonVideoSaving}
+                        placeholder="Tempel ID video atau tautan YouTube; kosongkan untuk menghapus"
+                        className="flex-1"
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => void handleSaveLessonVideo()}
+                        disabled={
+                          studioClosing ||
+                          lessonVideoSaving ||
+                          lessonVideoId.trim() === savedLessonVideoId
+                        }
+                        className="gap-2 rounded-xl"
+                      >
+                        {lessonVideoSaving ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Save className="h-4 w-4" />
+                        )}
+                        Simpan Video Pelajaran
+                      </Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Satu video per pelajaran, tampil di atas materi
+                      bagian pertama untuk siswa yang berhak.
+                    </p>
                   </div>
 
                   <div className="space-y-2">
