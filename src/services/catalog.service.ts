@@ -99,7 +99,7 @@ function mapSupabaseCourse(
     // diganti "Umum") supaya filter katalog bisa menampilkannya sebagai
     // opsi "Tanpa kategori"; label tampil di kartu memakai fallback-nya.
     category: row.category?.trim() ?? "",
-    level: row.level?.trim() || "Umum",
+    level: (row.level?.trim() || "Umum") as CatalogCourse["level"],
     instructor: row.instructor || "GradeUp",
     premium: Boolean(row.premium),
     status: row.status,
