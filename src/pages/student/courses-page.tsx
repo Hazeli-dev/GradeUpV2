@@ -162,6 +162,54 @@ function getGradesInSamePhase(
   return [courseGrade];
 }
 
+// Huruf fase Kurikulum Merdeka untuk jenjang + kelas kursus.
+function getPhaseLetter(
+  level: string | null | undefined,
+  courseGrade: number | null
+): string {
+  if (!level || courseGrade == null) return "";
+
+  if (level === "SD") {
+    if ([1, 2].includes(courseGrade)) return "A";
+    if ([3, 4].includes(courseGrade)) return "B";
+    if ([5, 6].includes(courseGrade)) return "C";
+  }
+
+  if (level === "SMP" && [7, 8, 9].includes(courseGrade)) return "D";
+
+  if (["SMA", "SMK"].includes(level)) {
+    if (courseGrade === 10) return "E";
+    if ([11, 12].includes(courseGrade)) return "F";
+  }
+
+  return "";
+}
+
+/**
+ * Teks yang dapat dicari untuk satu kursus: judul, deskripsi,
+ * kategori, pengajar, jenjang, serta teks kelas dan fase.
+ * Kelas diperluas ke seluruh kelas dalam fase yang sama,
+ * mis. kursus grade 5 (Fase C) juga memuat "kelas 6", sehingga
+ * pencarian "matematika kelas 5" menemukan kursus Fase C.
+ */
+function getCourseSearchText(course: CatalogCourseWithGrade): string {
+  const phaseGrades = getGradesInSamePhase(course.level, course.grade);
+  const phaseLetter = getPhaseLetter(course.level, course.grade);
+
+  return [
+    course.title,
+    course.description ?? "",
+    course.category,
+    course.instructor ?? "",
+    course.level ?? "",
+    course.level ? getLevelLabel(course.level) : "",
+    ...phaseGrades.map((grade) => `kelas ${grade}`),
+    phaseLetter ? `fase ${phaseLetter}` : "",
+  ]
+    .join(" ")
+    .toLocaleLowerCase("id-ID");
+}
+
 export default function StudentCoursesPage() {
   const navigate = useNavigate();
 
@@ -496,22 +544,32 @@ export default function StudentCoursesPage() {
 
   // Filter katalog berdasarkan pencarian, kategori, jenjang, dan fase kelas.
   const filtered = useMemo(() => {
-    const keyword = q.trim().toLocaleLowerCase("id-ID");
+    // Pencarian per kata (AND): setiap kata harus ditemukan di
+    // gabungan teks kursus, tidak harus berurutan sebagai frasa.
+    // Mis. "matematika kelas 5" cocok dengan kursus Matematika
+    // Fase C (kelas 5–6) walau frasa persisnya tidak ada di judul.
+    const tokens = q
+      .toLocaleLowerCase("id-ID")
+      .split(/[^a-z0-9]+/)
+      .filter(Boolean);
 
     return courses
       .filter((course) => {
-        if (!keyword) return true;
+        if (tokens.length === 0) return true;
 
-        return (
-          course.title.toLocaleLowerCase("id-ID").includes(keyword) ||
-          (course.description ?? "")
-            .toLocaleLowerCase("id-ID")
-            .includes(keyword) ||
-          (course.category ?? "").toLocaleLowerCase("id-ID").includes(keyword) ||
-          (course.instructor ?? "")
-            .toLocaleLowerCase("id-ID")
-            .includes(keyword)
-        );
+        const haystack = getCourseSearchText(course);
+        // Varian tanpa spasi agar "kelas5"/"fasec"/"level3" tetap cocok.
+        const compact = haystack.replace(/[^a-z0-9]+/g, "");
+
+        return tokens.every((token) => {
+          // Angka murni harus utuh sebagai kata agar "1" tidak
+          // ikut cocok dengan "kelas 10"/"kelas 11"/"kelas 12".
+          if (/^\d+$/.test(token)) {
+            return new RegExp(`(?<!\\d)${token}(?!\\d)`).test(haystack);
+          }
+
+          return haystack.includes(token) || compact.includes(token);
+        });
       })
       .filter((course) =>
         matchesFilterOption(category, course.category, ALL)
