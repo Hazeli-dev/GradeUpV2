@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Gift } from "lucide-react";
+import { ArrowRight, Gift, Users } from "lucide-react";
 
 import { supabase } from "@/lib/supabase";
 
@@ -12,20 +12,41 @@ interface PromoPublicStatus {
   remaining: number;
 }
 
+interface ReferralPhase2Status {
+  enabled: boolean;
+  invited_days: number;
+  referrer_days: number;
+}
+
+type BannerState =
+  | { kind: "first100"; quota: number; days: number }
+  | {
+      kind: "referral";
+      invitedDays: number;
+      referrerDays: number;
+      loggedIn: boolean;
+    };
+
 /**
- * Banner promo 100 pendaftar pertama untuk halaman publik
- * (beranda, halaman harga, halaman daftar).
+ * Banner promo halaman publik (beranda, halaman harga, halaman
+ * daftar) yang mengikuti keadaan promo sebenarnya di database:
  *
- * Status promo nyata dari RPC publik
- * get_first100_promo_public_status (hanya agregat, tanpa data
- * penerima), dimuat sekali tiap halaman dibuka, tanpa polling.
- * Angka sisa kuota TIDAK ditampilkan ke pengunjung; cukup
- * disebutkan kuotanya tinggal sedikit lagi.
+ * 1. Selama kuota promo 100 pendaftar pertama masih ada, tampil
+ *    info Premium gratis 30 hari. Angka sisa kuota TIDAK
+ *    ditampilkan; cukup disebutkan kuotanya tinggal sedikit lagi.
+ * 2. Begitu kuota habis dan referral fase 2 aktif (aktif otomatis
+ *    pada transaksi klaim terakhir), banner yang sama berganti
+ *    info referral: daftar lewat tautan referral dapat Premium
+ *    14 hari, pengundang dapat 7 hari sesudah temannya mengisi
+ *    kelas dan menyelesaikan paket pertamanya.
  *
- * Banner TIDAK tampil sama sekali bila promo nonaktif, kuota
- * habis, RPC belum tersedia/gagal, atau pengunjung sudah login
- * sebagai pengguna Premium aktif — tidak ada angka karangan dan
- * tidak ada pesan "kuota habis" yang membingungkan.
+ * Status dimuat dari RPC publik (hanya agregat, tanpa data
+ * penerima) tiap halaman dibuka dan tiap jendela kembali fokus,
+ * tanpa polling berkala. Banner tidak tampil bila kedua promo
+ * tidak aktif atau RPC gagal — tidak ada janji karangan.
+ * Info promo 100 disembunyikan dari pengguna Premium aktif;
+ * info referral tetap tampil untuk pengguna login karena mereka
+ * yang bisa mengundang teman.
  *
  * `compact` dipakai di halaman daftar: tanpa tombol karena
  * pengunjung sudah berada di formulir pendaftaran.
@@ -37,7 +58,7 @@ export function First100PromoPublicBanner({
   compact?: boolean;
   className?: string;
 }) {
-  const [status, setStatus] = useState<PromoPublicStatus | null>(null);
+  const [banner, setBanner] = useState<BannerState | null>(null);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -45,58 +66,93 @@ export function First100PromoPublicBanner({
 
     async function load() {
       try {
-        const { data, error } = await supabase.rpc(
-          "get_first100_promo_public_status",
-        );
+        const [promoResult, referralResult] = await Promise.all([
+          supabase.rpc("get_first100_promo_public_status"),
+          supabase.rpc("get_referral_phase2_status"),
+        ]);
 
-        if (cancelled || error || !data) return;
+        if (cancelled) return;
 
-        const found = data as PromoPublicStatus;
-        if (!found.enabled || !(found.remaining > 0)) return;
+        const promo = promoResult.data as PromoPublicStatus | null;
+        const referral =
+          referralResult.data as ReferralPhase2Status | null;
 
-        // Pengguna yang sudah login dan Premium-nya masih aktif
-        // tidak perlu melihat ajakan daftar ini.
         const {
           data: { session },
         } = await supabase.auth.getSession();
 
-        if (session?.user) {
-          const { data: profile } = await supabase
-            .from("profiles")
-            .select("is_premium, premium_until")
-            .eq("id", session.user.id)
-            .maybeSingle();
+        if (cancelled) return;
 
-          const premiumActive =
-            profile?.is_premium === true &&
-            !!profile.premium_until &&
-            new Date(profile.premium_until).getTime() > Date.now();
+        if (promo?.enabled && promo.remaining > 0) {
+          // Pengguna yang sudah login dan Premium-nya masih aktif
+          // tidak perlu melihat ajakan daftar ini.
+          if (session?.user) {
+            const { data: profile } = await supabase
+              .from("profiles")
+              .select("is_premium, premium_until")
+              .eq("id", session.user.id)
+              .maybeSingle();
 
-          if (premiumActive) return;
+            const premiumActive =
+              profile?.is_premium === true &&
+              !!profile.premium_until &&
+              new Date(profile.premium_until).getTime() > Date.now();
+
+            if (premiumActive) {
+              setBanner(null);
+              return;
+            }
+          }
+
+          if (cancelled) return;
+          setBanner({
+            kind: "first100",
+            quota: promo.quota,
+            days: promo.days,
+          });
+        } else if (referral?.enabled) {
+          setBanner({
+            kind: "referral",
+            invitedDays: referral.invited_days,
+            referrerDays: referral.referrer_days,
+            loggedIn: !!session?.user,
+          });
+        } else {
+          setBanner(null);
+          return;
         }
 
-        if (cancelled) return;
-        setStatus(found);
         // Muncul halus sesudah data nyata tiba, tanpa menggeser
         // konten utama secara kasar.
         requestAnimationFrame(() => {
           if (!cancelled) setVisible(true);
         });
       } catch (error) {
-        console.error("Gagal memuat status promo pendaftar pertama:", error);
+        console.error("Gagal memuat status promo publik:", error);
       }
     }
 
     void load();
+    // Kuota bisa habis selagi halaman terbuka; muat ulang status
+    // saat pengunjung kembali ke tab ini agar info promo berganti
+    // ke referral tanpa polling berkala.
+    const onFocus = () => void load();
+    window.addEventListener("focus", onFocus);
     return () => {
       cancelled = true;
+      window.removeEventListener("focus", onFocus);
     };
   }, []);
 
-  if (!status) return null;
+  if (!banner) return null;
 
+  const isReferral = banner.kind === "referral";
   const durationLabel =
-    status.days === 30 ? "1 bulan" : `${status.days} hari`;
+    banner.kind === "first100" && banner.days === 30
+      ? "1 bulan"
+      : banner.kind === "first100"
+        ? `${banner.days} hari`
+        : "";
 
   return (
     <div
@@ -107,23 +163,46 @@ export function First100PromoPublicBanner({
     >
       <div className="flex flex-col items-center gap-3 rounded-2xl border border-emerald-300/70 bg-gradient-to-r from-emerald-100/90 via-[#fdf6e3]/90 to-emerald-100/90 px-5 py-4 text-center shadow-[0_18px_45px_-25px_rgba(6,78,59,0.55)] dark:border-emerald-800/60 dark:from-emerald-950/70 dark:via-emerald-900/50 dark:to-emerald-950/70 sm:flex-row sm:text-left">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-teal-700 text-white shadow-lg shadow-teal-700/25 dark:bg-emerald-400 dark:text-[#123b29]">
-          <Gift className="h-5 w-5" />
+          {isReferral ? (
+            <Users className="h-5 w-5" />
+          ) : (
+            <Gift className="h-5 w-5" />
+          )}
         </span>
 
-        <p className="min-w-0 flex-1 text-sm leading-6 text-slate-700 dark:text-slate-200">
-          <span className="font-black text-teal-900 dark:text-emerald-200">
-            {status.quota} pendaftar pertama gratis Premium {durationLabel}
-          </span>{" "}
-          — kuotanya tinggal sedikit lagi, langsung aktif
-          setelah daftar.
-        </p>
+        {banner.kind === "first100" ? (
+          <p className="min-w-0 flex-1 text-sm leading-6 text-slate-700 dark:text-slate-200">
+            <span className="font-black text-teal-900 dark:text-emerald-200">
+              {banner.quota} pendaftar pertama gratis Premium{" "}
+              {durationLabel}
+            </span>{" "}
+            — kuotanya tinggal sedikit lagi, langsung aktif
+            setelah daftar.
+          </p>
+        ) : (
+          <p className="min-w-0 flex-1 text-sm leading-6 text-slate-700 dark:text-slate-200">
+            <span className="font-black text-teal-900 dark:text-emerald-200">
+              Ajak teman, sama-sama dapat Premium gratis
+            </span>{" "}
+            — daftar lewat tautan referral temanmu dapat Premium{" "}
+            {banner.invitedDays} hari. Pengundang dapat Premium{" "}
+            {banner.referrerDays} hari sesudah temannya mengisi
+            kelas dan menyelesaikan paket pertamanya.
+          </p>
+        )}
 
         {!compact && (
           <Link
-            to="/register"
+            to={
+              isReferral && banner.loggedIn
+                ? "/dashboard/settings"
+                : "/register"
+            }
             className="inline-flex h-10 shrink-0 items-center rounded-xl bg-teal-700 px-5 text-sm font-bold text-white shadow-lg shadow-teal-700/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-teal-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
           >
-            Daftar Gratis
+            {isReferral && banner.loggedIn
+              ? "Ambil Tautan Referral"
+              : "Daftar Gratis"}
             <ArrowRight className="ml-2 h-4 w-4" />
           </Link>
         )}
