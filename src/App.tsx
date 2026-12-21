@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/utils/theme-provider";
 import { UpgradeProvider } from "@/hooks/use-upgrade-modal";
 import { GuestGateProvider } from "@/hooks/use-guest-gate";
 import { InstallAppBanner } from "@/components/shared/install-app-banner";
+import { usePresenceHeartbeat } from "@/hooks/use-presence-heartbeat";
 import {
   isChunkLoadError,
   reloadOnceForNewVersion,
@@ -87,6 +88,12 @@ class SafeErrorBoundary extends Component<Props, State> {
   }
 }
 
+/** Heartbeat siswa online: hanya login, ~5 menit, tab terlihat. */
+function PresenceHeartbeat() {
+  usePresenceHeartbeat();
+  return null;
+}
+
 export function App() {
   return (
     <SafeErrorBoundary>
@@ -95,6 +102,7 @@ export function App() {
           <GuestGateProvider>
             <UpgradeProvider>
               <AppRoutes />
+              <PresenceHeartbeat />
               <InstallAppBanner />
               <Toaster position="top-right" richColors />
             </UpgradeProvider>

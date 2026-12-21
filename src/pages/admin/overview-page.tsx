@@ -48,6 +48,7 @@ import {
 import { ErrorState, PageSkeleton } from "@/components/shared/states";
 import { PaymentBadge } from "@/components/admin/badges";
 import { SystemStatusPanel } from "@/components/admin/system-status-panel";
+import { OnlineStudentsPanel } from "@/components/admin/online-students-panel";
 import { PremiumPromoStatusPanel } from "@/components/admin/premium-promo-status-panel";
 import {
   formatDate,
@@ -739,6 +740,9 @@ export default function AdminOverviewPage() {
           </div>
         </CardContent>
       </Card>
+
+      {/* SISWA ONLINE: heartbeat 5 menit + aktif 15 menit */}
+      <OnlineStudentsPanel />
 
       {/* STATUS SISTEM: database, backup, pembersihan, cron */}
       <SystemStatusPanel />
