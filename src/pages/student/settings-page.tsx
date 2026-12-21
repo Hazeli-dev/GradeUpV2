@@ -105,6 +105,7 @@ type PreferencesData = {
 type ReferralItem = {
   id: string;
   status: string;
+  campaign?: string | null;
   created_at: string;
   qualified_at: string | null;
   qualifying_invoice_number: string | null;
@@ -117,6 +118,13 @@ type ReferralReward = {
   status: string;
   issued_at: string | null;
   created_at: string;
+};
+
+type ReferralPhase2Status = {
+  enabled: boolean;
+  invited_days: number;
+  referrer_days: number;
+  started_at: string | null;
 };
 
 type ReferralStatusInfo = {
@@ -279,6 +287,13 @@ export default function StudentSettingsPage() {
   const [referralRewards, setReferralRewards] = useState<
     ReferralReward[]
   >([]);
+  const [referralPhase2, setReferralPhase2] =
+    useState<ReferralPhase2Status>({
+      enabled: false,
+      invited_days: 14,
+      referrer_days: 7,
+      started_at: null,
+    });
 
   // ---------------------------------------------------
   // DERIVED PROFILE DATA
@@ -482,11 +497,12 @@ export default function StudentSettingsPage() {
       const [
         { data: referralData, error: referralError },
         { data: rewardData, error: rewardError },
+        { data: phase2Data },
       ] = await Promise.all([
         supabase
           .from("referrals")
           .select(
-            "id, status, created_at, qualified_at, qualifying_invoice_number"
+            "id, status, campaign, created_at, qualified_at, qualifying_invoice_number"
           )
           .eq("referrer_user_id", user.id)
           .order("created_at", { ascending: false }),
@@ -498,12 +514,24 @@ export default function StudentSettingsPage() {
           )
           .eq("user_id", user.id)
           .order("created_at", { ascending: false }),
+
+        supabase.rpc("get_referral_phase2_status"),
       ]);
 
       if (referralError) throw referralError;
       if (rewardError) throw rewardError;
 
       if (mountedCheck && !mountedCheck()) return;
+
+      if (phase2Data && typeof phase2Data === "object") {
+        const status = phase2Data as Partial<ReferralPhase2Status>;
+        setReferralPhase2({
+          enabled: status.enabled === true,
+          invited_days: Number(status.invited_days || 14),
+          referrer_days: Number(status.referrer_days || 7),
+          started_at: status.started_at ?? null,
+        });
+      }
 
       setReferrals((referralData || []) as ReferralItem[]);
       setReferralRewards(
@@ -637,7 +665,9 @@ export default function StudentSettingsPage() {
       if (navigator.share) {
         await navigator.share({
           title: "Gabung GradeUp",
-          text: `Ayo belajar di GradeUp! Gunakan kode referral saya: ${referralCode}`,
+          text: referralPhase2.enabled
+            ? `Ayo belajar di GradeUp! Daftar lewat undangan saya dan dapatkan Premium gratis ${referralPhase2.invited_days} hari. Kode referral: ${referralCode}`
+            : `Ayo belajar di GradeUp! Gunakan kode referral saya: ${referralCode}`,
           url: referralLink,
         });
       } else {
@@ -667,7 +697,8 @@ export default function StudentSettingsPage() {
 
   const getReferralStatus = (
     status: string,
-    hasReward: boolean
+    hasReward: boolean,
+    campaign?: string | null
   ): ReferralStatusInfo => {
     if (status === "rejected") {
       return {
@@ -694,7 +725,10 @@ export default function StudentSettingsPage() {
     }
 
     return {
-      label: "Menunggu pembelian Premium",
+      label:
+        campaign === "phase2"
+          ? "Menunggu kelas & paket pertama"
+          : "Menunggu pembelian Premium",
       className:
         "border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400",
     };
@@ -1793,7 +1827,9 @@ export default function StudentSettingsPage() {
                       {referralLoading ? "—" : pendingCount}
                     </p>
                     <p className="relative mt-1 text-xs text-muted-foreground">
-                      Belum menyelesaikan pembelian
+                      {referralPhase2.enabled
+                        ? "Belum isi kelas / selesaikan paket pertama"
+                        : "Belum menyelesaikan pembelian"}
                     </p>
                   </div>
 
@@ -1908,7 +1944,8 @@ export default function StudentSettingsPage() {
 
                         const statusInfo = getReferralStatus(
                           item.status,
-                          Boolean(reward)
+                          Boolean(reward),
+                          item.campaign
                         );
 
                         return (
@@ -1968,14 +2005,37 @@ export default function StudentSettingsPage() {
                       Setiap siswa hanya dapat menggunakan satu
                       kode referral.
                     </li>
-                    <li>
-                      Hadiah diberikan setelah pembelian Premium
-                      pertama teman berhasil dikonfirmasi.
-                    </li>
-                    <li>
-                      Hadiah berupa tambahan Premium selama
-                      7 hari untuk pemberi referral.
-                    </li>
+                    {referralPhase2.enabled ? (
+                      <>
+                        <li>
+                          Teman yang mendaftar lewat undangan
+                          mendapat Premium gratis{" "}
+                          {referralPhase2.invited_days} hari.
+                        </li>
+                        <li>
+                          Pengundang mendapat tambahan Premium{" "}
+                          {referralPhase2.referrer_days} hari
+                          setelah teman mengisi jenjang/kelas
+                          dan menyelesaikan paket pertamanya.
+                        </li>
+                        <li>
+                          Tidak ada syarat pembelian untuk
+                          hadiah referral ini.
+                        </li>
+                      </>
+                    ) : (
+                      <>
+                        <li>
+                          Hadiah diberikan setelah pembelian
+                          Premium pertama teman berhasil
+                          dikonfirmasi.
+                        </li>
+                        <li>
+                          Hadiah berupa tambahan Premium selama
+                          7 hari untuk pemberi referral.
+                        </li>
+                      </>
+                    )}
                     <li>
                       Satu teman hanya dapat menghasilkan satu
                       hadiah referral.
