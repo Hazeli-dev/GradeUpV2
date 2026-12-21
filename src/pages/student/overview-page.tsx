@@ -613,6 +613,7 @@ export default function StudentOverviewPage() {
           supabase
             .from("courses")
             .select("id,title,category,status")
+            .eq("status", "Published")
             .order("created_at", {
               ascending: false,
             })
@@ -1073,12 +1074,16 @@ export default function StudentOverviewPage() {
   // jadi rekomendasi berbasis progres siswa sendiri: paket
   // kelasnya yang sedang berjalan, lalu yang belum pernah
   // dikerjakan, terakhir nilai terendah untuk diulang.
+  // Kelas belum diisi -> jangan rekomendasikan paket kelas mana
+  // pun (dulu seluruh katalog ikut, sehingga siswa baru bisa
+  // diarahkan ke paket jenjang lain). Ajakan onboarding yang
+  // meminta jenjang/kelas; kartu di bawah menjelaskan itu.
   const classSchedules =
     profile?.grade != null
       ? schedulesWithStatus.filter(
           (schedule) => schedule.grade === profile.grade
         )
-      : schedulesWithStatus;
+      : [];
 
   const bestScoreByExam = new Map<string, number>();
   const inProgressExamIds = new Set<string>();
@@ -1344,6 +1349,15 @@ export default function StudentOverviewPage() {
                   >
                     {getStatusLabel(nextExam.status)}
                   </Badge>
+
+                  {nextExam.premium && !isPremium && (
+                    <Badge
+                      variant="outline"
+                      className="border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                    >
+                      Khusus Premium
+                    </Badge>
+                  )}
                 </div>
 
                 <h2
@@ -2241,7 +2255,9 @@ export default function StudentOverviewPage() {
                   <CalendarIcon className="mx-auto mb-2 h-6 w-6 text-slate-400 dark:text-slate-500" />
 
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Belum ada paket ujian untuk kelasmu.
+                    {profile?.grade != null
+                      ? "Belum ada paket ujian untuk kelasmu."
+                      : "Lengkapi jenjang dan kelasmu dulu, lalu paket ujian yang sesuai akan tampil di sini."}
                   </p>
                 </div>
               )}

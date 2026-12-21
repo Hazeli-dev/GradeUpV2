@@ -78,6 +78,16 @@ const GRADES_BY_LEVEL: Record<string, number[]> = {
 
 const EDUCATION_LEVELS = ["SD", "SMP", "SMA", "SMK"];
 
+/**
+ * Jenjang katalog untuk profil siswa. Materi tersimpan berlevel
+ * SD/SMP/SMA; siswa SMK memakai materi SMA sekelas (pemetaan yang
+ * sama dengan RPC rekomendasi dan Jadwal Belajar). Tanpa pemetaan
+ * ini filter awal siswa SMK selalu menghasilkan 0 materi.
+ */
+function catalogLevel(level: string): string {
+  return level === "SMK" ? "SMA" : level;
+}
+
 // ======================================================
 // TAMPILAN (murni visual, tidak memengaruhi logika)
 // ======================================================
@@ -288,7 +298,9 @@ export default function StudentCoursesPage() {
       setProfileGrade(grade);
 
       // Filter awal otomatis mengikuti profil siswa.
-      setSelectedLevel(educationLevel || ALL);
+      setSelectedLevel(
+        educationLevel ? catalogLevel(educationLevel) : ALL
+      );
       setSelectedGrade(grade != null ? String(grade) : ALL);
 
       setUserClass(
@@ -524,7 +536,9 @@ export default function StudentCoursesPage() {
     const configuredGrades = GRADES_BY_LEVEL[selectedLevel] || [];
 
     const courseGrades = courses
-      .filter((course) => course.level === selectedLevel)
+      .filter(
+        (course) => course.level === catalogLevel(selectedLevel)
+      )
       .map((course) => course.grade)
       .filter((grade): grade is number => grade != null);
 
@@ -576,7 +590,8 @@ export default function StudentCoursesPage() {
       )
       .filter(
         (course) =>
-          selectedLevel === ALL || course.level === selectedLevel
+          selectedLevel === ALL ||
+          course.level === catalogLevel(selectedLevel)
       )
       .filter((course) => {
         if (selectedGrade === ALL) return true;
@@ -601,7 +616,9 @@ export default function StudentCoursesPage() {
   const resetToProfile = () => {
     setQ("");
     setCategory(ALL);
-    setSelectedLevel(profileLevel || ALL);
+    setSelectedLevel(
+      profileLevel ? catalogLevel(profileLevel) : ALL
+    );
     setSelectedGrade(
       profileGrade != null ? String(profileGrade) : ALL
     );

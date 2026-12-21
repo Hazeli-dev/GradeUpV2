@@ -46,8 +46,11 @@ function isSnoozed(userId: string): boolean {
  * - Sudah terisi / admin / sedang ditunda ("Nanti saja", 7 hari)
  *   -> tidak tampil.
  * - Banner lain (maintenance, promo 100 pertama, pengingat
- *   Premium) sedang tampil -> ajakan ini menunggu kunjungan
- *   berikutnya agar banner tidak bertumpuk.
+ *   Premium) sedang tampil -> ajakan ini menunggu banner itu
+ *   ditutup/hilang pada kunjungan yang sama agar tidak bertumpuk.
+ *   (Dulu menunggu kunjungan berikutnya: penerima promo 100
+ *   pertama tidak pernah melihat ajakan ini pada kunjungan
+ *   pertamanya, dan 51 dari 61 siswa jenjangnya masih kosong.)
  * - Tersimpan -> hilang permanen (data tampil di Pengaturan).
  */
 export function EducationOnboardingBanner() {
@@ -85,31 +88,30 @@ export function EducationOnboardingBanner() {
         }
         setUserId(session.user.id);
 
-        // Tunggu banner lain selesai dimuat; bila ada yang tampil,
-        // ajakan onboarding tidak menumpuk di kunjungan ini.
+        // Tunggu banner lain selesai dimuat agar tidak bertumpuk,
+        // tetapi tetap pantau: begitu banner lain ditutup/hilang
+        // (mis. pemberitahuan promo 100 pertama ditutup siswa),
+        // ajakan onboarding tampil pada kunjungan yang sama.
+        let settled = false;
         const decide = () => {
-          if (cancelled) return;
+          if (cancelled || !settled) return;
           const otherBanner = document.querySelector(
             '[data-gradeup-top-banner="other"]',
           );
-          if (!otherBanner) setVisible(true);
-        };
-
-        observer = new MutationObserver(() => {
-          if (
-            document.querySelector('[data-gradeup-top-banner="other"]')
-          ) {
+          if (!otherBanner) {
+            setVisible(true);
             observer?.disconnect();
             observer = null;
           }
-        });
+        };
+
+        observer = new MutationObserver(decide);
         observer.observe(document.body, {
           childList: true,
           subtree: true,
         });
         settleTimer = window.setTimeout(() => {
-          observer?.disconnect();
-          observer = null;
+          settled = true;
           decide();
         }, 1200);
       } catch (error) {
