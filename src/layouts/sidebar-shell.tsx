@@ -67,6 +67,13 @@ interface SidebarShellProps {
   showGlobalSearch?: boolean;
   /** Lonceng pengumuman untuk siswa; admin tidak menerimanya. */
   showAnnouncements?: boolean;
+  /**
+   * Cadangkan ruang bawah konten untuk tumpukan FAB siswa
+   * (promo melayang di atas tombol chat) agar isi terakhir —
+   * termasuk kartu/bar progres — bisa digulir sampai bebas
+   * dari FAB, bukan tertutup permanen di akhir halaman.
+   */
+  reserveFabSpace?: boolean;
   /** Tujuan klik logo (admin: /admin, bukan beranda publik). */
   logoTo?: string;
   /** Konten opsional di atas topbar, ikut menempel saat scroll (mis. banner pemeliharaan siswa). */
@@ -139,6 +146,7 @@ export function SidebarShell({
   topbarRight,
   showGlobalSearch = false,
   showAnnouncements = true,
+  reserveFabSpace = false,
   logoTo = "/",
   topBanner,
   sidebarFooter,
@@ -671,7 +679,7 @@ export function SidebarShell({
       ======================================== */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 lg:hidden"
+          className="fixed inset-0 z-[60] lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Menu navigasi"
@@ -743,7 +751,7 @@ export function SidebarShell({
         <div className="sticky top-0 z-[50]">
           {topBanner}
 
-          <header className="flex h-16 items-center gap-1.5 border-b border-emerald-200/60 bg-background/80 px-3 shadow-sm shadow-emerald-900/[0.03] backdrop-blur-xl dark:border-emerald-900/40 sm:gap-3 sm:px-6">
+          <header className="flex h-16 items-center gap-2 border-b border-emerald-200/60 bg-background/80 px-3 shadow-sm shadow-emerald-900/[0.03] backdrop-blur-xl dark:border-emerald-900/40 sm:gap-3 sm:px-6">
           <Button
             variant="ghost"
             size="icon"
@@ -812,7 +820,7 @@ export function SidebarShell({
                 <Bell className="h-[18px] w-[18px]" />
 
                 {unreadCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-background">
+                  <span className="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-background">
                     {unreadCount > 99 ? "99+" : unreadCount}
                   </span>
                 )}
@@ -939,7 +947,18 @@ export function SidebarShell({
         </div>
 
         {/* Halaman */}
-        <main className="mx-auto w-full max-w-[1600px] px-4 pb-28 pt-6 sm:px-6 sm:py-8 lg:px-8">
+        <main
+          className={cn(
+            "mx-auto w-full max-w-[1600px] px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8",
+            // FAB siswa: chat bottom-4 h-12 (atas 64px) + promo
+            // bottom-20 h-12 di HP (atas 128px) / sm:bottom-24
+            // tinggi +-52px (atas +-148px). Padding bawah harus
+            // melewati tepi atas FAB tertinggi + margin, kalau
+            // tidak progres/isi terakhir tertutup di akhir gulir.
+            // Tanpa FAB (admin) cukup pb-28 / sm:pb-8 seperti semula.
+            reserveFabSpace ? "pb-36 sm:pb-40" : "pb-28 sm:pb-8"
+          )}
+        >
           <RouteBreadcrumb className="mb-4 empty:hidden sm:mb-5" />
           <Outlet />
 

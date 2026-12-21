@@ -95,8 +95,11 @@ function mapSupabaseCourse(
     id: row.id,
     title: row.title,
     description: row.description ?? "",
-    category: row.category || "Umum",
-    level: row.level || "Umum",
+    // Kategori kosong/null/whitespace dipertahankan sebagai "" (bukan
+    // diganti "Umum") supaya filter katalog bisa menampilkannya sebagai
+    // opsi "Tanpa kategori"; label tampil di kartu memakai fallback-nya.
+    category: row.category?.trim() ?? "",
+    level: row.level?.trim() || "Umum",
     instructor: row.instructor || "GradeUp",
     premium: Boolean(row.premium),
     status: row.status,
@@ -286,15 +289,28 @@ export async function listCategories(): Promise<Category[]> {
     .limit(500);
 
   if (!error && data && data.length > 0) {
-    return (data as Array<Partial<Category> & { name: string }>).map(
-      (row) => ({
-        id: row.id ?? row.name,
-        name: row.name,
-        slug: row.slug ?? row.name,
+    // Nama kategori bisa null/kosong/whitespace/duplikat di tabel:
+    // trim, buang yang kosong, dan dedupe agar dropdown tidak pernah
+    // berisi opsi berlabel kosong atau kunci ganda. Bila sesudah
+    // disaring tidak ada nama tersisa, lanjut ke penurunan dari kursus
+    // terbit di bawah, jangan kembalikan daftar kosong berlabel hampa.
+    const seen = new Set<string>();
+    const namedCategories: Category[] = [];
+    for (const row of data as Array<
+      Partial<Category> & { name: string | null }
+    >) {
+      const name = row.name?.trim() ?? "";
+      if (name === "" || seen.has(name)) continue;
+      seen.add(name);
+      namedCategories.push({
+        id: row.id ?? name,
+        name,
+        slug: row.slug?.trim() || name,
         description: row.description ?? "",
         color: row.color ?? "",
-      })
-    );
+      });
+    }
+    if (namedCategories.length > 0) return namedCategories;
   }
 
   const { data: courseRows, error: courseError } = await supabase
@@ -431,8 +447,8 @@ export function searchCourseToCatalogCourse(
     id: row.id,
     title: row.title,
     description: row.description ?? "",
-    category: row.category || "Umum",
-    level: (row.level || "Umum") as Course["level"],
+    category: row.category?.trim() ?? "",
+    level: (row.level?.trim() || "Umum") as Course["level"],
     instructor: row.instructor || "GradeUp",
     premium: Boolean(row.premium),
     status: "Published",

@@ -16,28 +16,28 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-soft text-primary border-primary/10 dark:text-accent-foreground",
+          "bg-emerald-100 text-emerald-900 border-emerald-300/70 dark:bg-emerald-950 dark:text-emerald-100 dark:border-emerald-700/60",
 
         solid:
           "bg-primary text-primary-foreground",
 
         outline:
-          "border-border bg-transparent text-muted-foreground",
+          "border-border bg-transparent text-slate-700 dark:text-slate-200",
 
         success:
-          "border-emerald-200/70 bg-emerald-50 text-emerald-700 " +
+          "border-emerald-300/70 bg-emerald-50 text-emerald-800 " +
           "dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300",
 
         warning:
-          "border-amber-200/70 bg-amber-50 text-amber-700 " +
+          "border-amber-300/70 bg-amber-50 text-amber-800 " +
           "dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300",
 
         danger:
-          "border-red-200/70 bg-red-50 text-red-700 " +
+          "border-red-300/70 bg-red-50 text-red-800 " +
           "dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300",
 
         muted:
-          "border-border/70 bg-muted text-muted-foreground",
+          "border-border/70 bg-muted text-slate-700 dark:text-slate-200",
       },
     },
 

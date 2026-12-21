@@ -30,7 +30,9 @@ import { StatCard } from "@/components/shared/stat-card";
 import {
   ChartCard,
   axisProps,
+  categoryAxisProps,
   chartTooltipStyle,
+  useNarrowChart,
 } from "@/components/shared/chart-card";
 import { EmptyState, ErrorState, PageSkeleton } from "@/components/shared/states";
 import { formatRupiah } from "@/utils/format";
@@ -128,6 +130,7 @@ function formatDayLabel(isoDate: string): string {
 }
 
 export default function AdminReportsPage() {
+  const narrowChart = useNarrowChart();
   const [data, setData] = useState<AdminAnalytics | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -297,15 +300,15 @@ export default function AdminReportsPage() {
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart
               data={trendData}
-              margin={{ top: 8, right: 12, left: -16, bottom: 0 }}
+              margin={{ top: 8, right: 16, left: 0, bottom: 4 }}
             >
               <CartesianGrid
                 strokeDasharray="3 3"
                 vertical={false}
                 stroke="hsl(var(--border))"
               />
-              <XAxis dataKey="label" {...axisProps} minTickGap={24} />
-              <YAxis {...axisProps} allowDecimals={false} />
+              <XAxis dataKey="label" {...axisProps} interval="preserveStartEnd" minTickGap={narrowChart ? 40 : 24} padding={{ left: 10, right: 10 }} />
+              <YAxis {...axisProps} allowDecimals={false} width={40} />
               <Tooltip {...chartTooltipStyle} />
               <Legend />
               <Area
@@ -343,15 +346,15 @@ export default function AdminReportsPage() {
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={planData}
-              margin={{ top: 8, right: 12, left: -16, bottom: 0 }}
+              margin={{ top: 8, right: 16, left: 0, bottom: 4 }}
             >
               <CartesianGrid
                 strokeDasharray="3 3"
                 vertical={false}
                 stroke="hsl(var(--border))"
               />
-              <XAxis dataKey="name" {...axisProps} />
-              <YAxis {...axisProps} allowDecimals={false} />
+              <XAxis dataKey="name" {...axisProps} {...categoryAxisProps(narrowChart)} />
+              <YAxis {...axisProps} allowDecimals={false} width={40} />
               <Tooltip {...chartTooltipStyle} />
               <Bar
                 dataKey="jumlah"

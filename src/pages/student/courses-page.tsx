@@ -16,7 +16,12 @@ import {
 
 import { PageHeader } from "@/components/shared/page-header";
 import { SearchInput } from "@/components/shared/search-input";
-import { FilterSelect } from "@/components/shared/filter-select";
+import {
+  EMPTY_OPTION_LABEL,
+  EMPTY_OPTION_VALUE,
+  FilterSelect,
+  matchesFilterOption,
+} from "@/components/shared/filter-select";
 import {
   CourseCard,
   type StudentCatalogCourse,
@@ -293,7 +298,7 @@ export default function StudentCoursesPage() {
             id: course.id,
             title: course.title,
             description: course.description,
-            category: course.category,
+            category: course.category?.trim() ?? "",
             level: course.level || "Umum",
             grade:
               course.grade != null &&
@@ -426,16 +431,20 @@ export default function StudentCoursesPage() {
     [favoriteIds, pendingFavorites]
   );
 
-  // Daftar kategori yang tersedia.
-  const categories = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          courses.map((course) => course.category).filter(Boolean)
-        )
-      ).sort((a, b) => a.localeCompare(b, "id")),
-    [courses]
-  );
+  // Daftar kategori yang tersedia. Kategori kosong/null/whitespace
+  // tidak dibuang diam-diam: diwakili null di akhir daftar dan tampil
+  // di dropdown sebagai opsi berlabel "Tanpa kategori".
+  const categories = useMemo<Array<string | null>>(() => {
+    const names = new Set<string>();
+    let hasEmptyCategory = false;
+    for (const course of courses) {
+      const name = course.category?.trim() ?? "";
+      if (name === "") hasEmptyCategory = true;
+      else names.add(name);
+    }
+    const sorted = [...names].sort((a, b) => a.localeCompare(b, "id"));
+    return hasEmptyCategory ? [...sorted, null] : sorted;
+  }, [courses]);
 
   // Jenjang yang tersedia berdasarkan katalog dan profil.
   const availableLevels = useMemo(() => {
@@ -498,14 +507,14 @@ export default function StudentCoursesPage() {
           (course.description ?? "")
             .toLocaleLowerCase("id-ID")
             .includes(keyword) ||
-          course.category.toLocaleLowerCase("id-ID").includes(keyword) ||
+          (course.category ?? "").toLocaleLowerCase("id-ID").includes(keyword) ||
           (course.instructor ?? "")
             .toLocaleLowerCase("id-ID")
             .includes(keyword)
         );
       })
-      .filter(
-        (course) => category === ALL || course.category === category
+      .filter((course) =>
+        matchesFilterOption(category, course.category, ALL)
       )
       .filter(
         (course) =>
@@ -759,6 +768,7 @@ export default function StudentCoursesPage() {
                 onChange={setCategory}
                 options={categories}
                 allLabel="Semua kategori"
+                allValue={ALL}
                 className="border-emerald-100 bg-emerald-50/50 dark:border-emerald-800/50 dark:bg-emerald-950/30"
               />
             </div>
@@ -845,7 +855,11 @@ export default function StudentCoursesPage() {
               )}
 
               {category !== ALL && (
-                <span className={filterChip}>{category}</span>
+                <span className={filterChip}>
+                  {category === EMPTY_OPTION_VALUE
+                    ? EMPTY_OPTION_LABEL
+                    : category}
+                </span>
               )}
 
               {selectedLevel !== ALL && (

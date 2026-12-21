@@ -41,7 +41,9 @@ import { StatCard } from "@/components/shared/stat-card";
 import {
   ChartCard,
   axisProps,
+  categoryAxisProps,
   chartTooltipStyle,
+  useNarrowChart,
 } from "@/components/shared/chart-card";
 import { ErrorState, PageSkeleton } from "@/components/shared/states";
 import { PaymentBadge } from "@/components/admin/badges";
@@ -380,6 +382,7 @@ function normalizeOverview(raw: Record<string, unknown>): OverviewData {
 // =====================================================
 
 export default function AdminOverviewPage() {
+  const narrowChart = useNarrowChart();
   const [data, setData] = useState<OverviewData>(emptyData);
   // loading hanya untuk muatan pertama (skeleton). Refresh
   // berikutnya memakai refreshing agar data lama tetap tampil.
@@ -757,7 +760,7 @@ export default function AdminOverviewPage() {
               margin={{
                 top: 8,
                 right: 12,
-                left: -16,
+                left: 0,
                 bottom: 0,
               }}
             >
@@ -767,8 +770,8 @@ export default function AdminOverviewPage() {
                 stroke="hsl(var(--border))"
               />
 
-              <XAxis dataKey="bulan" {...axisProps} />
-              <YAxis {...axisProps} />
+              <XAxis dataKey="bulan" {...axisProps} {...categoryAxisProps(narrowChart)} />
+              <YAxis {...axisProps} width={40} />
 
               <Tooltip
                 {...chartTooltipStyle}
@@ -860,7 +863,7 @@ export default function AdminOverviewPage() {
               margin={{
                 top: 8,
                 right: 8,
-                left: -16,
+                left: 0,
                 bottom: 0,
               }}
             >
@@ -891,8 +894,8 @@ export default function AdminOverviewPage() {
                 stroke="hsl(var(--border))"
               />
 
-              <XAxis dataKey="bulan" {...axisProps} />
-              <YAxis {...axisProps} />
+              <XAxis dataKey="bulan" {...axisProps} {...categoryAxisProps(narrowChart)} />
+              <YAxis {...axisProps} width={40} />
 
               <Tooltip
                 {...chartTooltipStyle}

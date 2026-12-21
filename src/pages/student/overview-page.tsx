@@ -1446,9 +1446,9 @@ export default function StudentOverviewPage() {
                       data={weeklyData}
                       margin={{
                         top: 10,
-                        right: 10,
-                        left: -25,
-                        bottom: 0,
+                        right: 14,
+                        left: 0,
+                        bottom: 4,
                       }}
                     >
                       <defs>
@@ -1490,6 +1490,9 @@ export default function StudentOverviewPage() {
                         dataKey="day"
                         tickLine={false}
                         axisLine={false}
+                        interval={0}
+                        minTickGap={4}
+                        padding={{ left: 10, right: 10 }}
                         tick={{
                           fill: "hsl(var(--muted-foreground))",
                           fontSize: 11,
@@ -1499,6 +1502,7 @@ export default function StudentOverviewPage() {
                       <YAxis
                         tickLine={false}
                         axisLine={false}
+                        width={36}
                         tick={{
                           fill: "hsl(var(--muted-foreground))",
                           fontSize: 11,
