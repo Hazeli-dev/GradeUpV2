@@ -23,32 +23,19 @@ export function useCatalogCounts(enabled = true): CatalogCounts | null {
     let mounted = true;
 
     async function loadCounts() {
-      const [courses, freeCourses, exams, lessonCounts] =
-        await Promise.all([
-          supabase
-            .from("courses")
-            .select("id", { count: "exact", head: true })
-            .eq("status", "Published"),
-          supabase
-            .from("courses")
-            .select("id", { count: "exact", head: true })
-            .eq("status", "Published")
-            .eq("premium", false),
-          // Jumlah paket ujian lewat RPC agregat: count langsung
-          // dari client terbatasi RLS (siswa login hanya membaca
-          // paket kelasnya), sehingga angkanya salah. RPC hanya
-          // mengembalikan total paket terbit.
-          supabase.rpc("get_published_exam_package_count"),
-          supabase.rpc("get_course_lesson_counts"),
-        ]);
+      // Semua angka lewat RPC agregat. Count langsung dari
+      // client terbatasi RLS dan untuk pengunjung anonim
+      // terbukti mengembalikan 0/null padahal kursusnya ada,
+      // sehingga beranda pernah menampilkan "0 kursus gratis".
+      // RPC hanya mengembalikan total terbit.
+      const [courseCounts, exams, lessonCounts] = await Promise.all([
+        supabase.rpc("get_published_course_counts"),
+        supabase.rpc("get_published_exam_package_count"),
+        supabase.rpc("get_course_lesson_counts"),
+      ]);
 
       if (!mounted) return;
-      if (
-        courses.error ||
-        freeCourses.error ||
-        exams.error ||
-        lessonCounts.error
-      ) {
+      if (courseCounts.error || exams.error || lessonCounts.error) {
         return;
       }
 
@@ -56,12 +43,31 @@ export function useCatalogCounts(enabled = true): CatalogCounts | null {
         (lessonCounts.data ?? []) as { lesson_count: number }[]
       ).reduce((total, row) => total + Number(row.lesson_count || 0), 0);
 
-      setCatalogCounts({
-        courses: courses.count ?? 0,
-        freeCourses: freeCourses.count ?? 0,
+      const row = (
+        (courseCounts.data ?? []) as {
+          courses: number;
+          free_courses: number;
+        }[]
+      )[0];
+      const counts: CatalogCounts = {
+        courses: Number(row?.courses ?? 0),
+        freeCourses: Number(row?.free_courses ?? 0),
         lessons,
         exams: Number(exams.data ?? 0),
-      });
+      };
+
+      // Angka nol/kosong berarti data belum pasti: tampilkan
+      // redaksi tanpa angka, jangan klaim "0 kursus gratis".
+      if (
+        counts.courses <= 0 ||
+        counts.freeCourses <= 0 ||
+        counts.lessons <= 0 ||
+        counts.exams <= 0
+      ) {
+        return;
+      }
+
+      setCatalogCounts(counts);
     }
 
     loadCounts();
