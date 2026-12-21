@@ -3,7 +3,11 @@ import { useSearchParams } from "react-router-dom";
 import type { ReactNode } from "react";
 import { SectionHeading } from "@/components/shared/page-header";
 import { SearchInput } from "@/components/shared/search-input";
-import { FilterSelect } from "@/components/shared/filter-select";
+import {
+  EMPTY_OPTION_VALUE,
+  FilterSelect,
+  matchesFilterOption,
+} from "@/components/shared/filter-select";
 import { CourseCard } from "@/components/shared/course-card";
 import { CardGridSkeleton, EmptyState, ErrorState } from "@/components/shared/states";
 import { Button } from "@/components/ui/button";
@@ -115,7 +119,9 @@ export default function PublicCoursesPage() {
         query: q.trim(),
         kind: "courses",
         level,
-        category,
+        // Sentinel "Tanpa kategori" bukan nama kategori di database:
+        // jangan kirim ke RPC, penyaringan kosongnya di klien (filtered).
+        category: category === EMPTY_OPTION_VALUE ? "all" : category,
         limit: 20,
       })
         .then((result) => {
@@ -139,13 +145,38 @@ export default function PublicCoursesPage() {
     };
   }, [q, category, level, searching, searchNonce]);
 
+  // Opsi dropdown kategori: nama dari tabel categories digabung kategori
+  // kursus terbit yang benar-benar tampil, supaya tidak ada kursus yang
+  // tak terjangkau filter dan kategori kosong/null tetap muncul sebagai
+  // opsi berlabel "Tanpa kategori" (null di sini), bukan label kosong.
+  const categoryOptions = useMemo<Array<string | null>>(() => {
+    const names = new Set<string>();
+    let hasEmptyCategory = false;
+    const collect = (raw: string | null | undefined) => {
+      const name = raw?.trim() ?? "";
+      if (name === "") hasEmptyCategory = true;
+      else names.add(name);
+    };
+    (categories ?? []).forEach((c) => collect(c.name));
+    (data ?? [])
+      .filter((c) => c.status === "Published")
+      .forEach((c) => collect(c.category));
+    const sorted = [...names].sort((a, b) => a.localeCompare(b, "id"));
+    return hasEmptyCategory ? [...sorted, null] : sorted;
+  }, [categories, data]);
+
   const filtered = useMemo(
     () =>
       searching
-        ? (searchResult?.courses ?? [])
+        ? // Hasil RPC disaring lagi di klien: wajib untuk opsi
+          // "Tanpa kategori" (sentinel tidak dikirim ke RPC, lihat di
+          // atas), dan tidak mengubah hasil untuk kategori bernama.
+          (searchResult?.courses ?? []).filter((c) =>
+            matchesFilterOption(category, c.category)
+          )
         : (data ?? [])
             .filter((c) => c.status === "Published")
-            .filter((c) => category === "all" || c.category === category)
+            .filter((c) => matchesFilterOption(category, c.category))
             .filter((c) => level === "all" || c.level === level),
     [data, category, level, searching, searchResult]
   );
@@ -172,7 +203,7 @@ export default function PublicCoursesPage() {
         </div>
         <div className="mt-10 flex flex-col gap-3 rounded-2xl border border-emerald-200/70 bg-card/70 p-3 shadow-[0_16px_44px_-26px_rgba(15,118,110,0.4)] backdrop-blur-md dark:border-emerald-900/40 sm:flex-row">
           <SearchInput value={q} onChange={setQ} placeholder="Cari materi..." className="flex-1" />
-          <FilterSelect value={category} onChange={setCategory} options={(categories ?? []).map((c) => c.name)} allLabel="Semua kategori" />
+          <FilterSelect value={category} onChange={setCategory} options={categoryOptions} allLabel="Semua kategori" />
           <FilterSelect value={level} onChange={setLevel} options={[...LEVELS]} allLabel="Semua jenjang" />
         </div>
         <div className="mt-8">

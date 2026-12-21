@@ -987,12 +987,18 @@ export default function StudentExamDetailPage() {
           }
         }}
       >
-        <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto rounded-2xl border-emerald-200/70 bg-card dark:border-emerald-900/50">
+        {/* HP: tinggi dialog dibatasi viewport yang benar-benar terlihat
+            (dvh, bukan vh yang tertutup bar alamat browser). Konten
+            tengah yang bergulir; footer berisi persetujuan + tombol
+            selalu terlihat di bawah. */}
+        <DialogContent className="flex max-h-[calc(100dvh-2rem)] max-w-xl flex-col gap-0 overflow-hidden rounded-2xl border-emerald-200/70 bg-card p-0 dark:border-emerald-900/50 sm:max-h-[90dvh]">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-500"
+            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-500"
           />
 
+          {/* Area konten yang bergulir */}
+          <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-5 pb-5 pt-6 sm:px-6">
           <DialogHeader>
             <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-700/25">
               <ClipboardCheck className="h-6 w-6" />
@@ -1080,47 +1086,51 @@ export default function StudentExamDetailPage() {
             </div>
           </div>
 
-          {/* AGREEMENT */}
-          <div className="flex items-start gap-3 rounded-xl border border-emerald-200/70 bg-muted/30 p-3.5 dark:border-emerald-900/40">
-            <Checkbox
-              id="agree"
-              checked={agreed}
-              onCheckedChange={(value) => setAgreed(value === true)}
-              className="mt-0.5"
-            />
-
-            <Label
-              htmlFor="agree"
-              className="cursor-pointer text-xs font-medium leading-relaxed text-muted-foreground"
-            >
-              Saya sudah membaca dan memahami instruksi serta siap
-              mengerjakan ujian ini.
-            </Label>
           </div>
 
-          {/* ACTIONS */}
-          <DialogFooter className="gap-2 sm:gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                setOpen(false);
-                setAgreed(false);
-              }}
-              className="rounded-xl"
-            >
-              Batal
-            </Button>
+          {/* ACTIONS: footer menempel di bawah dialog, tidak ikut bergulir */}
+          <DialogFooter className="sticky bottom-0 z-10 shrink-0 flex-col gap-3 border-t border-emerald-200/70 bg-card px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] dark:border-emerald-900/50 sm:flex-col sm:justify-start sm:gap-3 sm:px-6">
+            {/* AGREEMENT */}
+            <div className="flex items-start gap-3 rounded-xl border border-emerald-200/70 bg-muted/30 p-3.5 dark:border-emerald-900/40">
+              <Checkbox
+                id="agree"
+                checked={agreed}
+                onCheckedChange={(value) => setAgreed(value === true)}
+                className="mt-0.5"
+              />
 
-            <Button
-              type="button"
-              disabled={!agreed}
-              onClick={handleConfirmStart}
-              className="gap-2 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 font-bold text-white shadow-lg shadow-emerald-700/25 hover:from-emerald-600 hover:to-teal-700"
-            >
-              <Play className="h-4 w-4 fill-current" />
-              Mulai Sekarang
-            </Button>
+              <Label
+                htmlFor="agree"
+                className="cursor-pointer text-xs font-medium leading-relaxed text-muted-foreground"
+              >
+                Saya sudah membaca dan memahami instruksi serta siap
+                mengerjakan ujian ini.
+              </Label>
+            </div>
+
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setOpen(false);
+                  setAgreed(false);
+                }}
+                className="min-h-11 rounded-xl"
+              >
+                Batal
+              </Button>
+
+              <Button
+                type="button"
+                disabled={!agreed}
+                onClick={handleConfirmStart}
+                className="min-h-11 gap-2 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 font-bold text-white shadow-lg shadow-emerald-700/25 hover:from-emerald-600 hover:to-teal-700"
+              >
+                <Play className="h-4 w-4 fill-current" />
+                Mulai Sekarang
+              </Button>
+            </div>
           </DialogFooter>
         </DialogContent>
       </Dialog>

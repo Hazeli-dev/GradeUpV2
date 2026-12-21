@@ -135,8 +135,11 @@ export function CourseThumbnail({
           <div className="absolute inset-0 opacity-60 [background-image:radial-gradient(rgba(255,255,255,0.22)_1px,transparent_1px)] [background-size:18px_18px] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
 
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 pb-8 pt-2 text-center">
-            <GraduationCap className="h-14 w-14 text-white/35" />
-            <p className="line-clamp-2 text-lg font-extrabold leading-snug tracking-tight text-white">
+            <GraduationCap className="h-10 w-10 shrink-0 text-white/35 sm:h-14 sm:w-14" />
+            <p
+              title={course.title}
+              className="line-clamp-3 break-words text-base font-extrabold leading-snug tracking-tight text-white sm:text-lg"
+            >
               {course.title}
             </p>
           </div>
@@ -150,8 +153,8 @@ export function CourseThumbnail({
       </div>
 
       <div className="absolute bottom-4 left-4 right-4 z-10">
-        <Badge className="max-w-full truncate border border-white/30 bg-white/95 px-3 py-1 text-[10px] font-bold text-primary shadow-sm hover:bg-white">
-          {course.category || "Materi Pembelajaran"}
+        <Badge className="max-w-full whitespace-normal break-words rounded-2xl border border-emerald-900/20 bg-white px-3 py-1 text-left text-[10px] font-bold leading-snug text-emerald-900 shadow-sm hover:bg-white dark:bg-white dark:text-emerald-900 dark:hover:bg-white">
+          {course.category?.trim() || "Materi Pembelajaran"}
         </Badge>
       </div>
     </div>
@@ -181,7 +184,7 @@ export const CourseCard = memo(function CourseCard({
   const duration = course.duration;
   const rating = course.rating;
   const students = course.students;
-  const level = course.level || "Umum";
+  const level = course.level?.trim() || "Umum";
 
   const description =
     course.description ||
@@ -249,12 +252,12 @@ export const CourseCard = memo(function CourseCard({
 
           <div className="absolute right-3 top-3 z-10">
             {course.premium ? (
-              <Badge className="gap-1 border border-amber-300/30 bg-amber-400/95 px-2.5 py-1 text-[10px] font-bold text-amber-950 shadow-sm hover:bg-amber-400">
+              <Badge className="gap-1 border border-amber-600/40 bg-amber-400 px-2.5 py-1 text-[10px] font-bold text-amber-950 shadow-sm hover:bg-amber-400 dark:bg-amber-400 dark:text-amber-950 dark:hover:bg-amber-400">
                 <Lock className="h-3 w-3" />
                 Premium
               </Badge>
             ) : (
-              <Badge className="gap-1 border border-white/30 bg-white/95 px-2.5 py-1 text-[10px] font-bold text-emerald-700 shadow-sm hover:bg-white">
+              <Badge className="gap-1 border border-emerald-900/20 bg-white px-2.5 py-1 text-[10px] font-bold text-emerald-800 shadow-sm hover:bg-white dark:bg-white dark:text-emerald-800 dark:hover:bg-white">
                 <CheckCircle2 className="h-3 w-3" />
                 Gratis
               </Badge>
@@ -275,7 +278,7 @@ export const CourseCard = memo(function CourseCard({
           <div className="flex items-center justify-between gap-2">
             <Badge
               variant="muted"
-              className="max-w-full truncate text-[10px] font-semibold"
+              className="max-w-full whitespace-normal break-words rounded-2xl text-left text-[10px] font-semibold leading-snug"
             >
               {level}
             </Badge>
@@ -289,7 +292,13 @@ export const CourseCard = memo(function CourseCard({
           </div>
 
           <div className="space-y-1.5">
-            <h3 className="line-clamp-2 min-h-[2.75rem] break-words text-base font-extrabold leading-snug tracking-tight text-foreground transition-colors group-hover:text-primary">
+            {/* Mobile 1 kolom: judul tampil penuh (wrap), tidak dipotong
+                ellipsis. sm+ grid multi-kolom: clamp 2 baris + min-h agar
+                kartu sejajar; judul utuh tetap di atribut title. */}
+            <h3
+              title={course.title}
+              className="break-words text-base font-extrabold leading-snug tracking-tight text-foreground transition-colors group-hover:text-primary sm:line-clamp-2 sm:min-h-[2.75rem]"
+            >
               {course.title}
             </h3>
 

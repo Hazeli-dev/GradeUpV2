@@ -27,6 +27,7 @@ export function StudentLayout() {
         nav={STUDENT_NAV}
         storageKey="gradeup-student-sidebar"
         showGlobalSearch
+        reserveFabSpace
         actionItem={{ ...UPGRADE_NAV, onClick: openUpgrade }}
         topBanner={
           <>

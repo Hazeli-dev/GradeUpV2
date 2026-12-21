@@ -115,11 +115,14 @@ export function FloatingPromo({
         aria-label={isOpen ? "Tutup promo GradeUp" : "Lihat promo GradeUp"}
         aria-expanded={isOpen}
         className={cn(
-          "fixed bottom-20 right-5 z-40 sm:bottom-24 sm:right-7",
+          // HP: tombol bundar ikon-saja h-12 w-12 sejajar tombol
+          // chat di bawahnya, agar tidak menutupi lebar kartu/
+          // bar progres; label teks tampil mulai sm.
+          "fixed bottom-20 right-4 z-40 h-12 w-12 justify-center sm:bottom-24 sm:right-7 sm:h-auto sm:w-auto",
           "group flex items-center gap-2.5 rounded-full",
           "border border-emerald-300/50",
           "bg-gradient-to-r from-teal-700 via-emerald-600 to-emerald-500",
-          "px-4 py-3 text-sm font-bold text-white",
+          "px-0 py-0 text-sm font-bold text-white sm:px-4 sm:py-3",
           "shadow-xl shadow-emerald-600/25",
           "transition-all duration-300 ease-out",
           "hover:-translate-y-1 hover:shadow-2xl hover:shadow-emerald-600/30",
@@ -136,10 +139,12 @@ export function FloatingPromo({
           )}
         </span>
 
-        <span>{isOpen ? "Tutup Promo" : "Promo Spesial"}</span>
+        <span className="hidden sm:inline">
+          {isOpen ? "Tutup Promo" : "Promo Spesial"}
+        </span>
 
         {!isOpen && (
-          <Sparkles className="h-4 w-4 animate-pulse" />
+          <Sparkles className="hidden h-4 w-4 animate-pulse sm:block" />
         )}
       </button>
 
@@ -147,7 +152,7 @@ export function FloatingPromo({
       {isOpen && (
         <div
           className={cn(
-            "fixed bottom-36 right-5 z-40 sm:bottom-40 sm:right-7",
+            "fixed bottom-36 right-4 z-40 sm:bottom-40 sm:right-7",
             "w-[calc(100vw-2.5rem)] max-w-[360px]",
             "animate-in fade-in slide-in-from-bottom-3 duration-300"
           )}

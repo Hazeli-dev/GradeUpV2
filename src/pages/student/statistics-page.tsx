@@ -42,8 +42,10 @@ import { PageHeader } from "@/components/shared/page-header";
 import {
   ChartCard,
   axisProps,
+  categoryAxisProps,
   chartGridProps,
   chartTooltipStyle,
+  useNarrowChart,
 } from "@/components/shared/chart-card";
 import { StatCard } from "@/components/shared/stat-card";
 import { PageSkeleton, EmptyState } from "@/components/shared/states";
@@ -519,6 +521,7 @@ function generateDetailedLearningInsight(
 }
 
 export default function StatisticsPage() {
+  const narrowChart = useNarrowChart();
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -1531,7 +1534,8 @@ export default function StatisticsPage() {
                         dataKey="tanggal"
                         {...axisProps}
                         interval="preserveStartEnd"
-                        minTickGap={30}
+                        minTickGap={narrowChart ? 44 : 30}
+                        padding={{ left: 10, right: 10 }}
                       />
                       <YAxis
                         domain={[0, 100]}
@@ -1615,7 +1619,7 @@ export default function StatisticsPage() {
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart
                       data={categoryPerformance}
-                      margin={{ top: 12, right: 12, left: 0, bottom: 2 }}
+                      margin={{ top: 12, right: 16, left: 0, bottom: 4 }}
                     >
                       <defs>
                         <linearGradient
@@ -1641,13 +1645,7 @@ export default function StatisticsPage() {
                       <XAxis
                         dataKey="kategori"
                         {...axisProps}
-                        interval="preserveStartEnd"
-                        minTickGap={18}
-                        tickFormatter={(value: string) =>
-                          value.length > 18
-                            ? `${value.slice(0, 17)}…`
-                            : value
-                        }
+                        {...categoryAxisProps(narrowChart)}
                       />
                       <YAxis
                         domain={[0, 100]}
