@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 mkdirSync(join(root, "public", "avatars"), { recursive: true });
-for (let n = 1; n <= 12; n += 1) {
+for (let n = 1; n <= 24; n += 1) {
   const name = `avatar-${String(n).padStart(2, "0")}`;
   const base64 = readFileSync(
     join(root, "scripts", `${name}.webp.base64.txt`),
