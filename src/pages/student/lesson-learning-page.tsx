@@ -70,6 +70,7 @@ type LessonInfo = {
   title: string;
   description: string | null;
   estimated_minutes: number;
+  youtube_video_id?: string | null;
   module: {
     id: string;
     title: string;
@@ -1017,6 +1018,7 @@ export default function LessonLearningPage() {
             title,
             description,
             estimated_minutes,
+            youtube_video_id,
             module:course_modules!inner (
               id,
               title,
@@ -2204,6 +2206,18 @@ export default function LessonLearningPage() {
 
               {selectedSection ? (
                 <>
+                  {/* VIDEO PENJELASAN LEVEL PELAJARAN: satu video per
+                      pelajaran, tampil di atas materi bagian pertama.
+                      ID hanya terbaca siswa berhak lewat RLS
+                      course_lessons (anon tidak diberi kolom ini). */}
+                  {selectedSectionIndex === 0 && lesson.youtube_video_id ? (
+                    <VideoPenjelasan
+                      key={`lesson-${lesson.id}`}
+                      videoId={lesson.youtube_video_id}
+                      sectionTitle={lesson.title}
+                    />
+                  ) : null}
+
                   {/* SECTION TITLE */}
                   <div
                     ref={sectionTitleRef}
@@ -2223,11 +2237,14 @@ export default function LessonLearningPage() {
 
                   {/* VIDEO PENJELASAN (hanya tampil bila bagian ini
                       punya youtube_video_id; di atas teks materi) */}
-                  <VideoPenjelasan
-                    key={selectedSection.section_id}
-                    videoId={selectedSection.youtube_video_id}
-                    sectionTitle={selectedSection.title}
-                  />
+                  {selectedSection.youtube_video_id !==
+                  lesson.youtube_video_id ? (
+                    <VideoPenjelasan
+                      key={selectedSection.section_id}
+                      videoId={selectedSection.youtube_video_id}
+                      sectionTitle={selectedSection.title}
+                    />
+                  ) : null}
 
                   {/* LESSON CONTENT */}
                   <div className="min-w-0 px-4 py-5 sm:px-7 sm:py-9 lg:px-9 lg:py-10">
