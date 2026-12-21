@@ -17,9 +17,9 @@ async function sendPush(
   tag: string,
 ) {
   const secret = Deno.env.get("PUSH_INTERNAL_SECRET") ?? "";
-  if (!secret) return;
+  if (!secret) return false;
   try {
-    await fetch(`${supabaseUrl}/functions/v1/send-push`, {
+    const res = await fetch(`${supabaseUrl}/functions/v1/send-push`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -35,8 +35,16 @@ async function sendPush(
         ttl: 86400,
       }),
     });
+    if (!res.ok) {
+      // Jangan telan kegagalan HTTP (mis. 401 secret tidak cocok):
+      // catat statusnya agar terlihat di log Edge Function.
+      console.error("Push transaksi ditolak send-push:", res.status);
+      return false;
+    }
+    return true;
   } catch (err) {
     console.error("Push transaksi gagal:", err instanceof Error ? err.message : err);
+    return false;
   }
 }
 
@@ -46,6 +54,13 @@ export async function notifyTransactionSuccessBestEffort(
   invoiceNumber: string,
 ) {
   try {
+    // Secret kosong = push pasti gagal; jangan bakar klaim
+    // anti-dobel, supaya callback/rekonsiliasi berikutnya
+    // masih bisa mengirim sesudah konfigurasi diperbaiki.
+    if (!Deno.env.get("PUSH_INTERNAL_SECRET")) {
+      console.error("Push transaksi dilewati: PUSH_INTERNAL_SECRET kosong.");
+      return;
+    }
     const { data: claimed, error } = await supabase.rpc(
       "claim_transaction_push",
       { p_invoice_number: invoiceNumber },

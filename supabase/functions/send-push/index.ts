@@ -151,6 +151,9 @@ Deno.serve(async (req) => {
           // high: pengingat harus membangunkan perangkat tidur;
           // normal dapat ditahan FCM sampai aplikasi dibuka.
           Urgency: "high",
+          // Topic = collapse key: push sejenis yang tertahan di FCM
+          // digantikan yang terbaru, antrean tidak menumpuk.
+          Topic: tag.slice(0, 32),
         },
         body: encrypted,
       });
