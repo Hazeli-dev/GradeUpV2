@@ -190,8 +190,9 @@ export async function signUp(
 
     return {
       ok: true,
-      message:
-        "Pendaftaran berhasil! Silakan periksa email untuk verifikasi akun.",
+      message: data.session
+        ? "Pendaftaran berhasil! Selamat datang di GradeUp."
+        : "Pendaftaran berhasil! Silakan periksa email untuk verifikasi akun.",
       data,
     };
   } catch (err: unknown) {
