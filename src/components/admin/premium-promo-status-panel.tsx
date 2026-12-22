@@ -224,6 +224,50 @@ export function PremiumPromoStatusPanel() {
       : 0;
   const cronNext = nextCronLabel(reminder?.cron?.schedule);
 
+  const renderPhase2Recipient = (recipient: Phase2Recipient, index: number) => (
+    <li
+      key={`${recipient.kind}-${recipient.event_at ?? index}-${index}`}
+      className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-xl bg-white/80 px-3 py-2 dark:bg-emerald-900/40"
+    >
+      <span className="min-w-0">
+        <span className="break-words font-semibold">{recipient.display_name}</span>
+        <span className="block text-xs text-slate-500 dark:text-slate-300">
+          {recipient.kind === "referrer_reward"
+            ? `Hadiah cair ${formatDate(recipient.event_at)}${recipient.referred_name ? ` · teman: ${recipient.referred_name}` : ""}`
+            : `Daftar ${formatDate(recipient.registered_at)}${recipient.kind === "referral" && recipient.inviter_name ? ` · diajak ${recipient.inviter_name}` : ""}`}
+        </span>
+      </span>
+      <span
+        className={
+          recipient.kind === "referral"
+            ? "shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-200"
+            : recipient.kind === "referrer_reward"
+              ? "shrink-0 rounded-full bg-sky-100 px-2.5 py-1 text-xs font-bold text-sky-800 dark:bg-sky-950 dark:text-sky-200"
+              : "shrink-0 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
+        }
+      >
+        {recipient.kind === "referral"
+          ? `Referral ${recipient.days} hari`
+          : recipient.kind === "referrer_reward"
+            ? `Hadiah pengundang ${recipient.days} hari`
+            : `Tanpa referral ${recipient.days} hari`}
+      </span>
+    </li>
+  );
+
+  const renderDueStudent = (student: DueStudent, index: number) => (
+    <li
+      key={`${student.premium_until}-${index}`}
+      className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 py-1"
+    >
+      <span className="min-w-0 break-words font-medium">{student.display_name}</span>
+      <span className="shrink-0 text-slate-500">
+        berakhir {formatDate(student.premium_until)} (
+        {student.days_left === 0 ? "hari ini" : `${student.days_left} hari lagi`})
+      </span>
+    </li>
+  );
+
   return (
     <Card className="relative overflow-hidden rounded-3xl border-slate-200/80 bg-white/85 shadow-[0_12px_36px_-24px_rgba(15,118,110,0.35)] backdrop-blur-sm dark:border-slate-700/70 dark:bg-slate-900/80">
       <CardHeader className="flex flex-row items-center justify-between gap-3 pb-3">
@@ -231,7 +275,7 @@ export function PremiumPromoStatusPanel() {
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-teal-700 dark:bg-emerald-950 dark:text-emerald-300">
             <BellRing className="h-4 w-4" />
           </span>
-          Promo 100 Pertama &amp; Pengingat
+          Promo &amp; Pengingat
         </CardTitle>
         <Button
           variant="outline"
@@ -244,7 +288,7 @@ export function PremiumPromoStatusPanel() {
           Muat Ulang
         </Button>
       </CardHeader>
-      <CardContent className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+      <CardContent className="space-y-6">
         {/* PROMO 100 PERTAMA */}
         <section aria-label="Status promo 100 pendaftar pertama">
           <div className="flex items-center gap-2">
@@ -317,36 +361,17 @@ export function PremiumPromoStatusPanel() {
                     ) : null}
                   </div>
 
-                  <dl className="mt-3 space-y-2">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <dt className="text-slate-600 dark:text-slate-300">
-                        Pendaftar baru tanpa referral
-                      </dt>
-                      <dd className="shrink-0 font-bold">
-                        {phase2.signup_days ?? 7} hari
-                      </dd>
-                    </div>
-                    <div className="flex items-baseline justify-between gap-3">
-                      <dt className="text-slate-600 dark:text-slate-300">
-                        Pendaftar lewat referral
-                      </dt>
-                      <dd className="shrink-0 text-right font-bold">
-                        {phase2.invited_days} hari
-                        <span className="block text-xs font-medium text-slate-500">
-                          tidak ditumpuk
-                        </span>
-                      </dd>
-                    </div>
-                    <div className="flex items-baseline justify-between gap-3">
-                      <dt className="text-slate-600 dark:text-slate-300">
-                        Pengundang, sesudah temannya mengisi kelas dan
-                        menyelesaikan paket pertama
-                      </dt>
-                      <dd className="shrink-0 font-bold">
-                        {phase2.referrer_days} hari
-                      </dd>
-                    </div>
-                  </dl>
+                  <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
+                    <span className="rounded-full bg-white/80 px-3 py-1.5 dark:bg-emerald-900/40">
+                      Tanpa referral {phase2.signup_days ?? 7} hari
+                    </span>
+                    <span className="rounded-full bg-white/80 px-3 py-1.5 dark:bg-emerald-900/40">
+                      Lewat referral {phase2.invited_days} hari, tidak ditumpuk
+                    </span>
+                    <span className="rounded-full bg-white/80 px-3 py-1.5 dark:bg-emerald-900/40">
+                      Pengundang {phase2.referrer_days} hari sesudah temannya isi kelas + paket pertama
+                    </span>
+                  </div>
 
                   <div className="mt-4 grid grid-cols-3 gap-2 text-center">
                     <div className="rounded-xl bg-white/80 px-2 py-3 dark:bg-emerald-900/40">
@@ -385,59 +410,34 @@ export function PremiumPromoStatusPanel() {
                       tampil di sini beserta jenisnya.
                     </p>
                   ) : (
-                    <ul className="mt-2 space-y-2">
-                      {phase2.recent_recipients.map((recipient, index) => (
-                        <li
-                          key={`${recipient.kind}-${recipient.event_at ?? index}-${index}`}
-                          className="rounded-xl bg-white/80 p-3 dark:bg-emerald-900/40"
-                        >
-                          <div className="flex flex-wrap items-start justify-between gap-2">
-                            <span className="min-w-0 break-words font-semibold">
-                              {recipient.display_name}
-                            </span>
-                            <span
-                              className={
-                                recipient.kind === "referral"
-                                  ? "shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-200"
-                                  : recipient.kind === "referrer_reward"
-                                    ? "shrink-0 rounded-full bg-sky-100 px-2.5 py-1 text-xs font-bold text-sky-800 dark:bg-sky-950 dark:text-sky-200"
-                                    : "shrink-0 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
-                              }
-                            >
-                              {recipient.kind === "referral"
-                                ? `Referral ${recipient.days} hari`
-                                : recipient.kind === "referrer_reward"
-                                  ? `Hadiah pengundang ${recipient.days} hari`
-                                  : `Tanpa referral ${recipient.days} hari`}
-                            </span>
-                          </div>
-                          <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-300">
-                            {recipient.kind === "referrer_reward" ? (
-                              <>
-                                Hadiah cair {formatDate(recipient.event_at)}
-                                {recipient.referred_name
-                                  ? ` · teman yang diajak: ${recipient.referred_name}`
-                                  : ""}
-                              </>
-                            ) : (
-                              <>
-                                Daftar {formatDate(recipient.registered_at)}
-                                {recipient.kind === "referral" &&
-                                recipient.inviter_name
-                                  ? ` · diajak oleh ${recipient.inviter_name}`
-                                  : ""}
-                              </>
-                            )}
-                          </p>
-                        </li>
-                      ))}
-                    </ul>
+                    <>
+                      <ul className="mt-2 space-y-2">
+                        {phase2.recent_recipients
+                          .slice(0, 5)
+                          .map(renderPhase2Recipient)}
+                      </ul>
+                      {phase2.recent_recipients.length > 5 ? (
+                        <details className="mt-2">
+                          <summary className="cursor-pointer text-sm font-semibold text-teal-700 dark:text-emerald-300">
+                            Lihat {phase2.recent_recipients.length - 5} penerima lainnya
+                          </summary>
+                          <ul className="mt-2 space-y-2">
+                            {phase2.recent_recipients
+                              .slice(5)
+                              .map((recipient, index) =>
+                                renderPhase2Recipient(recipient, index + 5),
+                              )}
+                          </ul>
+                        </details>
+                      ) : null}
+                    </>
                   )}
                 </div>
               ) : null}
-              <h4 className="mt-4 text-xs font-bold uppercase tracking-wide text-slate-500">
-                Penerima promo 100 terakhir
-              </h4>
+              <details className="mt-4">
+                <summary className="cursor-pointer text-sm font-semibold text-teal-700 dark:text-emerald-300">
+                  Penerima promo 100 terakhir
+                </summary>
               {promo.recipients.length === 0 ? (
                 <p className="mt-1 text-sm text-slate-500">
                   Belum ada penerima promo.
@@ -457,6 +457,7 @@ export function PremiumPromoStatusPanel() {
                   ))}
                 </ul>
               )}
+              </details>
               <Link
                 to="/admin/promos"
                 className="mt-3 inline-block text-sm font-semibold text-teal-700 underline-offset-2 hover:underline dark:text-emerald-300"
@@ -467,6 +468,7 @@ export function PremiumPromoStatusPanel() {
           )}
         </section>
 
+        <div className="grid gap-6 border-t border-slate-100 pt-6 dark:border-slate-800 lg:grid-cols-2">
         {/* PENGGINAT PREMIUM */}
         <section aria-label="Status pengingat Premium">
           <div className="flex items-center gap-2">
@@ -565,23 +567,23 @@ export function PremiumPromoStatusPanel() {
                   Tidak ada siswa Premium yang jatuh tempo dalam 7 hari.
                 </p>
               ) : (
-                <ul className="mt-1 space-y-1 text-sm">
-                  {reminder.due_next_7_days_list.map((student, index) => (
-                    <li
-                      key={`${student.premium_until}-${index}`}
-                      className="flex items-baseline justify-between gap-3"
-                    >
-                      <span className="font-medium">{student.display_name}</span>
-                      <span className="shrink-0 text-slate-500">
-                        berakhir {formatDate(student.premium_until)} (
-                        {student.days_left === 0
-                          ? "hari ini"
-                          : `${student.days_left} hari lagi`}
-                        )
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                <>
+                  <ul className="mt-1 divide-y divide-slate-100 text-sm dark:divide-slate-800">
+                    {reminder.due_next_7_days_list.slice(0, 5).map(renderDueStudent)}
+                  </ul>
+                  {reminder.due_next_7_days_list.length > 5 ? (
+                    <details className="mt-1">
+                      <summary className="cursor-pointer text-sm font-semibold text-teal-700 dark:text-emerald-300">
+                        Lihat {reminder.due_next_7_days_list.length - 5} siswa lainnya
+                      </summary>
+                      <ul className="mt-1 divide-y divide-slate-100 text-sm dark:divide-slate-800">
+                        {reminder.due_next_7_days_list
+                          .slice(5)
+                          .map((student, index) => renderDueStudent(student, index + 5))}
+                      </ul>
+                    </details>
+                  ) : null}
+                </>
               )}
             </>
           )}
@@ -661,6 +663,7 @@ export function PremiumPromoStatusPanel() {
             </>
           )}
         </section>
+        </div>
       </CardContent>
     </Card>
   );
