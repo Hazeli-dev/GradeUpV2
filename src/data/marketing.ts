@@ -209,7 +209,7 @@ export const faqs: FaqItem[] = [
     category: "Akun",
     question: "Apakah pendaftaran akun GradeUp gratis?",
     answer:
-      "Ya, pendaftaran akun gratis. Akun Gratis mendapat kursus gratis Level 1 SD (termasuk PAI dan PJOK) plus Matematika Bilangan & Operasi Hitung gratis di tiap fase berikutnya sampai SMA, coba soal tanpa daftar, fitur belajar harian, dan jatah coba Persiapan TKA (1 latihan + tryout ANCHOR per mapel-jenjang). Paket ujian selain jatah coba TKA itu khusus Premium.",
+      "Ya, pendaftaran akun gratis. Akun Gratis mendapat 16 kursus gratis: kursus Level 1 SD (termasuk PAI dan PJOK) plus Matematika Bilangan & Operasi Hitung gratis di tiap fase berikutnya sampai SMA, coba soal tanpa daftar, fitur belajar harian, dan jatah coba Persiapan TKA (1 latihan + tryout ANCHOR per mapel-jenjang). Paket ujian selain jatah coba TKA itu khusus Premium.",
   },
   {
     id: "f-13",
@@ -387,7 +387,7 @@ export const faqs: FaqItem[] = [
     category: "Pembayaran",
     question: "Apa perbedaan akun Gratis dan Premium?",
     answer:
-      "Akun Gratis mendapat kursus gratis Level 1 SD plus Matematika Bilangan & Operasi Hitung gratis di tiap fase berikutnya sampai SMA, coba soal tanpa daftar, target belajar, game belajar, sertifikat, laporan orang tua, dan jatah coba Persiapan TKA (1 latihan + tryout ANCHOR per mapel-jenjang). Premium membuka seluruh kursus dan paket ujian, Persiapan TKA lengkap, pembahasan setiap soal, dan pengulangan soal yang salah. Tabel perbandingan lengkapnya ada di halaman Harga.",
+      "Akun Gratis mendapat 16 kursus gratis: kursus Level 1 SD plus Matematika Bilangan & Operasi Hitung gratis di tiap fase berikutnya sampai SMA, coba soal tanpa daftar, target belajar, game belajar, sertifikat, laporan orang tua, dan jatah coba Persiapan TKA (1 latihan + tryout ANCHOR per mapel-jenjang). Premium membuka seluruh kursus dan paket ujian, Persiapan TKA lengkap, pembahasan setiap soal, dan pengulangan soal yang salah. Tabel perbandingan lengkapnya ada di halaman Harga.",
   },
   {
     id: "f-37",
@@ -401,7 +401,7 @@ export const faqs: FaqItem[] = [
     category: "Pembayaran",
     question: "Bagaimana cara membeli GradeUp Premium?",
     answer:
-      "Masuk ke akun GradeUp, buka halaman Upgrade Premium, pilih paket yang diinginkan, kemudian ikuti instruksi pembayaran yang tersedia. Pastikan memeriksa kembali paket dan nominal sebelum menyelesaikan transaksi.",
+      "Masuk ke akun GradeUp, buka halaman Harga atau tombol Upgrade Premium, pilih paket, lalu selesaikan pembayaran melalui metode yang ditampilkan pada halaman checkout. Periksa kembali paket dan nominal sebelum membayar. Premium aktif otomatis setelah pembayaran terkonfirmasi.",
   },
   {
     id: "f-39",
@@ -416,6 +416,48 @@ export const faqs: FaqItem[] = [
     question: "Bagaimana jika pembayaran berhasil tetapi Premium belum aktif?",
     answer:
       "Periksa kembali status transaksi dan tunggu proses konfirmasi pembayaran. Jika status sudah berhasil tetapi akses Premium belum aktif, hubungi tim GradeUp dengan menyertakan nomor invoice dan bukti transaksi. Hindari melakukan pembayaran ulang sebelum status transaksi diperiksa.",
+  },
+  {
+    id: "f-41",
+    category: "Umum",
+    question: "Apakah GradeUp berupa kelas live atau Zoom?",
+    answer:
+      "Bukan. GradeUp adalah platform belajar mandiri, bukan kelas live dan bukan kelas melalui Zoom. Kamu dapat belajar kapan saja dan dari mana saja dengan kecepatanmu sendiri melalui materi terstruktur, video penjelasan pada pelajaran yang sudah ada videonya, latihan soal, paket ujian beserta pembahasannya, serta pemantauan progres belajar. Jika ada materi atau soal yang belum dipahami, kamu dapat bertanya melalui Chat Siswa dan akan dibantu admin.",
+  },
+  {
+    id: "f-42",
+    category: "Umum",
+    question: "Bagaimana pendampingan belajar di GradeUp?",
+    answer:
+      "Pendampingan dilakukan di dalam platform: materi disusun bertahap per jenjang dan fase, setiap pelajaran dilengkapi latihan, paket ujian dilengkapi pembahasan, dan progres serta hasil belajarmu tercatat agar kamu tahu bagian yang perlu ditingkatkan. Orang tua juga dapat melihat laporan perkembangan. Jika mengalami kendala atau belum memahami materi, hubungi admin melalui Chat Siswa.",
+  },
+  {
+    id: "f-43",
+    category: "Umum",
+    question: "Apa saja yang bisa dilakukan tanpa daftar?",
+    answer:
+      "Tanpa daftar, kamu dapat mencoba 3 soal di beranda, melihat katalog kursus dan paket ujian, melihat halaman Harga, serta melihat katalog buku digital. Untuk mulai belajar, menyimpan progres, dan mengerjakan kursus gratis maupun Persiapan TKA, buat akun gratis terlebih dahulu.",
+  },
+  {
+    id: "f-44",
+    category: "Umum",
+    question: "Berapa jumlah kursus dan paket ujian di GradeUp?",
+    answer:
+      "Saat ini GradeUp memiliki 217 kursus dan 1.305 paket ujian untuk SD, SMP, dan SMA. Dari jumlah itu, 16 kursus dapat diakses gratis. Paket ujian pada umumnya khusus Premium, kecuali jatah coba Persiapan TKA berupa 1 latihan dan tryout ANCHOR untuk tiap mata pelajaran pada tiap jenjang.",
+  },
+  {
+    id: "f-45",
+    category: "Pembayaran",
+    question: "Apa promo Premium yang sedang berjalan?",
+    answer:
+      "Sampai 21 Januari 2027, pendaftar baru mendapat Premium gratis 7 hari. Jika mendaftar melalui tautan referral teman, Premium gratisnya 14 hari. Teman yang mengundang mendapat Premium gratis 7 hari setelah pendaftar yang diajak mengisi jenjang dan kelas serta menyelesaikan paket pertamanya. Masa gratis 7 hari dan 14 hari tidak ditumpuk.",
+  },
+  {
+    id: "f-46",
+    category: "Pembayaran",
+    question: "Apakah pembeli buku digital mendapat bonus Premium?",
+    answer:
+      "Ya. Pembeli berbayar buku digital GradeUp mendapat bonus Premium 1 bulan. Kode bonus dikirim melalui email terima kasih pembelian dan ditukarkan pada halaman Harga atau modal Upgrade Premium di GradeUp, satu kali untuk tiap akun. Simpan kode tersebut baik-baik dan jangan membagikannya kepada orang lain.",
   },
 ];
 
