@@ -1558,8 +1558,20 @@ export default function LessonLearningPage() {
   if (activeAssessment) {
     const options = getOptionList(currentQuestion?.options);
 
+    // Nomor soal dari posisi pengerjaan, bukan sort_order: data
+    // checkpoint banyak yang sort_order-nya mulai dari 1 (atau
+    // ber-offset), sehingga soal pertama tampil "Pertanyaan 2".
+    // Soal berjalan berurutan dan hanya maju sesudah benar, jadi
+    // posisi soal aktif = jumlah benar + 1; saat feedback benar
+    // tampil, jumlah benar sudah naik tetapi soal lama masih
+    // terlihat, jadi nomornya = jumlah benar.
     const questionNumber = currentQuestion
-      ? currentQuestion.sort_order + 1
+      ? Math.min(
+          answerFeedback?.correct
+            ? assessmentStats.correct
+            : assessmentStats.correct + 1,
+          Math.max(assessmentStats.total, 1)
+        )
       : assessmentStats.correct;
 
     const percentage =

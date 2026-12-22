@@ -108,14 +108,19 @@ export function TkaQuiz({
   const [answers, setAnswers] = useState<Record<string, AnswerValue>>({});
   const [locked, setLocked] = useState<Record<string, boolean>>({});
 
-  const answeredCount = Object.keys(answers).length;
+  // Skor hanya dari soal terkunci: jawaban ganda yang baru
+  // dicentang (belum Periksa jawaban) tidak boleh menggerakkan
+  // panel skor, kalau tidak siswa bisa menebak kunci dari angka.
+  const lockedCount = questions.filter((q) => locked[q.id]).length;
   const benar = useMemo(
-    () => questions.filter((q) => isAnswerCorrect(q, answers[q.id])).length,
-    [questions, answers]
+    () =>
+      questions.filter((q) => locked[q.id] && isAnswerCorrect(q, answers[q.id]))
+        .length,
+    [questions, answers, locked]
   );
-  const salah = answeredCount - benar;
-  const belum = questions.length - answeredCount;
-  const selesai = answeredCount === questions.length;
+  const salah = lockedCount - benar;
+  const belum = questions.length - lockedCount;
+  const selesai = questions.length > 0 && lockedCount === questions.length;
   const skor = questions.length === 0 ? 0 : Math.round((benar / questions.length) * 100);
   // Rincian skor per jenis soal (komposisi latihan: 5/5/5).
   const perJenis = useMemo(() => {
@@ -126,10 +131,11 @@ export function TkaQuiz({
     };
     for (const q of questions) {
       hasil[q.question_type].total += 1;
-      if (isAnswerCorrect(q, answers[q.id])) hasil[q.question_type].benar += 1;
+      if (locked[q.id] && isAnswerCorrect(q, answers[q.id]))
+        hasil[q.question_type].benar += 1;
     }
     return hasil;
-  }, [questions, answers]);
+  }, [questions, answers, locked]);
 
   function reset() {
     setAnswers({});
@@ -262,7 +268,7 @@ export function TkaQuiz({
 
               {q.question_type === "pilihan_ganda" && (
                 <div className="grid gap-2">
-                  {(q.options ?? []).map((opt, optIndex) => {
+                  {(q.options ?? []).map((opt) => {
                     const picked = answer?.type === "pilihan_ganda" && answer.optionId === opt.id;
                     const isCorrectOpt = opt.id === q.correct_answer;
                     return (
@@ -284,7 +290,7 @@ export function TkaQuiz({
                           "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-extrabold",
                           isLocked && isCorrectOpt ? "border-emerald-600 bg-emerald-600 text-white" : "border-muted-foreground/40"
                         )}>
-                          {String.fromCharCode(65 + optIndex)}
+                          {opt.id}
                         </span>
                         <QuestionText text={opt.text} inline className="leading-relaxed" />
                       </button>
@@ -295,7 +301,7 @@ export function TkaQuiz({
 
               {q.question_type === "kompleks_benar_salah" && (
                 <div className="space-y-2">
-                  {(q.statements ?? []).map((s) => {
+                  {(q.statements ?? []).map((s, statementIndex) => {
                     const value = answer?.type === "kompleks_benar_salah" ? answer.values[s.id] : undefined;
                     const statementBenar = bsExpected.get(s.id) === true;
                     return (
@@ -304,8 +310,8 @@ export function TkaQuiz({
                         isLocked && value === statementBenar && "border-emerald-500/60 bg-emerald-50/70 dark:bg-emerald-950/40",
                         isLocked && value !== statementBenar && "border-rose-500/60 bg-rose-50/70 dark:bg-rose-950/40"
                       )}>
-                        <p className="text-sm font-medium leading-relaxed"><QuestionText text={s.text} inline /></p>
-                        <div className="flex shrink-0 gap-2" role="group" aria-label={`Pernyataan: ${s.text}`}>
+                        <p className="text-sm font-medium leading-relaxed">{statementIndex + 1}. <QuestionText text={s.text} inline /></p>
+                        <div className="flex shrink-0 gap-2" role="group" aria-label={`Pernyataan ${statementIndex + 1}: ${s.text}`}>
                           {([true, false] as const).map((v) => (
                             <Button
                               key={v ? "benar" : "salah"}
@@ -346,8 +352,14 @@ export function TkaQuiz({
                           checked={Boolean(picked)}
                           disabled={isLocked}
                           onCheckedChange={() => toggleJawabanGanda(q, opt.id)}
-                          aria-label={opt.text}
+                          aria-label={`Pilihan ${opt.id}: ${opt.text}`}
                         />
+                        <span className={cn(
+                          "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-extrabold",
+                          isLocked && isCorrectOpt ? "border-emerald-600 bg-emerald-600 text-white" : "border-muted-foreground/40"
+                        )}>
+                          {opt.id}
+                        </span>
                         <QuestionText text={opt.text} inline className="leading-relaxed" />
                       </label>
                     );
