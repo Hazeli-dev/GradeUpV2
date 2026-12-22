@@ -667,18 +667,14 @@ export default function AdminOverviewPage() {
       {/* SISWA ONLINE: aktif 1 jam terakhir */}
       <OnlineStudentsPanel />
 
-      {/* STATUS SISTEM: database, backup, pembersihan, cron */}
-      <SystemStatusPanel />
+      {/* PERKEMBANGAN HARIAN: ringkasan penting di atas */}
+      <GrowthStatsPanel />
 
-      {/* PROMO 100 PERTAMA + PENGGINAT PREMIUM */}
+      {/* PROMO + PENGGINAT */}
       <PremiumPromoStatusPanel />
 
-      {/* PERKEMBANGAN HARIAN: online seharian, pendaftar,
-          siswa belajar, tren 14 hari. Menggantikan grafik
-          bulanan lama (pendaftar per bulan, lingkaran
-          pendapatan per paket, akumulasi pengguna) yang
-          dibuang atas perintah user 21 Des 2026. */}
-      <GrowthStatsPanel />
+      {/* STATUS SISTEM: rincian teknis di bawah */}
+      <SystemStatusPanel />
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* REGISTRASI TERBARU */}
@@ -820,27 +816,51 @@ export default function AdminOverviewPage() {
         </Card>
       </div>
 
-      {/* KETERANGAN STATISTIK */}
-
-      <div className={cn(insetPanel, "flex items-start gap-3 p-4")}>
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-teal-700 dark:bg-emerald-950 dark:text-emerald-300">
-          <AlertCircle className="h-4 w-4" />
-        </span>
-
-        <div>
-          <p className="text-sm font-medium">
-            Keterangan statistik
-          </p>
-
-          <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs leading-relaxed text-muted-foreground">
-            <li>Pendapatan: hanya transaksi Duitku Production yang settlement.</li>
-            <li>Siswa Belajar 30 Hari: siswa unik yang belajar dalam 30 hari terakhir (WIB), bukan yang sedang online.</li>
-            <li>Sedang Mengerjakan Ujian: sesi ujian yang masih berjalan dan belum kedaluwarsa.</li>
-            <li>Paket dipublikasikan: paket berstatus Published.</li>
-            <li>Data diperbarui otomatis tiap 30 detik saat tab terlihat.</li>
-          </ul>
-        </div>
-      </div>
+      {/* KETERANGAN STATISTIK: dilipat, definisi ringkas */}
+      <details className={cn(insetPanel, "group p-4")}>
+        <summary className="flex cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-teal-700 dark:bg-emerald-950 dark:text-emerald-300">
+            <AlertCircle className="h-4 w-4" />
+          </span>
+          <span className="text-sm font-medium">Keterangan statistik</span>
+          <span className="ml-auto text-xs font-semibold text-teal-700 group-open:hidden dark:text-emerald-300">
+            Lihat definisi
+          </span>
+          <span className="ml-auto hidden text-xs font-semibold text-teal-700 group-open:inline dark:text-emerald-300">
+            Tutup
+          </span>
+        </summary>
+        <ul className="mt-3 list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-muted-foreground sm:columns-2 sm:gap-8">
+          <li>
+            <strong>Pendapatan:</strong> hanya transaksi Duitku Production
+            berstatus settlement; Sandbox tidak dihitung.
+          </li>
+          <li>
+            <strong>Siswa Belajar 30 Hari:</strong> siswa unik yang membuka
+            materi/latihan atau memulai ujian dalam 30 hari kalender WIB
+            termasuk hari ini.
+          </li>
+          <li>
+            <strong>Sedang Mengerjakan Ujian:</strong> sesi yang masih dalam
+            batas durasi paketnya; sesi kedaluwarsa tidak dihitung.
+          </li>
+          <li>
+            <strong>Aktivitas ujian:</strong> waktu yang tampil adalah waktu
+            mulai sesi, maksimal 10 sesi terakhir.
+          </li>
+          <li>
+            <strong>Paket ujian:</strong> total seluruh paket; angka
+            dipublikasikan hanya paket berstatus terbit.
+          </li>
+          <li>
+            <strong>Perkembangan Harian:</strong> memakai tanggal WIB; online
+            hari ini adalah siswa unik yang aktif hari itu.
+          </li>
+          <li>
+            Data diperbarui otomatis tiap 30 detik saat tab terlihat.
+          </li>
+        </ul>
+      </details>
 
       <AdminDecor />
     </div>
