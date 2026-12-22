@@ -124,6 +124,7 @@ type ReferralPhase2Status = {
   enabled: boolean;
   invited_days: number;
   referrer_days: number;
+  signup_days: number;
   started_at: string | null;
 };
 
@@ -292,6 +293,7 @@ export default function StudentSettingsPage() {
       enabled: false,
       invited_days: 14,
       referrer_days: 7,
+      signup_days: 7,
       started_at: null,
     });
 
@@ -529,6 +531,7 @@ export default function StudentSettingsPage() {
           enabled: status.enabled === true,
           invited_days: Number(status.invited_days || 14),
           referrer_days: Number(status.referrer_days || 7),
+          signup_days: Number(status.signup_days || 7),
           started_at: status.started_at ?? null,
         });
       }
@@ -2008,9 +2011,11 @@ export default function StudentSettingsPage() {
                     {referralPhase2.enabled ? (
                       <>
                         <li>
-                          Teman yang mendaftar lewat undangan
-                          mendapat Premium gratis{" "}
-                          {referralPhase2.invited_days} hari.
+                          Pendaftar baru langsung mendapat Premium
+                          gratis {referralPhase2.signup_days} hari;
+                          lewat undangan jadi{" "}
+                          {referralPhase2.invited_days} hari (tidak
+                          ditumpuk). Berlaku sampai 21 Jan 2027.
                         </li>
                         <li>
                           Pengundang mendapat tambahan Premium{" "}

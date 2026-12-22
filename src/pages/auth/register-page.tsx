@@ -62,10 +62,10 @@ export function RegisterPage() {
     enabled: false,
     invitedDays: 14,
     referrerDays: 7,
+    signupDays: 7,
   });
 
   useEffect(() => {
-    if (!referralCode) return;
     let mounted = true;
 
     void supabase
@@ -76,18 +76,20 @@ export function RegisterPage() {
           enabled?: boolean;
           invited_days?: number;
           referrer_days?: number;
+          signup_days?: number;
         };
         setReferralPhase2({
           enabled: status.enabled === true,
           invitedDays: Number(status.invited_days || 14),
           referrerDays: Number(status.referrer_days || 7),
+          signupDays: Number(status.signup_days || 7),
         });
       });
 
     return () => {
       mounted = false;
     };
-  }, [referralCode]);
+  }, []);
 
   // STATE FORM
   const [form, setForm] = useState({
@@ -284,7 +286,7 @@ export function RegisterPage() {
 
           <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">
             {referralPhase2.enabled
-              ? `Selesaikan pendaftaran untuk mendapat Premium gratis ${referralPhase2.invitedDays} hari. Pengundang mendapat Premium ${referralPhase2.referrerDays} hari setelah kamu mengisi jenjang/kelas dan menyelesaikan paket pertamamu, tanpa syarat pembelian.`
+              ? `Selesaikan pendaftaran untuk mendapat Premium gratis ${referralPhase2.invitedDays} hari lewat undangan ini (pendaftar baru tanpa referral mendapat ${referralPhase2.signupDays} hari, tidak ditumpuk). Pengundang mendapat Premium ${referralPhase2.referrerDays} hari setelah kamu mengisi jenjang/kelas dan menyelesaikan paket pertamamu, tanpa syarat pembelian. Berlaku sampai 21 Jan 2027.`
               : "Selesaikan pendaftaran dan pembelian Premium pertama sesuai ketentuan referral untuk membantu pengundang memperoleh hadiah."}
           </p>
         </div>

@@ -16,6 +16,8 @@ interface ReferralPhase2Status {
   enabled: boolean;
   invited_days: number;
   referrer_days: number;
+  signup_days?: number;
+  ends_at?: string | null;
 }
 
 type BannerState =
@@ -24,6 +26,8 @@ type BannerState =
       kind: "referral";
       invitedDays: number;
       referrerDays: number;
+      signupDays: number;
+      endsLabel: string;
       loggedIn: boolean;
     };
 
@@ -36,9 +40,10 @@ type BannerState =
  *    ditampilkan; cukup disebutkan kuotanya tinggal sedikit lagi.
  * 2. Begitu kuota habis dan referral fase 2 aktif (aktif otomatis
  *    pada transaksi klaim terakhir), banner yang sama berganti
- *    info referral: daftar lewat tautan referral dapat Premium
- *    14 hari, pengundang dapat 7 hari sesudah temannya mengisi
- *    kelas dan menyelesaikan paket pertamanya.
+ *    info fase 2: pendaftar baru Premium gratis 7 hari, lewat
+ *    tautan referral total 14 hari (tidak ditumpuk), pengundang
+ *    dapat 7 hari sesudah temannya mengisi kelas dan
+ *    menyelesaikan paket pertamanya, sampai 21 Jan 2027.
  *
  * Status dimuat dari RPC publik (hanya agregat, tanpa data
  * penerima) tiap halaman dibuka dan tiap jendela kembali fokus,
@@ -115,6 +120,15 @@ export function First100PromoPublicBanner({
             kind: "referral",
             invitedDays: referral.invited_days,
             referrerDays: referral.referrer_days,
+            signupDays: referral.signup_days ?? 7,
+            endsLabel: referral.ends_at
+              ? new Date(referral.ends_at).toLocaleDateString("id-ID", {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                  timeZone: "Asia/Jakarta",
+                })
+              : "",
             loggedIn: !!session?.user,
           });
         } else {
@@ -182,12 +196,16 @@ export function First100PromoPublicBanner({
         ) : (
           <p className="min-w-0 flex-1 text-sm leading-6 text-slate-700 dark:text-slate-200">
             <span className="font-black text-teal-900 dark:text-emerald-200">
-              Ajak teman, sama-sama dapat Premium gratis
+              Pendaftar baru gratis Premium {banner.signupDays} hari
             </span>{" "}
-            — daftar lewat tautan referral temanmu dapat Premium{" "}
-            {banner.invitedDays} hari. Pengundang dapat Premium{" "}
+            — lewat tautan referral temanmu jadi {banner.invitedDays}{" "}
+            hari (tidak ditumpuk). Pengundang dapat Premium{" "}
             {banner.referrerDays} hari sesudah temannya mengisi
-            kelas dan menyelesaikan paket pertamanya.
+            kelas dan menyelesaikan paket pertamanya
+            {banner.endsLabel
+              ? `, berlaku sampai ${banner.endsLabel}`
+              : ""}
+            .
           </p>
         )}
 

@@ -211,7 +211,11 @@ export function First100PromoPanel() {
                     : "bg-slate-100 text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300"
                 }
               >
-                {status.enabled ? "Aktif" : "Nonaktif"}
+                {status.remaining <= 0
+                  ? "Selesai — Kuota Habis"
+                  : status.enabled
+                    ? "Aktif"
+                    : "Nonaktif"}
               </Badge>
             )}
           </CardTitle>

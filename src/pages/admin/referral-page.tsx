@@ -69,6 +69,8 @@ interface ReferralPhase2Status {
   enabled: boolean;
   invited_days: number;
   referrer_days: number;
+  signup_days?: number;
+  ends_at?: string | null;
   started_at: string | null;
   auto_activate?: boolean;
 }
@@ -536,8 +538,10 @@ export default function AdminReferralPage() {
         </CardHeader>
         <CardContent className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            Pendaftar lewat referral mendapat Premium gratis{" "}
-            {phase2.invited_days} hari. Pengundang mendapat Premium{" "}
+            Pendaftar baru tanpa referral Premium gratis{" "}
+            {phase2.signup_days ?? 7} hari; lewat referral total{" "}
+            {phase2.invited_days} hari (tidak ditumpuk). Pengundang
+            mendapat Premium{" "}
             {phase2.referrer_days} hari setelah temannya mengisi
             jenjang/kelas dan menyelesaikan paket pertamanya, tanpa
             syarat pembelian.
