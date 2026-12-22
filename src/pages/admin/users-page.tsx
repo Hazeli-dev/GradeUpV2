@@ -70,6 +70,11 @@ interface UserProfile {
   is_premium: boolean;
   premium_until: string | null;
   created_at: string | null;
+  // Dari RPC get_admin_users_page: siswa yang belum memiliki
+  // aktivitas belajar, pengerjaan ujian, maupun checkpoint
+  // pelajaran sama sekali, beserta umur akun sejak daftar (hari).
+  never_started?: boolean;
+  account_age_days?: number | null;
 }
 
 type DurationUnit = "days" | "months" | "years" | "custom";
@@ -140,6 +145,7 @@ export function AdminUsersPage() {
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [neverStartedOnly, setNeverStartedOnly] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 50;
   const [totalCount, setTotalCount] = useState(0);
@@ -148,6 +154,9 @@ export function AdminUsersPage() {
     premium: 0,
     free: 0,
     admin: 0,
+    neverStarted: 0,
+    neverStartedOver7d: 0,
+    neverStartedOver30d: 0,
   });
 
   const [selectedUser, setSelectedUser] =
@@ -164,11 +173,9 @@ export function AdminUsersPage() {
   const [durationValue, setDurationValue] = useState(1);
   const [customDate, setCustomDate] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
-  // Pemeriksaan sesi/profil admin dan statistik global cukup sekali
-  // per kunjungan halaman, lalu disegarkan setelah perubahan data.
-  // Penjaga keamanan sebenarnya tetap RLS di server.
+  // Pemeriksaan sesi/profil admin cukup sekali per kunjungan
+  // halaman. Penjaga keamanan sebenarnya tetap RPC admin di server.
   const adminVerifiedRef = useRef(false);
-  const statsLoadedRef = useRef(false);
 
   // =====================================================
   // AMBIL DATA PENGGUNA (paginasi + pencarian server)
@@ -184,12 +191,11 @@ export function AdminUsersPage() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearch]);
+  }, [debouncedSearch, neverStartedOnly]);
 
-  const fetchUsers = useCallback(async (withStats = false) => {
+  const fetchUsers = useCallback(async () => {
     setLoading(true);
     setErrorMessage("");
-    const loadStats = withStats || !statsLoadedRef.current;
 
     try {
       if (!adminVerifiedRef.current) {
@@ -233,73 +239,55 @@ export function AdminUsersPage() {
         adminVerifiedRef.current = true;
       }
 
-      const nowIso = new Date().toISOString();
-      const from = (currentPage - 1) * pageSize;
-
-      let pageQuery = supabase
-        .from("profiles")
-        .select(
-          "id, email, full_name, role, plan, is_premium, premium_until, created_at",
-          { count: "exact" }
-        )
-        .order("created_at", { ascending: false });
-
-      if (debouncedSearch) {
-        const keyword = debouncedSearch.replace(/[%_,()\\]/g, " ").trim();
-        if (keyword) {
-          pageQuery = pageQuery.or(
-            `full_name.ilike.%${keyword}%,email.ilike.%${keyword}%`
-          );
+      // Satu RPC admin untuk baris halaman aktif + statistik:
+      // penanda belum pernah belajar dan umur akun dihitung di
+      // server dari data aktivitas yang sudah ada, tanpa tabel baru.
+      // Filter aktif mengurutkan dari yang paling lama terdaftar
+      // agar siswa yang paling perlu dipantau tampil di atas.
+      const keyword = debouncedSearch
+        .replace(/[%_,()\\]/g, " ")
+        .trim();
+      const { data: result, error: rpcError } = await supabase.rpc(
+        "get_admin_users_page",
+        {
+          p_search: keyword || null,
+          p_never_started_only: neverStartedOnly,
+          p_limit: pageSize,
+          p_offset: (currentPage - 1) * pageSize,
         }
-      }
-
-      const countQuery = (build: (q: any) => any) =>
-        build(
-          supabase
-            .from("profiles")
-            .select("id", { count: "exact", head: true })
-        );
-
-      const pageResult = await pageQuery.range(
-        from,
-        from + pageSize - 1
       );
-      if (pageResult.error) throw pageResult.error;
+      if (rpcError) throw rpcError;
 
-      setUsers((pageResult.data ?? []) as UserProfile[]);
-      setTotalCount(pageResult.count ?? 0);
+      const payload = (result ?? {}) as {
+        total_matching?: number;
+        stats?: {
+          total?: number;
+          premium?: number;
+          admin?: number;
+          never_started?: number;
+          never_started_over_7d?: number;
+          never_started_over_30d?: number;
+        };
+        users?: UserProfile[];
+      };
+      const total = payload.stats?.total ?? 0;
+      const premium = payload.stats?.premium ?? 0;
+      const admin = payload.stats?.admin ?? 0;
 
-      if (loadStats) {
-        const [totalResult, premiumResult, adminResult] =
-          await Promise.all([
-            countQuery((q) => q),
-            countQuery((q) =>
-              q
-                .neq("role", "admin")
-                .eq("plan", "Premium")
-                .eq("is_premium", true)
-                .gt("premium_until", nowIso)
-            ),
-            countQuery((q) => q.eq("role", "admin")),
-          ]);
-
-        if (totalResult.error) throw totalResult.error;
-        if (premiumResult.error) throw premiumResult.error;
-        if (adminResult.error) throw adminResult.error;
-
-        const total = totalResult.count ?? 0;
-        const premium = premiumResult.count ?? 0;
-        const admin = adminResult.count ?? 0;
-
-        statsLoadedRef.current = true;
-        setStats({
-          total,
-          premium,
-          // Gratis = bukan admin dan bukan Premium aktif.
-          free: Math.max(0, total - admin - premium),
-          admin,
-        });
-      }
+      setUsers(payload.users ?? []);
+      setTotalCount(payload.total_matching ?? 0);
+      setStats({
+        total,
+        premium,
+        // Gratis = bukan admin dan bukan Premium aktif.
+        free: Math.max(0, total - admin - premium),
+        admin,
+        neverStarted: payload.stats?.never_started ?? 0,
+        neverStartedOver7d:
+          payload.stats?.never_started_over_7d ?? 0,
+        neverStartedOver30d:
+          payload.stats?.never_started_over_30d ?? 0,
+      });
       setErrorMessage("");
     } catch (error: any) {
       setUsers([]);
@@ -308,7 +296,7 @@ export function AdminUsersPage() {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, debouncedSearch]);
+  }, [currentPage, debouncedSearch, neverStartedOnly]);
 
   useEffect(() => {
     void fetchUsers();
@@ -335,39 +323,38 @@ export function AdminUsersPage() {
   // =====================================================
 
 
-  // Ekspor CSV pengguna: diambil bertahap 500/batch dari server
-  // mengikuti kata kunci pencarian yang sedang tampil, dibatasi
-  // 5.000 baris dengan keterangan jujur bila terpotong.
+  // Ekspor CSV pengguna: diambil bertahap dari RPC admin yang sama
+  // dengan daftar (mengikuti pencarian dan filter yang sedang
+  // tampil), dibatasi 5.000 baris dengan keterangan jujur bila
+  // terpotong.
   const handleExportCsv = async () => {
     setExporting(true);
     try {
-      const batchSize = 500;
+      const batchSize = 200;
       const maxRows = 5000;
       const rows: unknown[][] = [];
       let total = 0;
+      const keyword = debouncedSearch
+        .replace(/[%_,()\\]/g, " ")
+        .trim();
       for (let from = 0; from < maxRows; from += batchSize) {
-        let query = supabase
-          .from("profiles")
-          .select(
-            "id, email, full_name, name, role, plan, is_premium, premium_until, total_xp, all_time_xp, level, education_level, grade, class, school, created_at",
-            { count: "exact" },
-          )
-          .order("created_at", { ascending: false });
-        if (debouncedSearch) {
-          const keyword = debouncedSearch.replace(/[%_,()\\]/g, " ").trim();
-          if (keyword) {
-            query = query.or(
-              `full_name.ilike.%${keyword}%,email.ilike.%${keyword}%`,
-            );
+        const { data: result, error } = await supabase.rpc(
+          "get_admin_users_page",
+          {
+            p_search: keyword || null,
+            p_never_started_only: neverStartedOnly,
+            p_limit: batchSize,
+            p_offset: from,
           }
-        }
-        const { data, count, error } = await query.range(
-          from,
-          from + batchSize - 1,
         );
         if (error) throw error;
-        total = count ?? total;
-        for (const user of data ?? []) {
+        const payload = (result ?? {}) as {
+          total_matching?: number;
+          users?: Array<Record<string, any>>;
+        };
+        total = payload.total_matching ?? total;
+        const batch = payload.users ?? [];
+        for (const user of batch) {
           rows.push([
             user.full_name || user.name || "",
             user.email || "",
@@ -382,16 +369,21 @@ export function AdminUsersPage() {
             user.grade ?? user.class ?? "",
             user.school || "",
             user.created_at || "",
+            user.account_age_days ?? "",
+            user.never_started ? "ya" : "tidak",
           ]);
         }
-        if (!data || data.length < batchSize) break;
+        if (batch.length < batchSize) break;
       }
       downloadCsv(
-        `gradeup-pengguna-${csvDateStamp()}.csv`,
+        neverStartedOnly
+          ? `gradeup-siswa-belum-pernah-belajar-${csvDateStamp()}.csv`
+          : `gradeup-pengguna-${csvDateStamp()}.csv`,
         [
           "Nama", "Email", "Role", "Paket", "Premium", "Premium Sampai",
           "XP Musim", "XP Sepanjang Masa", "Level", "Jenjang",
-          "Kelas", "Sekolah", "Terdaftar",
+          "Kelas", "Sekolah", "Terdaftar", "Umur Akun (hari)",
+          "Belum Pernah Belajar",
         ],
         rows,
       );
@@ -537,7 +529,7 @@ export function AdminUsersPage() {
       setIsDialogOpen(false);
       setSelectedUser(null);
 
-      await fetchUsers(true);
+      await fetchUsers();
 
       window.alert("Akses Premium berhasil diaktifkan.");
     } catch (error: any) {
@@ -592,7 +584,7 @@ export function AdminUsersPage() {
       setIsDialogOpen(false);
       setSelectedUser(null);
 
-      await fetchUsers(true);
+      await fetchUsers();
 
       window.alert("Akses Premium berhasil dicabut.");
     } catch (error: any) {
@@ -652,7 +644,7 @@ export function AdminUsersPage() {
         throw error;
       }
 
-      await fetchUsers(true);
+      await fetchUsers();
 
       window.alert(
         newRole === "admin"
@@ -715,7 +707,7 @@ export function AdminUsersPage() {
       );
       setDeleteUser(null);
       setDeleteConfirmText("");
-      await fetchUsers(true);
+      await fetchUsers();
     } catch (error: any) {
       const message = getErrorMessage(error);
       toast.error(
@@ -760,6 +752,12 @@ export function AdminUsersPage() {
     }
 
     return "free";
+  };
+
+  const formatAccountAge = (days: number | null | undefined) => {
+    if (days === null || days === undefined) return null;
+    if (days <= 0) return "Baru daftar hari ini";
+    return `${days} hari sejak daftar`;
   };
 
   const getRemainingDays = (date: string | null) => {
@@ -824,8 +822,9 @@ export function AdminUsersPage() {
             </h1>
 
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-300">
-              Kelola akun, pantau status keanggotaan, atur role,
-              dan kelola akses Premium seluruh pengguna GradeUp.
+              Kelola akun, pantau status keanggotaan dan siswa yang
+              belum pernah belajar, atur role, dan kelola akses
+              Premium seluruh pengguna GradeUp.
             </p>
           </div>
 
@@ -845,7 +844,7 @@ export function AdminUsersPage() {
           </Button>
           <Button
             variant="outline"
-            onClick={() => void fetchUsers(true)}
+            onClick={() => void fetchUsers()}
             disabled={loading || saving}
             className="gap-2 rounded-xl border-emerald-300/40 bg-white/10 font-bold text-white transition-colors duration-300 hover:border-emerald-200/60 hover:bg-white/20 hover:text-white"
           >
@@ -872,7 +871,7 @@ export function AdminUsersPage() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => void fetchUsers(true)}
+              onClick={() => void fetchUsers()}
               className="mt-3 rounded-xl"
             >
               <RefreshCw className="mr-2 h-3.5 w-3.5" />
@@ -883,7 +882,7 @@ export function AdminUsersPage() {
       )}
 
       {/* Statistik */}
-      <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-5">
         <div className={statCard}>
           <CardAccent via="via-teal-400/70" />
           <div className="flex items-center justify-between">
@@ -937,7 +936,35 @@ export function AdminUsersPage() {
           </p>
         </div>
 
-        <div className={statCard}>
+        <button
+          type="button"
+          onClick={() => setNeverStartedOnly((value) => !value)}
+          aria-pressed={neverStartedOnly}
+          title="Siswa yang belum pernah membuka materi, mengerjakan ujian, maupun checkpoint pelajaran. Klik untuk memfilter daftar."
+          className={`${statCard} text-left ${
+            neverStartedOnly
+              ? "border-amber-400 ring-2 ring-amber-400/40 dark:border-amber-500"
+              : ""
+          }`}
+        >
+          <CardAccent via="via-amber-400/70" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 transition-transform duration-300 group-hover:scale-105 dark:text-amber-400">
+            <Clock3 className="h-5 w-5" />
+          </div>
+          <p className={`mt-4 text-sm ${mutedSoft}`}>
+            Belum Pernah Belajar
+          </p>
+          <p className="mt-1 text-2xl font-extrabold tabular-nums text-amber-600 dark:text-amber-400">
+            {stats.neverStarted}
+          </p>
+          <p className={`mt-1 text-xs ${mutedSoft}`}>
+            &gt;7 hari: {stats.neverStartedOver7d} · &gt;30 hari:{" "}
+            {stats.neverStartedOver30d}
+            {neverStartedOnly ? " · filter aktif" : " · klik untuk filter"}
+          </p>
+        </button>
+
+        <div className={`${statCard} col-span-2 lg:col-span-2 xl:col-span-1`}>
           <CardAccent via="via-violet-400/60" />
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/10 text-violet-600 transition-transform duration-300 group-hover:scale-105 dark:text-violet-400">
             <Shield className="h-5 w-5" />
@@ -966,9 +993,41 @@ export function AdminUsersPage() {
               Daftar Pengguna
             </h2>
             <p className={`mt-1 text-xs ${mutedSoft}`}>
-              {totalCount} pengguna sesuai pencarian dari {stats.total} pengguna
-              ditampilkan
+              {neverStartedOnly
+                ? `${totalCount} siswa belum pernah belajar sesuai pencarian, diurutkan dari yang paling lama terdaftar`
+                : `${totalCount} pengguna sesuai pencarian dari ${stats.total} pengguna ditampilkan`}
             </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant={neverStartedOnly ? "outline" : "default"}
+                size="sm"
+                onClick={() => setNeverStartedOnly(false)}
+                aria-pressed={!neverStartedOnly}
+                className="rounded-full"
+              >
+                Semua Pengguna
+              </Button>
+              <Button
+                type="button"
+                variant={neverStartedOnly ? "default" : "outline"}
+                size="sm"
+                onClick={() => setNeverStartedOnly(true)}
+                aria-pressed={neverStartedOnly}
+                className="gap-1.5 rounded-full"
+              >
+                <Clock3 className="h-3.5 w-3.5" />
+                Belum Pernah Belajar ({stats.neverStarted})
+              </Button>
+            </div>
+            {neverStartedOnly && (
+              <p className={`mt-2 max-w-xl text-xs leading-relaxed ${mutedSoft}`}>
+                Belum pernah belajar berarti belum ada aktivitas membuka
+                materi, pengerjaan ujian, maupun checkpoint pelajaran.
+                Warna penanda: abu-abu sampai 7 hari, kuning 8–30 hari,
+                merah lebih dari 30 hari sejak daftar.
+              </p>
+            )}
           </div>
 
           <div className="relative w-full md:max-w-sm">
@@ -1039,12 +1098,16 @@ export function AdminUsersPage() {
                         <p className={`font-medium ${headingText}`}>
                           {search
                             ? "Pengguna tidak ditemukan"
-                            : "Belum ada pengguna"}
+                            : neverStartedOnly
+                              ? "Tidak ada siswa yang belum pernah belajar"
+                              : "Belum ada pengguna"}
                         </p>
                         <p className={`mt-1 text-sm ${mutedSoft}`}>
                           {search
                             ? "Coba gunakan kata kunci lain."
-                            : "Data pengguna akan muncul di sini."}
+                            : neverStartedOnly
+                              ? "Semua siswa sudah pernah belajar."
+                              : "Data pengguna akan muncul di sini."}
                         </p>
                       </div>
                     </div>
@@ -1099,6 +1162,26 @@ export function AdminUsersPage() {
                               <Mail className="h-3 w-3 shrink-0" />
                               {user.email || "-"}
                             </p>
+                            {user.never_started && (
+                              <Badge
+                                variant={
+                                  (user.account_age_days ?? 0) > 30
+                                    ? "danger"
+                                    : (user.account_age_days ?? 0) > 7
+                                      ? "warning"
+                                      : "muted"
+                                }
+                                className="mt-1.5 gap-1"
+                                title="Belum pernah membuka materi, mengerjakan ujian, maupun checkpoint pelajaran"
+                              >
+                                <Clock3 className="h-3 w-3" />
+                                Belum pernah belajar
+                                {user.account_age_days !== null &&
+                                user.account_age_days !== undefined
+                                  ? ` · ${user.account_age_days} hari`
+                                  : ""}
+                              </Badge>
+                            )}
                           </div>
                         </div>
                       </TableCell>
@@ -1172,7 +1255,12 @@ export function AdminUsersPage() {
                       </TableCell>
 
                       <TableCell className={`text-xs ${mutedSoft}`}>
-                        {formatDate(user.created_at)}
+                        <div>{formatDate(user.created_at)}</div>
+                        {formatAccountAge(user.account_age_days) && (
+                          <div className="mt-0.5">
+                            {formatAccountAge(user.account_age_days)}
+                          </div>
+                        )}
                       </TableCell>
 
                       <TableCell className="pr-5">
