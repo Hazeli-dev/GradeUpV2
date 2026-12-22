@@ -28,6 +28,16 @@ interface PromoRecipient {
   premium_until: string;
 }
 
+interface Phase2Recipient {
+  kind: "signup" | "referral" | "referrer_reward";
+  display_name: string;
+  registered_at: string | null;
+  event_at: string | null;
+  days: number;
+  inviter_name: string | null;
+  referred_name: string | null;
+}
+
 interface Phase2Status {
   enabled: boolean;
   invited_days: number;
@@ -37,6 +47,7 @@ interface Phase2Status {
   signup_recipients?: number;
   referral_invited_recipients?: number;
   referrer_rewards?: number;
+  recent_recipients?: Phase2Recipient[];
 }
 
 interface PromoStatus {
@@ -296,33 +307,136 @@ export function PremiumPromoStatusPanel() {
                 </p>
               ) : null}
               {phase2?.enabled ? (
-                <div className="mt-3 rounded-xl bg-emerald-50 p-3 text-sm dark:bg-emerald-950/40">
-                  <p className="font-bold">
-                    Fase 2 berjalan
-                    {phase2.ends_at
-                      ? ` s.d. ${formatDate(phase2.ends_at)}`
-                      : ""}
-                  </p>
-                  <p className="mt-1 text-slate-600 dark:text-slate-300">
-                    Pendaftar baru tanpa referral Premium gratis{" "}
-                    {phase2.signup_days ?? 7} hari · lewat referral{" "}
-                    {phase2.invited_days} hari (tidak ditumpuk) ·
-                    pengundang {phase2.referrer_days} hari sesudah
-                    temannya mengisi kelas dan menyelesaikan paket
-                    pertama.
-                  </p>
-                  <p className="mt-1 text-slate-600 dark:text-slate-300">
-                    Penerima 7 hari pendaftar baru:{" "}
-                    {phase2.signup_recipients ?? 0} · penerima{" "}
-                    {phase2.invited_days} hari referral:{" "}
-                    {phase2.referral_invited_recipients ?? 0} ·
-                    hadiah pengundang cair:{" "}
-                    {phase2.referrer_rewards ?? 0}
-                  </p>
+                <div className="mt-4 rounded-2xl bg-emerald-50 p-4 text-sm dark:bg-emerald-950/40">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-bold">Fase 2 berjalan</p>
+                    {phase2.ends_at ? (
+                      <span className="rounded-full bg-white/80 px-2.5 py-1 text-xs font-semibold text-teal-800 dark:bg-emerald-900/60 dark:text-emerald-200">
+                        s.d. {formatDate(phase2.ends_at)}
+                      </span>
+                    ) : null}
+                  </div>
+
+                  <dl className="mt-3 space-y-2">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <dt className="text-slate-600 dark:text-slate-300">
+                        Pendaftar baru tanpa referral
+                      </dt>
+                      <dd className="shrink-0 font-bold">
+                        {phase2.signup_days ?? 7} hari
+                      </dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <dt className="text-slate-600 dark:text-slate-300">
+                        Pendaftar lewat referral
+                      </dt>
+                      <dd className="shrink-0 text-right font-bold">
+                        {phase2.invited_days} hari
+                        <span className="block text-xs font-medium text-slate-500">
+                          tidak ditumpuk
+                        </span>
+                      </dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <dt className="text-slate-600 dark:text-slate-300">
+                        Pengundang, sesudah temannya mengisi kelas dan
+                        menyelesaikan paket pertama
+                      </dt>
+                      <dd className="shrink-0 font-bold">
+                        {phase2.referrer_days} hari
+                      </dd>
+                    </div>
+                  </dl>
+
+                  <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+                    <div className="rounded-xl bg-white/80 px-2 py-3 dark:bg-emerald-900/40">
+                      <p className="text-xl font-extrabold leading-none">
+                        {phase2.signup_recipients ?? 0}
+                      </p>
+                      <p className="mt-1 text-xs font-medium leading-tight text-slate-500 dark:text-slate-300">
+                        tanpa referral
+                      </p>
+                    </div>
+                    <div className="rounded-xl bg-white/80 px-2 py-3 dark:bg-emerald-900/40">
+                      <p className="text-xl font-extrabold leading-none">
+                        {phase2.referral_invited_recipients ?? 0}
+                      </p>
+                      <p className="mt-1 text-xs font-medium leading-tight text-slate-500 dark:text-slate-300">
+                        lewat referral
+                      </p>
+                    </div>
+                    <div className="rounded-xl bg-white/80 px-2 py-3 dark:bg-emerald-900/40">
+                      <p className="text-xl font-extrabold leading-none">
+                        {phase2.referrer_rewards ?? 0}
+                      </p>
+                      <p className="mt-1 text-xs font-medium leading-tight text-slate-500 dark:text-slate-300">
+                        hadiah pengundang cair
+                      </p>
+                    </div>
+                  </div>
+
+                  <h4 className="mt-4 text-xs font-bold uppercase tracking-wide text-slate-500">
+                    Penerima fase 2 terakhir
+                  </h4>
+                  {!phase2.recent_recipients ||
+                  phase2.recent_recipients.length === 0 ? (
+                    <p className="mt-2 text-slate-500">
+                      Belum ada penerima fase 2. Pendaftar berikutnya akan
+                      tampil di sini beserta jenisnya.
+                    </p>
+                  ) : (
+                    <ul className="mt-2 space-y-2">
+                      {phase2.recent_recipients.map((recipient, index) => (
+                        <li
+                          key={`${recipient.kind}-${recipient.event_at ?? index}-${index}`}
+                          className="rounded-xl bg-white/80 p-3 dark:bg-emerald-900/40"
+                        >
+                          <div className="flex flex-wrap items-start justify-between gap-2">
+                            <span className="min-w-0 break-words font-semibold">
+                              {recipient.display_name}
+                            </span>
+                            <span
+                              className={
+                                recipient.kind === "referral"
+                                  ? "shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-200"
+                                  : recipient.kind === "referrer_reward"
+                                    ? "shrink-0 rounded-full bg-sky-100 px-2.5 py-1 text-xs font-bold text-sky-800 dark:bg-sky-950 dark:text-sky-200"
+                                    : "shrink-0 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
+                              }
+                            >
+                              {recipient.kind === "referral"
+                                ? `Referral ${recipient.days} hari`
+                                : recipient.kind === "referrer_reward"
+                                  ? `Hadiah pengundang ${recipient.days} hari`
+                                  : `Tanpa referral ${recipient.days} hari`}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-300">
+                            {recipient.kind === "referrer_reward" ? (
+                              <>
+                                Hadiah cair {formatDate(recipient.event_at)}
+                                {recipient.referred_name
+                                  ? ` · teman yang diajak: ${recipient.referred_name}`
+                                  : ""}
+                              </>
+                            ) : (
+                              <>
+                                Daftar {formatDate(recipient.registered_at)}
+                                {recipient.kind === "referral" &&
+                                recipient.inviter_name
+                                  ? ` · diajak oleh ${recipient.inviter_name}`
+                                  : ""}
+                              </>
+                            )}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               ) : null}
               <h4 className="mt-4 text-xs font-bold uppercase tracking-wide text-slate-500">
-                Penerima terakhir
+                Penerima promo 100 terakhir
               </h4>
               {promo.recipients.length === 0 ? (
                 <p className="mt-1 text-sm text-slate-500">
