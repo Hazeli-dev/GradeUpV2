@@ -209,7 +209,7 @@ export const faqs: FaqItem[] = [
     category: "Akun",
     question: "Apakah pendaftaran akun GradeUp gratis?",
     answer:
-      "Ya, pendaftaran akun gratis. Akun Gratis mendapat kursus gratis SD fase awal (termasuk PAI dan PJOK Level 1), coba soal tanpa daftar, fitur belajar harian, dan jatah coba Persiapan TKA (1 latihan + tryout ANCHOR per mapel-jenjang). Paket ujian selain jatah coba TKA itu khusus Premium.",
+      "Ya, pendaftaran akun gratis. Akun Gratis mendapat kursus gratis Level 1 SD (termasuk PAI dan PJOK) plus Matematika Bilangan & Operasi Hitung gratis di tiap fase berikutnya sampai SMA, coba soal tanpa daftar, fitur belajar harian, dan jatah coba Persiapan TKA (1 latihan + tryout ANCHOR per mapel-jenjang). Paket ujian selain jatah coba TKA itu khusus Premium.",
   },
   {
     id: "f-13",
@@ -387,7 +387,7 @@ export const faqs: FaqItem[] = [
     category: "Pembayaran",
     question: "Apa perbedaan akun Gratis dan Premium?",
     answer:
-      "Akun Gratis mendapat kursus gratis SD fase awal, coba soal tanpa daftar, target belajar, game belajar, sertifikat, laporan orang tua, dan jatah coba Persiapan TKA (1 latihan + tryout ANCHOR per mapel-jenjang). Premium membuka seluruh kursus dan paket ujian, Persiapan TKA lengkap, pembahasan setiap soal, dan pengulangan soal yang salah. Tabel perbandingan lengkapnya ada di halaman Harga.",
+      "Akun Gratis mendapat kursus gratis Level 1 SD plus Matematika Bilangan & Operasi Hitung gratis di tiap fase berikutnya sampai SMA, coba soal tanpa daftar, target belajar, game belajar, sertifikat, laporan orang tua, dan jatah coba Persiapan TKA (1 latihan + tryout ANCHOR per mapel-jenjang). Premium membuka seluruh kursus dan paket ujian, Persiapan TKA lengkap, pembahasan setiap soal, dan pengulangan soal yang salah. Tabel perbandingan lengkapnya ada di halaman Harga.",
   },
   {
     id: "f-37",

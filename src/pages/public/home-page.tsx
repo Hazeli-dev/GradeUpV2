@@ -623,8 +623,8 @@ export default function HomePage() {
             <div className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-xs font-semibold text-slate-600 dark:text-slate-300 lg:justify-start">
               {[
                 catalogCounts
-                  ? `${catalogCounts.freeCourses} kursus gratis SD fase awal`
-                  : "Kursus gratis SD fase awal",
+                  ? `${catalogCounts.freeCourses} kursus gratis SD, SMP & SMA`
+                  : "Kursus gratis SD, SMP & SMA",
                 "Coba 3 soal tanpa daftar",
                 "TKA: 1 latihan + tryout ANCHOR gratis per mapel",
               ].map((item) => (
