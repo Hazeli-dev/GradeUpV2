@@ -832,34 +832,13 @@ export default function AdminOverviewPage() {
             Keterangan statistik
           </p>
 
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            Pendapatan hanya menghitung transaksi Duitku
-            Production yang berstatus settlement.
-            Transaksi Sandbox dan transaksi tanpa identitas Merchant
-            Code Production tidak disertakan. Siswa Belajar 30 Hari
-            adalah siswa unik yang membuka/menyelesaikan materi
-            atau latihan, atau memulai ujian, dalam 30 hari
-            kalender WIB termasuk hari ini — definisi yang sama
-            dengan Laporan &amp; Analitik, bukan yang sedang
-            online. Sedang Mengerjakan
-            Ujian menghitung sesi berstatus in_progress yang paketnya
-            masih ada dan waktu mulainya ditambah durasi paket
-            (duration atau duration_minutes, bawaan 30 menit, minimal
-            1 menit) belum lewat; sesi yang sudah kedaluwarsa atau
-            paketnya sudah tidak tersedia tidak dihitung dan pada
-            daftar aktivitas ditandai Belum selesai (kedaluwarsa).
-            Waktu pada daftar aktivitas adalah waktu mulai sesi,
-            bukan waktu selesai. Paket ujian dihitung dari seluruh
-            data exam_packages, sedangkan jumlah paket dipublikasikan
-            menggunakan is_published atau status Published.
-            Perkembangan Harian memakai tanggal Asia/Jakarta:
-            online hari ini adalah siswa unik yang sinyal
-            aktivitas pertamanya tercatat hari itu, disimpan
-            sebagai satu angka agregat per hari. Seluruh data
-            diperbarui otomatis tiap
-            30 detik saat tab terlihat, dan badge Diperbarui memakai
-            waktu server menghasilkan data.
-          </p>
+          <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs leading-relaxed text-muted-foreground">
+            <li>Pendapatan: hanya transaksi Duitku Production yang settlement.</li>
+            <li>Siswa Belajar 30 Hari: siswa unik yang belajar dalam 30 hari terakhir (WIB), bukan yang sedang online.</li>
+            <li>Sedang Mengerjakan Ujian: sesi ujian yang masih berjalan dan belum kedaluwarsa.</li>
+            <li>Paket dipublikasikan: paket berstatus Published.</li>
+            <li>Data diperbarui otomatis tiap 30 detik saat tab terlihat.</li>
+          </ul>
         </div>
       </div>
 
