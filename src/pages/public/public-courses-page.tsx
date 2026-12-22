@@ -250,7 +250,7 @@ export default function PublicCoursesPage() {
           ) : !searching && error ? (
             <ErrorState message={error} onRetry={reload} />
           ) : filtered.length === 0 ? (
-            <EmptyState title={searching ? `Tidak ditemukan untuk "${q.trim()}". Coba kata lain.` : access === "gratis" ? "Belum ada materi gratis untuk filter ini. Kursus gratis saat ini untuk SD fase awal; coba longgarkan filter jenjang/kategori." : "Materi tidak ditemukan"} action={<Button variant="outline" onClick={() => { setQ(""); setCategory("all"); setLevel("all"); changeAccess("semua"); }}>Reset filter</Button>} />
+            <EmptyState title={searching ? `Tidak ditemukan untuk "${q.trim()}". Coba kata lain.` : access === "gratis" ? "Belum ada materi gratis untuk filter ini. Kursus gratis meliputi Level 1 SD dan Matematika Bilangan & Operasi Hitung di tiap fase; coba longgarkan filter jenjang/kategori." : "Materi tidak ditemukan"} action={<Button variant="outline" onClick={() => { setQ(""); setCategory("all"); setLevel("all"); changeAccess("semua"); }}>Reset filter</Button>} />
           ) : (
             <>
               <p className="mb-4 text-sm font-medium text-muted-foreground">

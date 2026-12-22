@@ -11,8 +11,8 @@
 // Angka kursus, kursus gratis, pelajaran, dan paket ujian
 // TIDAK ditulis tangan di sini: angka itu dimuat live dari
 // database (lihat useCatalogCounts) supaya tabel tidak basi
-// saat materi bertambah. Per 15 Desember 2026 angkanya
-// 217 kursus terbit, 11 kursus gratis, dan 1.305 paket ujian.
+// saat materi bertambah. Per 22 Desember 2026 angkanya
+// 217 kursus terbit, 16 kursus gratis, dan 1.305 paket ujian.
 //
 // Yang memang statis di sini hanya komposisi Persiapan TKA
 // (tidak ada RPC agregat untuk rincian latihan/tryout per
@@ -60,8 +60,8 @@ export function buildFreeVsPremiumRows(
     {
       feature: "Materi belajar",
       free: counts
-        ? `${fmt(counts.freeCourses)} kursus gratis SD fase awal`
-        : "Kursus gratis SD fase awal",
+        ? `${fmt(counts.freeCourses)} kursus gratis: Level 1 SD + Matematika Bilangan & Operasi Hitung di tiap fase`
+        : "Kursus gratis: Level 1 SD + Matematika Bilangan & Operasi Hitung di tiap fase",
       premium: counts
         ? `Semua ${fmt(counts.courses)} kursus · ${fmt(counts.lessons)} pelajaran SD, SMP & SMA`
         : "Semua kursus SD, SMP & SMA",
@@ -145,8 +145,8 @@ export function freePlanFeatures(
   return [
     "Coba soal gratis, tanpa perlu daftar",
     counts
-      ? `${fmt(counts.freeCourses)} kursus gratis SD fase awal, termasuk PAI & PJOK Level 1`
-      : "Kursus gratis SD fase awal, termasuk PAI & PJOK Level 1",
+      ? `${fmt(counts.freeCourses)} kursus gratis: Level 1 SD (termasuk PAI & PJOK) + Matematika Bilangan & Operasi Hitung di tiap fase`
+      : "Kursus gratis: Level 1 SD (termasuk PAI & PJOK) + Matematika Bilangan & Operasi Hitung di tiap fase",
     "Coba TKA SD, SMP & SMA: 1 latihan + tryout ANCHOR per mapel-jenjang",
     "Target belajar mingguan, streak, XP & badge",
     "Game belajar & rekomendasi sesuai kelas",
@@ -157,11 +157,11 @@ export function freePlanFeatures(
 /**
  * Snapshot statis fitur Gratis untuk data marketing; tampilan
  * kartu memakai freePlanFeatures(counts) agar angkanya live.
- * Angka 11 adalah jumlah kursus gratis per 15 Desember 2026.
+ * Angka 16 adalah jumlah kursus gratis per 22 Desember 2026.
  */
 export const FREE_PLAN_FEATURES: string[] = freePlanFeatures({
   courses: 217,
-  freeCourses: 11,
+  freeCourses: 16,
   lessons: 0,
   exams: 1305,
 });

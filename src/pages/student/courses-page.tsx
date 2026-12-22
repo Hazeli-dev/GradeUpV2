@@ -243,7 +243,8 @@ export default function StudentCoursesPage() {
     const param = searchParams.get("akses");
     return param === "gratis" || param === "premium" ? param : "semua";
   });
-  // Deep-link ?akses=gratis: kursus gratis saat ini SD fase awal,
+  // Deep-link ?akses=gratis: kursus gratis meliputi Level 1 SD
+  // dan Matematika Bilangan & Operasi Hitung di tiap fase,
   // jadi filter jenjang/kelas profil (mis. kelas 6) tidak boleh
   // menyembunyikannya sampai terlihat seperti tautan diabaikan.
   const [freeDeepLink] = useState(
@@ -1107,7 +1108,7 @@ export default function StudentCoursesPage() {
             }
             description={
               access === "gratis"
-                ? "Kursus gratis saat ini untuk SD fase awal. Untuk jenjang lain, jatah gratisnya ada di Persiapan TKA: 1 latihan + tryout ANCHOR per mapel. Coba longgarkan filter jenjang/kelas, atau buka portal TKA."
+                ? "Kursus gratis meliputi Level 1 SD dan Matematika Bilangan & Operasi Hitung di tiap fase. Jatah gratis lainnya ada di Persiapan TKA: 1 latihan + tryout ANCHOR per mapel. Coba longgarkan filter jenjang/kelas, atau buka portal TKA."
                 : undefined
             }
             action={
