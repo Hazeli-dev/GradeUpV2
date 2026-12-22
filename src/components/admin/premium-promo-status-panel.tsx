@@ -46,6 +46,9 @@ interface Phase2Status {
   ends_at?: string | null;
   signup_recipients?: number;
   referral_invited_recipients?: number;
+  referral_total_all?: number;
+  referral_phase2_total?: number;
+  referral_before_phase2?: number;
   referrer_rewards?: number;
   recent_recipients?: Phase2Recipient[];
 }
@@ -387,7 +390,7 @@ export function PremiumPromoStatusPanel() {
                         {phase2.referral_invited_recipients ?? 0}
                       </p>
                       <p className="mt-1 text-xs font-medium leading-tight text-slate-500 dark:text-slate-300">
-                        lewat referral
+                        lewat referral fase 2
                       </p>
                     </div>
                     <div className="rounded-xl bg-white/80 px-2 py-3 dark:bg-emerald-900/40">
@@ -399,6 +402,14 @@ export function PremiumPromoStatusPanel() {
                       </p>
                     </div>
                   </div>
+
+                  <p className="mt-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                    Total pendaftar lewat referral:{" "}
+                    <strong>{phase2.referral_total_all ?? 0}</strong>{" "}
+                    (fase 2: {phase2.referral_phase2_total ?? 0} · sebelum
+                    fase 2: {phase2.referral_before_phase2 ?? 0}) — sama
+                    dengan Total Referral di Laporan.
+                  </p>
 
                   <h4 className="mt-4 text-xs font-bold uppercase tracking-wide text-slate-500">
                     Penerima fase 2 terakhir
