@@ -35,7 +35,7 @@ import {
 export const APP_NAME = "GradeUp";
 
 export const CONTACT = {
-  email: "zaqicemerlang@gmail.com",
+  email: "admin@gradeup.web.id",
   phone: "+6281233773620",
   address: "Jl. Prambon - Tanjunganom. Jogomerto Tanjunganom Nganjuk Jawa Timur",
 };

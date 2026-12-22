@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 // Kebijakan Refund. Kontak memakai kontak publik resmi
 // GradeUp; sesuaikan bila badan usaha/alamat resmi berubah.
 
-const CONTACT_EMAIL = "zaqicemerlang@gmail.com";
+const CONTACT_EMAIL = "admin@gradeup.web.id";
 const CONTACT_PHONE = "+62 812-3377-3620";
 const LAST_UPDATED = "9 Desember 2026";
 

@@ -167,7 +167,7 @@ function InvoiceSheet({
             <p className="mt-2 text-xs leading-5 text-slate-500">
               Tanjunganom, Nganjuk
               <br />
-              zaqicemerlang@gmail.com · +62 812-3377-3620
+              admin@gradeup.web.id · +62 812-3377-3620
             </p>
           </div>
           <div className="text-right">
