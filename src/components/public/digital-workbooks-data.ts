@@ -53,6 +53,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
       "Program latihan terarah 12 minggu untuk persiapan Tes Kemampuan Akademik (TKA) SD, mencakup Matematika dan Bahasa Indonesia.",
     cover: "buku-siap-tka-sd-2027.webp",
     price: 49000,
+    normalPrice: 89000,
     url: "https://lynk.id/gradeupstudio/o5xnwpx2m9le",
     featured: true,
   },
@@ -64,6 +65,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
       "Program latihan terarah 12 minggu untuk persiapan Tes Kemampuan Akademik (TKA) SMP, mencakup Matematika dan Bahasa Indonesia lengkap dengan simulasi.",
     cover: "buku-siap-tka-smp-2027.webp",
     price: 59000,
+    normalPrice: 99000,
     url: "https://lynk.id/gradeupstudio/9qgl6dk7dgjp",
   },
   {
@@ -215,7 +217,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     detail: "Kelas 4 SD • Semua mapel • Semester 2 • 8 buku • 309 halaman",
     description: "Bundel LKPD semua mata pelajaran kelas 4 SD khusus semester 2, berisi 8 buku dalam 309 halaman yang siap dicetak dan dikerjakan.",
     cover: "buku-bundel-lkpd-semua-mapel-kelas-4-sd-semester-2.webp",
-    price: 55000,
+    price: 30000,
     normalPrice: 119000,
     url: "https://lynk.id/gradeupstudio/w2xwpe6kw7yy",
   },
@@ -224,7 +226,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     detail: "Kelas 5 SD • Semua mapel • Semester 2 • 9 buku • 386 halaman",
     description: "Bundel LKPD semua mata pelajaran kelas 5 SD khusus semester 2, berisi 9 buku dalam 386 halaman yang siap dicetak dan dikerjakan.",
     cover: "buku-bundel-lkpd-semua-mapel-kelas-5-sd-semester-2.webp",
-    price: 59000,
+    price: 35000,
     normalPrice: 129000,
     url: "https://lynk.id/gradeupstudio/vdx6z75wer6d",
   },
@@ -233,7 +235,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     detail: "Kelas 6 SD • Semua mapel • Semester 2 • 9 buku • 394 halaman",
     description: "Bundel LKPD semua mata pelajaran kelas 6 SD khusus semester 2, berisi 9 buku dalam 394 halaman yang siap dicetak dan dikerjakan.",
     cover: "buku-bundel-lkpd-semua-mapel-kelas-6-sd-semester-2.webp",
-    price: 59000,
+    price: 35000,
     normalPrice: 129000,
     url: "https://lynk.id/gradeupstudio/g2j5mqm9en7v",
   },
@@ -244,6 +246,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
       "Paket perangkat ajar Pendidikan Agama Islam untuk kelas 1–6 SD dengan pendekatan Pembelajaran Mendalam, siap membantu guru menyiapkan pembelajaran.",
     cover: "buku-paket-perangkat-ajar-pai-sd.webp",
     price: 39000,
+    normalPrice: 179000,
     url: "https://lynk.id/gradeupstudio/r5kex9njjegg",
   },
   {
@@ -253,6 +256,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
       "600 latihan tambah, kurang, kali, dan bagi dengan metode kalkulator jari untuk membantu anak SD berhitung lebih cepat dan percaya diri.",
     cover: "buku-kalkulator-jari-anak-sd.webp",
     price: 25000,
+    normalPrice: 59000,
     url: "https://lynk.id/gradeupstudio/qlx41xnqexg0",
   },
   {
@@ -285,6 +289,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
       "Latihan Matematika kelas 5 SD dengan kunci jawaban dan cara singkat, PDF siap cetak A4 untuk belajar di rumah.",
     cover: "buku-latihan-matematika-kelas-5-sd.webp",
     price: 22000,
+    normalPrice: 49000,
     url: "https://lynk.id/gradeupstudio/6p3kllzgl2mm",
   },
   {
@@ -294,6 +299,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
       "Latihan Matematika kelas 4 SD dengan kunci jawaban dan cara singkat, siap cetak untuk belajar di rumah.",
     cover: "buku-latihan-matematika-kelas-4-sd.webp",
     price: 17000,
+    normalPrice: 39000,
     url: "https://lynk.id/gradeupstudio/mw08ee7jemqw",
   },
   {
@@ -303,6 +309,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
       "Latihan Matematika kelas 6 SD dengan kunci jawaban dan cara singkat, jembatan menuju SMP yang siap cetak.",
     cover: "buku-latihan-matematika-kelas-6-sd.webp",
     price: 19000,
+    normalPrice: 45000,
     url: "https://lynk.id/gradeupstudio/m18044m8e6ok",
   },
   {
@@ -324,6 +331,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
       "Workbook Bahasa Inggris 90 hari untuk kelas 4–6 SD, berisi latihan harian, proyek mini, dan kunci jawaban lengkap.",
     cover: "buku-bahasa-inggris-sd-4-6.webp",
     price: 25000,
+    normalPrice: 49000,
     url: "https://lynk.id/gradeupstudio/p31kzzerzjp2",
   },
   {
@@ -333,6 +341,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
       "Latihan Bahasa Indonesia dan literasi untuk kelas 4–6 SD dengan teks berilustrasi dan soal berbasis teks.",
     cover: "buku-bahasa-indonesia-literasi-sd-4-6.webp",
     price: 35000,
+    normalPrice: 69000,
     url: "https://lynk.id/gradeupstudio/4z54enl5z7vz",
   },
   {
@@ -343,6 +352,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
       "Worksheet IPAS kelas 4–6 SD lengkap dengan ringkasan konsep, kunci jawaban, dan pembahasan ringkas.",
     cover: "buku-bundle-worksheet-ipas-sd-4-6.webp",
     price: 29000,
+    normalPrice: 59000,
     url: "https://lynk.id/gradeupstudio/l713kr6dn879",
   },
   {
@@ -353,6 +363,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
       "Planner belajar 30 hari yang bisa dicetak, lengkap dengan peta misi 4 level dan tracker untuk membangun kebiasaan belajar.",
     cover: "buku-planner-belajar-30-hari.webp",
     price: 10000,
+    normalPrice: 15000,
     url: "https://lynk.id/gradeupstudio/4rlky75r0lee",
   },
   {
@@ -865,6 +876,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
       "Kumpulan worksheet Matematika kelas 7–9 SMP lengkap dengan kunci jawaban dan cara singkat, siap cetak A4.",
     cover: "buku-bundle-worksheet-matematika-smp-7-9.webp",
     price: 55000,
+    normalPrice: 89000,
     url: "https://lynk.id/gradeupstudio/4r3koo4x5mlx",
   },
   {
@@ -875,6 +887,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
       "Worksheet Bahasa Inggris kelas 7–9 SMP berisi latihan grammar, reading, dan writing lengkap dengan kunci jawaban dan pembahasan.",
     cover: "buku-bundle-worksheet-bahasa-inggris-smp-7-9.webp",
     price: 39000,
+    normalPrice: 79000,
     url: "https://lynk.id/gradeupstudio/lml83e01qgln",
   },
   {
@@ -905,6 +918,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
       "Worksheet Bahasa Indonesia kelas 7–9 SMP berisi latihan membaca, menulis, dan literasi kritis lengkap dengan kunci jawaban dan pembahasan.",
     cover: "buku-bundle-worksheet-bahasa-indonesia-smp-7-9.webp",
     price: 39000,
+    normalPrice: 79000,
     url: "https://lynk.id/gradeupstudio/4w6edvv6r993",
   },
   {
@@ -915,6 +929,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
       "Program persiapan UTBK SNBT 2027 berisi latihan 7 subtes, 648 soal dengan pembahasan, dan 4 simulasi untuk mengukur kesiapan.",
     cover: "buku-siap-utbk-snbt-2027.webp",
     price: 89000,
+    normalPrice: 159000,
     url: "https://lynk.id/gradeupstudio/j897go2emgv8",
   },
   {
@@ -924,6 +939,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
       "Latihan Matematika SMA kelas 10–12 berisi 810 soal dari 18 bab lengkap dengan pembahasan, termasuk paket ujian/TKA dan fondasi UTBK.",
     cover: "buku-matematika-sma-kelas-10-12.webp",
     price: 59000,
+    normalPrice: 149000,
     url: "https://lynk.id/gradeupstudio/gxwl63rlrxdo",
   },
   {
@@ -968,6 +984,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
       "Jurnal dan aktivitas Ramadan selama 30 hari untuk anak usia 5–9 tahun, dilengkapi pelacak ibadah, kisah, dan doa harian.",
     cover: "buku-ramadan-ceria-30-hari.webp",
     price: 35000,
+    normalPrice: 69000,
     url: "https://lynk.id/gradeupstudio/4peq9wmqp33l",
   },
   {
@@ -978,6 +995,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
       "Paket 25 kisah Nabi dan Rasul bergambar untuk anak, dari Nabi Adam a.s. sampai Nabi Muhammad saw., dilengkapi aktivitas seru di tiap kisah.",
     cover: "buku-paket-25-kisah-nabi-rasul.webp",
     price: 89000,
+    normalPrice: 149000,
     url: "https://lynk.id/gradeupstudio/rkdwydew28yr",
   },
   {
@@ -1006,6 +1024,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
       "Aktivitas menggunting, menempel, dan melatih motorik halus anak TK dalam 56 halaman yang ceria dan aman didampingi orang tua.",
     cover: "buku-gunting-tempel-motorik-ceria.webp",
     price: 17000,
+    normalPrice: 29000,
     url: "https://lynk.id/gradeupstudio/2zd08y76p8d5",
   },
   {
@@ -1015,6 +1034,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
       "32 labirin mencari jalan untuk anak TK yang melatih fokus dan logika, lengkap dengan kunci jawaban.",
     cover: "buku-labirin-mencari-jalan-seru.webp",
     price: 17000,
+    normalPrice: 35000,
     url: "https://lynk.id/gradeupstudio/lz2eoqw91o49",
   },
   {
@@ -1024,6 +1044,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
       "Sembilan cerita bergambar sebelum tidur untuk anak TK, menemani waktu bercerita bersama orang tua.",
     cover: "buku-cerita-sebelum-tidur-anak-hebat.webp",
     price: 25000,
+    normalPrice: 49000,
     url: "https://lynk.id/gradeupstudio/w0x3ly57243w",
   },
   {
@@ -1033,6 +1054,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
       "Mengenal 28 huruf hijaiyah dan 10 doa harian untuk anak TK dengan ilustrasi lembut dan mudah diikuti.",
     cover: "buku-hijaiyah-doa-anak-saleh.webp",
     price: 22000,
+    normalPrice: 45000,
     url: "https://lynk.id/gradeupstudio/rez7jvz5rooe",
   },
   {
