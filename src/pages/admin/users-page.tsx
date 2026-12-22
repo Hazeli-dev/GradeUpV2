@@ -361,7 +361,10 @@ export function AdminUsersPage() {
             user.role,
             user.plan || "",
             user.is_premium ? "ya" : "tidak",
-            user.premium_until || "",
+            user.premium_until ||
+              (user.is_premium
+                ? "Premium Dijeda (30 hari mulai login pertama)"
+                : ""),
             user.total_xp ?? 0,
             user.all_time_xp ?? 0,
             user.level ?? "",
@@ -743,8 +746,11 @@ export function AdminUsersPage() {
     if (user.role === "admin") return "admin";
     if (isPremiumActive(user)) return "premium";
 
+    // Premium tanpa tanggal akhir = masa Premium dijeda:
+    // 30 hari baru berjalan sejak login pertama siswa
+    // (kohort tertahan verifikasi email). Bukan data rusak.
     if (user.is_premium && !user.premium_until) {
-      return "missing-date";
+      return "premium-paused";
     }
 
     if (user.is_premium && user.premium_until) {
@@ -1213,9 +1219,10 @@ export function AdminUsersPage() {
                           </Badge>
                         ) : status === "expired" ? (
                           <Badge variant="danger">Kedaluwarsa</Badge>
-                        ) : status === "missing-date" ? (
-                          <Badge variant="warning">
-                            Perlu Pemeriksaan
+                        ) : status === "premium-paused" ? (
+                          <Badge variant="warning" className="gap-1">
+                            <Clock3 className="h-3 w-3" />
+                            Premium Dijeda
                           </Badge>
                         ) : (
                           <Badge variant="outline">Gratis</Badge>
@@ -1246,6 +1253,20 @@ export function AdminUsersPage() {
                                     : `${remainingDays} hari tersisa`}
                                 </p>
                               )}
+                          </div>
+                        ) : status === "premium-paused" ? (
+                          <div className="space-y-1">
+                            <div
+                              className={`flex items-center gap-1.5 text-xs font-medium ${headingText}`}
+                            >
+                              <Clock3
+                                className={`h-3.5 w-3.5 ${mutedSoft}`}
+                              />
+                              Dijeda
+                            </div>
+                            <p className="text-[11px] text-amber-600 dark:text-amber-400">
+                              30 hari mulai login pertama
+                            </p>
                           </div>
                         ) : (
                           <span className={`text-xs ${mutedSoft}`}>
@@ -1551,7 +1572,7 @@ export function AdminUsersPage() {
                     : selectedUser?.is_premium
                       ? selectedUser.premium_until
                         ? "Premium Kedaluwarsa"
-                        : "Perlu Pemeriksaan"
+                        : "Premium Dijeda"
                       : "Paket Gratis"}
                 </p>
               </div>
@@ -1563,20 +1584,33 @@ export function AdminUsersPage() {
                 </Badge>
               ) : (
                 <Badge variant="outline">
-                  {selectedUser?.is_premium
-                    ? "Tidak Aktif"
-                    : "Free"}
+                  {selectedUser?.is_premium &&
+                  !selectedUser.premium_until
+                    ? "Dijeda"
+                    : selectedUser?.is_premium
+                      ? "Tidak Aktif"
+                      : "Free"}
                 </Badge>
               )}
             </div>
 
-            {selectedUser?.premium_until && (
+            {selectedUser?.premium_until ? (
               <div
                 className={`mt-3 flex items-center gap-2 border-t border-emerald-200/60 pt-3 text-xs dark:border-emerald-900/50 ${mutedSoft}`}
               >
                 <Clock3 className="h-3.5 w-3.5" />
                 Berakhir: {formatDate(selectedUser.premium_until)}
               </div>
+            ) : (
+              selectedUser?.is_premium && (
+                <div
+                  className={`mt-3 flex items-center gap-2 border-t border-emerald-200/60 pt-3 text-xs dark:border-emerald-900/50 ${mutedSoft}`}
+                >
+                  <Clock3 className="h-3.5 w-3.5" />
+                  Masa Premium 30 hari mulai berjalan saat login
+                  pertama.
+                </div>
+              )
             )}
           </div>
 

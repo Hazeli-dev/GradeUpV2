@@ -129,6 +129,15 @@ export function StudentDetailDialog({
   }, [open, userId]);
 
   const profile = detail?.profile;
+  // Premium tanpa tanggal akhir = masa Premium dijeda:
+  // 30 hari baru berjalan sejak login pertama siswa
+  // (kohort tertahan verifikasi email). Bukan Gratis.
+  const premiumPaused = Boolean(
+    profile &&
+      !profile.premium_active &&
+      profile.plan === "Premium" &&
+      !profile.premium_until
+  );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -151,6 +160,11 @@ export function StudentDetailDialog({
                   {profile.premium_until
                     ? ` s/d ${formatDate(profile.premium_until)}`
                     : ""}
+                </Badge>
+              ) : premiumPaused ? (
+                <Badge variant="warning" className="gap-1">
+                  <Crown className="h-3 w-3" />
+                  Premium Dijeda · 30 hari mulai login pertama
                 </Badge>
               ) : (
                 <Badge variant="outline">Gratis</Badge>
@@ -243,7 +257,10 @@ export function StudentDetailDialog({
               <p className="text-muted-foreground">
                 Paket:{" "}
                 <span className="font-medium text-foreground">
-                  {profile.plan || (profile.premium_active ? "Premium" : "Gratis")}
+                  {premiumPaused
+                    ? "Premium Dijeda (30 hari mulai login pertama)"
+                    : profile.plan ||
+                      (profile.premium_active ? "Premium" : "Gratis")}
                 </span>
               </p>
             </div>
