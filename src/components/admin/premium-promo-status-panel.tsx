@@ -28,6 +28,17 @@ interface PromoRecipient {
   premium_until: string;
 }
 
+interface Phase2Status {
+  enabled: boolean;
+  invited_days: number;
+  referrer_days: number;
+  signup_days?: number;
+  ends_at?: string | null;
+  signup_recipients?: number;
+  referral_invited_recipients?: number;
+  referrer_rewards?: number;
+}
+
 interface PromoStatus {
   enabled: boolean;
   quota: number;
@@ -135,6 +146,7 @@ const STAGE_LABELS: Array<{ key: "h7" | "h3" | "h1" | "expired"; label: string }
 
 export function PremiumPromoStatusPanel() {
   const [promo, setPromo] = useState<PromoStatus | null>(null);
+  const [phase2, setPhase2] = useState<Phase2Status | null>(null);
   const [promoError, setPromoError] = useState<string | null>(null);
   const [reminder, setReminder] = useState<ReminderStatus | null>(null);
   const [reminderError, setReminderError] = useState<string | null>(null);
@@ -145,11 +157,22 @@ export function PremiumPromoStatusPanel() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const [promoRes, reminderRes, learningRes] = await Promise.all([
-      supabase.rpc("get_first100_promo_status", { p_limit: 5, p_offset: 0 }),
-      supabase.rpc("get_premium_reminder_status"),
-      supabase.rpc("get_learning_reminder_status"),
-    ]);
+    const [promoRes, reminderRes, learningRes, phase2Res] =
+      await Promise.all([
+        supabase.rpc("get_first100_promo_status", { p_limit: 5, p_offset: 0 }),
+        supabase.rpc("get_premium_reminder_status"),
+        supabase.rpc("get_learning_reminder_status"),
+        supabase.rpc("get_referral_phase2_admin_status"),
+      ]);
+
+    if (!phase2Res.error && phase2Res.data) {
+      setPhase2(phase2Res.data as Phase2Status);
+    } else {
+      const fallback = await supabase.rpc("get_referral_phase2_status");
+      setPhase2(
+        fallback.data ? (fallback.data as Phase2Status) : null,
+      );
+    }
 
     if (promoRes.error) {
       setPromo(null);
@@ -217,8 +240,20 @@ export function PremiumPromoStatusPanel() {
             <Gift className="h-4 w-4 text-teal-700 dark:text-emerald-300" />
             <h3 className="text-sm font-bold">Promo 100 Pendaftar Pertama</h3>
             {promo ? (
-              <Badge variant={promo.enabled ? "success" : "muted"}>
-                {promo.enabled ? "Aktif" : "Nonaktif"}
+              <Badge
+                variant={
+                  promo.remaining <= 0
+                    ? "muted"
+                    : promo.enabled
+                      ? "success"
+                      : "muted"
+                }
+              >
+                {promo.remaining <= 0
+                  ? "Selesai — Kuota Habis"
+                  : promo.enabled
+                    ? "Aktif"
+                    : "Nonaktif"}
               </Badge>
             ) : null}
           </div>
@@ -251,12 +286,40 @@ export function PremiumPromoStatusPanel() {
                   style={{ width: `${quotaPercent}%` }}
                 />
               </div>
-              {promo.remaining <= 10 && promo.enabled ? (
+              {promo.remaining > 0 &&
+              promo.remaining <= 10 &&
+              promo.enabled ? (
                 <p className="mt-2 flex items-start gap-2 text-sm font-semibold text-amber-700 dark:text-amber-400">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                   Kuota promo hampir habis — hentikan caption promo sebelum
                   kuota benar-benar habis.
                 </p>
+              ) : null}
+              {phase2?.enabled ? (
+                <div className="mt-3 rounded-xl bg-emerald-50 p-3 text-sm dark:bg-emerald-950/40">
+                  <p className="font-bold">
+                    Fase 2 berjalan
+                    {phase2.ends_at
+                      ? ` s.d. ${formatDate(phase2.ends_at)}`
+                      : ""}
+                  </p>
+                  <p className="mt-1 text-slate-600 dark:text-slate-300">
+                    Pendaftar baru tanpa referral Premium gratis{" "}
+                    {phase2.signup_days ?? 7} hari · lewat referral{" "}
+                    {phase2.invited_days} hari (tidak ditumpuk) ·
+                    pengundang {phase2.referrer_days} hari sesudah
+                    temannya mengisi kelas dan menyelesaikan paket
+                    pertama.
+                  </p>
+                  <p className="mt-1 text-slate-600 dark:text-slate-300">
+                    Penerima 7 hari pendaftar baru:{" "}
+                    {phase2.signup_recipients ?? 0} · penerima{" "}
+                    {phase2.invited_days} hari referral:{" "}
+                    {phase2.referral_invited_recipients ?? 0} ·
+                    hadiah pengundang cair:{" "}
+                    {phase2.referrer_rewards ?? 0}
+                  </p>
+                </div>
               ) : null}
               <h4 className="mt-4 text-xs font-bold uppercase tracking-wide text-slate-500">
                 Penerima terakhir

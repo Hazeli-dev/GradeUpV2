@@ -53,6 +53,7 @@ export function PricingCards() {
   const [plans, setPlans] = useState<PremiumPlan[]>([]);
   const catalogCounts = useCatalogCounts();
   const [promoActive, setPromoActive] = useState(false);
+  const [promoNote, setPromoNote] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [loadingError, setLoadingError] = useState("");
   const [upgradePlanId, setUpgradePlanId] = useState<string | null>(null);
@@ -110,21 +111,41 @@ export function PricingCards() {
     };
   }, []);
 
-  // Status promo 100 pendaftar pertama untuk catatan di bawah
-  // tabel: hanya tampil bila promo memang aktif dan kuotanya
-  // masih ada; angka sisa kuota tidak ditampilkan.
+  // Catatan promo di bawah tabel mengikuti keadaan sebenarnya:
+  // promo 100 selama kuota ada, lalu fase 2 (pendaftar baru
+  // 7 hari, referral total 14 hari) sampai 21 Jan 2027.
   useEffect(() => {
     let mounted = true;
 
     async function loadPromo() {
-      const { data, error } = await supabase.rpc(
-        "get_first100_promo_public_status"
-      );
-      if (!mounted || error || !data) return;
-      const status = data as { enabled?: boolean; remaining?: number };
-      setPromoActive(
-        status.enabled === true && Number(status.remaining ?? 0) > 0
-      );
+      const [promoRes, referralRes] = await Promise.all([
+        supabase.rpc("get_first100_promo_public_status"),
+        supabase.rpc("get_referral_phase2_status"),
+      ]);
+      if (!mounted) return;
+      const promo = promoRes.data as {
+        enabled?: boolean;
+        remaining?: number;
+      } | null;
+      const referral = referralRes.data as {
+        enabled?: boolean;
+        invited_days?: number;
+        signup_days?: number;
+      } | null;
+      if (promo?.enabled && Number(promo.remaining ?? 0) > 0) {
+        setPromoActive(true);
+        setPromoNote(
+          "Promo pendaftaran: 100 pendaftar pertama mendapat Premium gratis 30 hari, langsung aktif setelah daftar — kuotanya tinggal sedikit lagi.",
+        );
+      } else if (referral?.enabled) {
+        setPromoActive(true);
+        setPromoNote(
+          `Promo pendaftaran sampai 21 Jan 2027: pendaftar baru langsung Premium gratis ${referral.signup_days ?? 7} hari. Daftar lewat tautan referral teman jadi ${referral.invited_days ?? 14} hari (tidak ditumpuk).`,
+        );
+      } else {
+        setPromoActive(false);
+        setPromoNote("");
+      }
     }
 
     loadPromo();
@@ -650,9 +671,7 @@ export function PricingCards() {
           </div>
           {promoActive && (
             <p className="border-t border-border/60 px-5 py-4 text-sm text-muted-foreground sm:px-7">
-              Promo pendaftaran: 100 pendaftar pertama mendapat
-              Premium gratis 30 hari, langsung aktif setelah
-              daftar — kuotanya tinggal sedikit lagi.
+              {promoNote}
             </p>
           )}
         </div>
