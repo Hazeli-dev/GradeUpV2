@@ -60,7 +60,12 @@ export function DigitalWorkbookCard({
 
   return (
     <article className={`group flex flex-col overflow-hidden ${compact ? "rounded-2xl" : "rounded-3xl"} border border-slate-200/80 bg-white/90 shadow-[0_12px_36px_-22px_rgba(15,118,110,0.35)] transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300/80 hover:shadow-[0_28px_60px_-28px_rgba(15,118,110,0.45)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-slate-700/70 dark:bg-slate-900/85 dark:hover:border-emerald-700/70`}>
-      <div className="relative aspect-square overflow-hidden bg-emerald-50 dark:bg-slate-800">
+      {/* Sampul tampil UTUH: object-contain + bantalan di dalam
+          bingkai, tidak pernah dipotong tepi bingkai (teks sisi
+          sampul seperti "PANCASILA" tidak terpotong). Badge tidak
+          melayang di atas sampul agar tidak menimpa teks sampul —
+          badge tampil di area teks kartu di bawah sampul. */}
+      <div className={`aspect-square bg-emerald-50 dark:bg-slate-800 ${compact ? "p-2.5" : "p-4"}`}>
         <img
           src={`/buku/${book.cover}`}
           alt={`Sampul buku ${book.title}`}
@@ -68,18 +73,18 @@ export function DigitalWorkbookCard({
           height={512}
           loading="lazy"
           decoding="async"
-          className="h-full w-full object-cover"
+          className="h-full w-full rounded-lg object-contain shadow-sm"
         />
+      </div>
+
+      <div className={`flex flex-1 flex-col ${compact ? "p-3.5" : "p-6"}`}>
         {badge && (
           <span
-            className={`absolute ${compact ? "right-2 top-2 px-2 py-1 text-[9px]" : "right-4 top-4 px-3 py-1.5 text-[10px]"} rounded-full font-extrabold uppercase tracking-wide shadow-sm ${badge.className}`}
+            className={`mb-2 inline-flex w-fit rounded-full font-extrabold uppercase tracking-wide shadow-sm ${compact ? "px-2 py-1 text-[9px]" : "px-3 py-1.5 text-[10px]"} ${badge.className}`}
           >
             {badge.label}
           </span>
         )}
-      </div>
-
-      <div className={`flex flex-1 flex-col ${compact ? "p-3.5" : "p-6"}`}>
         <p className={`${compact ? "line-clamp-2 text-[9px] tracking-[0.1em]" : "text-[11px] tracking-[0.14em]"} font-bold uppercase text-teal-700 dark:text-emerald-300`}>
           {book.detail}
         </p>
