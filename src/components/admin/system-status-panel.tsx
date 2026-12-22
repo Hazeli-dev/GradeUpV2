@@ -61,13 +61,66 @@ function formatDateTime(value: string | null | undefined): string {
   if (!value) return "-";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "-";
-  return date.toLocaleString("id-ID", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return (
+    date.toLocaleString("id-ID", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "Asia/Jakarta",
+    }) + " WIB"
+  );
+}
+
+const JOB_LABELS: Record<string, string> = {
+  "gradeup-bersihkan-audit-log": "Bersihkan log audit",
+  "gradeup-bersihkan-klaim-push": "Bersihkan klaim notifikasi",
+  "gradeup-clear-expired-answers": "Bersihkan riwayat pengerjaan lama",
+  "gradeup-hapus-user-tidak-aktif": "Hapus siswa Free tidak aktif",
+  "gradeup-kedaluwarsa-pending": "Kedaluwarsakan pembayaran tertunda",
+  "gradeup-pengingat-belajar": "Pengingat belajar",
+  "gradeup-pengingat-premium": "Pengingat Premium",
+  "gradeup-season-auto-reset": "Reset musim otomatis",
+};
+
+const DAY_NAMES = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+
+// Jadwal cron database tersimpan dalam UTC; tampilkan sebagai
+// bahasa manusia WIB (UTC+7) agar mudah dipantau.
+function humanSchedule(schedule: string): string {
+  const parts = schedule.trim().split(/\s+/);
+  if (parts.length !== 5) return schedule;
+  const [minuteRaw, hourRaw, dayOfMonth, month, dayOfWeek] = parts;
+  const minute = Number(minuteRaw);
+  const hourUtc = Number(hourRaw);
+  if (!Number.isInteger(minute) || !Number.isInteger(hourUtc)) return schedule;
+  const totalMinutes = hourUtc * 60 + minute + 7 * 60;
+  const dayShift = Math.floor(totalMinutes / (24 * 60));
+  const wibMinutes = totalMinutes % (24 * 60);
+  const time = `${String(Math.floor(wibMinutes / 60)).padStart(2, "0")}.${String(
+    wibMinutes % 60,
+  ).padStart(2, "0")} WIB`;
+  if (month !== "*") return schedule;
+  if (dayOfMonth === "*" && dayOfWeek === "*") return `Setiap hari ${time}`;
+  if (dayOfMonth === "*" && /^\d$/.test(dayOfWeek)) {
+    const day = DAY_NAMES[(Number(dayOfWeek) + dayShift) % 7];
+    return `Setiap ${day} ${time}`;
+  }
+  if (/^\d{1,2}$/.test(dayOfMonth) && dayOfWeek === "*") {
+    return `Tanggal ${Number(dayOfMonth) + dayShift} tiap bulan ${time}`;
+  }
+  return schedule;
+}
+
+function jobStatus(job: CronJob): { label: string; className: string } {
+  if (!job.active)
+    return { label: "Nonaktif", className: "border-slate-300 text-slate-500" };
+  if (job.last_status === "failed")
+    return { label: "Gagal", className: "border-red-300 text-red-700 dark:border-red-800 dark:text-red-300" };
+  if (job.last_status === "succeeded")
+    return { label: "Berhasil", className: "border-emerald-300 text-emerald-700 dark:border-emerald-800 dark:text-emerald-300" };
+  return { label: "Belum jalan", className: "border-amber-300 text-amber-700 dark:border-amber-800 dark:text-amber-300" };
 }
 
 export function SystemStatusPanel() {
@@ -233,65 +286,67 @@ export function SystemStatusPanel() {
                   </span>
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Rincian di bawah panel ini.
+                  {status.cron_jobs.some(
+                    (job) => job.active && job.last_status === "failed",
+                  )
+                    ? "Ada job yang gagal — buka rincian di bawah."
+                    : "Semua job aktif berjalan normal."}
                 </p>
               </div>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[560px] text-left text-sm">
-                <thead>
-                  <tr className="border-b border-slate-200/80 text-xs uppercase tracking-wide text-muted-foreground dark:border-slate-700/70">
-                    <th className="py-2 pr-3 font-semibold">Job Database</th>
-                    <th className="py-2 pr-3 font-semibold">Jadwal (UTC)</th>
-                    <th className="py-2 pr-3 font-semibold">Terakhir Jalan</th>
-                    <th className="py-2 font-semibold">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {status.cron_jobs.map((job) => (
-                    <tr
-                      key={job.jobname}
-                      className="border-b border-slate-100 last:border-0 dark:border-slate-800"
-                    >
-                      <td className="py-2.5 pr-3 font-medium">{job.jobname}</td>
-                      <td className="py-2.5 pr-3 text-muted-foreground">
-                        {job.schedule}
-                      </td>
-                      <td className="py-2.5 pr-3 text-muted-foreground">
-                        {formatDateTime(job.last_run_at)}
-                      </td>
-                      <td className="py-2.5">
-                        <Badge
-                          variant={
-                            !job.active
-                              ? "outline"
-                              : job.last_status === "failed"
-                                ? "danger"
-                                : "outline"
-                          }
-                        >
-                          {!job.active
-                            ? "Nonaktif"
-                            : job.last_status === "succeeded"
-                              ? "Berhasil"
-                              : job.last_status === "failed"
-                                ? "Gagal"
-                                : job.last_status || "Belum jalan"}
+            <details className="group rounded-2xl border border-slate-200/80 dark:border-slate-700/70">
+              <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+                <span>Rincian jadwal otomatis</span>
+                <span className="text-xs font-medium text-teal-700 group-open:hidden dark:text-emerald-300">
+                  Lihat semua {status.cron_jobs.length} job
+                </span>
+                <span className="hidden text-xs font-medium text-teal-700 group-open:inline dark:text-emerald-300">
+                  Tutup rincian
+                </span>
+              </summary>
+              <ul className="divide-y divide-slate-100 border-t border-slate-100 dark:divide-slate-800 dark:border-slate-800">
+                {[...status.cron_jobs]
+                  .sort((a, b) => {
+                    const rank = (job: CronJob) =>
+                      job.active && job.last_status === "failed"
+                        ? 0
+                        : !job.active
+                          ? 1
+                          : 2;
+                    return rank(a) - rank(b) || a.jobname.localeCompare(b.jobname);
+                  })
+                  .map((job) => {
+                    const statusLabel = jobStatus(job);
+                    return (
+                      <li
+                        key={job.jobname}
+                        className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold">
+                            {JOB_LABELS[job.jobname] ?? job.jobname}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {humanSchedule(job.schedule)}
+                            {job.last_run_at
+                              ? ` · terakhir jalan ${formatDateTime(job.last_run_at)}`
+                              : " · belum pernah jalan"}
+                          </p>
+                        </div>
+                        <Badge variant="outline" className={statusLabel.className}>
+                          {statusLabel.label}
                         </Badge>
-                      </td>
-                    </tr>
-                  ))}
-                  {status.cron_jobs.length === 0 && (
-                    <tr>
-                      <td colSpan={4} className="py-3 text-muted-foreground">
-                        Tidak ada job otomatis GradeUp tercatat.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+                      </li>
+                    );
+                  })}
+                {status.cron_jobs.length === 0 && (
+                  <li className="px-4 py-3 text-sm text-muted-foreground">
+                    Tidak ada job otomatis GradeUp tercatat.
+                  </li>
+                )}
+              </ul>
+            </details>
           </>
         ) : null}
       </CardContent>
