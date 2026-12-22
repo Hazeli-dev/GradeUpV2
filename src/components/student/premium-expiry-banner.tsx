@@ -52,7 +52,10 @@ function formatDate(value: string): string {
  * Pengingat Premium akan berakhir di dashboard siswa.
  *
  * - Premium aktif berakhir ≤7 hari: banner sisa hari + tanggal
- *   berakhir + tombol Perpanjang. Bisa ditutup untuk hari itu
+ *   berakhir + tombol Perpanjang. Khusus masa coba 7 hari
+ *   pendaftar baru fase 2 (tanpa referral) banner baru tampil
+ *   mulai H-3, bukan sejak hari pertama; Premium 14 hari
+ *   referral dan berbayar tetap mulai H-7. Bisa ditutup untuk hari itu
  *   (penanda lokal per pengguna + tanggal berakhir + hari),
  *   muncul lagi hari berikutnya, lebih menonjol di H-3 dan H-1.
  * - Premium baru berakhir ≤3 hari lalu dan belum diperpanjang:
@@ -121,8 +124,21 @@ export function PremiumExpiryBanner() {
       const daysLeft = jakartaDaysUntil(untilDate);
       const stillActive = untilDate.getTime() > Date.now();
 
+      // Sisa 4-7 hari: tanya server apakah ini masa coba
+      // 7 hari fase 2 (jendela H-3) atau Premium lain (H-7).
+      // Di luar rentang itu tidak ada panggilan tambahan.
+      let reminderWindow = 7;
+      if (stillActive && daysLeft > 3 && daysLeft <= 7) {
+        const { data: windowDays } = await supabase.rpc(
+          "get_my_premium_reminder_window",
+        );
+        if (typeof windowDays === "number") {
+          reminderWindow = windowDays;
+        }
+      }
+
       let next: BannerState | null = null;
-      if (stillActive && daysLeft <= 7) {
+      if (stillActive && daysLeft <= reminderWindow) {
         next = {
           kind: "expiring",
           daysLeft,
