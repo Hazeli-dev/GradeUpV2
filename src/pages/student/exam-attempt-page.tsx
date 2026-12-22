@@ -385,6 +385,16 @@ export default function ExamAttemptPage() {
         throw new Error("Format waktu ujian tidak valid.");
       }
 
+      // Sesi yang sudah kedaluwarsa saat halaman dimuat tidak boleh
+      // ditampilkan sebagai 00:00 lalu otomatis dikumpulkan kosong.
+      // Coba lagi memulai sesi baru dengan waktu penuh; jawaban
+      // tersimpan sesi lama dinilai server, bukan dibuang.
+      if (expiryTimestamp <= Date.now()) {
+        throw new Error(
+          "Sesi ujian sebelumnya sudah kedaluwarsa. Coba lagi untuk memulai sesi baru dengan waktu penuh."
+        );
+      }
+
       const normalizedQuestions: QuestionItem[] = session.questions.map(
         (question) => {
           let parsedOptions: unknown = question.options;
