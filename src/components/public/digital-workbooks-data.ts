@@ -250,6 +250,38 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     url: "https://lynk.id/gradeupstudio/r5kex9njjegg",
   },
   {
+    title:
+      "30 Hari Anak Berani dan Percaya Diri — LKPD Karakter Anak SD Usia 6–12 Tahun (34 Halaman)",
+    detail: "Karakter & Buku Cerita • Usia 6–12 tahun • 34 halaman",
+    description:
+      "Anak pemalu, takut tampil, atau mudah menyerah? 30 misi kecil harian 10–15 menit untuk melatih keberanian dan rasa percaya diri anak usia 6–12 tahun, lengkap dengan refleksi anak, catatan orang tua, peta perjalanan, dan sertifikat. PDF A4 34 halaman, siap cetak.",
+    cover: "buku-30-hari-anak-berani-percaya-diri.webp",
+    price: 25000,
+    normalPrice: 49000,
+    url: "https://lynk.id/gradeupstudio/9nk31j5v04kj",
+  },
+  {
+    title: "30 Hari Anak Fokus Belajar – LKPD Usia 6–12 Tahun (34 Halaman PDF)",
+    detail: "Karakter & Buku Cerita • Usia 6–12 tahun • 34 halaman",
+    description:
+      "Anak cepat bosan dan sulit fokus? 30 misi harian 10–15 menit untuk melatih konsentrasi dan kebiasaan menyelesaikan tugas sampai tuntas, bertahap dari fokus 10 menit naik ke 15 menit. Dilengkapi panduan orang tua, peta perjalanan, dan sertifikat. PDF A4 34 halaman, siap cetak.",
+    cover: "buku-30-hari-anak-fokus-belajar.webp",
+    price: 25000,
+    normalPrice: 49000,
+    url: "https://lynk.id/gradeupstudio/36e5896205e0",
+  },
+  {
+    title:
+      "Paket Perangkat Ajar Guru Kelas 2 SD — Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (52 Berkas)",
+    detail: "Perangkat Guru • Kelas 2 SD • 2026/2027 • 52 berkas",
+    description:
+      "Paket satuan khusus guru Kelas 2 SD, lengkap satu tahun pelajaran: administrasi, 16 Modul Ajar/RPM, 16 LKPD, asesmen 160 soal + kunci, jurnal, remedial-pengayaan, Excel hadir dan rekap nilai berumus, plus Buku Materi 50 halaman. Total 52 berkas Word, Excel, dan PDF siap edit.",
+    cover: "buku-paket-perangkat-ajar-guru-kelas-2-sd.webp",
+    price: 25000,
+    normalPrice: 99000,
+    url: "https://lynk.id/gradeupstudio/48ej20dnxqwl",
+  },
+  {
     title: "Kalkulator Jari Anak SD: 600 Latihan Tambah Kurang Kali Bagi",
     detail: "Anak SD • 600 latihan berhitung",
     description:
