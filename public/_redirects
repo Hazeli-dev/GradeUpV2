@@ -1,0 +1,27 @@
+# Cloudflare Pages: cermin rewrites di vercel.json.
+# Rute halaman baru WAJIB ditambah di vercel.json DAN berkas ini,
+# kalau tidak halaman itu 404 saat dibuka langsung/di-refresh di Cloudflare.
+# Alamat tak dikenal sengaja tidak di-rewrite: public/404.html menjawab 404 sungguhan.
+/ /index.html 200
+/about /index.html 200
+/features /index.html 200
+/courses /index.html 200
+/exams /index.html 200
+/pricing /index.html 200
+/buku /index.html 200
+/faq /index.html 200
+/contact /index.html 200
+/syarat-ketentuan /index.html 200
+/kebijakan-refund /index.html 200
+/login /index.html 200
+/register /index.html 200
+/forgot-password /index.html 200
+/reset-password /index.html 200
+/verify-email /index.html 200
+/dashboard /index.html 200
+/dashboard/* /index.html 200
+/admin /index.html 200
+/admin/* /index.html 200
+/laporan/* /index.html 200
+/berhenti-pengingat/* /index.html 200
+/verifikasi-sertifikat/* /index.html 200
