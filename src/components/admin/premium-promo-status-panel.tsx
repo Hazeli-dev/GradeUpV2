@@ -36,6 +36,9 @@ interface Phase2Recipient {
   days: number;
   inviter_name: string | null;
   referred_name: string | null;
+  // Masa promo penerima: "phase2" untuk fase 2, "legacy"
+  // untuk hadiah pengundang masa promo 100.
+  campaign?: string | null;
 }
 
 interface Phase2Status {
@@ -50,6 +53,7 @@ interface Phase2Status {
   referral_phase2_total?: number;
   referral_before_phase2?: number;
   referrer_rewards?: number;
+  recent_recipients_total?: number;
   recent_recipients?: Phase2Recipient[];
 }
 
@@ -226,6 +230,11 @@ export function PremiumPromoStatusPanel() {
       ? Math.min(100, Math.round((promo.claimed / promo.quota) * 100))
       : 0;
   const cronNext = nextCronLabel(reminder?.cron?.schedule);
+  const recipientsTotal =
+    phase2?.recent_recipients_total ??
+    (phase2?.signup_recipients ?? 0) +
+      (phase2?.referral_invited_recipients ?? 0) +
+      (phase2?.referrer_rewards ?? 0);
 
   const renderPhase2Recipient = (recipient: Phase2Recipient, index: number) => (
     <li
@@ -236,7 +245,7 @@ export function PremiumPromoStatusPanel() {
         <span className="break-words font-semibold">{recipient.display_name}</span>
         <span className="block text-xs text-slate-500 dark:text-slate-300">
           {recipient.kind === "referrer_reward"
-            ? `Hadiah cair ${formatDate(recipient.event_at)}${recipient.referred_name ? ` · teman: ${recipient.referred_name}` : ""}`
+            ? `Hadiah cair ${formatDate(recipient.event_at)}${recipient.campaign !== "phase2" ? " · masa promo 100" : ""}${recipient.referred_name ? ` · teman: ${recipient.referred_name}` : ""}`
             : `Daftar ${formatDate(recipient.registered_at)}${recipient.kind === "referral" && recipient.inviter_name ? ` · diajak ${recipient.inviter_name}` : ""}`}
         </span>
       </span>
@@ -412,12 +421,12 @@ export function PremiumPromoStatusPanel() {
                   </p>
 
                   <h4 className="mt-4 text-xs font-bold uppercase tracking-wide text-slate-500">
-                    Penerima fase 2 terakhir
+                    Penerima promo terakhir
                   </h4>
                   {!phase2.recent_recipients ||
                   phase2.recent_recipients.length === 0 ? (
                     <p className="mt-2 text-slate-500">
-                      Belum ada penerima fase 2. Pendaftar berikutnya akan
+                      Belum ada penerima promo. Pendaftar berikutnya akan
                       tampil di sini beserta jenisnya.
                     </p>
                   ) : (
@@ -430,7 +439,8 @@ export function PremiumPromoStatusPanel() {
                       {phase2.recent_recipients.length > 5 ? (
                         <details className="mt-2">
                           <summary className="cursor-pointer text-sm font-semibold text-teal-700 dark:text-emerald-300">
-                            Lihat {phase2.recent_recipients.length - 5} penerima lainnya
+                            Lihat {phase2.recent_recipients.length - 5} dari{" "}
+                            {recipientsTotal} penerima
                           </summary>
                           <ul className="mt-2 space-y-2">
                             {phase2.recent_recipients
@@ -440,6 +450,13 @@ export function PremiumPromoStatusPanel() {
                               )}
                           </ul>
                         </details>
+                      ) : null}
+                      {recipientsTotal > phase2.recent_recipients.length ? (
+                        <p className="mt-2 text-xs text-slate-500 dark:text-slate-300">
+                          Daftar menampilkan {phase2.recent_recipients.length}{" "}
+                          penerima terakhir dari {recipientsTotal} penerima
+                          promo.
+                        </p>
                       ) : null}
                     </>
                   )}
@@ -585,7 +602,8 @@ export function PremiumPromoStatusPanel() {
                   {reminder.due_next_7_days_list.length > 5 ? (
                     <details className="mt-1">
                       <summary className="cursor-pointer text-sm font-semibold text-teal-700 dark:text-emerald-300">
-                        Lihat {reminder.due_next_7_days_list.length - 5} siswa lainnya
+                        Lihat {reminder.due_next_7_days_list.length - 5} dari{" "}
+                        {reminder.due_next_7_days} siswa
                       </summary>
                       <ul className="mt-1 divide-y divide-slate-100 text-sm dark:divide-slate-800">
                         {reminder.due_next_7_days_list
@@ -593,6 +611,14 @@ export function PremiumPromoStatusPanel() {
                           .map((student, index) => renderDueStudent(student, index + 5))}
                       </ul>
                     </details>
+                  ) : null}
+                  {reminder.due_next_7_days >
+                  reminder.due_next_7_days_list.length ? (
+                    <p className="mt-2 text-xs text-slate-500">
+                      Daftar menampilkan {reminder.due_next_7_days_list.length}{" "}
+                      siswa terdekat dari {reminder.due_next_7_days} siswa yang
+                      akan berakhir.
+                    </p>
                   ) : null}
                 </>
               )}

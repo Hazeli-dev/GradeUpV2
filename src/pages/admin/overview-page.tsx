@@ -722,7 +722,9 @@ export default function AdminOverviewPage() {
                     variant={
                       user.plan === "Premium"
                         ? "default"
-                        : "muted"
+                        : user.plan === "Premium Dijeda"
+                          ? "warning"
+                          : "muted"
                     }
                   >
                     {user.plan}

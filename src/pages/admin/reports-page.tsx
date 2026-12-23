@@ -81,6 +81,9 @@ interface AdminAnalytics {
   exam_avg_score: number | null;
   exam_answered_count: number;
   premium_active: number;
+  // Premium Dijeda: is_premium tanpa premium_until (30 hari
+  // mulai login pertama), BUKAN Gratis.
+  premium_paused: number;
   free_students: number;
   revenue_success_total: number;
   revenue_success_30d: number;
@@ -128,6 +131,7 @@ function normalize(raw: Record<string, unknown>): AdminAnalytics {
         : num(raw.exam_avg_score),
     exam_answered_count: num(raw.exam_answered_count),
     premium_active: num(raw.premium_active),
+    premium_paused: num(raw.premium_paused),
     free_students: num(raw.free_students),
     revenue_success_total: num(raw.revenue_success_total),
     revenue_success_30d: num(raw.revenue_success_30d),
@@ -246,6 +250,7 @@ export default function AdminReportsPage() {
   const planData = [
     { name: "Gratis", jumlah: data.free_students },
     { name: "Premium aktif", jumlah: data.premium_active },
+    { name: "Premium Dijeda", jumlah: data.premium_paused },
   ];
 
   return (
@@ -290,7 +295,7 @@ export default function AdminReportsPage() {
           label="Premium Aktif"
           value={data.premium_active.toLocaleString("id-ID")}
           icon={Crown}
-          hint={`${data.free_students.toLocaleString("id-ID")} siswa Gratis`}
+          hint={`${data.free_students.toLocaleString("id-ID")} siswa Gratis · ${data.premium_paused.toLocaleString("id-ID")} Premium Dijeda`}
         />
       </div>
 
@@ -421,7 +426,7 @@ export default function AdminReportsPage() {
         {/* DISTRIBUSI PAKET */}
         <ChartCard
           title="Distribusi Paket Siswa"
-          description="Siswa Gratis dibandingkan Premium yang masih aktif."
+          description="Siswa Gratis, Premium yang masih aktif, dan Premium Dijeda (30 hari mulai login pertama)."
         >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
