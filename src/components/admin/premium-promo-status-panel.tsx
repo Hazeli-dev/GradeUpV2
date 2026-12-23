@@ -372,7 +372,7 @@ export function PremiumPromoStatusPanel() {
                       Lewat referral {phase2.invited_days} hari, tidak ditumpuk
                     </span>
                     <span className="rounded-full bg-white/80 px-3 py-1.5 dark:bg-emerald-900/40">
-                      Pengundang {phase2.referrer_days} hari sesudah temannya isi kelas + paket pertama
+                      Pengundang {phase2.referrer_days} hari sesudah temannya isi kelas + 1 paket ujian pertama
                     </span>
                   </div>
 
