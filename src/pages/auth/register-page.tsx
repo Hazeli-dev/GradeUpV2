@@ -286,7 +286,7 @@ export function RegisterPage() {
 
           <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">
             {referralPhase2.enabled
-              ? `Selesaikan pendaftaran untuk mendapat Premium gratis ${referralPhase2.invitedDays} hari lewat undangan ini (pendaftar baru tanpa referral mendapat ${referralPhase2.signupDays} hari, tidak ditumpuk). Pengundang mendapat Premium ${referralPhase2.referrerDays} hari setelah kamu mengisi jenjang/kelas dan menyelesaikan paket pertamamu, tanpa syarat pembelian. Berlaku sampai 21 Jan 2027.`
+              ? `Selesaikan pendaftaran untuk mendapat Premium gratis ${referralPhase2.invitedDays} hari lewat undangan ini (pendaftar baru tanpa referral mendapat ${referralPhase2.signupDays} hari, tidak ditumpuk). Pengundang mendapat Premium ${referralPhase2.referrerDays} hari setelah kamu mengisi jenjang/kelas dan menyelesaikan satu paket ujian pertamamu di menu Paket Ujian (bukan latihan/checkpoint di dalam kursus), tanpa syarat pembelian. Berlaku sampai 21 Jan 2027.`
               : "Selesaikan pendaftaran dan pembelian Premium pertama sesuai ketentuan referral untuk membantu pengundang memperoleh hadiah."}
           </p>
         </div>

@@ -730,7 +730,7 @@ export default function StudentSettingsPage() {
     return {
       label:
         campaign === "phase2"
-          ? "Menunggu kelas & paket pertama"
+          ? "Menunggu kelas & 1 paket ujian pertama"
           : "Menunggu pembelian Premium",
       className:
         "border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400",
@@ -1831,7 +1831,7 @@ export default function StudentSettingsPage() {
                     </p>
                     <p className="relative mt-1 text-xs text-muted-foreground">
                       {referralPhase2.enabled
-                        ? "Belum isi kelas / selesaikan paket pertama"
+                        ? "Belum isi kelas / selesaikan 1 paket ujian pertama"
                         : "Belum menyelesaikan pembelian"}
                     </p>
                   </div>
@@ -2021,7 +2021,9 @@ export default function StudentSettingsPage() {
                           Pengundang mendapat tambahan Premium{" "}
                           {referralPhase2.referrer_days} hari
                           setelah teman mengisi jenjang/kelas
-                          dan menyelesaikan paket pertamanya.
+                          dan menyelesaikan satu paket ujian
+                          pertamanya di menu Paket Ujian (bukan
+                          latihan/checkpoint di dalam kursus).
                         </li>
                         <li>
                           Tidak ada syarat pembelian untuk

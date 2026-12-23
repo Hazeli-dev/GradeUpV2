@@ -543,8 +543,10 @@ export default function AdminReferralPage() {
             {phase2.invited_days} hari (tidak ditumpuk). Pengundang
             mendapat Premium{" "}
             {phase2.referrer_days} hari setelah temannya mengisi
-            jenjang/kelas dan menyelesaikan paket pertamanya, tanpa
-            syarat pembelian.
+            jenjang/kelas dan menyelesaikan satu paket ujian
+            pertamanya di menu Paket Ujian (bukan
+            latihan/checkpoint di dalam kursus), tanpa syarat
+            pembelian.
             {phase2.enabled && phase2.started_at
               ? ` Aktif sejak ${formatDate(phase2.started_at)}.`
               : phase2.auto_activate

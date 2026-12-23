@@ -450,7 +450,7 @@ export const faqs: FaqItem[] = [
     category: "Pembayaran",
     question: "Apa promo Premium yang sedang berjalan?",
     answer:
-      "Sampai 21 Januari 2027, pendaftar baru mendapat Premium gratis 7 hari. Jika mendaftar melalui tautan referral teman, Premium gratisnya 14 hari. Teman yang mengundang mendapat Premium gratis 7 hari setelah pendaftar yang diajak mengisi jenjang dan kelas serta menyelesaikan paket pertamanya. Masa gratis 7 hari dan 14 hari tidak ditumpuk.",
+      "Sampai 21 Januari 2027, pendaftar baru mendapat Premium gratis 7 hari. Jika mendaftar melalui tautan referral teman, Premium gratisnya 14 hari. Teman yang mengundang mendapat Premium gratis 7 hari setelah pendaftar yang diajak mengisi jenjang dan kelas serta menyelesaikan satu paket ujian pertamanya di menu Paket Ujian (bukan latihan/checkpoint di dalam kursus). Masa gratis 7 hari dan 14 hari tidak ditumpuk.",
   },
   {
     id: "f-46",

@@ -43,7 +43,9 @@ type BannerState =
  *    info fase 2: pendaftar baru Premium gratis 7 hari, lewat
  *    tautan referral total 14 hari (tidak ditumpuk), pengundang
  *    dapat 7 hari sesudah temannya mengisi kelas dan
- *    menyelesaikan paket pertamanya, sampai 21 Jan 2027.
+ *    menyelesaikan satu paket ujian pertamanya di menu
+ *    Paket Ujian (bukan latihan/checkpoint di dalam kursus),
+ *    sampai 21 Jan 2027.
  *
  * Status dimuat dari RPC publik (hanya agregat, tanpa data
  * penerima) tiap halaman dibuka dan tiap jendela kembali fokus,
@@ -201,7 +203,8 @@ export function First100PromoPublicBanner({
             — lewat tautan referral temanmu jadi {banner.invitedDays}{" "}
             hari (tidak ditumpuk). Pengundang dapat Premium{" "}
             {banner.referrerDays} hari sesudah temannya mengisi
-            kelas dan menyelesaikan paket pertamanya
+            kelas dan menyelesaikan satu paket ujian pertamanya di
+            menu Paket Ujian
             {banner.endsLabel
               ? `, berlaku sampai ${banner.endsLabel}`
               : ""}
