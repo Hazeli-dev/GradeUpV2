@@ -184,8 +184,9 @@ export default function BooksPage() {
             Buku-buku yang paling dicari dari workbook digital kami —
             merata
             dari TK, SD, SMP, SMA, sampai CPNS dan BUMN, yang bisa
-            dikerjakan dan dicetak di rumah. Setiap pembelian buku
-            berbayar mendapat bonus Premium GradeUp 1 bulan gratis.
+            dikerjakan dan dicetak di rumah. Buku berbayar yang
+            kartunya bertanda Bonus Premium mendapat bonus Premium
+            GradeUp 1 bulan gratis.
           </p>
         </div>
 

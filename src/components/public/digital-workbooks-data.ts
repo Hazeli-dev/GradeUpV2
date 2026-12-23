@@ -22,7 +22,7 @@
  *
  * Field yang diturunkan otomatis di komponen (tidak perlu diisi):
  * harga tampil ("Gratis" bila price 0), badge promo/gratis, chip
- * bonus Premium (hanya buku berbayar), teks tombol, dan alt sampul.
+ * bonus Premium (buku berbayar, kecuali `premiumBonus: false`), teks tombol, dan alt sampul.
  */
 
 export interface DigitalWorkbook {
@@ -42,6 +42,14 @@ export interface DigitalWorkbook {
   url: string;
   /** Tampil sebagai buku unggulan di beranda (selain di halaman /buku). */
   featured?: boolean;
+  /**
+   * Label "Bonus Premium 1 bulan" di kartu. Default tampil untuk
+   * buku berbayar; set `false` selama pesan terima kasih produk
+   * ini di toko belum memuat kode bonus + petunjuk penukarannya,
+   * agar website tidak menjanjikan bonus yang belum terkirim.
+   * Hapus flag ini (atau set true) sesudah toko terverifikasi.
+   */
+  premiumBonus?: boolean;
 }
 
 export const digitalWorkbooks: DigitalWorkbook[] = [
@@ -193,6 +201,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 25000,
     normalPrice: 89000,
     url: "https://lynk.id/gradeupstudio/wvx6qmz7qyqd",
+    premiumBonus: false,
   },
   {
     title: "Bundel LKPD Semua Mapel Kelas 2 SD — Semester 2 (8 Buku, 272 Halaman)",
@@ -202,6 +211,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 25000,
     normalPrice: 89000,
     url: "https://lynk.id/gradeupstudio/woxwyp4650jy",
+    premiumBonus: false,
   },
   {
     title: "Bundel LKPD Semua Mapel Kelas 3 SD — Semester 2 (8 Buku, 301 Halaman)",
@@ -211,6 +221,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 28000,
     normalPrice: 99000,
     url: "https://lynk.id/gradeupstudio/74enrk24qzmd",
+    premiumBonus: false,
   },
   {
     title: "Bundel LKPD Semua Mapel Kelas 4 SD — Semester 2 (8 Buku, 309 Halaman)",
@@ -220,6 +231,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 30000,
     normalPrice: 119000,
     url: "https://lynk.id/gradeupstudio/w2xwpe6kw7yy",
+    premiumBonus: false,
   },
   {
     title: "Bundel LKPD Semua Mapel Kelas 5 SD — Semester 2 (9 Buku, 386 Halaman)",
@@ -229,6 +241,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 35000,
     normalPrice: 129000,
     url: "https://lynk.id/gradeupstudio/vdx6z75wer6d",
+    premiumBonus: false,
   },
   {
     title: "Bundel LKPD Semua Mapel Kelas 6 SD — Semester 2 (9 Buku, 394 Halaman)",
@@ -238,6 +251,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 35000,
     normalPrice: 129000,
     url: "https://lynk.id/gradeupstudio/g2j5mqm9en7v",
+    premiumBonus: false,
   },
   {
     title: "Paket Perangkat Ajar PAI SD Kelas 1–6 Pembelajaran Mendalam",
@@ -248,6 +262,42 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 39000,
     normalPrice: 179000,
     url: "https://lynk.id/gradeupstudio/r5kex9njjegg",
+    premiumBonus: false,
+  },
+  {
+    title:
+      "30 Hari Anak Berani dan Percaya Diri — LKPD Karakter Anak SD Usia 6–12 Tahun (34 Halaman)",
+    detail: "Karakter & Buku Cerita • Usia 6–12 tahun • 34 halaman",
+    description:
+      "Anak pemalu, takut tampil, atau mudah menyerah? 30 misi kecil harian 10–15 menit untuk melatih keberanian dan rasa percaya diri anak usia 6–12 tahun, lengkap dengan refleksi anak, catatan orang tua, peta perjalanan, dan sertifikat. PDF A4 34 halaman, siap cetak.",
+    cover: "buku-30-hari-anak-berani-percaya-diri.webp",
+    price: 25000,
+    normalPrice: 49000,
+    url: "https://lynk.id/gradeupstudio/9nk31j5v04kj",
+    premiumBonus: false,
+  },
+  {
+    title: "30 Hari Anak Fokus Belajar – LKPD Usia 6–12 Tahun (34 Halaman PDF)",
+    detail: "Karakter & Buku Cerita • Anak SD usia 6–12 tahun • 34 halaman",
+    description:
+      "Anak cepat bosan dan sulit fokus? 30 misi harian 10–15 menit untuk melatih konsentrasi dan kebiasaan menyelesaikan tugas sampai tuntas, bertahap dari fokus 10 menit naik ke 15 menit. Dilengkapi panduan orang tua, peta perjalanan, dan sertifikat. PDF A4 34 halaman, siap cetak.",
+    cover: "buku-30-hari-anak-fokus-belajar.webp",
+    price: 25000,
+    normalPrice: 49000,
+    url: "https://lynk.id/gradeupstudio/36e5896205e0",
+    premiumBonus: false,
+  },
+  {
+    title:
+      "Paket Perangkat Ajar Guru Kelas 2 SD — Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (52 Berkas)",
+    detail: "Perangkat Guru • Kelas 2 SD • 2026/2027 • 52 berkas",
+    description:
+      "Paket satuan khusus guru Kelas 2 SD, lengkap satu tahun pelajaran: administrasi, 16 Modul Ajar/RPM, 16 LKPD, asesmen 160 soal + kunci, jurnal, remedial-pengayaan, Excel hadir dan rekap nilai berumus, plus Buku Materi 50 halaman. Total 52 berkas Word, Excel, dan PDF siap edit.",
+    cover: "buku-paket-perangkat-ajar-guru-kelas-2-sd.webp",
+    price: 25000,
+    normalPrice: 99000,
+    url: "https://lynk.id/gradeupstudio/48ej20dnxqwl",
+    premiumBonus: false,
   },
   {
     title: "Kalkulator Jari Anak SD: 600 Latihan Tambah Kurang Kali Bagi",
@@ -1167,5 +1217,6 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 69000,
     normalPrice: 199000,
     url: "https://lynk.id/gradeupstudio/ndeyy162pm0w",
+    premiumBonus: false,
   },
 ];
