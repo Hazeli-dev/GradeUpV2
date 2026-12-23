@@ -251,6 +251,23 @@ export default function AdminReferralPage() {
         return query;
       };
 
+      // Reward Menunggu = referral pending yang berhak hadiah
+      // pengundang (definisi sama dengan
+      // referral_phase2_try_qualify): fase 2, atau legacy masa
+      // promo 100 sebelum fase 2 aktif 22 Des 2026 09.28 WIB.
+      // referral_rewards status pending tidak pernah dibuat
+      // sistem (hadiah langsung issued saat syarat terpenuhi),
+      // jadi menghitungnya selalu menghasilkan 0.
+      const pendingRewardQuery = (campaign: string, before?: string) => {
+        let query = supabase
+          .from("referrals")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "pending")
+          .eq("campaign", campaign);
+        if (before) query = query.lt("created_at", before);
+        return query;
+      };
+
       let codesQuery = supabase
         .from("referral_codes")
         .select("id, user_id, code, created_at", { count: "exact" })
@@ -306,7 +323,8 @@ export default function AdminReferralPage() {
         totalCodes,
         totalReferrals,
         totalRewards,
-        pendingRewards,
+        pendingPhase2,
+        pendingLegacy,
         issuedRewards,
         codesResult,
         referralsResult,
@@ -316,7 +334,8 @@ export default function AdminReferralPage() {
         countQuery("referral_codes"),
         countQuery("referrals"),
         countQuery("referral_rewards"),
-        countQuery("referral_rewards", "pending"),
+        pendingRewardQuery("phase2"),
+        pendingRewardQuery("legacy", "2026-12-22T02:28:34Z"),
         countQuery("referral_rewards", "issued"),
         codesQuery,
         referralsQuery,
@@ -343,7 +362,8 @@ export default function AdminReferralPage() {
         totalCodes: totalCodes.count ?? 0,
         totalReferrals: totalReferrals.count ?? 0,
         totalRewards: totalRewards.count ?? 0,
-        pendingRewards: pendingRewards.count ?? 0,
+        pendingRewards:
+          (pendingPhase2.count ?? 0) + (pendingLegacy.count ?? 0),
         issuedRewards: issuedRewards.count ?? 0,
       });
 
