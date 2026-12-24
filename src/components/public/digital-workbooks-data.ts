@@ -22,7 +22,7 @@
  *
  * Field yang diturunkan otomatis di komponen (tidak perlu diisi):
  * harga tampil ("Gratis" bila price 0), badge promo/gratis, chip
- * bonus Premium (buku berbayar, kecuali `premiumBonus: false`), teks tombol, dan alt sampul.
+ * bonus Premium (hanya buku dengan `premiumBonus: true`), teks tombol, dan alt sampul.
  */
 
 export interface DigitalWorkbook {
@@ -43,11 +43,11 @@ export interface DigitalWorkbook {
   /** Tampil sebagai buku unggulan di beranda (selain di halaman /buku). */
   featured?: boolean;
   /**
-   * Label "Bonus Premium 1 bulan" di kartu. Default tampil untuk
-   * buku berbayar; set `false` selama pesan terima kasih produk
-   * ini di toko belum memuat kode bonus + petunjuk penukarannya,
-   * agar website tidak menjanjikan bonus yang belum terkirim.
-   * Hapus flag ini (atau set true) sesudah toko terverifikasi.
+   * Label "Bonus Premium 1 bulan" di kartu. Default TIDAK tampil;
+   * set `true` HANYA sesudah pesan terima kasih produk ini di toko
+   * terverifikasi memuat kode bonus + petunjuk penukarannya, agar
+   * website tidak menjanjikan bonus yang belum terkirim. Produk
+   * baru dan produk yang belum diaudit tidak diberi flag ini.
    */
   premiumBonus?: boolean;
 }
@@ -202,6 +202,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 25000,
     normalPrice: 89000,
     url: "https://lynk.id/gradeupstudio/wvx6qmz7qyqd",
+    premiumBonus: true,
   },
   {
     title: "Bundel LKPD Semua Mapel Kelas 2 SD — Semester 2 (8 Buku, 297 Halaman)",
@@ -212,6 +213,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 25000,
     normalPrice: 89000,
     url: "https://lynk.id/gradeupstudio/woxwyp4650jy",
+    premiumBonus: true,
   },
   {
     title: "Bundel LKPD Semua Mapel Kelas 3 SD — Semester 2 (8 Buku, 325 Halaman)",
@@ -222,6 +224,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 28000,
     normalPrice: 99000,
     url: "https://lynk.id/gradeupstudio/74enrk24qzmd",
+    premiumBonus: true,
   },
   {
     title: "Bundel LKPD Semua Mapel Kelas 4 SD — Semester 2 (8 Buku, 338 Halaman)",
@@ -232,6 +235,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 30000,
     normalPrice: 119000,
     url: "https://lynk.id/gradeupstudio/w2xwpe6kw7yy",
+    premiumBonus: true,
   },
   {
     title: "Bundel LKPD Semua Mapel Kelas 5 SD — Semester 2 (9 Buku, 401 Halaman)",
@@ -242,6 +246,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 35000,
     normalPrice: 129000,
     url: "https://lynk.id/gradeupstudio/vdx6z75wer6d",
+    premiumBonus: true,
   },
   {
     title: "Bundel LKPD Semua Mapel Kelas 6 SD — Semester 2 (9 Buku, 405 Halaman)",
@@ -252,6 +257,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 35000,
     normalPrice: 129000,
     url: "https://lynk.id/gradeupstudio/g2j5mqm9en7v",
+    premiumBonus: true,
   },
   {
     title:
@@ -263,6 +269,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 39000,
     normalPrice: 179000,
     url: "https://lynk.id/gradeupstudio/r5kex9njjegg",
+    premiumBonus: true,
   },
   {
     title:
@@ -274,6 +281,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 25000,
     normalPrice: 49000,
     url: "https://lynk.id/gradeupstudio/9nk31j5v04kj",
+    premiumBonus: true,
   },
   {
     title: "30 Hari Anak Fokus Belajar – LKPD Usia 6–12 Tahun (34 Halaman PDF)",
@@ -284,6 +292,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 25000,
     normalPrice: 49000,
     url: "https://lynk.id/gradeupstudio/36e5896205e0",
+    premiumBonus: true,
   },
   {
     title:
@@ -295,6 +304,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 25000,
     normalPrice: 99000,
     url: "https://lynk.id/gradeupstudio/86emnkmqymvz",
+    premiumBonus: true,
   },
   {
     title:
@@ -306,6 +316,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 25000,
     normalPrice: 99000,
     url: "https://lynk.id/gradeupstudio/48ej20dnxqwl",
+    premiumBonus: true,
   },
   {
     title:
@@ -317,6 +328,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 25000,
     normalPrice: 99000,
     url: "https://lynk.id/gradeupstudio/kex5o3845okg",
+    premiumBonus: true,
   },
   {
     title:
@@ -328,6 +340,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 25000,
     normalPrice: 99000,
     url: "https://lynk.id/gradeupstudio/eeml5nqw0rm6",
+    premiumBonus: true,
   },
   {
     title:
@@ -339,6 +352,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 25000,
     normalPrice: 99000,
     url: "https://lynk.id/gradeupstudio/jqxk498g8eyd",
+    premiumBonus: true,
   },
   {
     title:
@@ -350,6 +364,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 25000,
     normalPrice: 99000,
     url: "https://lynk.id/gradeupstudio/rykzdw8exqxy",
+    premiumBonus: true,
   },
   {
     title: "Kalkulator Jari Anak SD: 600 Latihan Tambah Kurang Kali Bagi",
@@ -1269,5 +1284,6 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 69000,
     normalPrice: 199000,
     url: "https://lynk.id/gradeupstudio/ndeyy162pm0w",
+    premiumBonus: true,
   },
 ];

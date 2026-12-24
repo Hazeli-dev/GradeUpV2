@@ -419,7 +419,7 @@ const PAGE_META: Record<string, { title: string; description: string }> = {
   "/buku": {
     title: "Buku Latihan Digital — Workbook SD & SMP GradeUp Studio",
     description:
-      "Etalase lengkap Buku Latihan Digital GradeUp Studio: workbook Matematika, Bahasa Indonesia, Bahasa Inggris, IPAS, dan IPA untuk SD dan SMP yang bisa dicetak di rumah, termasuk persiapan TKA dan buku gratis. Pembeli buku berbayar mendapat bonus Premium GradeUp 1 bulan.",
+      "Etalase lengkap Buku Latihan Digital GradeUp Studio: workbook Matematika, Bahasa Indonesia, Bahasa Inggris, IPAS, dan IPA untuk SD dan SMP yang bisa dicetak di rumah, termasuk persiapan TKA dan buku gratis. Buku berbayar yang kartunya bertanda Bonus Premium mendapat bonus Premium GradeUp 1 bulan.",
   },
   "/pricing": {
     title: "Harga GradeUp — Mulai Gratis, Premium Terjangkau",

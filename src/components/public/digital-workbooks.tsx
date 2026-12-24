@@ -97,7 +97,7 @@ export function DigitalWorkbookCard({
           {book.description}
         </p>
 
-        {paid && book.premiumBonus !== false && (
+        {paid && book.premiumBonus === true && (
           <p className={`${compact ? "mt-3 px-2 py-1 text-[9px]" : "mt-4 px-3 py-1.5 text-[11px]"} inline-flex w-fit items-center gap-1.5 rounded-full bg-emerald-50 font-bold text-teal-800 dark:bg-emerald-950 dark:text-emerald-200`}>
             <Gift className="h-3.5 w-3.5" />
             {compact ? "Bonus Premium 1 bulan" : "Bonus Premium GradeUp 1 bulan gratis"}
@@ -131,7 +131,7 @@ export function DigitalWorkbookCard({
   );
 }
 
-/** Banner bonus Premium pembeli buku berbayar (kode tidak ditulis di halaman). */
+/** Banner bonus Premium untuk kartu bertanda Bonus Premium (kode tidak ditulis di halaman). */
 export function DigitalWorkbooksBonusBanner() {
   return (
     <div className="mx-auto mt-10 flex max-w-3xl flex-col items-center gap-4 rounded-3xl border border-emerald-300/70 bg-gradient-to-r from-emerald-100/90 via-white/80 to-emerald-100/90 px-6 py-6 text-center shadow-[0_18px_45px_-25px_rgba(6,78,59,0.55)] dark:border-emerald-800/60 dark:from-emerald-950/70 dark:via-slate-900/80 dark:to-emerald-950/70 sm:flex-row sm:text-left">
