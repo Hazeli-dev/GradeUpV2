@@ -457,7 +457,7 @@ export const faqs: FaqItem[] = [
     category: "Pembayaran",
     question: "Apakah pembeli buku digital mendapat bonus Premium?",
     answer:
-      "Ya. Pembeli berbayar buku digital GradeUp mendapat bonus Premium 1 bulan. Kode bonus dikirim melalui email terima kasih pembelian dan ditukarkan pada halaman Harga atau modal Upgrade Premium di GradeUp, satu kali untuk tiap akun. Simpan kode tersebut baik-baik dan jangan membagikannya kepada orang lain.",
+      "Buku digital berbayar yang kartunya bertanda Bonus Premium di halaman Buku mendapat bonus Premium 1 bulan. Kode bonus dikirim melalui email terima kasih pembelian buku tersebut dan ditukarkan pada halaman Harga atau modal Upgrade Premium di GradeUp, satu kali untuk tiap akun. Simpan kode tersebut baik-baik dan jangan membagikannya kepada orang lain.",
   },
 ];
 
