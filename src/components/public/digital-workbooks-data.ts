@@ -194,75 +194,75 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     url: "https://lynk.id/gradeupstudio/46ezvykx80gd",
   },
   {
-    title: "Bundel LKPD Semua Mapel Kelas 1 SD — Semester 2 (8 Buku, 264 Halaman)",
-    detail: "Kelas 1 SD • Semua mapel • Semester 2 • 8 buku • 264 halaman",
-    description: "Bundel LKPD semua mata pelajaran kelas 1 SD khusus semester 2, berisi 8 buku dalam 264 halaman yang siap dicetak dan dikerjakan.",
+    title: "Bundel LKPD Semua Mapel Kelas 1 SD — Semester 2 (8 Buku, 294 Halaman)",
+    detail: "Kelas 1 SD • Semua mapel • Semester 2 • 8 buku • 294 halaman • ±950 butir",
+    description:
+      "Bundel LKPD semua mata pelajaran kelas 1 SD khusus Semester 2 (termasuk Koding & AI): 8 buku, 294 halaman, sekitar 950 butir latihan. Bab Semester 2 tiap mapel ditutup Asesmen Akhir Semester, kunci jawaban guru di belakang tiap file, Kurikulum Merdeka, siap cetak.",
     cover: "buku-bundel-lkpd-semua-mapel-kelas-1-sd-semester-2.webp",
     price: 25000,
     normalPrice: 89000,
     url: "https://lynk.id/gradeupstudio/wvx6qmz7qyqd",
-    premiumBonus: false,
   },
   {
-    title: "Bundel LKPD Semua Mapel Kelas 2 SD — Semester 2 (8 Buku, 272 Halaman)",
-    detail: "Kelas 2 SD • Semua mapel • Semester 2 • 8 buku • 272 halaman",
-    description: "Bundel LKPD semua mata pelajaran kelas 2 SD khusus semester 2, berisi 8 buku dalam 272 halaman yang siap dicetak dan dikerjakan.",
+    title: "Bundel LKPD Semua Mapel Kelas 2 SD — Semester 2 (8 Buku, 297 Halaman)",
+    detail: "Kelas 2 SD • Semua mapel • Semester 2 • 8 buku • 297 halaman • ±1.080 butir",
+    description:
+      "Bundel LKPD semua mata pelajaran kelas 2 SD khusus Semester 2 (termasuk Koding & AI): 8 buku, 297 halaman, sekitar 1.080 butir latihan. Bab Semester 2 tiap mapel ditutup Asesmen Akhir Semester, kunci jawaban guru di belakang tiap file, Kurikulum Merdeka, siap cetak.",
     cover: "buku-bundel-lkpd-semua-mapel-kelas-2-sd-semester-2.webp",
     price: 25000,
     normalPrice: 89000,
     url: "https://lynk.id/gradeupstudio/woxwyp4650jy",
-    premiumBonus: false,
   },
   {
-    title: "Bundel LKPD Semua Mapel Kelas 3 SD — Semester 2 (8 Buku, 301 Halaman)",
-    detail: "Kelas 3 SD • Semua mapel • Semester 2 • 8 buku • 301 halaman",
-    description: "Bundel LKPD semua mata pelajaran kelas 3 SD khusus semester 2, berisi 8 buku dalam 301 halaman yang siap dicetak dan dikerjakan.",
+    title: "Bundel LKPD Semua Mapel Kelas 3 SD — Semester 2 (8 Buku, 325 Halaman)",
+    detail: "Kelas 3 SD • Semua mapel • Semester 2 • 8 buku • 325 halaman • ±1.245 butir",
+    description:
+      "Bundel LKPD semua mata pelajaran kelas 3 SD khusus Semester 2 (termasuk IPAS): 8 buku, 325 halaman, sekitar 1.245 butir latihan. Bab Semester 2 tiap mapel ditutup Asesmen Akhir Semester, kunci jawaban guru di belakang tiap file, Kurikulum Merdeka, siap cetak.",
     cover: "buku-bundel-lkpd-semua-mapel-kelas-3-sd-semester-2.webp",
     price: 28000,
     normalPrice: 99000,
     url: "https://lynk.id/gradeupstudio/74enrk24qzmd",
-    premiumBonus: false,
   },
   {
-    title: "Bundel LKPD Semua Mapel Kelas 4 SD — Semester 2 (8 Buku, 309 Halaman)",
-    detail: "Kelas 4 SD • Semua mapel • Semester 2 • 8 buku • 309 halaman",
-    description: "Bundel LKPD semua mata pelajaran kelas 4 SD khusus semester 2, berisi 8 buku dalam 309 halaman yang siap dicetak dan dikerjakan.",
+    title: "Bundel LKPD Semua Mapel Kelas 4 SD — Semester 2 (8 Buku, 338 Halaman)",
+    detail: "Kelas 4 SD • Semua mapel • Semester 2 • 8 buku • 338 halaman • ±1.249 butir",
+    description:
+      "Bundel LKPD semua mata pelajaran kelas 4 SD khusus Semester 2 (termasuk IPAS): 8 buku, 338 halaman, sekitar 1.249 butir latihan. Bab Semester 2 tiap mapel ditutup Asesmen Akhir Semester, kunci jawaban guru di belakang tiap file, Kurikulum Merdeka, siap cetak.",
     cover: "buku-bundel-lkpd-semua-mapel-kelas-4-sd-semester-2.webp",
     price: 30000,
     normalPrice: 119000,
     url: "https://lynk.id/gradeupstudio/w2xwpe6kw7yy",
-    premiumBonus: false,
   },
   {
-    title: "Bundel LKPD Semua Mapel Kelas 5 SD — Semester 2 (9 Buku, 386 Halaman)",
-    detail: "Kelas 5 SD • Semua mapel • Semester 2 • 9 buku • 386 halaman",
-    description: "Bundel LKPD semua mata pelajaran kelas 5 SD khusus semester 2, berisi 9 buku dalam 386 halaman yang siap dicetak dan dikerjakan.",
+    title: "Bundel LKPD Semua Mapel Kelas 5 SD — Semester 2 (9 Buku, 401 Halaman)",
+    detail: "Kelas 5 SD • Semua mapel • Semester 2 • 9 buku • 401 halaman • ±1.400 butir",
+    description:
+      "Bundel LKPD semua mata pelajaran kelas 5 SD khusus Semester 2 (termasuk IPAS dan Koding & AI): 9 buku, 401 halaman, sekitar 1.400 butir latihan. Bab Semester 2 tiap mapel ditutup Asesmen Akhir Semester, kunci jawaban guru di belakang tiap file, Kurikulum Merdeka, siap cetak.",
     cover: "buku-bundel-lkpd-semua-mapel-kelas-5-sd-semester-2.webp",
     price: 35000,
     normalPrice: 129000,
     url: "https://lynk.id/gradeupstudio/vdx6z75wer6d",
-    premiumBonus: false,
   },
   {
-    title: "Bundel LKPD Semua Mapel Kelas 6 SD — Semester 2 (9 Buku, 394 Halaman)",
-    detail: "Kelas 6 SD • Semua mapel • Semester 2 • 9 buku • 394 halaman",
-    description: "Bundel LKPD semua mata pelajaran kelas 6 SD khusus semester 2, berisi 9 buku dalam 394 halaman yang siap dicetak dan dikerjakan.",
+    title: "Bundel LKPD Semua Mapel Kelas 6 SD — Semester 2 (9 Buku, 405 Halaman)",
+    detail: "Kelas 6 SD • Semua mapel • Semester 2 • 9 buku • 405 halaman • ±1.297 butir",
+    description:
+      "Bundel LKPD semua mata pelajaran kelas 6 SD khusus Semester 2 (termasuk IPAS dan Koding & AI): 9 buku, 405 halaman, sekitar 1.297 butir latihan. Bab Semester 2 tiap mapel ditutup Asesmen Akhir Semester, kunci jawaban guru di belakang tiap file, Kurikulum Merdeka, siap cetak.",
     cover: "buku-bundel-lkpd-semua-mapel-kelas-6-sd-semester-2.webp",
     price: 35000,
     normalPrice: 129000,
     url: "https://lynk.id/gradeupstudio/g2j5mqm9en7v",
-    premiumBonus: false,
   },
   {
-    title: "Paket Perangkat Ajar PAI SD Kelas 1–6 Pembelajaran Mendalam",
-    detail: "Kelas 1–6 SD • Pembelajaran Mendalam",
+    title:
+      "Paket Perangkat Ajar PAI SD Kelas 1–6 Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (218 Berkas)",
+    detail: "Perangkat Guru • Kelas 1–6 SD • 2026/2027 • 218 berkas",
     description:
-      "Paket perangkat ajar Pendidikan Agama Islam untuk kelas 1–6 SD dengan pendekatan Pembelajaran Mendalam, siap membantu guru menyiapkan pembelajaran.",
+      "Paket perangkat ajar Pendidikan Agama Islam kelas 1–6 SD dengan pendekatan Pembelajaran Mendalam tahun pelajaran 2026/2027: 218 berkas Word, Excel, dan PDF siap edit, termasuk Buku Materi 250 halaman, siap membantu guru menyiapkan pembelajaran.",
     cover: "buku-paket-perangkat-ajar-pai-sd.webp",
     price: 39000,
     normalPrice: 179000,
     url: "https://lynk.id/gradeupstudio/r5kex9njjegg",
-    premiumBonus: false,
   },
   {
     title:
@@ -274,7 +274,6 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 25000,
     normalPrice: 49000,
     url: "https://lynk.id/gradeupstudio/9nk31j5v04kj",
-    premiumBonus: false,
   },
   {
     title: "30 Hari Anak Fokus Belajar – LKPD Usia 6–12 Tahun (34 Halaman PDF)",
@@ -285,19 +284,72 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 25000,
     normalPrice: 49000,
     url: "https://lynk.id/gradeupstudio/36e5896205e0",
-    premiumBonus: false,
   },
   {
     title:
-      "Paket Perangkat Ajar Guru Kelas 2 SD — Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (52 Berkas)",
-    detail: "Perangkat Guru • Kelas 2 SD • 2026/2027 • 52 berkas",
+      "Paket Perangkat Ajar Guru Kelas 1 SD — Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (53 Berkas)",
+    detail: "Perangkat Guru • Kelas 1 SD • 2026/2027 • 53 berkas",
     description:
-      "Paket satuan khusus guru Kelas 2 SD, lengkap satu tahun pelajaran: administrasi, 16 Modul Ajar/RPM, 16 LKPD, asesmen 160 soal + kunci, jurnal, remedial-pengayaan, Excel hadir dan rekap nilai berumus, plus Buku Materi 50 halaman. Total 52 berkas Word, Excel, dan PDF siap edit.",
+      "Paket satuan khusus guru Kelas 1 SD, lengkap satu tahun pelajaran: administrasi lengkap CP/TP/ATP/Prota/Promes/KKTP, 16 Modul Ajar/RPM Bahasa Indonesia, Matematika, Pendidikan Pancasila, dan Seni Rupa, 16 LKPD, asesmen 160 soal + kunci dan rubrik, jurnal, remedial-pengayaan, kokurikuler, refleksi guru, checklist supervisi, Excel daftar hadir dan rekap nilai berumus, plus Buku Materi 49 halaman. Total 53 berkas Word, Excel, dan PDF siap edit.",
+    cover: "buku-paket-perangkat-ajar-guru-kelas-1-sd.webp",
+    price: 25000,
+    normalPrice: 99000,
+    url: "https://lynk.id/gradeupstudio/86emnkmqymvz",
+  },
+  {
+    title:
+      "Paket Perangkat Ajar Guru Kelas 2 SD — Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (53 Berkas)",
+    detail: "Perangkat Guru • Kelas 2 SD • 2026/2027 • 53 berkas",
+    description:
+      "Paket satuan khusus guru Kelas 2 SD, lengkap satu tahun pelajaran: administrasi, 16 Modul Ajar/RPM, 16 LKPD, asesmen 160 soal + kunci, jurnal, remedial-pengayaan, Excel hadir dan rekap nilai berumus, plus Buku Materi 50 halaman. Total 53 berkas Word, Excel, dan PDF siap edit.",
     cover: "buku-paket-perangkat-ajar-guru-kelas-2-sd.webp",
     price: 25000,
     normalPrice: 99000,
     url: "https://lynk.id/gradeupstudio/48ej20dnxqwl",
-    premiumBonus: false,
+  },
+  {
+    title:
+      "Paket Perangkat Ajar Guru Kelas 3 SD — Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (69 Berkas)",
+    detail: "Perangkat Guru • Kelas 3 SD • 2026/2027 • 69 berkas",
+    description:
+      "Paket satuan khusus guru Kelas 3 SD, lengkap satu tahun pelajaran: administrasi, 24 Modul Ajar/RPM dan LKPD termasuk IPAS dan Bahasa Inggris, asesmen 240 soal + kunci, jurnal, remedial-pengayaan, Excel daftar hadir dan rekap nilai berumus, plus Buku Materi 89 halaman. Total 69 berkas Word, Excel, dan PDF siap edit.",
+    cover: "buku-paket-perangkat-ajar-guru-kelas-3-sd.webp",
+    price: 25000,
+    normalPrice: 99000,
+    url: "https://lynk.id/gradeupstudio/kex5o3845okg",
+  },
+  {
+    title:
+      "Paket Perangkat Ajar Guru Kelas 4 SD — Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (69 Berkas)",
+    detail: "Perangkat Guru • Kelas 4 SD • 2026/2027 • 69 berkas",
+    description:
+      "Paket satuan khusus guru Kelas 4 SD, lengkap satu tahun pelajaran: administrasi, 24 Modul Ajar/RPM dan LKPD, asesmen 240 soal + kunci, jurnal, remedial-pengayaan, Excel daftar hadir dan rekap nilai berumus, plus Buku Materi 88 halaman. Total 69 berkas Word, Excel, dan PDF siap edit.",
+    cover: "buku-paket-perangkat-ajar-guru-kelas-4-sd.webp",
+    price: 25000,
+    normalPrice: 99000,
+    url: "https://lynk.id/gradeupstudio/eeml5nqw0rm6",
+  },
+  {
+    title:
+      "Paket Perangkat Ajar Guru Kelas 5 SD — Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (69 Berkas)",
+    detail: "Perangkat Guru • Kelas 5 SD • 2026/2027 • 69 berkas",
+    description:
+      "Paket satuan khusus guru Kelas 5 SD, lengkap satu tahun pelajaran: administrasi, 24 Modul Ajar/RPM dan LKPD, asesmen 240 soal + kunci, jurnal, remedial-pengayaan, Excel daftar hadir dan rekap nilai berumus, plus Buku Materi 89 halaman. Total 69 berkas Word, Excel, dan PDF siap edit.",
+    cover: "buku-paket-perangkat-ajar-guru-kelas-5-sd.webp",
+    price: 25000,
+    normalPrice: 99000,
+    url: "https://lynk.id/gradeupstudio/jqxk498g8eyd",
+  },
+  {
+    title:
+      "Paket Perangkat Ajar Guru Kelas 6 SD — Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (69 Berkas)",
+    detail: "Perangkat Guru • Kelas 6 SD • 2026/2027 • 69 berkas",
+    description:
+      "Paket satuan khusus guru Kelas 6 SD, lengkap satu tahun pelajaran: administrasi, 24 Modul Ajar/RPM dan LKPD, asesmen 240 soal + kunci, jurnal, remedial-pengayaan, Excel daftar hadir dan rekap nilai berumus, plus Buku Materi 89 halaman. Total 69 berkas Word, Excel, dan PDF siap edit.",
+    cover: "buku-paket-perangkat-ajar-guru-kelas-6-sd.webp",
+    price: 25000,
+    normalPrice: 99000,
+    url: "https://lynk.id/gradeupstudio/rykzdw8exqxy",
   },
   {
     title: "Kalkulator Jari Anak SD: 600 Latihan Tambah Kurang Kali Bagi",
@@ -1209,14 +1261,13 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
   },
   {
     title:
-      "Paket Perangkat Ajar Guru Kelas SD Kelas 1–6 Pembelajaran Mendalam Tahun Pelajaran 2026/2027",
-    detail: "Guru kelas 1–6 SD • Pembelajaran Mendalam • 2026/2027",
+      "Paket Perangkat Ajar Guru Kelas SD Kelas 1–6 Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (372 Berkas)",
+    detail: "Perangkat Guru • Kelas 1–6 SD • 2026/2027 • 372 berkas",
     description:
-      "Paket perangkat ajar untuk guru kelas 1–6 SD dengan pendekatan Pembelajaran Mendalam tahun pelajaran 2026/2027, siap membantu guru menyiapkan pembelajaran.",
+      "Paket perangkat ajar untuk guru kelas 1–6 SD dengan pendekatan Pembelajaran Mendalam tahun pelajaran 2026/2027: 372 berkas Word, Excel, dan PDF siap edit, siap membantu guru menyiapkan pembelajaran satu tahun pelajaran.",
     cover: "buku-paket-perangkat-ajar-guru-kelas-sd.webp",
     price: 69000,
     normalPrice: 199000,
     url: "https://lynk.id/gradeupstudio/ndeyy162pm0w",
-    premiumBonus: false,
   },
 ];
