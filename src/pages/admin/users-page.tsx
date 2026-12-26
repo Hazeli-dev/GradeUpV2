@@ -118,6 +118,31 @@ function isPremiumActive(user: UserProfile): boolean {
   return Number.isFinite(expiry) && expiry > Date.now();
 }
 
+type PremiumFilter =
+  | "all"
+  | "premium"
+  | "free"
+  | "paused"
+  | "le7"
+  | "d8_30"
+  | "m1_3"
+  | "gt3m";
+
+const PREMIUM_FILTER_OPTIONS: Array<{
+  value: PremiumFilter;
+  label: string;
+  fileSlug: string;
+}> = [
+  { value: "all", label: "Semua Status", fileSlug: "semua" },
+  { value: "premium", label: "Premium Aktif", fileSlug: "premium-aktif" },
+  { value: "free", label: "Free", fileSlug: "free" },
+  { value: "paused", label: "Premium Dijeda", fileSlug: "premium-dijeda" },
+  { value: "le7", label: "Sisa ≤7 Hari", fileSlug: "sisa-7-hari" },
+  { value: "d8_30", label: "Sisa 8–30 Hari", fileSlug: "sisa-8-30-hari" },
+  { value: "m1_3", label: "Sisa 1–3 Bulan", fileSlug: "sisa-1-3-bulan" },
+  { value: "gt3m", label: "Sisa >3 Bulan", fileSlug: "sisa-lebih-3-bulan" },
+];
+
 function getInitials(name: string | null, email: string | null) {
   const value = name?.trim() || email?.trim() || "U";
 
@@ -146,6 +171,8 @@ export function AdminUsersPage() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [neverStartedOnly, setNeverStartedOnly] = useState(false);
+  const [premiumFilter, setPremiumFilter] =
+    useState<PremiumFilter>("all");
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 50;
   const [totalCount, setTotalCount] = useState(0);
@@ -157,6 +184,11 @@ export function AdminUsersPage() {
     neverStarted: 0,
     neverStartedOver7d: 0,
     neverStartedOver30d: 0,
+    premiumPaused: 0,
+    premiumLe7: 0,
+    premium8To30: 0,
+    premium1To3Months: 0,
+    premiumOver3Months: 0,
   });
 
   const [selectedUser, setSelectedUser] =
@@ -191,7 +223,7 @@ export function AdminUsersPage() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearch, neverStartedOnly]);
+  }, [debouncedSearch, neverStartedOnly, premiumFilter]);
 
   const fetchUsers = useCallback(async () => {
     setLoading(true);
@@ -252,6 +284,7 @@ export function AdminUsersPage() {
         {
           p_search: keyword || null,
           p_never_started_only: neverStartedOnly,
+          p_premium_filter: premiumFilter,
           p_limit: pageSize,
           p_offset: (currentPage - 1) * pageSize,
         }
@@ -267,6 +300,12 @@ export function AdminUsersPage() {
           never_started?: number;
           never_started_over_7d?: number;
           never_started_over_30d?: number;
+          premium_paused?: number;
+          free?: number;
+          premium_le7?: number;
+          premium_8_30?: number;
+          premium_1_3m?: number;
+          premium_gt3m?: number;
         };
         users?: UserProfile[];
       };
@@ -279,14 +318,29 @@ export function AdminUsersPage() {
       setStats({
         total,
         premium,
-        // Gratis = bukan admin dan bukan Premium aktif.
-        free: Math.max(0, total - admin - premium),
+        // Definisi kanonik sama dengan Overview/Laporan:
+        // Free = bukan admin, bukan Premium aktif, dan bukan
+        // Premium Dijeda. Dihitung server dalam RPC yang sama.
+        free:
+          payload.stats?.free ??
+          Math.max(
+            0,
+            total -
+              admin -
+              premium -
+              (payload.stats?.premium_paused ?? 0)
+          ),
         admin,
         neverStarted: payload.stats?.never_started ?? 0,
         neverStartedOver7d:
           payload.stats?.never_started_over_7d ?? 0,
         neverStartedOver30d:
           payload.stats?.never_started_over_30d ?? 0,
+        premiumPaused: payload.stats?.premium_paused ?? 0,
+        premiumLe7: payload.stats?.premium_le7 ?? 0,
+        premium8To30: payload.stats?.premium_8_30 ?? 0,
+        premium1To3Months: payload.stats?.premium_1_3m ?? 0,
+        premiumOver3Months: payload.stats?.premium_gt3m ?? 0,
       });
       setErrorMessage("");
     } catch (error: any) {
@@ -296,7 +350,7 @@ export function AdminUsersPage() {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, debouncedSearch, neverStartedOnly]);
+  }, [currentPage, debouncedSearch, neverStartedOnly, premiumFilter]);
 
   useEffect(() => {
     void fetchUsers();
@@ -317,6 +371,21 @@ export function AdminUsersPage() {
   // Baris halaman aktif dari server; angka ringkasan dari
   // hitungan server (stats), bukan panjang array.
   const filteredUsers = users;
+
+  const premiumFilterCounts: Record<PremiumFilter, number> = {
+    all: stats.total,
+    premium: stats.premium,
+    free: stats.free,
+    paused: stats.premiumPaused,
+    le7: stats.premiumLe7,
+    d8_30: stats.premium8To30,
+    m1_3: stats.premium1To3Months,
+    gt3m: stats.premiumOver3Months,
+  };
+  const activePremiumFilterLabel =
+    PREMIUM_FILTER_OPTIONS.find(
+      (option) => option.value === premiumFilter
+    )?.label ?? "Semua Status";
 
   // =====================================================
   // PENGATURAN PREMIUM
@@ -343,6 +412,7 @@ export function AdminUsersPage() {
           {
             p_search: keyword || null,
             p_never_started_only: neverStartedOnly,
+            p_premium_filter: premiumFilter,
             p_limit: batchSize,
             p_offset: from,
           }
@@ -378,10 +448,18 @@ export function AdminUsersPage() {
         }
         if (batch.length < batchSize) break;
       }
+      const premiumSlug =
+        PREMIUM_FILTER_OPTIONS.find(
+          (option) => option.value === premiumFilter
+        )?.fileSlug ?? "semua";
       downloadCsv(
-        neverStartedOnly
-          ? `gradeup-siswa-belum-pernah-belajar-${csvDateStamp()}.csv`
-          : `gradeup-pengguna-${csvDateStamp()}.csv`,
+        neverStartedOnly && premiumFilter !== "all"
+          ? `gradeup-siswa-belum-pernah-belajar-${premiumSlug}-${csvDateStamp()}.csv`
+          : neverStartedOnly
+            ? `gradeup-siswa-belum-pernah-belajar-${csvDateStamp()}.csv`
+            : premiumFilter !== "all"
+              ? `gradeup-pengguna-${premiumSlug}-${csvDateStamp()}.csv`
+              : `gradeup-pengguna-${csvDateStamp()}.csv`,
         [
           "Nama", "Email", "Role", "Paket", "Premium", "Premium Sampai",
           "XP Musim", "XP Sepanjang Masa", "Level", "Jenjang",
@@ -938,7 +1016,7 @@ export function AdminUsersPage() {
             {stats.free}
           </p>
           <p className={`mt-1 text-xs ${mutedSoft}`}>
-            Belum memiliki Premium aktif
+            Bukan Premium aktif maupun dijeda
           </p>
         </div>
 
@@ -999,9 +1077,13 @@ export function AdminUsersPage() {
               Daftar Pengguna
             </h2>
             <p className={`mt-1 text-xs ${mutedSoft}`}>
-              {neverStartedOnly
-                ? `${totalCount} siswa belum pernah belajar sesuai pencarian, diurutkan dari yang paling lama terdaftar`
-                : `${totalCount} pengguna sesuai pencarian dari ${stats.total} pengguna ditampilkan`}
+              {neverStartedOnly && premiumFilter !== "all"
+                ? `${totalCount} siswa belum pernah belajar dengan status ${activePremiumFilterLabel} sesuai pencarian`
+                : neverStartedOnly
+                  ? `${totalCount} siswa belum pernah belajar sesuai pencarian, diurutkan dari yang paling lama terdaftar`
+                  : premiumFilter !== "all"
+                    ? `${totalCount} pengguna dengan status ${activePremiumFilterLabel} sesuai pencarian`
+                    : `${totalCount} pengguna sesuai pencarian dari ${stats.total} pengguna ditampilkan`}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Button
@@ -1026,6 +1108,37 @@ export function AdminUsersPage() {
                 Belum Pernah Belajar ({stats.neverStarted})
               </Button>
             </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <span className={`text-xs font-semibold ${mutedSoft}`}>
+                Status Premium:
+              </span>
+              {PREMIUM_FILTER_OPTIONS.map((option) => (
+                <Button
+                  key={option.value}
+                  type="button"
+                  variant={
+                    premiumFilter === option.value
+                      ? "default"
+                      : "outline"
+                  }
+                  size="sm"
+                  onClick={() => setPremiumFilter(option.value)}
+                  aria-pressed={premiumFilter === option.value}
+                  className="rounded-full"
+                >
+                  {option.label} ({premiumFilterCounts[option.value]})
+                </Button>
+              ))}
+            </div>
+            {premiumFilter !== "all" && (
+              <p className={`mt-2 max-w-xl text-xs leading-relaxed ${mutedSoft}`}>
+                Sisa masa dihitung dari tanggal berakhir Premium
+                terhadap hari ini. Premium Dijeda belum berjalan
+                (30 hari mulai login pertama), jadi tidak masuk
+                rentang hari. Filter Premium aktif dan rentang sisa
+                diurutkan dari yang paling cepat berakhir.
+              </p>
+            )}
             {neverStartedOnly && (
               <p className={`mt-2 max-w-xl text-xs leading-relaxed ${mutedSoft}`}>
                 Belum pernah belajar berarti belum ada aktivitas membuka
