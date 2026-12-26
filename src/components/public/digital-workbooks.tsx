@@ -53,9 +53,11 @@ export function DigitalWorkbookCard({
   const paid = book.price > 0;
   const badge = !paid
     ? { label: "Gratis", className: "bg-emerald-500 text-white" }
-    : book.normalPrice
-      ? { label: "Harga Promo", className: "bg-amber-400 text-amber-950" }
-      : null;
+    : book.priceLabel
+      ? { label: "Bayar Seikhlasnya", className: "bg-amber-400 text-amber-950" }
+      : book.normalPrice
+        ? { label: "Harga Promo", className: "bg-amber-400 text-amber-950" }
+        : null;
   const TitleTag = headingLevel === 2 ? "h2" : "h3";
 
   return (
@@ -106,8 +108,8 @@ export function DigitalWorkbookCard({
 
         <div className={`mt-auto ${compact ? "pt-4" : "pt-6"}`}>
           <div className={`flex flex-wrap items-baseline gap-x-2.5 gap-y-1 border-t border-slate-100 ${compact ? "pt-3" : "pt-4"} dark:border-slate-800`}>
-            <span className={`${compact ? "text-lg" : "text-2xl"} font-black tracking-tight text-teal-800 dark:text-emerald-300`}>
-              {formatPrice(book.price)}
+            <span className={`${compact ? (book.priceLabel ? "text-base" : "text-lg") : "text-2xl"} font-black tracking-tight text-teal-800 dark:text-emerald-300`}>
+              {book.priceLabel ?? formatPrice(book.price)}
             </span>
             {book.normalPrice && (
               <span className={`${compact ? "text-xs" : "text-sm"} font-semibold text-slate-400 line-through dark:text-slate-500`}>

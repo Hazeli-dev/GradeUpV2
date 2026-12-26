@@ -38,6 +38,13 @@ export interface DigitalWorkbook {
   price: number;
   /** Harga normal sebelum promo (dicoret), bila ada. */
   normalPrice?: number;
+  /**
+   * Teks harga tampil pengganti angka, untuk produk bayar
+   * seikhlasnya, contoh "Bayar seikhlasnya mulai Rp20.000".
+   * `price` tetap diisi nominal minimumnya agar kartu terbaca
+   * berbayar (bukan Gratis); jangan isi `normalPrice`.
+   */
+  priceLabel?: string;
   /** Tautan produk di Lynk.id. */
   url: string;
   /** Tampil sebagai buku unggulan di beranda (selain di halaman /buku). */
@@ -63,6 +70,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 49000,
     normalPrice: 89000,
     url: "https://lynk.id/gradeupstudio/o5xnwpx2m9le",
+    premiumBonus: true,
     featured: true,
   },
   {
@@ -75,6 +83,29 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 59000,
     normalPrice: 99000,
     url: "https://lynk.id/gradeupstudio/9qgl6dk7dgjp",
+    premiumBonus: true,
+  },
+  {
+    title:
+      "TKA Quest — Aplikasi Tryout TKA SD Offline 40 Paket 1.200 Soal + Pembahasan (Bayar Seikhlasnya)",
+    detail: "Kelas 6 SD • Tryout offline • 40 paket • 1.200 soal",
+    description:
+      "Aplikasi tryout TKA SD yang berjalan offline: 40 paket berisi 1.200 soal plus pembahasan, dengan tab Tryout, Materi, Kisi-kisi, Survei Karakter, Rekap Guru, dan Cetak Soal unduhan Word/PDF. Bayar seikhlasnya mulai Rp20.000, anjuran Rp49.000.",
+    cover: "buku-tka-quest-sd.webp",
+    price: 20000,
+    priceLabel: "Bayar seikhlasnya mulai Rp20.000",
+    url: "https://lynk.id/gradeupstudio/j3xrkpy88y7v",
+  },
+  {
+    title:
+      "TKA SMP Quest — Aplikasi Tryout TKA SMP Offline 40 Paket 1.200 Soal + Pembahasan (Bayar Seikhlasnya)",
+    detail: "Kelas 9 SMP • Tryout offline • 40 paket • 1.200 soal",
+    description:
+      "Aplikasi tryout TKA SMP kelas 9 yang berjalan offline: 40 paket berisi 1.200 soal plus pembahasan, dengan tab Tryout, Materi, Kisi-kisi, Survei Karakter, Rekap Guru, dan Cetak Soal unduhan Word/PDF. Bayar seikhlasnya mulai Rp20.000, anjuran Rp49.000.",
+    cover: "buku-tka-quest-smp.webp",
+    price: 20000,
+    priceLabel: "Bayar seikhlasnya mulai Rp20.000",
+    url: "https://lynk.id/gradeupstudio/mkx250grvw3m",
   },
   {
     title: "Paket Lengkap TKA SD + Bundle Matematika 600 Soal — Hemat Rp15.000",
@@ -86,6 +117,66 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     url: "https://lynk.id/gradeupstudio/4wexgxwgr0jy",
   },
   {
+    title: "Rangkuman Materi Lengkap Kelas 1 SD Semester 1 & 2",
+    detail: "Kelas 1 SD • 68 halaman • 52 bab • 156 contoh soal berkunci",
+    description: "Rangkuman materi per bab Kurikulum Merdeka kelas 1 SD semester 1 dan 2, 6 mapel + 2 fondasi, berilustrasi dengan 3 contoh soal berkunci tiap bab dan kunci jawaban lengkap di belakang, siap cetak.",
+    cover: "buku-rangkuman-materi-lengkap-kelas-1-sd.webp",
+    price: 25000,
+    normalPrice: 49000,
+    url: "https://lynk.id/gradeupstudio/rvk6e2zy9nnd",
+    premiumBonus: true,
+  },
+  {
+    title: "Rangkuman Materi Lengkap Kelas 2 SD Semester 1 & 2",
+    detail: "Kelas 2 SD • 71 halaman • 55 bab • 165 contoh soal berkunci",
+    description: "Rangkuman materi per bab Kurikulum Merdeka kelas 2 SD semester 1 dan 2, 6 mapel + 2 fondasi, berilustrasi dengan 3 contoh soal berkunci tiap bab dan kunci jawaban lengkap di belakang, siap cetak.",
+    cover: "buku-rangkuman-materi-lengkap-kelas-2-sd.webp",
+    price: 25000,
+    normalPrice: 49000,
+    url: "https://lynk.id/gradeupstudio/rgk8q45kmxye",
+    premiumBonus: true,
+  },
+  {
+    title: "Rangkuman Materi Lengkap Kelas 3 SD Semester 1 & 2",
+    detail: "Kelas 3 SD • 72 halaman • 56 bab • 168 contoh soal berkunci",
+    description: "Rangkuman materi per bab Kurikulum Merdeka kelas 3 SD semester 1 dan 2, 8 mapel resmi termasuk IPAS dan Bahasa Inggris, berilustrasi dengan 3 contoh soal berkunci tiap bab dan kunci jawaban lengkap di belakang, siap cetak.",
+    cover: "buku-rangkuman-materi-lengkap-kelas-3-sd.webp",
+    price: 25000,
+    normalPrice: 49000,
+    url: "https://lynk.id/gradeupstudio/eg7kpl697o8d",
+    premiumBonus: true,
+  },
+  {
+    title: "Rangkuman Materi Lengkap Kelas 4 SD Semester 1 & 2",
+    detail: "Kelas 4 SD • 75 halaman • 58 bab • 174 contoh soal berkunci",
+    description: "Rangkuman materi per bab Kurikulum Merdeka kelas 4 SD semester 1 dan 2, 8 mapel, berilustrasi dengan 3 contoh soal berkunci tiap bab dan kunci jawaban lengkap di belakang, siap cetak.",
+    cover: "buku-rangkuman-materi-lengkap-kelas-4-sd.webp",
+    price: 25000,
+    normalPrice: 49000,
+    url: "https://lynk.id/gradeupstudio/54empen0ox24",
+    premiumBonus: true,
+  },
+  {
+    title: "Rangkuman Materi Lengkap Kelas 5 SD Semester 1 & 2",
+    detail: "Kelas 5 SD • 80 halaman • 62 bab • 186 contoh soal berkunci",
+    description: "Rangkuman materi per bab Kurikulum Merdeka kelas 5 SD semester 1 dan 2, 8 mapel + KKA sebagai mapel pilihan, berilustrasi dengan 3 contoh soal berkunci tiap bab dan kunci jawaban lengkap di belakang, siap cetak.",
+    cover: "buku-rangkuman-materi-lengkap-kelas-5-sd.webp",
+    price: 25000,
+    normalPrice: 49000,
+    url: "https://lynk.id/gradeupstudio/znxz2x29j14e",
+    premiumBonus: true,
+  },
+  {
+    title: "Rangkuman Materi Lengkap Kelas 6 SD Semester 1 & 2",
+    detail: "Kelas 6 SD • 80 halaman • 62 bab • 186 contoh soal berkunci",
+    description: "Rangkuman materi per bab Kurikulum Merdeka kelas 6 SD semester 1 dan 2 sebagai persiapan akhir SD, berilustrasi dengan 3 contoh soal berkunci tiap bab dan kunci jawaban lengkap di belakang, siap cetak.",
+    cover: "buku-rangkuman-materi-lengkap-kelas-6-sd.webp",
+    price: 25000,
+    normalPrice: 49000,
+    url: "https://lynk.id/gradeupstudio/9dkwoklkgwqe",
+    premiumBonus: true,
+  },
+  {
     title: "Bundel LKPD Matematika Kelas 1–6 SD Semester 1 dan 2 (6 PDF • 471 Halaman • 2.238 Butir Soal)",
     detail: "Kelas 1–6 SD • 6 PDF • 471 halaman • 2.238 butir soal",
     description: "Bundel LKPD Matematika kelas 1–6 SD semester 1 dan 2 dalam 6 PDF, berisi 2.238 butir soal dalam 471 halaman yang siap dicetak dan dikerjakan.",
@@ -93,6 +184,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 79000,
     normalPrice: 149000,
     url: "https://lynk.id/gradeupstudio/r6kv5n1d6465",
+    premiumBonus: true,
   },
   {
     title: "Bundel LKPD Bahasa Indonesia Kelas 1–6 SD Semester 1 dan 2 (6 PDF • 463 Halaman • 1.378 Butir)",
@@ -102,6 +194,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 79000,
     normalPrice: 149000,
     url: "https://lynk.id/gradeupstudio/98k4q22o2gvr",
+    premiumBonus: true,
   },
   {
     title: "Bundel LKPD IPAS Kelas 3–6 SD Semester 1 dan 2 (4 PDF • 311 Halaman • 1.011 Butir Soal)",
@@ -375,6 +468,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 25000,
     normalPrice: 59000,
     url: "https://lynk.id/gradeupstudio/qlx41xnqexg0",
+    premiumBonus: true,
   },
   {
     title:
@@ -493,6 +587,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 22000,
     normalPrice: 45000,
     url: "https://lynk.id/gradeupstudio/81e9xx6ygj0e",
+    premiumBonus: true,
   },
   {
     title:
@@ -831,6 +926,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 29000,
     normalPrice: 59000,
     url: "https://lynk.id/gradeupstudio/6medyl0g356z",
+    premiumBonus: true,
   },
   {
     title: "LKPD Koding & Kecerdasan Artifisial (KKA) Kelas 6 SD — Semester 1 dan 2",
@@ -995,6 +1091,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 55000,
     normalPrice: 89000,
     url: "https://lynk.id/gradeupstudio/4r3koo4x5mlx",
+    premiumBonus: true,
   },
   {
     title:
@@ -1058,6 +1155,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 59000,
     normalPrice: 149000,
     url: "https://lynk.id/gradeupstudio/gxwl63rlrxdo",
+    premiumBonus: true,
   },
   {
     title:
@@ -1103,6 +1201,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     price: 35000,
     normalPrice: 69000,
     url: "https://lynk.id/gradeupstudio/4peq9wmqp33l",
+    premiumBonus: true,
   },
   {
     title:
@@ -1133,6 +1232,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     cover: "buku-mewarnai-seru-hewan-alam.webp",
     price: 19000,
     url: "https://lynk.id/gradeupstudio/7dpy634gj8k0",
+    premiumBonus: true,
   },
   {
     title: "Gunting Tempel dan Motorik Ceria — Aktivitas Anak TK 56 Halaman",
@@ -1219,6 +1319,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     cover: "buku-bundle-cpns-skd-level-1-3.webp",
     price: 89000,
     url: "https://lynk.id/gradeupstudio/3mekn0ok468x",
+    premiumBonus: true,
   },
   {
     title:
