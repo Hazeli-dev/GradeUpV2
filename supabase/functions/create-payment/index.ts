@@ -118,6 +118,12 @@ function getPromoErrorResponse(errorMessage: string) {
     PROMO_INVALID_PERCENTAGE:
       "Persentase diskon promo tidak valid.",
 
+    PAYMENT_PENDING_LIMIT:
+      "Masih ada invoice yang belum dibayar. Selesaikan atau tunggu invoice sebelumnya kedaluwarsa, lalu coba lagi.",
+
+    PAYMENT_RATE_LIMIT:
+      "Terlalu banyak percobaan pembayaran. Silakan coba lagi setelah satu jam.",
+
     PROMO_INVALID_DISCOUNT_AMOUNT:
       "Nominal diskon promo tidak valid.",
   };

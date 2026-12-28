@@ -131,7 +131,7 @@ Deno.serve(async (req) => {
     Deno.env.get("CONTACT_FROM_EMAIL") ??
     "";
   const replyTo =
-    Deno.env.get("CONTACT_ADMIN_EMAIL") ?? "zaqicemerlang@gmail.com";
+    Deno.env.get("CONTACT_ADMIN_EMAIL") ?? "admin@gradeup.web.id";
   const frontendUrl = (
     Deno.env.get("FRONTEND_URL") ?? "https://www.gradeup.web.id"
   ).replace(/\/$/, "");
@@ -188,7 +188,7 @@ Deno.serve(async (req) => {
       "",
       "Tidak perlu terburu-buru — pengingat ini hanya supaya kamu tidak kaget saat masa Premium habis.",
       "",
-      "Butuh bantuan? Balas email ini atau hubungi zaqicemerlang@gmail.com / +62 812-3377-3620.",
+      "Butuh bantuan? Balas email ini atau hubungi admin@gradeup.web.id.",
       "",
       "Salam,",
       "Tim GradeUp",
@@ -207,7 +207,7 @@ Deno.serve(async (req) => {
         <p>Tidak perlu terburu-buru — pengingat ini hanya supaya kamu tidak kaget saat masa Premium habis.</p>
         <p style="color:#475569;font-size:14px">Premium aktif sampai: <strong>${escapeHtml(until)}</strong><br>
         Dashboard: <a href="${dashboardUrl}">${dashboardUrl}</a><br>
-        Butuh bantuan? Balas email ini atau hubungi zaqicemerlang@gmail.com / +62 812-3377-3620.</p>
+        Butuh bantuan? Balas email ini atau hubungi admin@gradeup.web.id.</p>
         <p>Salam,<br>Tim GradeUp</p>
       </div>`;
 

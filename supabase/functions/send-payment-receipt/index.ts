@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
     Deno.env.get("CONTACT_FROM_EMAIL") ??
     "";
   const replyTo =
-    Deno.env.get("CONTACT_ADMIN_EMAIL") ?? "zaqicemerlang@gmail.com";
+    Deno.env.get("CONTACT_ADMIN_EMAIL") ?? "admin@gradeup.web.id";
   const frontendUrl = (
     Deno.env.get("FRONTEND_URL") ?? "https://www.gradeup.web.id"
   ).replace(/\/$/, "");
@@ -255,7 +255,7 @@ Deno.serve(async (req) => {
             <hr style="border:none;border-top:1px solid #e2e8f0;margin:24px 0" />
             <p style="font-size:12px;color:#64748b;line-height:1.6">
               GradeUp — Tanjunganom, Nganjuk<br />
-              Bantuan: zaqicemerlang@gmail.com / +62 812-3377-3620
+              Bantuan: admin@gradeup.web.id
             </p>
           </div>
         `,
@@ -268,7 +268,7 @@ Deno.serve(async (req) => {
           `Riwayat pembayaran: ${historyUrl} (Pengaturan > Pembayaran)`,
           "",
           "GradeUp — Tanjunganom, Nganjuk",
-          "Bantuan: zaqicemerlang@gmail.com / +62 812-3377-3620",
+          "Bantuan: admin@gradeup.web.id",
         ].join("\n"),
       }),
     });

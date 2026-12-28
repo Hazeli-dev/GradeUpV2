@@ -3,7 +3,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 // =====================================================
 // KIRIM NOTIFIKASI PUSH WEB GRADEUP
 // - verify_jwt=false; pemanggil wajib header
-//   x-gradeup-push-secret = Edge secret PUSH_INTERNAL_SECRET
+//   x-gradeup-push-secret (nilai dari Edge secret PUSH_INTERNAL_SECRET;
+//   nilai secret tidak pernah ditulis di kode/komentar)
 //   (hanya fungsi pengingat internal + uji pimpinan).
 // - Body { user_id, title, body, url } -> kirim ke semua
 //   langganan siswa itu; langganan mati (404/410) dihapus.
@@ -77,7 +78,7 @@ async function encryptPayload(sub: Sub, plaintext: Uint8Array): Promise<Uint8Arr
 async function vapidHeader(endpoint: string): Promise<string> {
   const jwk = JSON.parse(Deno.env.get("VAPID_PRIVATE_JWK") ?? "{}");
   const publicKey = Deno.env.get("VAPID_PUBLIC_KEY") ?? "";
-  const subject = Deno.env.get("VAPID_SUBJECT") ?? "mailto:zaqicemerlang@gmail.com";
+  const subject = Deno.env.get("VAPID_SUBJECT") ?? "mailto:admin@gradeup.web.id";
   const key = await crypto.subtle.importKey("jwk", jwk,
     { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
   const enc = (obj: unknown) =>

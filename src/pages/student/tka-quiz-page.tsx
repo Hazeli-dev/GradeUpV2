@@ -2,7 +2,7 @@
  * Halaman Latihan TKA (siswa) — /dashboard/tka-latihan.
  *
  * Memuat 10 soal TKA dari bank soal lewat RPC
- * `get_tka_practice_questions` (kategori Matematika, kelas 6):
+ * `get_tka_practice_questions` (kategori TKA Matematika, kelas 6):
  * 2 soal per level, urutan menanjak L1–L5. Bila RPC belum tersedia
  * (migrasi belum diterapkan) atau bank soal belum punya 10 soal TKA,
  * halaman memakai 10 soal contoh Pecahan Senilai yang dibundel di

@@ -1,0 +1,38 @@
+# Konfigurasi Supabase GradeUp — mencerminkan verify_jwt live per
+# 26 Des 2026 agar deploy ulang tidak mengubah gerbang JWT fungsi.
+# Fungsi verify_jwt=false wajib menjaga dirinya sendiri (secret
+# internal / tanda tangan callback / rate limit kontak).
+
+[auth]
+minimum_password_length = 8
+password_requirements = "letters_digits"
+
+[functions.admin-check-payment]
+verify_jwt = true
+
+[functions.check-payment-status]
+verify_jwt = true
+
+[functions.create-payment]
+verify_jwt = true
+
+[functions.duitku-callback]
+verify_jwt = false
+
+[functions.get-payment-methods]
+verify_jwt = true
+
+[functions.send-contact-email]
+verify_jwt = false
+
+[functions.send-learning-reminders]
+verify_jwt = false
+
+[functions.send-payment-receipt]
+verify_jwt = true
+
+[functions.send-premium-reminders]
+verify_jwt = false
+
+[functions.send-push]
+verify_jwt = false
