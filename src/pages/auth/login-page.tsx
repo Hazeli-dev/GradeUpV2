@@ -34,16 +34,26 @@ export function LoginPage() {
   const getSafeRedirect = () => {
     const redirect = searchParams.get("redirect");
 
+    // Tolak backslash, tab, dan karakter kontrol: react-router /
+    // browser dapat menormalkannya menjadi URL protokol-relatif
+    // (open redirect). Tujuan akhir wajib origin yang sama.
     if (
-      redirect &&
-      redirect.startsWith("/") &&
-      !redirect.startsWith("//") &&
-      !redirect.startsWith("/auth/")
+      !redirect ||
+      /[\\\u0000-\u001f\u007f]/.test(redirect) ||
+      !redirect.startsWith("/") ||
+      redirect.startsWith("//") ||
+      redirect.startsWith("/auth/")
     ) {
-      return redirect;
+      return "/dashboard";
     }
 
-    return "/dashboard";
+    try {
+      const url = new URL(redirect, window.location.origin);
+      if (url.origin !== window.location.origin) return "/dashboard";
+      return `${url.pathname}${url.search}${url.hash}`;
+    } catch {
+      return "/dashboard";
+    }
   };
 
   // ======================================================

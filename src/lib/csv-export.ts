@@ -3,7 +3,11 @@
 // util ini hanya membentuk + mengunduh berkasnya.
 
 function escapeCsv(value: unknown): string {
-  const text = value === null || value === undefined ? "" : String(value);
+  let text = value === null || value === undefined ? "" : String(value);
+  // Netralkan formula injection: sel yang diawali = + - @ tab CR
+  // (nama/sekolah siswa) diberi awalan apostrof agar Excel/Sheets
+  // membacanya sebagai teks, bukan rumus.
+  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
   return /[",\n\r;]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 

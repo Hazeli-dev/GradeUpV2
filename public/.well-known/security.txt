@@ -1,0 +1,4 @@
+Contact: mailto:admin@gradeup.web.id
+Expires: 2027-12-26T00:00:00.000Z
+Preferred-Languages: id, en
+Canonical: https://gradeup.web.id/.well-known/security.txt

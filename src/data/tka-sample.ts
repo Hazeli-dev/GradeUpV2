@@ -20,7 +20,7 @@
 import type { TkaQuestion } from "@/utils/complex-questions";
 
 export const TKA_SAMPLE_TOPIC = "Pecahan Senilai";
-export const TKA_SAMPLE_CATEGORY = "Matematika";
+export const TKA_SAMPLE_CATEGORY = "TKA Matematika";
 export const TKA_SAMPLE_GRADE = 6;
 
 export const TKA_SAMPLE_QUESTIONS: TkaQuestion[] = [

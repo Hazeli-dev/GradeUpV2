@@ -159,6 +159,32 @@ Deno.serve(async (req) => {
   }
 
   try {
+    // Wajib login: anon key saja tidak cukup. Halaman harga sudah
+    // mengarahkan pengguna belum login ke /login sebelum modal
+    // pembayaran dibuka, jadi auth ini tidak merusak alur publik.
+    const authHeader = req.headers.get("Authorization");
+    const supabaseUrlAuth = Deno.env.get("SUPABASE_URL") ?? "";
+    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+    if (!authHeader || !supabaseUrlAuth || !supabaseAnonKey) {
+      return jsonResponse(
+        { success: false, error: "Silakan login terlebih dahulu." },
+        401,
+      );
+    }
+    const supabaseAuth = createClient(supabaseUrlAuth, supabaseAnonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const {
+      data: { user },
+      error: userError,
+    } = await supabaseAuth.auth.getUser();
+    if (userError || !user) {
+      return jsonResponse(
+        { success: false, error: "Silakan login terlebih dahulu." },
+        401,
+      );
+    }
+
     // Ambil konfigurasi dari Supabase Secrets.
     const merchantCode = Deno.env.get("DUITKU_MERCHANT_CODE");
     const apiKey = Deno.env.get("DUITKU_API_KEY");
@@ -202,6 +228,36 @@ Deno.serve(async (req) => {
           success: false,
           error: "Nominal pembayaran tidak valid.",
         },
+        400,
+      );
+    }
+
+    // Nominal hanya boleh harga paket Premium aktif, agar fungsi
+    // ini tidak dipakai menandatangani request Duitku nominal bebas.
+    const supabaseServiceKeyEarly =
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+    if (!supabaseServiceKeyEarly) {
+      return jsonResponse(
+        { success: false, error: "Konfigurasi pembayaran belum tersedia." },
+        500,
+      );
+    }
+    const { data: activePlans, error: plansError } = await createClient(
+      supabaseUrlAuth,
+      supabaseServiceKeyEarly,
+    )
+      .from("premium_plans")
+      .select("price")
+      .eq("is_active", true);
+    if (
+      plansError ||
+      !Array.isArray(activePlans) ||
+      !activePlans.some(
+        (plan: { price: unknown }) => Math.round(Number(plan.price)) === amount,
+      )
+    ) {
+      return jsonResponse(
+        { success: false, error: "Nominal pembayaran tidak valid." },
         400,
       );
     }
