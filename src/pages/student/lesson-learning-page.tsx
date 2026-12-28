@@ -70,6 +70,7 @@ type LessonInfo = {
   title: string;
   description: string | null;
   estimated_minutes: number;
+  content_json?: JSONContent | null;
   youtube_video_id?: string | null;
   module: {
     id: string;
@@ -1018,6 +1019,7 @@ export default function LessonLearningPage() {
             title,
             description,
             estimated_minutes,
+            content_json,
             youtube_video_id,
             module:course_modules!inner (
               id,
@@ -1122,6 +1124,34 @@ export default function LessonLearningPage() {
           };
         })
         .sort((a, b) => a.sort_order - b.sort_order);
+
+      // Pelajaran TKA menyimpan materinya langsung di
+      // course_lessons.content_json tanpa lesson_sections
+      // (portal TKA membacanya dari sana). Bila pelajaran
+      // dibuka dari katalog kursus dan belum punya bagian
+      // terbit, tampilkan isi langsung itu sebagai satu
+      // bagian agar siswa tidak melihat "Belum ada bagian
+      // materi" padahal materinya ada. RLS course_lessons
+      // sudah menjaga hak Premium sebelum isi ini terbaca.
+      const lessonContent = (lessonData as unknown as LessonInfo)
+        .content_json;
+
+      if (
+        mappedSections.length === 0 &&
+        lessonContent != null &&
+        Array.isArray(lessonContent.content) &&
+        lessonContent.content.length > 0
+      ) {
+        mappedSections.push({
+          section_id: lessonData.id,
+          title: lessonData.title,
+          sort_order: 0,
+          checkpoints: [],
+          checkpoint_completed: true,
+          youtube_video_id: lessonData.youtube_video_id ?? null,
+          content_json: lessonContent,
+        });
+      }
 
       const mappedAssessments = Array.isArray(assessmentData)
         ? (assessmentData as AssessmentInfo[])
