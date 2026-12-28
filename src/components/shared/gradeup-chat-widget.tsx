@@ -396,6 +396,9 @@ export function GradeUpChatWidget() {
             "id, conversation_id, sender_id, sender_type, content, created_at, read_at, edited_at, deleted_at"
           )
           .eq("conversation_id", conversationId)
+          // Pesan yang dihapus tidak pernah tampil di sisi siswa:
+          // tanpa gelembung, tanpa penanda "Pesan telah dihapus".
+          .is("deleted_at", null)
           .order("created_at", { ascending: true });
 
         if (error) throw error;
@@ -411,7 +414,8 @@ export function GradeUpChatWidget() {
         const hasUnreadAdminMessage = loadedMessages.some(
           (message) =>
             message.sender_type === "admin" &&
-            !message.read_at
+            !message.read_at &&
+            !message.deleted_at
         );
 
         if (isOpen && hasUnreadAdminMessage) {
@@ -1186,7 +1190,9 @@ export function GradeUpChatWidget() {
                 )}
 
                 {/* RIWAYAT PESAN */}
-                {messages.map((message) => {
+                {messages
+                  .filter((message) => !message.deleted_at)
+                  .map((message) => {
                   const isStudent =
                     message.sender_type === "student";
 
@@ -1233,15 +1239,9 @@ export function GradeUpChatWidget() {
                               : "rounded-tl-sm border bg-card text-card-foreground"
                           )}
                         >
-                          {message.deleted_at ? (
-                            <p className="text-sm italic leading-relaxed opacity-70">
-                              Pesan telah dihapus
-                            </p>
-                          ) : (
-                            <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">
-                              <ChatMessageText text={message.content} />
-                            </p>
-                          )}
+                          <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">
+                            <ChatMessageText text={message.content} />
+                          </p>
 
                           <p
                             className={cn(
