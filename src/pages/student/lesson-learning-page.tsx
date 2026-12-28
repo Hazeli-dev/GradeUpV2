@@ -1133,7 +1133,8 @@ export default function LessonLearningPage() {
       // bagian agar siswa tidak melihat "Belum ada bagian
       // materi" padahal materinya ada. RLS course_lessons
       // sudah menjaga hak Premium sebelum isi ini terbaca.
-      const lessonContent = (lessonData as LessonInfo).content_json;
+      const lessonContent = (lessonData as unknown as LessonInfo)
+        .content_json;
 
       if (
         mappedSections.length === 0 &&
