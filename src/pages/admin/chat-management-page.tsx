@@ -419,6 +419,8 @@ export default function ChatManagementPage() {
           "id, conversation_id, sender_id, sender_type, content, created_at, edited_at, deleted_at"
         )
         .eq("conversation_id", conversationId)
+        // Pesan terhapus tidak muncul bekasnya di sisi admin maupun siswa.
+        .is("deleted_at", null)
         .order("created_at", { ascending: false })
         .limit(200);
 
@@ -1296,7 +1298,9 @@ export default function ChatManagementPage() {
                       Belum ada pesan dalam percakapan ini.
                     </p>
                   ) : (
-                    messages.map((message) => {
+                    messages
+                      .filter((message) => !message.deleted_at)
+                      .map((message) => {
                       const isAdmin =
                         message.sender_type === "admin";
                       const isSystem =
@@ -1354,17 +1358,9 @@ export default function ChatManagementPage() {
                                 : getStudentName(selectedStudent)}
                             </p>
 
-                            {message.deleted_at ? (
-                              <p className="text-sm italic leading-6 opacity-70">
-                                Pesan telah dihapus
-                              </p>
-                            ) : (
-                              <p className="whitespace-pre-wrap break-words text-sm leading-6">
-                                <ChatMessageText
-                                  text={message.content}
-                                />
-                              </p>
-                            )}
+                            <p className="whitespace-pre-wrap break-words text-sm leading-6">
+                              <ChatMessageText text={message.content} />
+                            </p>
 
                             <p
                               className={cn(
@@ -1376,9 +1372,6 @@ export default function ChatManagementPage() {
                             >
                               <Clock3 className="h-3 w-3" />
                               {formatDate(message.created_at)}
-                              {message.edited_at &&
-                                !message.deleted_at &&
-                                " · diedit"}
                             </p>
 
                             {isAdmin &&
@@ -1422,16 +1415,6 @@ export default function ChatManagementPage() {
                     <textarea
                       value={reply}
                       onChange={(event) => setReply(event.target.value)}
-                      onKeyDown={(event) => {
-                        if (
-                          event.key === "Enter" &&
-                          !event.shiftKey &&
-                          !event.nativeEvent.isComposing
-                        ) {
-                          event.preventDefault();
-                          void sendReply();
-                        }
-                      }}
                       rows={2}
                       placeholder="Tulis balasan untuk siswa..."
                       className={`min-h-[48px] flex-1 resize-y rounded-xl border bg-background px-3 py-3 text-sm outline-none transition ${fieldFocus}`}
@@ -1440,7 +1423,7 @@ export default function ChatManagementPage() {
                     <button
                       type="submit"
                       disabled={!reply.trim() || sending}
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-700/25 transition hover:from-emerald-600 hover:to-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-700/25 transition hover:from-emerald-600 hover:to-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
                       aria-label="Kirim balasan"
                     >
                       {sending ? (
@@ -1452,7 +1435,7 @@ export default function ChatManagementPage() {
                   </div>
 
                   <p className="mt-2 text-[10px] text-muted-foreground">
-                    Enter untuk mengirim · Shift + Enter untuk baris baru
+                    Enter untuk baris baru · Kirim hanya dengan tombol kirim
                   </p>
                 </form>
               </>
