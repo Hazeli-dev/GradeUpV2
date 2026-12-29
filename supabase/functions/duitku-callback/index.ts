@@ -1,4 +1,3 @@
-
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { notifyTransactionSuccessBestEffort } from "../_shared/transaction-push.ts";
 
@@ -261,7 +260,11 @@ Deno.serve(async (req) => {
     }
 
     // 9. Persiapkan data callback.
+    // Signature tidak pernah disimpan: signature Duitku tidak mengikat
+    // resultCode, menyimpannya (terbaca pemilik transaksi) membuka
+    // replay callback gagal/pending menjadi sukses.
     const rawResponse = Object.fromEntries(formData.entries());
+    delete rawResponse.signature;
 
     // 10. Referensi wajib untuk pembayaran berhasil.
     if (resultCode === "00" && !reference) {
