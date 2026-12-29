@@ -4,6 +4,7 @@ import {
   BookOpenCheck,
   ClipboardList,
   Crown,
+  Eye,
   Flame,
   Loader2,
   Mail,
@@ -12,6 +13,15 @@ import {
 
 import { supabase } from "@/lib/supabase";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  ParentReportView,
+  formatParentReportDate,
+} from "@/components/shared/parent-report-view";
+import {
+  fetchAdminParentReportPreview,
+  type ParentReport,
+} from "@/services/parent-report.service";
 import {
   Dialog,
   DialogContent,
@@ -99,6 +109,34 @@ export function StudentDetailDialog({
   const [detail, setDetail] = useState<StudentDetail | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [preview, setPreview] = useState<ParentReport | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewError, setPreviewError] = useState<string | null>(null);
+
+  async function openPreview() {
+    if (!userId) return;
+    setPreviewOpen(true);
+    setPreviewLoading(true);
+    setPreviewError(null);
+    setPreview(null);
+    try {
+      const report = await fetchAdminParentReportPreview(userId);
+      if (!report) {
+        setPreviewError("Laporan siswa ini tidak ditemukan.");
+      } else {
+        setPreview(report);
+      }
+    } catch (err) {
+      setPreviewError(
+        err instanceof Error
+          ? `Gagal memuat pratinjau laporan: ${err.message}`
+          : "Gagal memuat pratinjau laporan."
+      );
+    } finally {
+      setPreviewLoading(false);
+    }
+  }
 
   useEffect(() => {
     if (!open || !userId) return;
@@ -233,6 +271,16 @@ export function StudentDetailDialog({
               </div>
             </div>
 
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full gap-2 sm:w-auto"
+              onClick={() => void openPreview()}
+            >
+              <Eye className="h-4 w-4" />
+              Pratinjau Laporan Orang Tua
+            </Button>
+
             <div className="grid gap-2 text-sm sm:grid-cols-2">
               <p className="text-muted-foreground">
                 Terdaftar:{" "}
@@ -331,6 +379,39 @@ export function StudentDetailDialog({
           </div>
         ) : null}
       </DialogContent>
+
+      <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
+        <DialogContent className="max-h-[92vh] overflow-y-auto rounded-3xl border-emerald-200/70 dark:border-emerald-900/50 sm:max-w-4xl">
+          <DialogHeader>
+            <DialogTitle className="text-lg">
+              Pratinjau Admin — Laporan Orang Tua
+            </DialogTitle>
+            <DialogDescription>
+              Tampilan persis seperti yang dilihat orang tua dari tautan
+              laporan. Token tautan tidak ditampilkan.
+              {preview &&
+                (preview.expiresAt
+                  ? ` Tautan aktif siswa ini berlaku sampai ${formatParentReportDate(preview.expiresAt) ?? "-"}.`
+                  : " Siswa ini belum punya tautan laporan aktif.")}
+            </DialogDescription>
+          </DialogHeader>
+
+          {previewLoading ? (
+            <p className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" /> Memuat pratinjau
+              laporan…
+            </p>
+          ) : previewError ? (
+            <p className="rounded-2xl border border-amber-300/60 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
+              {previewError}
+            </p>
+          ) : preview ? (
+            <div className="space-y-6">
+              <ParentReportView report={preview} />
+            </div>
+          ) : null}
+        </DialogContent>
+      </Dialog>
     </Dialog>
   );
 }
