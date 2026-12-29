@@ -1252,10 +1252,6 @@ export function GradeUpChatWidget() {
                                 ? "Asisten GradeUp"
                                 : "Admin"}{" "}
                             · {formatTime(message.created_at)}
-                            {isStudent &&
-                              message.edited_at &&
-                              !message.deleted_at &&
-                              " · diedit"}
                           </p>
 
                           {isStudent &&
@@ -1353,16 +1349,6 @@ export function GradeUpChatWidget() {
               maxLength={2000}
               disabled={sending || loading || !userId}
               className="max-h-24 min-h-11 flex-1 resize-none rounded-xl border border-input bg-background px-3 py-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 disabled:opacity-50"
-              onKeyDown={(event) => {
-                if (
-                  event.key === "Enter" &&
-                  !event.shiftKey &&
-                  !event.nativeEvent.isComposing
-                ) {
-                  event.preventDefault();
-                  event.currentTarget.form?.requestSubmit();
-                }
-              }}
             />
 
             <button
@@ -1374,7 +1360,7 @@ export function GradeUpChatWidget() {
                 !userId
               }
               aria-label="Kirim pesan"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {sending ? (
                 <Loader2 className="h-5 w-5 animate-spin" />
@@ -1386,7 +1372,7 @@ export function GradeUpChatWidget() {
 
           <div className="shrink-0 bg-card pb-2 text-center">
             <p className="text-[10px] text-muted-foreground">
-              GradeUp · Layanan Bantuan Pengguna
+              Enter untuk baris baru · Kirim hanya dengan tombol kirim
             </p>
           </div>
         </section>
