@@ -37,6 +37,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/lib/supabase";
 import { fetchLessonCounts } from "@/services/catalog.service";
 import { LEVELS } from "@/constants";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 interface CourseRow {
   id: string;
@@ -243,9 +244,9 @@ export default function StudentCoursesPage() {
     const param = searchParams.get("akses");
     return param === "gratis" || param === "premium" ? param : "semua";
   });
-  // Deep-link ?akses=gratis: kursus gratis meliputi Level 1 SD
-  // dan Matematika Bilangan & Operasi Hitung di tiap fase,
-  // jadi filter jenjang/kelas profil (mis. kelas 6) tidak boleh
+  // Deep-link ?akses=gratis: kursus gratis tersebar di beberapa
+  // jenjang/kelas, jadi filter jenjang/kelas profil (mis. kelas 6)
+  // tidak boleh
   // menyembunyikannya sampai terlihat seperti tautan diabaikan.
   const [freeDeepLink] = useState(
     () => searchParams.get("akses") === "gratis"
@@ -428,9 +429,7 @@ export default function StudentCoursesPage() {
       console.error("Gagal mengambil katalog atau profil:", err);
 
       const message =
-        err instanceof Error
-          ? err.message
-          : "Terjadi kesalahan saat mengambil data.";
+        pesanErrorSiswa(err, "Terjadi kesalahan saat mengambil data.");
 
       setError(message);
     } finally {
@@ -504,9 +503,7 @@ export default function StudentCoursesPage() {
         console.error("Gagal memperbarui kursus favorit:", err);
 
         setFavoriteError(
-          err instanceof Error
-            ? err.message
-            : "Favorit gagal diperbarui. Silakan coba lagi."
+          pesanErrorSiswa(err, "Favorit gagal diperbarui. Silakan coba lagi.")
         );
       } finally {
         setPendingFavorites((previous) => {
@@ -1108,7 +1105,7 @@ export default function StudentCoursesPage() {
             }
             description={
               access === "gratis"
-                ? "Kursus gratis meliputi Level 1 SD dan Matematika Bilangan & Operasi Hitung di tiap fase. Jatah gratis lainnya ada di Persiapan TKA: 1 latihan + tryout ANCHOR per mapel. Coba longgarkan filter jenjang/kelas, atau buka portal TKA."
+                ? "Ada 16 kursus gratis bertanda Gratis di katalog ini. Jatah gratis lainnya ada di Persiapan TKA: 1 latihan + tryout ANCHOR per mapel-jenjang. Coba longgarkan filter jenjang/kelas, atau buka portal TKA."
                 : undefined
             }
             action={

@@ -285,19 +285,14 @@ export default function TkaLatihanPage() {
           <CardContent className="space-y-3 p-5">
             <p className="flex items-center gap-2 font-extrabold text-amber-800 dark:text-amber-200">
               <TriangleAlert className="h-5 w-5 shrink-0" />
-              Set soal level ini belum bisa dipakai
+              Latihan level ini sedang disiapkan
             </p>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Soal latihan {topic.judul} level {levelInfo.label} sudah ada,
-              tetapi komposisinya belum sesuai aturan (15 soal: 5 Pilihan
-              Ganda + 5 Benar/Salah + 5 Jawaban Ganda). Kuis tidak ditampilkan
-              sampai tim materi memperbaikinya:
+              Soal latihan {topic.judul} level {levelInfo.label} sedang kami
+              siapkan agar sesuai standar (15 soal: 5 Pilihan Ganda + 5
+              Benar/Salah + 5 Jawaban Ganda). Sambil menunggu, pilih level
+              lain atau pelajari materinya dulu.
             </p>
-            <ul className="list-disc space-y-1 pl-5 text-sm font-semibold">
-              {status.errors.map((e) => (
-                <li key={e}>{e}</li>
-              ))}
-            </ul>
             <Button asChild variant="outline" className="gap-2">
               <Link to={tkaLatihanPath(jenjang, mapel, topic.slug)}>
                 <ArrowLeft className="h-4 w-4" /> Pilih Level Lain
@@ -308,7 +303,7 @@ export default function TkaLatihanPage() {
       ) : (
         <EmptyState
           title="Latihan ini sedang disiapkan"
-          description={`${LATIHAN_JUMLAH_SOAL} soal latihan level ${levelInfo.label} untuk topik ${topic.judul} (${subject.label}) belum tersedia. Sambil menunggu, pelajari dulu materinya — soalnya menyusul dari Divisi Riset & Materi.`}
+          description={`${LATIHAN_JUMLAH_SOAL} soal latihan level ${levelInfo.label} untuk topik ${topic.judul} (${subject.label}) belum tersedia. Sambil menunggu, pelajari dulu materinya.`}
           action={
             <Button asChild className="gap-2">
               <Link to={tkaMateriPath(jenjang, mapel, topic.slug)}>

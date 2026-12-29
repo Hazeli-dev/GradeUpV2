@@ -62,6 +62,7 @@ import {
   withTimeout,
 } from "@/lib/with-timeout";
 import { cn } from "@/lib/utils";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 // =====================================================
 // TYPES
@@ -438,7 +439,7 @@ export default function ResultsPage() {
       setError(
         isLoadTimeout(err)
           ? "Memuat hasil belajar terlalu lama dan dihentikan. Periksa koneksimu lalu tekan Coba Lagi."
-          : err.message || "Gagal memuat hasil belajar dari database."
+          : pesanErrorSiswa(err, "Gagal memuat hasil belajar. Periksa koneksimu, lalu coba lagi.")
       );
     } finally {
       if (isCurrent()) setLoading(false);
@@ -514,7 +515,7 @@ export default function ResultsPage() {
       setReviewError(
         isLoadTimeout(err)
           ? "Memuat tinjauan terlalu lama dan dihentikan. Periksa koneksimu lalu coba lagi."
-          : err.message || "Tinjauan jawaban gagal dimuat."
+          : pesanErrorSiswa(err, "Tinjauan jawaban gagal dimuat.")
       );
 
       setReviewQuestions([]);

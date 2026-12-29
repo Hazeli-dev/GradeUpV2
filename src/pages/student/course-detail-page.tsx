@@ -43,6 +43,7 @@ import {
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 import { formatDuration } from "@/utils/format";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 /* =========================================
    TYPES
@@ -351,9 +352,7 @@ const fetchCourse = useCallback(async () => {
     );
 
     setError(
-      err instanceof Error
-        ? err.message
-        : "Gagal memuat detail kursus."
+      pesanErrorSiswa(err, "Gagal memuat detail kursus.")
     );
   } finally {
     setLoading(false);
@@ -440,9 +439,7 @@ useEffect(() => {
       console.error("Start lesson error:", err);
 
       toast.error(
-        err instanceof Error
-          ? err.message
-          : "Tidak dapat membuka sesi pembelajaran."
+        pesanErrorSiswa(err, "Tidak dapat membuka sesi pembelajaran.")
       );
     } finally {
       setStartingLessonId(null);
@@ -477,8 +474,8 @@ useEffect(() => {
   if (!course) {
     return (
       <EmptyState
-        title="Kursus tidak ditemukan"
-        description="Kursus mungkin belum diterbitkan atau sudah tidak tersedia."
+        title="Kursus ini belum bisa dibuka"
+        description="Kursus ini belum tersedia untuk akunmu atau alamatnya sudah berubah. Kembali ke daftar materi untuk memilih kursus lain."
         action={
           <Button
             onClick={() => navigate("/dashboard/courses")}
@@ -808,10 +805,22 @@ useEffect(() => {
           </div>
 
           {modules.length === 0 ? (
-            <EmptyState
-              title="Materi belum tersedia"
-              description="Belum ada modul dan sesi pembelajaran yang diterbitkan untuk kursus ini."
-            />
+            isLocked ? (
+              <EmptyState
+                title="Kursus ini khusus Premium"
+                description="Daftar modul dan sesi kursus ini hanya bisa dibuka siswa dengan Premium aktif. Aktifkan Premium untuk membuka seluruh materinya, atau mulai dari kursus gratis yang tersedia."
+                action={
+                  <Button onClick={openUpgrade} className="gap-2">
+                    Aktifkan Premium
+                  </Button>
+                }
+              />
+            ) : (
+              <EmptyState
+                title="Materi sedang disiapkan"
+                description="Modul dan sesi kursus ini sedang disiapkan. Sambil menunggu, kamu bisa membuka kursus lain yang sudah tersedia."
+              />
+            )
           ) : (
             <div className="space-y-4">
               {modules.map((module, moduleIndex) => {

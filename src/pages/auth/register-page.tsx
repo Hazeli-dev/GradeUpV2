@@ -19,6 +19,7 @@ import {
 import { signUp } from "@/services/auth.service";
 import { supabase } from "@/lib/supabase";
 import { isValidEmail } from "@/utils/format";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 type Errors = Partial<
   Record<
@@ -228,9 +229,7 @@ export function RegisterPage() {
       });
     } catch (error: unknown) {
       setServerError(
-        error instanceof Error
-          ? error.message
-          : "Terjadi kesalahan saat pendaftaran."
+        pesanErrorSiswa(error, "Terjadi kesalahan saat pendaftaran.")
       );
     } finally {
       setLoading(false);

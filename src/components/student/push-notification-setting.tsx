@@ -11,6 +11,7 @@ import {
   type PushRole,
   type PushStatus,
 } from "@/lib/push-notifications";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 const TEXT: Record<PushRole, Record<PushStatus, string>> = {
   student: {
@@ -58,7 +59,7 @@ export function PushNotificationSetting({
       setStatus(await disablePush());
       toast.success("Notifikasi dimatikan di perangkat ini.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Terjadi kesalahan.");
+      toast.error(pesanErrorSiswa(error, "Terjadi kesalahan."));
     } finally {
       setBusy(false);
     }

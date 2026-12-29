@@ -34,6 +34,7 @@ import {
 import { supabase } from "@/lib/supabase";
 import { formatDate } from "@/utils/format";
 import { cn } from "@/lib/utils";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 type ActivityType = "exam" | "course" | "achievement" | "other";
 
@@ -434,9 +435,7 @@ export default function ActivityPage() {
       console.error("Gagal memuat riwayat aktivitas:", err);
 
       setError(
-        err instanceof Error
-          ? err.message
-          : "Terjadi kesalahan saat mengambil riwayat aktivitas."
+        pesanErrorSiswa(err, "Terjadi kesalahan saat mengambil riwayat aktivitas.")
       );
     } finally {
       setLoading(false);

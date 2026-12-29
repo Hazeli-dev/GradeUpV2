@@ -3,6 +3,7 @@ import { Check, Loader2, Pencil, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/lib/supabase";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 /**
  * Tombol edit/hapus untuk pesan chat milik sendiri.
@@ -62,9 +63,7 @@ export function ChatMessageActions({
     } catch (error) {
       console.error("Gagal mengedit pesan:", error);
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Pesan gagal diedit. Silakan coba lagi."
+        pesanErrorSiswa(error, "Pesan gagal diedit. Silakan coba lagi.")
       );
     } finally {
       setBusy(false);
@@ -96,9 +95,7 @@ export function ChatMessageActions({
     } catch (error) {
       console.error("Gagal menghapus pesan:", error);
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Pesan gagal dihapus. Silakan coba lagi."
+        pesanErrorSiswa(error, "Pesan gagal dihapus. Silakan coba lagi.")
       );
     } finally {
       setBusy(false);

@@ -31,6 +31,7 @@ import { supabase } from "@/lib/supabase";
 import { QuestionText } from "@/components/shared/question-text";
 import { QuestionImage } from "@/components/shared/question-image";
 import { checkAndUnlockAchievements } from "@/services/achievement.service";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 interface QuestionItem {
   id: string;
@@ -355,7 +356,7 @@ export default function ResultDetailPage() {
         checkAndUnlockAchievements();
       }
     } catch (err: any) {
-      setError(err.message || "Gagal memuat rincian hasil.");
+      setError(pesanErrorSiswa(err, "Gagal memuat rincian hasil."));
     } finally {
       setLoading(false);
     }

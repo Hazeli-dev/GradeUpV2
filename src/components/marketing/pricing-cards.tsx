@@ -10,6 +10,7 @@ import {
   premiumPlanFeatures,
 } from "@/data/premium-comparison";
 import { useCatalogCounts } from "@/hooks/use-catalog-counts";
+import { useStudentMembership } from "@/hooks/use-student-membership";
 import { formatRupiah } from "@/utils/format";
 import { discountPercent } from "@/utils/pricing";
 import {
@@ -20,6 +21,10 @@ import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { UpgradeModal } from "@/components/shared/upgrade-modal";
 import { Button } from "@/components/ui/button";
+import {
+  labelStatusPembayaran,
+  pesanErrorSiswa,
+} from "@/lib/pesan-error";
 
 interface PremiumPlan {
   id: string;
@@ -46,8 +51,23 @@ interface PaymentStatusResponse {
   error?: string;
 }
 
+function formatTanggalPremium(value: string | null): string {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Jakarta",
+  });
+}
+
 export function PricingCards() {
   const navigate = useNavigate();
+  const { isPremium, premiumUntil } = useStudentMembership();
+  const premiumAktifSampai =
+    isPremium === true ? formatTanggalPremium(premiumUntil) : "";
   const [searchParams] = useSearchParams();
 
   const [plans, setPlans] = useState<PremiumPlan[]>([]);
@@ -223,7 +243,10 @@ export function PricingCards() {
 
       if (!result?.success) {
         throw new Error(
-          result?.error || "Status pembayaran belum dapat diperiksa."
+          pesanErrorSiswa(
+            result?.error,
+            "Status pembayaran belum dapat diperiksa."
+          )
         );
       }
 
@@ -252,16 +275,14 @@ export function PricingCards() {
 
         default:
           setMessage(
-            `Status pembayaran: ${status || "belum diketahui"}.`
+            `Status pembayaran: ${labelStatusPembayaran(status)}.`
           );
       }
     } catch (error) {
       console.error("Check payment status error:", error);
 
       setMessage(
-        error instanceof Error
-          ? error.message
-          : "Terjadi kesalahan saat memeriksa pembayaran."
+        pesanErrorSiswa(error, "Terjadi kesalahan saat memeriksa pembayaran.")
       );
     } finally {
       setIsCheckingStatus(false);
@@ -283,6 +304,25 @@ export function PricingCards() {
 
   return (
     <div className="mx-auto max-w-6xl">
+      {/* Status Premium siswa yang sedang login */}
+      {isPremium === true && (
+        <div
+          role="status"
+          className="mb-6 flex items-start gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm leading-relaxed"
+        >
+          <Crown className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+          <p>
+            <strong>
+              Premium kamu aktif
+              {premiumAktifSampai ? ` sampai ${premiumAktifSampai}` : ""}.
+            </strong>{" "}
+            Memilih paket di bawah akan memperpanjang masa Premium-mu —
+            masa yang baru ditambahkan sesudah tanggal itu, jadi tidak ada
+            masa aktif yang hilang.
+          </p>
+        </div>
+      )}
+
       {/* Pesan sistem */}
       {message && (
         <div
@@ -332,7 +372,7 @@ export function PricingCards() {
                 </span>
 
                 <strong className="capitalize">
-                  {paymentStatus.database_status || "-"}
+                  {labelStatusPembayaran(paymentStatus.database_status)}
                 </strong>
               </div>
 
@@ -395,8 +435,8 @@ export function PricingCards() {
         </div>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-          {/* Paket gratis */}
-          {freePlan && (
+          {/* Paket gratis (disembunyikan untuk siswa Premium aktif) */}
+          {freePlan && isPremium !== true && (
             <div className="relative flex flex-col rounded-3xl border bg-card p-7 shadow-soft transition-all duration-300 hover:-translate-y-1">
               <h3 className="text-lg font-bold">
                 {freePlan.name}
@@ -572,11 +612,11 @@ export function PricingCards() {
                   className="mt-8 w-full"
                   onClick={() => handleChoosePlan(plan)}
                 >
-                  {isSelected ? (
-                    "Lanjutkan Pembayaran"
-                  ) : (
-                    "Pilih Paket"
-                  )}
+                  {isSelected
+                    ? "Lanjutkan Pembayaran"
+                    : isPremium === true
+                      ? "Perpanjang Premium"
+                      : "Pilih Paket"}
                 </Button>
 
                 {isCheapPlanAmount(

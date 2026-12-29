@@ -53,6 +53,7 @@ import { formatDate, formatDuration } from "@/utils/format";
 import { supabase } from "@/lib/supabase";
 import type { ExamPackage } from "@/types";
 import { cn } from "@/lib/utils";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 interface ExamResultHistory {
   id: string;
@@ -201,9 +202,7 @@ export default function StudentExamDetailPage() {
 
       setHistory([]);
       setHistoryError(
-        err instanceof Error
-          ? err.message
-          : "Terjadi kesalahan saat memuat riwayat ujian."
+        pesanErrorSiswa(err, "Terjadi kesalahan saat memuat riwayat ujian.")
       );
     } finally {
       setHistoryLoading(false);
@@ -216,7 +215,7 @@ export default function StudentExamDetailPage() {
 
   const fetchExamDetail = useCallback(async () => {
     if (!examId) {
-      setError("ID paket ujian tidak ditemukan.");
+      setError("Alamat paket ujian tidak valid. Buka paketnya dari daftar Paket Ujian, ya.");
       setLoading(false);
       return null;
     }
@@ -286,7 +285,9 @@ export default function StudentExamDetailPage() {
       if (examError) throw examError;
 
       if (!data) {
-        throw new Error("Paket ujian tidak ditemukan.");
+        throw new Error(
+          "Paket ujian ini tidak bisa dibuka dari akunmu. Paket ditampilkan untuk kelas di profilmu — bila kelasmu sudah berubah, perbarui di Pengaturan, lalu buka lagi dari daftar Paket Ujian."
+        );
       }
 
       const duration =
@@ -319,9 +320,7 @@ export default function StudentExamDetailPage() {
       console.error("Gagal memuat detail paket ujian:", err);
 
       setError(
-        err instanceof Error
-          ? err.message
-          : "Terjadi kesalahan saat memuat paket ujian."
+        pesanErrorSiswa(err, "Terjadi kesalahan saat memuat paket ujian.")
       );
 
       return null;
@@ -366,7 +365,8 @@ export default function StudentExamDetailPage() {
   if (!exam) {
     return (
       <EmptyState
-        title="Paket ujian tidak ditemukan"
+        title="Paket ujian ini belum bisa dibuka"
+        description="Paket ditampilkan untuk kelas di profilmu. Bila kelasmu sudah berubah, perbarui di Pengaturan, lalu buka lagi dari daftar Paket Ujian."
         action={
           <Button onClick={() => navigate("/dashboard/exams")}>
             Kembali ke paket ujian

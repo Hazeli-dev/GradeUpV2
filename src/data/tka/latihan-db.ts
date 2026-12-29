@@ -39,6 +39,7 @@ import {
   type TkaSubject,
   type TkaTopic,
 } from "./topics";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 export type LatihanStatus =
   | { status: "tersedia"; questions: TkaQuestion[] }
@@ -189,7 +190,10 @@ export async function fetchTkaLatihanSet(
         // Gerbang Premium RPC (migrasi 20261211090000): set
         // Premium untuk siswa Free bukan kegagalan muat.
         if (/premium/i.test(error.message)) return { status: "premium" };
-        return { status: "gagal-muat", pesan: error.message };
+        return {
+          status: "gagal-muat",
+          pesan: pesanErrorSiswa(error, "Gagal memuat latihan."),
+        };
       }
       baris = (data as { questions?: unknown } | null)?.questions;
       if (Array.isArray(baris) && baris.length > 0) break;
@@ -214,13 +218,14 @@ export async function fetchTkaLatihanSet(
       );
     const hasil = validasiKomposisiLatihan(questions);
     if (!hasil.ok) {
+      console.error("[GradeUp] Komposisi set latihan belum sesuai:", hasil.errors);
       return { status: "komposisi-salah", questions, errors: hasil.errors };
     }
     return { status: "tersedia", questions };
   } catch (err: unknown) {
     return {
       status: "gagal-muat",
-      pesan: err instanceof Error ? err.message : "Gagal memuat latihan.",
+      pesan: pesanErrorSiswa(err, "Gagal memuat latihan."),
     };
   }
 }

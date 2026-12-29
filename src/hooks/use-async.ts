@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 interface AsyncState<T> {
   data: T | undefined;
@@ -23,7 +24,7 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[] = []): AsyncSt
         if (!cancelled) setData(d);
       })
       .catch((e: unknown) => {
-        if (!cancelled) setError(e instanceof Error ? e.message : "Terjadi kesalahan saat memuat data.");
+        if (!cancelled) setError(pesanErrorSiswa(e, "Terjadi kesalahan saat memuat data."));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);

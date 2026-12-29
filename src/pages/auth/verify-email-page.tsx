@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/lib/supabase";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 /* ------------------------------------------------------------------ */
 /* Token gaya (disamakan dengan HomePage, LoginPage, RegisterPage)     */
@@ -65,9 +66,7 @@ export default function VerifyEmailPage() {
       );
     } catch (error: unknown) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Gagal mengirim ulang email verifikasi."
+        pesanErrorSiswa(error, "Gagal mengirim ulang email verifikasi.")
       );
     } finally {
       setLoading(false);

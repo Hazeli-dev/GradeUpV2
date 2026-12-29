@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { initials } from "@/utils/format";
 import { useTheme } from "@/utils/theme-provider";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 export function UserMenu({
   name,
@@ -48,7 +49,7 @@ export function UserMenu({
       navigate("/login", { replace: true });
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Terjadi kesalahan.";
+        pesanErrorSiswa(error, "Terjadi kesalahan.");
 
       toast.error("Gagal keluar: " + message);
     }

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { CheckCircle2, Gift, Loader2, XCircle } from "lucide-react";
 
 import { supabase } from "@/lib/supabase";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 /**
  * Tukar kode bonus Premium (mis. bonus pembeli buku di Lynk.id).
@@ -123,8 +124,10 @@ export function BonusCodeRedeem({
           type: "success",
           text: sampai
             ? `Berhasil! Premium Anda bertambah${hari ? ` ${hari} hari` : ""} dan aktif sampai ${sampai}. Selamat belajar!`
-            : redeem.message ||
-              "Berhasil! Premium Anda sudah aktif. Selamat belajar!",
+            : pesanErrorSiswa(
+                redeem.message,
+                "Berhasil! Premium Anda sudah aktif. Selamat belajar!"
+              ),
         });
         setCode("");
       } else {
@@ -135,8 +138,10 @@ export function BonusCodeRedeem({
         setResult({
           type: "error",
           text:
-            redeem.message ||
-            "Kode bonus tidak dapat ditukar. Periksa kembali kodenya, lalu coba lagi.",
+            pesanErrorSiswa(
+              redeem.message,
+              "Kode bonus tidak dapat ditukar. Periksa kembali kodenya, lalu coba lagi."
+            ),
         });
       }
     } catch {

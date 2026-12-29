@@ -1,5 +1,6 @@
 
 import { supabase } from "@/lib/supabase";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 // ======================================================
 // KONFIGURASI SUPABASE
@@ -68,7 +69,11 @@ export function friendlyAuthMessage(message: string): string {
   ) {
     return "Koneksi bermasalah. Periksa internetmu, lalu coba lagi.";
   }
-  return message;
+  // Pesan lain yang belum dikenal: jangan tampilkan mentah.
+  return pesanErrorSiswa(
+    message,
+    "Terjadi kendala saat memproses akunmu. Coba lagi sebentar lagi, ya."
+  );
 }
 
 // ======================================================
@@ -80,7 +85,7 @@ function checkConfiguration(): AuthResult | null {
     return {
       ok: false,
       message:
-        "Layanan autentikasi belum dikonfigurasi. Silakan hubungi administrator.",
+        "Layanan masuk sedang bermasalah. Coba lagi sebentar lagi, atau hubungi admin GradeUp.",
     };
   }
 
@@ -124,9 +129,7 @@ export async function signIn(
     return {
       ok: false,
       message:
-        err instanceof Error
-          ? err.message
-          : "Terjadi kesalahan saat masuk.",
+        pesanErrorSiswa(err, "Terjadi kesalahan saat masuk."),
     };
   }
 }
@@ -199,9 +202,7 @@ export async function signUp(
     return {
       ok: false,
       message:
-        err instanceof Error
-          ? err.message
-          : "Terjadi kesalahan saat mendaftar.",
+        pesanErrorSiswa(err, "Terjadi kesalahan saat mendaftar."),
     };
   }
 }
@@ -244,9 +245,7 @@ export async function requestPasswordReset(
     return {
       ok: false,
       message:
-        err instanceof Error
-          ? err.message
-          : "Gagal mengirim permintaan reset kata sandi.",
+        pesanErrorSiswa(err, "Gagal mengirim permintaan reset kata sandi."),
     };
   }
 }
@@ -282,9 +281,7 @@ export async function resetPassword(
     return {
       ok: false,
       message:
-        err instanceof Error
-          ? err.message
-          : "Gagal memperbarui kata sandi.",
+        pesanErrorSiswa(err, "Gagal memperbarui kata sandi."),
     };
   }
 }
@@ -313,7 +310,7 @@ export async function resendVerification(
       if (sessionError) {
         return {
           ok: false,
-          message: sessionError.message,
+          message: pesanErrorSiswa(sessionError, "Sesi masukmu sudah berakhir. Silakan masuk lagi."),
         };
       }
 
@@ -353,9 +350,7 @@ export async function resendVerification(
     return {
       ok: false,
       message:
-        err instanceof Error
-          ? err.message
-          : "Gagal mengirim ulang email verifikasi.",
+        pesanErrorSiswa(err, "Gagal mengirim ulang email verifikasi."),
     };
   }
 }

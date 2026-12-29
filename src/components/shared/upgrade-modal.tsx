@@ -34,6 +34,10 @@ import {
 import { cn } from "@/lib/utils";
 import { premiumPlanFeatures } from "@/data/premium-comparison";
 import { useCatalogCounts } from "@/hooks/use-catalog-counts";
+import {
+  labelStatusPembayaran,
+  pesanErrorSiswa,
+} from "@/lib/pesan-error";
 
 interface PremiumPlan {
   id: string;
@@ -103,7 +107,7 @@ async function edgeFunctionErrorMessage(
     ? await error.context.json().catch(() => null)
     : null;
   if (typeof responseData?.error === "string" && responseData.error) {
-    return responseData.error;
+    return pesanErrorSiswa(responseData.error, fallback);
   }
   return fallback;
 }
@@ -322,9 +326,7 @@ export function UpgradeModal({
         console.error("Payment methods error:", error);
 
         setMethodsError(
-          error instanceof Error
-            ? error.message
-            : "Gagal memuat metode pembayaran."
+          pesanErrorSiswa(error, "Gagal memuat metode pembayaran.")
         );
       } finally {
         if (active) {
@@ -431,9 +433,7 @@ export function UpgradeModal({
       console.error("Checkout error:", error);
 
       setMessage(
-        error instanceof Error
-          ? error.message
-          : "Terjadi kesalahan saat memproses pembayaran."
+        pesanErrorSiswa(error, "Terjadi kesalahan saat memproses pembayaran.")
       );
 
       setCheckoutLoading(false);
@@ -473,8 +473,10 @@ export function UpgradeModal({
 
       if (!result?.success) {
         throw new Error(
-          result?.error ||
+          pesanErrorSiswa(
+            result?.error,
             "Status pembayaran belum tersedia."
+          )
         );
       }
 
@@ -505,17 +507,17 @@ export function UpgradeModal({
         );
       } else {
         setMessage(
-          result.message ||
-            `Status pembayaran: ${status || "belum diketahui"}.`
+          pesanErrorSiswa(
+            result.message,
+            `Status pembayaran: ${labelStatusPembayaran(status)}.`
+          )
         );
       }
     } catch (error) {
       console.error("Check payment status:", error);
 
       setMessage(
-        error instanceof Error
-          ? error.message
-          : "Gagal memeriksa pembayaran."
+        pesanErrorSiswa(error, "Gagal memeriksa pembayaran.")
       );
     } finally {
       setChecking(false);
@@ -601,7 +603,7 @@ export function UpgradeModal({
                   <span>Status Transaksi</span>
 
                   <strong className="capitalize">
-                    {paymentStatus.database_status || "-"}
+                    {labelStatusPembayaran(paymentStatus.database_status)}
                   </strong>
                 </div>
 

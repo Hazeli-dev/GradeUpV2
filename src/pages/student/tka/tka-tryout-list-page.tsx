@@ -36,6 +36,7 @@ import {
   type TkaJenjang,
   type TkaSubject,
 } from "@/data/tka/topics";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 export interface TkaTryoutPackage {
   id: string;
@@ -124,7 +125,7 @@ export default function TkaTryoutListPage() {
         if (active) setPackages(rows);
       })
       .catch((err: unknown) => {
-        if (active) setError(err instanceof Error ? err.message : "Gagal memuat tryout.");
+        if (active) setError(pesanErrorSiswa(err, "Gagal memuat tryout."));
       });
     return () => {
       active = false;
@@ -191,7 +192,7 @@ export default function TkaTryoutListPage() {
                     <span className="flex flex-col items-end gap-1.5">
                       <TkaAksesBadge gratis={tkaTryoutGratis(name)} />
                       <Badge variant={pkg ? (validasi?.ok ? "default" : "warning") : "muted"}>
-                        {pkg ? (validasi?.ok ? "Tersedia" : "Perlu penyesuaian") : "Belum tersedia"}
+                        {pkg ? (validasi?.ok ? "Tersedia" : "Segera hadir") : "Belum tersedia"}
                       </Badge>
                     </span>
                   </div>
@@ -204,13 +205,13 @@ export default function TkaTryoutListPage() {
                         <ListChecks className="h-3.5 w-3.5" />
                         {pkg && pkg.questionCount > 0
                           ? `${pkg.questionCount} soal`
-                          : `${subject.tryoutJumlahSoal} soal (target)`}
+                          : `${subject.tryoutJumlahSoal} soal`}
                       </span>
                       <span className="inline-flex items-center gap-1">
                         <Clock3 className="h-3.5 w-3.5" />
                         {pkg && pkg.durationMinutes > 0
                           ? `${pkg.durationMinutes} menit`
-                          : `${subject.tryoutDurasiMenit} menit (target)`}
+                          : `${subject.tryoutDurasiMenit} menit`}
                       </span>
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
@@ -220,9 +221,8 @@ export default function TkaTryoutListPage() {
                       <p className="mt-2 flex items-start gap-1.5 rounded-xl border border-amber-500/40 bg-amber-50/80 p-2.5 text-xs leading-relaxed text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
                         <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                         <span>
-                          Tryout ini belum sesuai standar:{" "}
-                          {validasi.issues.join("; ")}. Admin perlu
-                          memperbaikinya sebelum tryout dibuka.
+                          Tryout ini sedang disiapkan dan belum bisa
+                          dimulai. Coba tryout lain dulu, ya.
                         </span>
                       </p>
                     )}
@@ -236,7 +236,7 @@ export default function TkaTryoutListPage() {
                       {pkg && validasi && !validasi.blokir
                         ? "Isi Data Diri & Mulai"
                         : pkg
-                          ? "Belum sesuai standar"
+                          ? "Segera Hadir"
                           : "Belum tersedia"}
                       <ChevronRight className="h-4 w-4" />
                     </Link>

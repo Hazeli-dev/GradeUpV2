@@ -59,6 +59,7 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { CHART_COLORS } from "@/constants";
 import { supabase } from "@/lib/supabase";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 interface ScoreTrendData {
   tanggal: string;
@@ -942,10 +943,10 @@ export default function StatisticsPage() {
 
         if (active) {
           setErrorMessage(
-            error instanceof Error &&
-              error.message.includes("Sesi pengguna")
-              ? error.message
-              : "Statistik belum dapat dimuat. Silakan coba muat ulang halaman.",
+            pesanErrorSiswa(
+              error,
+              "Statistik belum dapat dimuat. Silakan coba muat ulang halaman."
+            )
           );
         }
       } finally {

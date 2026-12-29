@@ -43,6 +43,7 @@ import { TkaAksesBadge } from "@/components/student/tka/tka-akses-badge";
 import { useStudentMembership } from "@/hooks/use-student-membership";
 import { useUpgradeModal } from "@/hooks/use-upgrade-modal";
 import { TKA_TRYOUT_GRATIS, tkaTryoutGratis } from "@/data/tka/akses";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 export const TKA_IDENTITAS_KEY = "gradeup:tka-identitas";
 
@@ -108,7 +109,7 @@ export default function TkaTryoutDetailPage() {
         setPkg(rows.find((r) => r.name === tryoutName) ?? null);
       })
       .catch((err: unknown) => {
-        if (active) setError(err instanceof Error ? err.message : "Gagal memuat tryout.");
+        if (active) setError(pesanErrorSiswa(err, "Gagal memuat tryout."));
       });
     return () => {
       active = false;
@@ -221,7 +222,7 @@ export default function TkaTryoutDetailPage() {
       navigate(`/dashboard/exams/${pkg.id}/attempt`);
     } catch (err: unknown) {
       toast.error(
-        "Gagal menyimpan Data Diri: " + (err instanceof Error ? err.message : "Terjadi kesalahan.")
+        "Gagal menyimpan Data Diri: " + (pesanErrorSiswa(err, "Terjadi kesalahan."))
       );
     } finally {
       setMenyimpan(false);
@@ -275,25 +276,23 @@ export default function TkaTryoutDetailPage() {
               <div className="flex flex-wrap gap-x-6 gap-y-2">
                 <span className="inline-flex items-center gap-1.5 font-semibold">
                   <ListChecks className="h-4 w-4 text-teal-600 dark:text-emerald-400" />
-                  {pkg.questionCount > 0 ? `${pkg.questionCount} soal` : "Jumlah soal menyusul"}
+                  {pkg.questionCount > 0 ? `${pkg.questionCount} soal` : "Soal sedang disiapkan"}
                 </span>
                 <span className="inline-flex items-center gap-1.5 font-semibold">
                   <Clock3 className="h-4 w-4 text-teal-600 dark:text-emerald-400" />
-                  {pkg.durationMinutes > 0 ? `${pkg.durationMinutes} menit` : "Durasi menyusul"}
+                  {pkg.durationMinutes > 0 ? `${pkg.durationMinutes} menit` : "Durasi sedang disiapkan"}
                 </span>
               </div>
               <p className="text-xs leading-relaxed text-muted-foreground">
                 Standar tryout: {tkaTryoutKomposisiRincian(jenjang, mapel)} dalam{" "}
                 {subject.tryoutDurasiMenit} menit.
               </p>
-              {validasi && !validasi.ok && (
+              {validasi && !validasi.ok && diblokir && (
                 <p className="flex items-start gap-1.5 rounded-xl border border-amber-500/40 bg-amber-50/80 p-3 text-xs leading-relaxed text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
                   <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>
-                    Tryout ini belum sesuai standar: {validasi.issues.join("; ")}.
-                    {diblokir
-                      ? " Tryout belum bisa dimulai sampai admin memperbaikinya."
-                      : " Admin perlu melengkapi data tryout ini."}
+                    Tryout ini sedang disiapkan dan belum bisa dimulai.
+                    Coba tryout lain dulu, ya.
                   </span>
                 </p>
               )}

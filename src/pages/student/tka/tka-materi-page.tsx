@@ -15,6 +15,7 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  Crown,
   Lightbulb,
   PenLine,
 } from "lucide-react";
@@ -25,6 +26,8 @@ import { EmptyState, ErrorState, PageSkeleton } from "@/components/shared/states
 import { QuestionText } from "@/components/shared/question-text";
 import { MATH_HTML_CSS, renderMathInHtml } from "@/lib/math-html";
 import { VideoPenjelasan } from "@/components/course/VideoPenjelasan";
+import { useStudentMembership } from "@/hooks/use-student-membership";
+import { useUpgradeModal } from "@/hooks/use-upgrade-modal";
 import {
   fetchTkaMateri,
   fetchTkaMatematikaSdVideo,
@@ -42,6 +45,7 @@ import {
   tkaMateriPath,
   tkaPortalPath,
 } from "@/data/tka/topics";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 type MateriDbState =
   | { status: "memuat" }
@@ -58,6 +62,8 @@ export default function TkaMateriPage() {
       ? getTkaTopic(jenjang, mapel, slug)
       : undefined;
   const [materiDb, setMateriDb] = useState<MateriDbState>({ status: "memuat" });
+  const { isPremium, isLoading: memuatMembership } = useStudentMembership();
+  const { openUpgrade } = useUpgradeModal();
   const [tinggiIframe, setTinggiIframe] = useState(640);
   // Video penjelasan level pelajaran Matematika SD (materi portal
   // terstruktur, ID video dibaca dari course_lessons).
@@ -87,7 +93,7 @@ export default function TkaMateriPage() {
         if (!active) return;
         setMateriDb({
           status: "galat",
-          pesan: err instanceof Error ? err.message : "Gagal memuat materi.",
+          pesan: pesanErrorSiswa(err, "Gagal memuat materi."),
         });
       });
     return () => {
@@ -161,17 +167,36 @@ export default function TkaMateriPage() {
             onRetry={() => window.location.reload()}
           />
         ) : materiDb.status === "kosong" ? (
-          <EmptyState
-            title="Materi ini belum bisa dibuka"
-            description={`Materi ${topic.judul} tersimpan di database GradeUp. Bila belum tampil di akunmu, penerbitan pelajarannya atau akses Premium akunmu masih perlu diperiksa. Sambil menunggu, kamu bisa mengerjakan latihannya dulu.`}
-            action={
-              <Button asChild className="gap-2">
-                <Link to={tkaLatihanPath(jenjang, mapel, topic.slug)}>
-                  <PenLine className="h-4 w-4" /> Kerjakan Latihan Dulu
-                </Link>
-              </Button>
-            }
-          />
+          !memuatMembership && isPremium !== true ? (
+            <EmptyState
+              title="Materi ini khusus Premium"
+              description={`Materi ${topic.judul} (${subject.label}) hanya bisa dibuka siswa dengan Premium aktif. Yang gratis untuk ${subject.label}: 1 set latihan dan tryout ANCHOR — atau aktifkan Premium untuk membuka semua materi, latihan, dan tryout TKA.`}
+              action={
+                <div className="flex flex-wrap justify-center gap-2">
+                  <Button onClick={openUpgrade} className="gap-2">
+                    <Crown className="h-4 w-4" /> Aktifkan Premium
+                  </Button>
+                  <Button asChild variant="outline" className="gap-2">
+                    <Link to={tkaLatihanPath(jenjang, mapel, topic.slug)}>
+                      <PenLine className="h-4 w-4" /> Kerjakan Latihan
+                    </Link>
+                  </Button>
+                </div>
+              }
+            />
+          ) : (
+            <EmptyState
+              title="Materi ini sedang disiapkan"
+              description={`Materi ${topic.judul} (${subject.label}) sedang disiapkan. Sambil menunggu, kamu bisa mengerjakan latihannya dulu.`}
+              action={
+                <Button asChild className="gap-2">
+                  <Link to={tkaLatihanPath(jenjang, mapel, topic.slug)}>
+                    <PenLine className="h-4 w-4" /> Kerjakan Latihan Dulu
+                  </Link>
+                </Button>
+              }
+            />
+          )
         ) : (
           <>
           {materiDb.materi.youtubeVideoId ? (
@@ -206,7 +231,7 @@ export default function TkaMateriPage() {
       ) : !materi ? (
         <EmptyState
           title="Materi ini sedang disiapkan"
-          description={`Materi ${topic.judul} (${subject.label}) sedang disiapkan tim Riset & Materi. Sambil menunggu, kamu bisa menjelajahi topik ${subject.label} lainnya dari portal TKA.`}
+          description={`Materi ${topic.judul} (${subject.label}) sedang disiapkan. Sambil menunggu, kamu bisa menjelajahi topik ${subject.label} lainnya dari portal TKA.`}
           action={
             <Button asChild className="gap-2">
               <Link to={tkaPortalPath(jenjang, mapel)}>

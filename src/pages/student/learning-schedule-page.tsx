@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 // =====================================================
 // TYPES
@@ -198,27 +199,11 @@ const PAGE_STYLES = `
 // =====================================================
 
 function formatError(error: unknown): string {
-  if (error instanceof Error) return error.message;
-
-  if (error && typeof error === "object") {
-    const err = error as {
-      message?: string;
-      details?: string;
-      hint?: string;
-      code?: string;
-    };
-
-    return [
-      err.message,
-      err.details,
-      err.hint ? `Petunjuk: ${err.hint}` : "",
-      err.code ? `Kode: ${err.code}` : "",
-    ]
-      .filter(Boolean)
-      .join(" | ");
-  }
-
-  return "Terjadi kesalahan. Silakan coba kembali.";
+  // Detail mentah (details/hint/code) tidak pernah ke layar siswa.
+  return pesanErrorSiswa(
+    error,
+    "Terjadi kendala. Silakan coba kembali sebentar lagi."
+  );
 }
 
 function formatScheduleDate(value: string | null) {
@@ -1919,7 +1904,15 @@ export default function StudentLearningSchedulePage() {
               <p className="relative mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
                 {selectedSubjects.length === 0
                   ? `Belum ada mata pelajaran yang dijadwalkan untuk hari ${currentDayName}. Tambahkan mata pelajaran dan simpan jadwal terlebih dahulu.`
-                  : `Belum ada materi kursus yang cocok dengan ${selectedSubjects.join(", ")}. Periksa kategori kursus, jenjang, kelas, dan status publikasinya.`}
+                  : profile &&
+                      !(
+                        profile.is_premium &&
+                        profile.premium_until &&
+                        new Date(profile.premium_until).getTime() >
+                          Date.now()
+                      )
+                    ? `Materi ${selectedSubjects.join(", ")} untuk kelasmu khusus Premium. Sambil menunggu, kamu bisa mulai dari kursus gratis dan Persiapan TKA yang tersedia untuk akunmu.`
+                    : `Belum ada materi ${selectedSubjects.join(", ")} untuk kelasmu saat ini. Coba mata pelajaran lain, atau periksa kembali kelas di profilmu.`}
               </p>
 
               <button
@@ -2118,7 +2111,7 @@ export default function StudentLearningSchedulePage() {
               <p className="relative mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
                 {selectedSubjects.length === 0
                   ? `Belum ada mata pelajaran untuk hari ${currentDayName}. Tambahkan dan simpan jadwal terlebih dahulu.`
-                  : `Belum ada paket latihan yang cocok dengan jadwal ${selectedSubjects.join(", ")}. Pastikan kategori, jenjang, kelas, dan status publikasi paket sudah sesuai.`}
+                  : `Belum ada paket latihan ${selectedSubjects.join(", ")} untuk kelasmu saat ini. Paket latihan reguler khusus Premium; jatah gratisnya ada di Persiapan TKA: 1 latihan + tryout ANCHOR per mapel-jenjang.`}
               </p>
 
               <button
@@ -2141,8 +2134,7 @@ export default function StudentLearningSchedulePage() {
                 Progres belajar tersimpan
               </p>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Progres materi diperiksa menggunakan sistem pembelajaran
-                GradeUp. Materi yang sudah selesai tetap tersedia sehingga
+                Progres belajarmu tersimpan otomatis. Materi yang sudah selesai tetap tersedia sehingga
                 siswa dapat mempelajarinya kembali kapan saja. Tampilan
                 materi tetap mengikuti mata pelajaran pada hari yang dipilih.
               </p>

@@ -82,7 +82,7 @@ export function tkaLatihanGratisInfo(
 ): TkaLatihanGratisInfo {
   const info = TKA_LATIHAN_GRATIS[jenjang][mapel];
   if (!info) {
-    throw new Error(`Set latihan gratis TKA ${jenjang}/${mapel} belum diatur.`);
+    throw new Error("Latihan gratis untuk mata pelajaran ini sedang disiapkan.");
   }
   return info;
 }

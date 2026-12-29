@@ -6,12 +6,18 @@ type MembershipStatus = {
   isPremium: boolean | null;
   isLoading: boolean;
   userId: string | null;
+  /** Tanggal akhir Premium (ISO) bila pernah Premium, else null. */
+  premiumUntil: string | null;
+  /** plan mentah profil ("Premium"/"Free"/null) untuk label status. */
+  plan: string | null;
 };
 
 export function useStudentMembership(): MembershipStatus {
   const [isPremium, setIsPremium] = useState<boolean | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [userId, setUserId] = useState<string | null>(null);
+  const [premiumUntil, setPremiumUntil] = useState<string | null>(null);
+  const [plan, setPlan] = useState<string | null>(null);
   const lastCheckRef = useRef(0);
 
   const checkMembership = useCallback(
@@ -37,6 +43,8 @@ export function useStudentMembership(): MembershipStatus {
 
         if (!id) {
           setIsPremium(null);
+          setPremiumUntil(null);
+          setPlan(null);
           return;
         }
 
@@ -59,6 +67,8 @@ export function useStudentMembership(): MembershipStatus {
           premiumUntil > Date.now();
 
         setIsPremium(activePremium);
+        setPremiumUntil(data?.premium_until ?? null);
+        setPlan(data?.plan ?? null);
       } catch (error) {
         console.error("Gagal memeriksa membership:", error);
         setIsPremium(null);
@@ -113,5 +123,7 @@ export function useStudentMembership(): MembershipStatus {
     isPremium,
     isLoading,
     userId,
+    premiumUntil,
+    plan,
   };
 }

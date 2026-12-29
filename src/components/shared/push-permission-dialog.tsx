@@ -15,6 +15,7 @@ import {
   type PushRole,
   type PushStatus,
 } from "@/lib/push-notifications";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 const ROLE_TEXT: Record<PushRole, string> = {
   admin:
@@ -58,7 +59,7 @@ export function PushPermissionDialog({
         onOpenChange(false);
       }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Terjadi kesalahan.");
+      toast.error(pesanErrorSiswa(error, "Terjadi kesalahan."));
     } finally {
       setBusy(false);
     }

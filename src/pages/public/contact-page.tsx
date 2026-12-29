@@ -22,6 +22,7 @@ import { SectionHeading } from "@/components/shared/page-header";
 import { CONTACT } from "@/constants";
 import { isValidEmail } from "@/utils/format";
 import { supabase } from "@/lib/supabase";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 type ContactForm = {
   name: string;
@@ -262,9 +263,7 @@ export default function ContactPage() {
 
       toast.error("Pesan gagal dikirim", {
         description:
-          error instanceof Error
-            ? error.message
-            : "Terjadi kesalahan. Silakan coba beberapa saat lagi.",
+          pesanErrorSiswa(error, "Terjadi kesalahan. Silakan coba beberapa saat lagi."),
       });
     } finally {
       setLoading(false);

@@ -98,11 +98,9 @@ export default function TkaQuizPage() {
         <div className="flex items-start gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm leading-relaxed">
           <FlaskConical className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
           <p>
-            <strong>Soal contoh.</strong> Bank soal belum punya 10 soal
-            TKA {TKA_SAMPLE_TOPIC} untuk kelas {TKA_SAMPLE_GRADE}, jadi
-            halaman ini menampilkan 10 soal contoh. Admin bisa menambah
-            soal TKA lewat Bank Soal atau impor Excel, lalu halaman ini
-            otomatis memakai soal dari bank soal.
+            <strong>Soal contoh.</strong> Soal TKA {TKA_SAMPLE_TOPIC} untuk
+            kelas {TKA_SAMPLE_GRADE} sedang disiapkan. Sambil menunggu,
+            kerjakan 10 soal contoh ini dulu untuk berlatih, ya.
           </p>
         </div>
       )}
