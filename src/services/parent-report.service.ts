@@ -48,6 +48,50 @@ function toNumber(value: unknown): number {
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
 }
 
+function parseParentReport(row: Record<string, unknown>): ParentReport {
+  const rawExams = Array.isArray(row.recent_exams) ? row.recent_exams : [];
+  const rawBadges = Array.isArray(row.badges) ? row.badges : [];
+  return {
+    displayName:
+      typeof row.display_name === "string" && row.display_name
+        ? row.display_name
+        : "Siswa GradeUp",
+    avatarUrl: typeof row.avatar_url === "string" ? row.avatar_url : null,
+    level: Math.max(1, toNumber(row.level)),
+    totalXp: toNumber(row.total_xp),
+    currentStreak: toNumber(row.current_streak),
+    longestStreak: toNumber(row.longest_streak),
+    lessonsCompletedTotal: toNumber(row.lessons_completed_total),
+    lessonsCompleted7d: toNumber(row.lessons_completed_7d),
+    examsCompleted7d: toNumber(row.exams_completed_7d),
+    examAverage7d:
+      row.exam_average_7d === null || row.exam_average_7d === undefined
+        ? null
+        : toNumber(row.exam_average_7d),
+    recentExams: rawExams
+      .filter(
+        (item): item is Record<string, unknown> =>
+          !!item && typeof item === "object"
+      )
+      .map((item) => ({
+        title:
+          typeof item.title === "string" && item.title ? item.title : "Ujian",
+        score:
+          item.score === null || item.score === undefined
+            ? null
+            : toNumber(item.score),
+        createdAt:
+          typeof item.created_at === "string" ? item.created_at : null,
+      })),
+    badges: rawBadges.filter(
+      (badge): badge is string => typeof badge === "string" && badge.length > 0
+    ),
+    lastActivityAt:
+      typeof row.last_activity_at === "string" ? row.last_activity_at : null,
+    expiresAt: typeof row.expires_at === "string" ? row.expires_at : null,
+  };
+}
+
 /**
  * Ambil laporan untuk halaman publik. Token kedaluwarsa dibedakan
  * dari token tidak valid agar halaman bisa memberi arahan yang tepat.
@@ -70,62 +114,28 @@ export async function fetchParentReport(
           typeof row.expires_at === "string" ? row.expires_at : null,
       };
     }
-    const rawExams = Array.isArray(row.recent_exams) ? row.recent_exams : [];
-    const rawBadges = Array.isArray(row.badges) ? row.badges : [];
-
-    return {
-      status: "ok",
-      report: {
-      displayName:
-        typeof row.display_name === "string" && row.display_name
-          ? row.display_name
-          : "Siswa GradeUp",
-      avatarUrl:
-        typeof row.avatar_url === "string" ? row.avatar_url : null,
-      level: Math.max(1, toNumber(row.level)),
-      totalXp: toNumber(row.total_xp),
-      currentStreak: toNumber(row.current_streak),
-      longestStreak: toNumber(row.longest_streak),
-      lessonsCompletedTotal: toNumber(row.lessons_completed_total),
-      lessonsCompleted7d: toNumber(row.lessons_completed_7d),
-      examsCompleted7d: toNumber(row.exams_completed_7d),
-      examAverage7d:
-        row.exam_average_7d === null || row.exam_average_7d === undefined
-          ? null
-          : toNumber(row.exam_average_7d),
-      recentExams: rawExams
-        .filter(
-          (item): item is Record<string, unknown> =>
-            !!item && typeof item === "object"
-        )
-        .map((item) => ({
-          title:
-            typeof item.title === "string" && item.title
-              ? item.title
-              : "Ujian",
-          score:
-            item.score === null || item.score === undefined
-              ? null
-              : toNumber(item.score),
-          createdAt:
-            typeof item.created_at === "string" ? item.created_at : null,
-        })),
-      badges: rawBadges.filter(
-        (badge): badge is string =>
-          typeof badge === "string" && badge.length > 0
-      ),
-      lastActivityAt:
-        typeof row.last_activity_at === "string"
-          ? row.last_activity_at
-          : null,
-      expiresAt:
-        typeof row.expires_at === "string" ? row.expires_at : null,
-      },
-    };
+    return { status: "ok", report: parseParentReport(row) };
   } catch (err) {
     console.error("Gagal mengambil laporan orang tua:", err);
     return { status: "invalid" };
   }
+}
+
+/**
+ * Pratinjau admin: isi laporan yang sama persis dengan yang dilihat
+ * orang tua, diambil lewat RPC khusus admin tanpa token siswa.
+ * Token utuh tidak pernah dikirim ke panel admin.
+ */
+export async function fetchAdminParentReportPreview(
+  userId: string
+): Promise<ParentReport | null> {
+  const { data, error } = await supabase.rpc(
+    "get_admin_parent_report_preview",
+    { p_user_id: userId }
+  );
+  if (error) throw error;
+  if (!data || typeof data !== "object") return null;
+  return parseParentReport(data as Record<string, unknown>);
 }
 
 /** Token acak 48 karakter heksadesimal dari crypto.getRandomValues. */
