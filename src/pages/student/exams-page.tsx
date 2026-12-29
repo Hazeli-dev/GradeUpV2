@@ -30,6 +30,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { PageSkeleton } from "@/components/shared/states";
 import { supabase } from "@/lib/supabase";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 import { cn } from "@/lib/utils";
 
 type ExamStatus = "Tersedia" | "Akan Dimulai" | "Berakhir";
@@ -732,9 +733,10 @@ export default function StudentExamsPage() {
 
       setLoadError(true);
       setErrorMessage(
-        `${currentStep}: ${
-          error?.message || "Terjadi kesalahan saat mengambil data."
-        }${error?.code ? ` (Kode: ${error.code})` : ""}`
+        pesanErrorSiswa(
+          error,
+          "Paket ujian gagal dimuat. Periksa koneksimu, lalu coba lagi."
+        )
       );
     } finally {
       setLoading(false);
@@ -777,9 +779,10 @@ export default function StudentExamsPage() {
         console.error("[GradeUp] Paket ujian gagal dimuat", error);
         setLoadError(true);
         setErrorMessage(
-          `Mengambil data paket ujian: ${
-            error?.message || "Terjadi kesalahan saat mengambil data."
-          }${error?.code ? ` (Kode: ${error.code})` : ""}`
+          pesanErrorSiswa(
+            error,
+            "Paket ujian gagal dimuat. Periksa koneksimu, lalu coba lagi."
+          )
         );
       });
   }, [selectedLevel, selectedGrade, selectedSubject, selectedExamType]);
@@ -1616,19 +1619,36 @@ export default function StudentExamsPage() {
                 </div>
 
                 <h3 className="relative mt-5 text-lg font-black text-foreground">
-                  Tidak ada paket ujian ditemukan
+                  {profileGrade == null
+                    ? "Lengkapi kelas di profilmu dulu, ya"
+                    : selectedGrade !== ALL &&
+                        Number(selectedGrade) !== profileGrade
+                      ? `Paket ujianmu adalah paket kelas ${profileGrade}`
+                      : "Tidak ada paket ujian untuk filter ini"}
                 </h3>
 
                 <p className="relative mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
                   {access === "gratis"
-                    ? "Paket ujian reguler saat ini Premium. Jatah gratisnya ada di Persiapan TKA: 1 latihan + tryout ANCHOR per mapel."
-                    : "Tidak ada paket yang sesuai dengan kombinasi filter saat ini. Coba pilih jenjang, kelas, atau mata pelajaran lain."}
+                    ? "Paket ujian reguler saat ini Premium. Jatah gratisnya ada di Persiapan TKA: 1 latihan + tryout ANCHOR per mapel-jenjang."
+                    : profileGrade == null
+                      ? "Paket ujian ditampilkan untuk kelas di profilmu. Profilmu belum mencantumkan kelas, jadi paket reguler belum tampil. Lengkapi jenjang dan kelas di Pengaturan, lalu kembali ke sini. Jatah gratis Persiapan TKA tetap bisa dibuka."
+                      : selectedGrade !== ALL &&
+                          Number(selectedGrade) !== profileGrade
+                        ? `Paket ujian yang bisa kamu buka adalah paket kelas ${profileGrade} sesuai profilmu, jadi paket kelas ${selectedGrade} tidak ditampilkan untuk akunmu. Bila kelasmu sudah naik, perbarui kelas di Pengaturan.`
+                        : "Tidak ada paket yang sesuai dengan kombinasi filter saat ini. Coba pilih mata pelajaran atau jenis ujian lain."}
                 </p>
 
                 <div className="relative mt-5 flex flex-wrap items-center justify-center gap-2">
-                  {access === "gratis" && (
+                  {(access === "gratis" || profileGrade == null) && (
                     <Button asChild className={cn("rounded-xl", BTN_PRIMARY)}>
                       <Link to="/dashboard/tka">Buka Persiapan TKA</Link>
+                    </Button>
+                  )}
+                  {(profileGrade == null ||
+                    (selectedGrade !== ALL &&
+                      Number(selectedGrade) !== profileGrade)) && (
+                    <Button asChild variant="outline" className="rounded-xl">
+                      <Link to="/dashboard/settings">Buka Pengaturan</Link>
                     </Button>
                   )}
                   <Button

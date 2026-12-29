@@ -14,6 +14,7 @@ import {
 } from "@/components/auth/auth-bits";
 
 import { supabase } from "@/lib/supabase";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 export default function ResetPasswordPage() {
   const navigate = useNavigate();
@@ -151,9 +152,7 @@ export default function ResetPasswordPage() {
       console.error("Reset password error:", error);
 
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Gagal memperbarui kata sandi. Silakan buka kembali tautan reset dari email."
+        pesanErrorSiswa(error, "Gagal memperbarui kata sandi. Silakan buka kembali tautan reset dari email.")
       );
     } finally {
       setLoading(false);

@@ -18,6 +18,7 @@ import {
   Trophy,
   XCircle,
 } from "lucide-react";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 type EducationLevel = "SD/MI" | "SMP/MTs" | "SMA/MA/SMK";
 
@@ -200,9 +201,7 @@ export default function GradeUpAdventureGame() {
       console.error("Gagal memulai GradeUp Adventure:", error);
 
       setGameError(
-        error instanceof Error
-          ? error.message
-          : "Petualangan gagal dimulai. Silakan coba lagi."
+        pesanErrorSiswa(error, "Petualangan gagal dimulai. Silakan coba lagi.")
       );
     } finally {
       setStartingGame(false);
@@ -264,9 +263,7 @@ export default function GradeUpAdventureGame() {
       console.error("Gagal mengirim jawaban Adventure:", error);
 
       setGameError(
-        error instanceof Error
-          ? error.message
-          : "Jawaban gagal dikirim. Silakan coba lagi."
+        pesanErrorSiswa(error, "Jawaban gagal dikirim. Silakan coba lagi.")
       );
     } finally {
       setSubmittingAnswer(false);

@@ -32,6 +32,7 @@ import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 import { ChatMessageText } from "@/components/shared/chat-message-text";
 import { ChatMessageActions } from "@/components/shared/chat-message-actions";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 type Conversation = {
   id: string;
@@ -280,7 +281,7 @@ export function GradeUpChatWidget() {
 
       if (activeFAQs.length === 0) {
         setFaqLoadError(
-          "Belum ada FAQ aktif yang dapat ditampilkan."
+          "Daftar pertanyaan umum sedang disiapkan. Kamu tetap bisa bertanya langsung lewat kolom pesan di bawah."
         );
       }
     } catch (error) {
@@ -289,9 +290,7 @@ export function GradeUpChatWidget() {
       setFaqs([]);
 
       setFaqLoadError(
-        error instanceof Error
-          ? error.message
-          : "Daftar FAQ gagal dimuat. Silakan coba lagi."
+        pesanErrorSiswa(error, "Daftar pertanyaan umum gagal dimuat. Silakan coba lagi.")
       );
     } finally {
       setFaqLoading(false);
@@ -740,9 +739,7 @@ export function GradeUpChatWidget() {
       console.error("Gagal mengirim pesan:", error);
 
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Pesan gagal dikirim. Silakan coba lagi."
+        pesanErrorSiswa(error, "Pesan gagal dikirim. Silakan coba lagi.")
       );
     } finally {
       setSending(false);
@@ -762,7 +759,7 @@ export function GradeUpChatWidget() {
 
   const handleAskAdmin = async (messageId: string) => {
     const confirmed = window.confirm(
-      "Apakah kamu masih membutuhkan bantuan admin? Pesan akan diteruskan ke antrean admin."
+      "Masih butuh bantuan admin? Pertanyaanmu akan kami teruskan ke admin GradeUp untuk dibantu langsung."
     );
 
     if (!confirmed) return;
@@ -830,9 +827,7 @@ export function GradeUpChatWidget() {
       console.error("Gagal menghapus percakapan:", error);
 
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Gagal menghapus percakapan."
+        pesanErrorSiswa(error, "Gagal menghapus percakapan.")
       );
     } finally {
       setClosing(false);
@@ -1141,7 +1136,7 @@ export function GradeUpChatWidget() {
                           className="flex w-full items-center justify-center gap-2 rounded-lg border bg-background p-2.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-950/30"
                         >
                           <RefreshCw className="h-3.5 w-3.5" />
-                          Coba muat ulang FAQ
+                          Coba lagi
                         </button>
                       </div>
                     ) : categoryFAQs.length > 0 ? (
@@ -1164,7 +1159,7 @@ export function GradeUpChatWidget() {
                       ))
                     ) : (
                       <div className="rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground">
-                        Belum ada FAQ aktif dalam kategori ini.
+                        Belum ada pertanyaan umum di kategori ini.
                         Kamu tetap dapat mengirim pertanyaan kepada admin.
                       </div>
                     )}
@@ -1257,7 +1252,8 @@ export function GradeUpChatWidget() {
                                 ? "Asisten GradeUp"
                                 : "Admin"}{" "}
                             · {formatTime(message.created_at)}
-                            {message.edited_at &&
+                            {isStudent &&
+                              message.edited_at &&
                               !message.deleted_at &&
                               " · diedit"}
                           </p>

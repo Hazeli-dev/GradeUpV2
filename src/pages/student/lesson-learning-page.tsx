@@ -44,6 +44,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 import { QuestionText } from "@/components/shared/question-text";
 import { QuestionImage } from "@/components/shared/question-image";
 import { Breadcrumb } from "@/components/shared/breadcrumb";
@@ -354,19 +355,10 @@ function stripDuplicateSectionTitle(
 // =====================================================
 
 function formatError(error: unknown): string {
-  if (error instanceof Error) return error.message;
-  if (typeof error === "string") return error;
-
-  if (
-    error &&
-    typeof error === "object" &&
-    "message" in error &&
-    typeof error.message === "string"
-  ) {
-    return error.message;
-  }
-
-  return "Terjadi kesalahan. Silakan coba kembali.";
+  return pesanErrorSiswa(
+    error,
+    "Materi ini belum bisa dibuka. Bila ini materi Premium, aktifkan Premium untuk membukanya; bila alamatnya dari tautan lama, kembali ke daftar kursus."
+  );
 }
 
 function getOptionList(value: unknown): QuestionOption[] {
@@ -2511,10 +2503,10 @@ export default function LessonLearningPage() {
                     <BookOpen className="h-8 w-8 text-emerald-600/70 dark:text-emerald-400/70" />
                   </div>
                   <h2 className="relative mt-4 font-bold">
-                    Belum ada bagian materi
+                    Materi sesi ini sedang disiapkan
                   </h2>
                   <p className="relative mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
-                    Admin belum menambahkan bagian materi untuk sesi ini.
+                    Materi sesi ini sedang disiapkan. Sambil menunggu, kamu bisa membuka sesi lain atau kembali ke daftar kursus.
                   </p>
                 </div>
               )}

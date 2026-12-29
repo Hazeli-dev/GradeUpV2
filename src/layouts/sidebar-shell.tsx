@@ -115,6 +115,52 @@ type PersonalNotification = {
   created_at: string;
 };
 
+const BULAN_ID: Record<string, number> = {
+  januari: 0,
+  februari: 1,
+  maret: 2,
+  april: 3,
+  mei: 4,
+  juni: 5,
+  juli: 6,
+  agustus: 7,
+  september: 8,
+  oktober: 9,
+  november: 10,
+  desember: 11,
+};
+
+/**
+ * Notifikasi "Premium mau habis" kedaluwarsa tampil sesudah
+ * tanggal berakhir di badannya ("Premium kamu aktif sampai
+ * 28 Desember 2026. ...") lewat — pengingat yang tanggalnya
+ * sudah lampau tidak boleh tampil basi, apalagi belum dibaca.
+ * Cadangan: yang berumur lebih dari 8 hari (pengingat paling
+ * awal H-7) juga dianggap basi. Notifikasi lain tidak disentuh.
+ */
+function notifikasiPremiumBasi(item: PersonalNotification): boolean {
+  if (item.kind !== "premium_mau_habis") return false;
+
+  const cocok = item.body.match(
+    /aktif sampai\s+(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/i
+  );
+  if (cocok) {
+    const bulan = BULAN_ID[cocok[2].toLowerCase()];
+    if (bulan !== undefined) {
+      // Akhir hari tanggal berakhir (WIB): basi mulai hari sesudahnya.
+      const akhirHariWib =
+        Date.UTC(Number(cocok[3]), bulan, Number(cocok[1]), 17, 0, 0);
+      return Date.now() > akhirHariWib;
+    }
+  }
+
+  const dibuat = new Date(item.created_at).getTime();
+  return (
+    Number.isFinite(dibuat) &&
+    Date.now() - dibuat > 8 * 24 * 60 * 60_000
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* Dekorasi visual (murni tampilan, statis, tidak interaktif)          */
 /* ------------------------------------------------------------------ */
@@ -411,18 +457,28 @@ export function SidebarShell({
         const readCutoffIso = new Date(
           Date.now() - 24 * 60 * 60_000
         ).toISOString();
+        // Pengingat Premium mau habis yang tua tidak ikut dimuat
+        // (pengingat paling awal H-7) agar tidak memenuhi daftar
+        // dan lencana belum dibaca dengan kabar basi.
+        const premiumReminderCutoffIso = new Date(
+          Date.now() - 8 * 24 * 60 * 60_000
+        ).toISOString();
         const personalResult = await supabase
           .from("personal_notifications")
           .select("id, kind, title, body, link_path, read_at, created_at")
           .eq("user_id", user.id)
           .or(`read_at.is.null,read_at.gt.${readCutoffIso}`)
+          .or(
+            `kind.neq.premium_mau_habis,created_at.gt.${premiumReminderCutoffIso}`
+          )
           .order("created_at", { ascending: false })
           .limit(20);
 
         if (personalResult.error) throw personalResult.error;
 
-        const nextPersonal = (personalResult.data ??
-          []) as PersonalNotification[];
+        const nextPersonal = (
+          (personalResult.data ?? []) as PersonalNotification[]
+        ).filter((item) => !notifikasiPremiumBasi(item));
 
         setPersonalNotifications((previous) =>
           previous.length === nextPersonal.length &&

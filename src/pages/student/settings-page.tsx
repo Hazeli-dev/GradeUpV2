@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import {
   Palette,
   ShieldCheck,
@@ -17,6 +18,7 @@ import {
   Camera,
   Check,
   ReceiptText,
+  Crown,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -52,8 +54,10 @@ import { FieldError } from "@/components/auth/auth-bits";
 import { ParentReportCard } from "@/components/student/parent-report-card";
 import { PaymentHistory } from "@/components/student/payment-history";
 import { PushNotificationSetting } from "@/components/student/push-notification-setting";
+import { useStudentMembership } from "@/hooks/use-student-membership";
 
 import { supabase } from "@/lib/supabase";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 import { cn } from "@/lib/utils";
 import {
   AVATAR_OPTIONS,
@@ -192,28 +196,38 @@ const PAGE_STYLES = `
 const getErrorMessage = (
   error: unknown,
   fallback: string
-) => {
-  if (error instanceof Error && error.message) {
-    return error.message;
-  }
-
-  if (
-    typeof error === "object" &&
-    error !== null &&
-    "message" in error &&
-    typeof error.message === "string"
-  ) {
-    return error.message;
-  }
-
-  return fallback;
-};
+) => pesanErrorSiswa(error, fallback);
 
 // =====================================================
 // MAIN COMPONENT
 // =====================================================
 
+function formatTanggalPremium(value: string | null): string {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Jakarta",
+  });
+}
+
 export default function StudentSettingsPage() {
+  const {
+    isPremium,
+    isLoading: memuatMembership,
+    premiumUntil,
+    plan,
+  } = useStudentMembership();
+  const premiumSampai = formatTanggalPremium(premiumUntil);
+  const premiumBerakhir =
+    !memuatMembership &&
+    isPremium !== true &&
+    plan === "Premium" &&
+    !!premiumUntil &&
+    new Date(premiumUntil).getTime() <= Date.now();
   // ---------------------------------------------------
   // GENERAL STATE
   // ---------------------------------------------------
@@ -1213,6 +1227,47 @@ export default function StudentSettingsPage() {
           title="Pengaturan"
           description="Kelola profil, keamanan akun, target belajar, dan tampilan GradeUp."
         />
+
+        {/* Status Premium akun */}
+        {!memuatMembership && (
+          <Card className={cn("relative overflow-hidden", GLASS)}>
+            <CardContent className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <div className={ICON_BOX}>
+                  <Crown className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="font-bold">
+                    {isPremium === true
+                      ? `Premium aktif${premiumSampai ? ` sampai ${premiumSampai}` : ""}`
+                      : premiumBerakhir
+                        ? `Premium berakhir${premiumSampai ? ` pada ${premiumSampai}` : ""}`
+                        : plan === "Premium"
+                          ? "Premium kamu belum aktif"
+                          : "Akun Gratis"}
+                  </p>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                    {isPremium === true
+                      ? "Semua materi, paket ujian, dan Persiapan TKA lengkap terbuka untuk akunmu. Perpanjang kapan saja — masa baru ditambahkan sesudah masa aktifmu sekarang."
+                      : premiumBerakhir
+                        ? "Masa Premium-mu sudah habis, jadi materi dan paket Premium terkunci lagi. Aktifkan lagi untuk membukanya."
+                        : plan === "Premium"
+                          ? "Premium-mu mulai berjalan sesudah kamu masuk dan membuka GradeUp. Bila belum juga aktif, hubungi admin GradeUp lewat tombol Bantuan."
+                          : "Kamu bisa memakai kursus gratis dan jatah gratis Persiapan TKA. Premium membuka seluruh materi dan paket ujian."}
+                  </p>
+                </div>
+              </div>
+              <Button asChild className="shrink-0 gap-2">
+                <Link to="/pricing">
+                  <Crown className="h-4 w-4" />
+                  {isPremium === true
+                    ? "Perpanjang Premium"
+                    : "Aktifkan Premium"}
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+        )}
 
         <Tabs defaultValue="profile" className="w-full">
           <TabsList

@@ -48,6 +48,7 @@ import {
   type TkaAnswer,
   type TkaQuestion,
 } from "@/utils/complex-questions";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 interface QuestionOption {
   id: string;
@@ -510,9 +511,7 @@ export default function ExamAttemptPage() {
       console.error("Fetch exam error:", err);
 
       setError(
-        err instanceof Error
-          ? err.message
-          : "Gagal memuat ujian dari Supabase."
+        pesanErrorSiswa(err, "Gagal memuat ujian. Periksa koneksimu, lalu coba lagi.")
       );
     } finally {
       setLoading(false);
@@ -658,7 +657,7 @@ export default function ExamAttemptPage() {
 
         toast.error(
           "Gagal mengumpulkan ujian: " +
-            (err instanceof Error ? err.message : "Terjadi kesalahan.")
+            (pesanErrorSiswa(err, "Terjadi kesalahan."))
         );
       } finally {
         submittingRef.current = false;

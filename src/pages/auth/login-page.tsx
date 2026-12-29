@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Eye, EyeOff, GraduationCap, Loader2, Lock, Mail } from "lucide-react";
 import { signIn } from "@/services/auth.service";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 /* ------------------------------------------------------------------ */
 /* Token gaya (disamakan dengan HomePage)                              */
@@ -82,9 +83,7 @@ export function LoginPage() {
       }
     } catch (err: unknown) {
       setErrorMessage(
-        err instanceof Error
-          ? err.message
-          : "Terjadi kesalahan yang tidak terduga."
+        pesanErrorSiswa(err, "Terjadi kesalahan yang tidak terduga.")
       );
     } finally {
       setIsLoading(false);

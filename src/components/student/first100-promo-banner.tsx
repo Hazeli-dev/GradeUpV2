@@ -76,6 +76,16 @@ export function First100PromoBanner() {
 
       const found = data as First100Claim;
 
+      // Masa Premium promo sudah lewat: jangan tampilkan lagi
+      // seolah-olah masih aktif sampai tanggal lampau.
+      if (
+        !found.premium_until ||
+        new Date(found.premium_until).getTime() <= Date.now()
+      ) {
+        setClaim(null);
+        return;
+      }
+
       try {
         if (window.localStorage.getItem(dismissKey(found))) {
           setClaim(null);

@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 export interface UserProfile {
   id: string;
@@ -16,7 +17,7 @@ export async function loginWithEmail(email: string, password: string) {
   });
 
   if (authError) {
-    throw new Error(authError.message);
+    throw new Error(pesanErrorSiswa(authError, "Gagal masuk. Periksa email dan kata sandimu, lalu coba lagi."));
   }
 
   const user = authData.user;
@@ -66,5 +67,5 @@ export async function getCurrentUserProfile(): Promise<UserProfile | null> {
 // 3. Fungsi Logout
 export async function logout() {
   const { error } = await supabase.auth.signOut();
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(pesanErrorSiswa(error, "Gagal keluar. Coba lagi sebentar lagi."));
 }

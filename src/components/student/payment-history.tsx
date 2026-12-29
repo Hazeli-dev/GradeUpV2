@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/card";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 interface PaymentItem {
   invoice_number: string;
@@ -294,13 +295,13 @@ export function PaymentHistory() {
         } catch {
           // abaikan, pakai pesan umum
         }
-        toast.error(message);
+        toast.error(pesanErrorSiswa(message, "Bukti bayar belum berhasil dikirim. Coba lagi nanti."));
         return;
       }
       if (result?.success) {
-        toast.success(result.message ?? "Bukti bayar terkirim ke email kamu.");
+        toast.success(pesanErrorSiswa(result.message, "Bukti bayar terkirim ke email kamu."));
       } else {
-        toast.error(result?.error ?? "Bukti bayar belum berhasil dikirim.");
+        toast.error(pesanErrorSiswa(result?.error, "Bukti bayar belum berhasil dikirim."));
       }
     } catch (err) {
       console.error("Kirim ulang bukti bayar gagal:", err);

@@ -13,6 +13,7 @@ import {
 
 import { supabase } from "@/lib/supabase";
 import { LogoMark } from "@/components/shared/logo";
+import { pesanErrorSiswa } from "@/lib/pesan-error";
 
 // Layouts — PublicLayout tetap eager karena dipakai beranda; layout lain lazy.
 import { PublicLayout } from "@/layouts/public-layout";
@@ -287,9 +288,7 @@ function ProtectedRoute({
           setAccess({
             status: "error",
             message:
-              error instanceof Error
-                ? error.message
-                : "Gagal memeriksa hak akses akun.",
+              pesanErrorSiswa(error, "Gagal memeriksa hak akses akun."),
           });
         }
       }
@@ -312,7 +311,10 @@ function ProtectedRoute({
       if (error) {
         setAccess({
           status: "error",
-          message: error.message,
+          message: pesanErrorSiswa(
+            error,
+            "Gagal memeriksa akunmu. Periksa koneksimu, lalu muat ulang halaman."
+          ),
         });
         return;
       }
