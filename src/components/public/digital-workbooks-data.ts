@@ -87,10 +87,10 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
   },
   {
     title:
-      "TKA Quest — Aplikasi Tryout TKA SD Offline 40 Paket 1.200 Soal + Pembahasan (Bayar Seikhlasnya)",
-    detail: "Kelas 6 SD • Tryout offline • 40 paket • 1.200 soal",
+      "TKA Quest — Aplikasi Tryout TKA SD Offline 80 Paket 2.400 Soal + Pembahasan (Bayar Seikhlasnya)",
+    detail: "Kelas 6 SD • Tryout offline • 80 paket • 2.400 soal",
     description:
-      "Aplikasi tryout TKA SD yang berjalan offline: 40 paket berisi 1.200 soal plus pembahasan, dengan tab Tryout, Materi, Kisi-kisi, Survei Karakter, Rekap Guru, dan Cetak Soal unduhan Word/PDF. Bayar seikhlasnya mulai Rp20.000, anjuran Rp49.000.",
+      "Aplikasi tryout TKA SD yang berjalan offline: 80 paket berisi 2.400 soal plus pembahasan (40 paket latihan dan 40 paket ujian terpisah, masing-masing 20 Matematika dan 20 Bahasa Indonesia, 30 soal per paket), dengan tab Tryout, Materi, Kisi-kisi, Survei Karakter, Rekap Guru, dan Cetak Soal unduhan Word/PDF. Bayar seikhlasnya mulai Rp20.000, anjuran Rp49.000.",
     cover: "buku-tka-quest-sd.webp",
     price: 20000,
     priceLabel: "Bayar seikhlasnya mulai Rp20.000",
@@ -98,14 +98,24 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
   },
   {
     title:
-      "TKA SMP Quest — Aplikasi Tryout TKA SMP Offline 40 Paket 1.200 Soal + Pembahasan (Bayar Seikhlasnya)",
-    detail: "Kelas 9 SMP • Tryout offline • 40 paket • 1.200 soal",
+      "TKA SMP Quest — Aplikasi Tryout TKA SMP Offline 80 Paket 2.400 Soal + Pembahasan (Bayar Seikhlasnya)",
+    detail: "Kelas 9 SMP • Tryout offline • 80 paket • 2.400 soal",
     description:
-      "Aplikasi tryout TKA SMP kelas 9 yang berjalan offline: 40 paket berisi 1.200 soal plus pembahasan, dengan tab Tryout, Materi, Kisi-kisi, Survei Karakter, Rekap Guru, dan Cetak Soal unduhan Word/PDF. Bayar seikhlasnya mulai Rp20.000, anjuran Rp49.000.",
+      "Aplikasi tryout TKA SMP kelas 9 yang berjalan offline: 80 paket berisi 2.400 soal plus pembahasan (40 paket latihan dan 40 paket ujian terpisah, masing-masing 20 Matematika dan 20 Bahasa Indonesia, 30 soal per paket), dengan tab Tryout, Materi, Kisi-kisi, Survei Karakter, Rekap Guru, dan Cetak Soal unduhan Word/PDF. Bayar seikhlasnya mulai Rp20.000, anjuran Rp49.000.",
     cover: "buku-tka-quest-smp.webp",
     price: 20000,
     priceLabel: "Bayar seikhlasnya mulai Rp20.000",
     url: "https://lynk.id/gradeupstudio/mkx250grvw3m",
+  },
+  {
+    title: "Bank Soal TKA Matematika Kelas 6 SD/MI — 360 Soal + Pembahasan",
+    detail: "Kelas 6 SD/MI • TKA Matematika • 97 halaman • 360 soal",
+    description:
+      "Bank soal TKA Matematika kelas 6 SD/MI berisi 360 soal plus pembahasan dalam 97 halaman, mencakup bilangan, geometri, dan data, siap cetak A4 untuk latihan persiapan TKA.",
+    cover: "buku-bank-soal-tka-matematika-kelas-6-sd.webp",
+    price: 15000,
+    normalPrice: 49000,
+    url: "https://lynk.id/gradeupstudio/o26q33x113md",
   },
   {
     title: "Paket Lengkap TKA SD + Bundle Matematika 600 Soal — Hemat Rp15.000",
@@ -117,9 +127,9 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     url: "https://lynk.id/gradeupstudio/4wexgxwgr0jy",
   },
   {
-    title: "Rangkuman Materi Lengkap Kelas 1 SD Semester 1 & 2",
-    detail: "Kelas 1 SD • 68 halaman • 52 bab • 156 contoh soal berkunci",
-    description: "Rangkuman materi per bab Kurikulum Merdeka kelas 1 SD semester 1 dan 2, 6 mapel + 2 fondasi, berilustrasi dengan 3 contoh soal berkunci tiap bab dan kunci jawaban lengkap di belakang, siap cetak.",
+    title: "Rangkuman Materi Lengkap Kelas 1 SD Semester 1 & 2 Plus Latihan Soal",
+    detail: "Kelas 1 SD • 126 halaman • 52 bab • 676 soal berkunci",
+    description: "Rangkuman materi lengkap per bab Kurikulum Merdeka kelas 1 SD semester 1 dan 2 plus latihan soal (6 mapel + 2 fondasi), 126 halaman, 52 bab, dan 676 soal berkunci, berilustrasi dan siap cetak.",
     cover: "buku-rangkuman-materi-lengkap-kelas-1-sd.webp",
     price: 25000,
     normalPrice: 49000,
@@ -127,9 +137,9 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     premiumBonus: true,
   },
   {
-    title: "Rangkuman Materi Lengkap Kelas 2 SD Semester 1 & 2",
-    detail: "Kelas 2 SD • 71 halaman • 55 bab • 165 contoh soal berkunci",
-    description: "Rangkuman materi per bab Kurikulum Merdeka kelas 2 SD semester 1 dan 2, 6 mapel + 2 fondasi, berilustrasi dengan 3 contoh soal berkunci tiap bab dan kunci jawaban lengkap di belakang, siap cetak.",
+    title: "Rangkuman Materi Lengkap Kelas 2 SD Semester 1 & 2 Plus Latihan Soal",
+    detail: "Kelas 2 SD • 145 halaman • 55 bab • 715 soal berkunci",
+    description: "Rangkuman materi lengkap per bab Kurikulum Merdeka kelas 2 SD semester 1 dan 2 plus latihan soal (6 mapel + 2 fondasi), 145 halaman, 55 bab, dan 715 soal berkunci, berilustrasi dan siap cetak.",
     cover: "buku-rangkuman-materi-lengkap-kelas-2-sd.webp",
     price: 25000,
     normalPrice: 49000,
@@ -137,9 +147,9 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     premiumBonus: true,
   },
   {
-    title: "Rangkuman Materi Lengkap Kelas 3 SD Semester 1 & 2",
-    detail: "Kelas 3 SD • 72 halaman • 56 bab • 168 contoh soal berkunci",
-    description: "Rangkuman materi per bab Kurikulum Merdeka kelas 3 SD semester 1 dan 2, 8 mapel resmi termasuk IPAS dan Bahasa Inggris, berilustrasi dengan 3 contoh soal berkunci tiap bab dan kunci jawaban lengkap di belakang, siap cetak.",
+    title: "Rangkuman Materi Lengkap Kelas 3 SD Semester 1 & 2 Plus Latihan Soal",
+    detail: "Kelas 3 SD • 152 halaman • 56 bab • 728 soal berkunci",
+    description: "Rangkuman materi lengkap per bab Kurikulum Merdeka kelas 3 SD semester 1 dan 2 plus latihan soal (8 mapel resmi termasuk IPAS dan Bahasa Inggris), 152 halaman, 56 bab, dan 728 soal berkunci, berilustrasi dan siap cetak.",
     cover: "buku-rangkuman-materi-lengkap-kelas-3-sd.webp",
     price: 25000,
     normalPrice: 49000,
@@ -147,9 +157,9 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     premiumBonus: true,
   },
   {
-    title: "Rangkuman Materi Lengkap Kelas 4 SD Semester 1 & 2",
-    detail: "Kelas 4 SD • 75 halaman • 58 bab • 174 contoh soal berkunci",
-    description: "Rangkuman materi per bab Kurikulum Merdeka kelas 4 SD semester 1 dan 2, 8 mapel, berilustrasi dengan 3 contoh soal berkunci tiap bab dan kunci jawaban lengkap di belakang, siap cetak.",
+    title: "Rangkuman Materi Lengkap Kelas 4 SD Semester 1 & 2 Plus Latihan Soal",
+    detail: "Kelas 4 SD • 152 halaman • 58 bab • 754 soal berkunci",
+    description: "Rangkuman materi lengkap per bab Kurikulum Merdeka kelas 4 SD semester 1 dan 2 plus latihan soal (8 mapel), 152 halaman, 58 bab, dan 754 soal berkunci, berilustrasi dan siap cetak.",
     cover: "buku-rangkuman-materi-lengkap-kelas-4-sd.webp",
     price: 25000,
     normalPrice: 49000,
@@ -157,9 +167,9 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     premiumBonus: true,
   },
   {
-    title: "Rangkuman Materi Lengkap Kelas 5 SD Semester 1 & 2",
-    detail: "Kelas 5 SD • 80 halaman • 62 bab • 186 contoh soal berkunci",
-    description: "Rangkuman materi per bab Kurikulum Merdeka kelas 5 SD semester 1 dan 2, 8 mapel + KKA sebagai mapel pilihan, berilustrasi dengan 3 contoh soal berkunci tiap bab dan kunci jawaban lengkap di belakang, siap cetak.",
+    title: "Rangkuman Materi Lengkap Kelas 5 SD Semester 1 & 2 + Bahasa Jawa & PJOK",
+    detail: "Kelas 5 SD • 233 halaman • 87 bab • 1.131 soal berkunci",
+    description: "Rangkuman materi lengkap per bab Kurikulum Merdeka kelas 5 SD semester 1 dan 2, termasuk Bahasa Jawa dan PJOK, 233 halaman, 87 bab, dan 1.131 soal berkunci, berilustrasi dan siap cetak.",
     cover: "buku-rangkuman-materi-lengkap-kelas-5-sd.webp",
     price: 25000,
     normalPrice: 49000,
@@ -167,9 +177,9 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     premiumBonus: true,
   },
   {
-    title: "Rangkuman Materi Lengkap Kelas 6 SD Semester 1 & 2",
-    detail: "Kelas 6 SD • 80 halaman • 62 bab • 186 contoh soal berkunci",
-    description: "Rangkuman materi per bab Kurikulum Merdeka kelas 6 SD semester 1 dan 2 sebagai persiapan akhir SD, berilustrasi dengan 3 contoh soal berkunci tiap bab dan kunci jawaban lengkap di belakang, siap cetak.",
+    title: "Rangkuman Materi Lengkap Kelas 6 SD Semester 1 & 2 Plus Latihan Soal",
+    detail: "Kelas 6 SD • 170 halaman • 62 bab • 806 soal berkunci",
+    description: "Rangkuman materi lengkap per bab Kurikulum Merdeka kelas 6 SD semester 1 dan 2 plus latihan soal (persiapan akhir SD), 170 halaman, 62 bab, dan 806 soal berkunci, berilustrasi dan siap cetak.",
     cover: "buku-rangkuman-materi-lengkap-kelas-6-sd.webp",
     price: 25000,
     normalPrice: 49000,
@@ -354,10 +364,10 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
   },
   {
     title:
-      "Paket Perangkat Ajar PAI SD Kelas 1–6 Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (218 Berkas)",
-    detail: "Perangkat Guru • Kelas 1–6 SD • 2026/2027 • 218 berkas",
+      "Paket Perangkat Ajar PAI SD Kelas 1–6 Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (212 Berkas)",
+    detail: "Perangkat Guru • Kelas 1–6 SD • 2026/2027 • 212 berkas",
     description:
-      "Paket perangkat ajar Pendidikan Agama Islam kelas 1–6 SD dengan pendekatan Pembelajaran Mendalam tahun pelajaran 2026/2027: 218 berkas Word, Excel, dan PDF siap edit, termasuk Buku Materi 250 halaman, siap membantu guru menyiapkan pembelajaran.",
+      "Paket perangkat ajar Pendidikan Agama Islam kelas 1–6 SD dengan pendekatan Pembelajaran Mendalam tahun pelajaran 2026/2027: 212 berkas Word, Excel, dan PDF siap edit, termasuk Buku Materi 250 halaman, siap membantu guru menyiapkan pembelajaran.",
     cover: "buku-paket-perangkat-ajar-pai-sd.webp",
     price: 39000,
     normalPrice: 179000,
@@ -389,10 +399,10 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
   },
   {
     title:
-      "Paket Perangkat Ajar Guru Kelas 1 SD — Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (53 Berkas)",
-    detail: "Perangkat Guru • Kelas 1 SD • 2026/2027 • 53 berkas",
+      "Paket Perangkat Ajar Guru Kelas 1 SD — Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (51 Berkas)",
+    detail: "Perangkat Guru • Kelas 1 SD • 2026/2027 • 51 berkas",
     description:
-      "Paket satuan khusus guru Kelas 1 SD, lengkap satu tahun pelajaran: administrasi lengkap CP/TP/ATP/Prota/Promes/KKTP, 16 Modul Ajar/RPM Bahasa Indonesia, Matematika, Pendidikan Pancasila, dan Seni Rupa, 16 LKPD, asesmen 160 soal + kunci dan rubrik, jurnal, remedial-pengayaan, kokurikuler, refleksi guru, checklist supervisi, Excel daftar hadir dan rekap nilai berumus, plus Buku Materi 49 halaman. Total 53 berkas Word, Excel, dan PDF siap edit.",
+      "Paket satuan khusus guru Kelas 1 SD, lengkap satu tahun pelajaran: administrasi CP/TP/ATP/Prota/Promes/KKTP, Modul Ajar/RPM, LKPD, asesmen berkunci dan rubrik, jurnal, remedial-pengayaan, kokurikuler, refleksi guru, checklist supervisi, Excel daftar hadir dan rekap nilai berumus, plus Buku Materi. Total 51 berkas Word, Excel, dan PDF siap edit.",
     cover: "buku-paket-perangkat-ajar-guru-kelas-1-sd.webp",
     price: 25000,
     normalPrice: 99000,
@@ -401,10 +411,10 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
   },
   {
     title:
-      "Paket Perangkat Ajar Guru Kelas 2 SD — Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (53 Berkas)",
-    detail: "Perangkat Guru • Kelas 2 SD • 2026/2027 • 53 berkas",
+      "Paket Perangkat Ajar Guru Kelas 2 SD — Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (52 Berkas)",
+    detail: "Perangkat Guru • Kelas 2 SD • 2026/2027 • 52 berkas",
     description:
-      "Paket satuan khusus guru Kelas 2 SD, lengkap satu tahun pelajaran: administrasi, 16 Modul Ajar/RPM, 16 LKPD, asesmen 160 soal + kunci, jurnal, remedial-pengayaan, Excel hadir dan rekap nilai berumus, plus Buku Materi 50 halaman. Total 53 berkas Word, Excel, dan PDF siap edit.",
+      "Paket satuan khusus guru Kelas 2 SD, lengkap satu tahun pelajaran: administrasi, Modul Ajar/RPM, LKPD, asesmen berkunci, jurnal, remedial-pengayaan, Excel hadir dan rekap nilai berumus, plus Buku Materi. Total 52 berkas Word, Excel, dan PDF siap edit.",
     cover: "buku-paket-perangkat-ajar-guru-kelas-2-sd.webp",
     price: 25000,
     normalPrice: 99000,
@@ -458,6 +468,93 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
     normalPrice: 99000,
     url: "https://lynk.id/gradeupstudio/rykzdw8exqxy",
     premiumBonus: true,
+  },
+  {
+    title: "Kumpulan Prompt untuk Guru — GradeUp Studio",
+    detail: "Untuk Guru • 161 halaman • 7 bab • 31 prompt teruji",
+    description:
+      "Kumpulan prompt siap salin untuk guru dalam 161 halaman A4 dan 7 bab, berisi 31 prompt teruji lengkap dengan preview hasil jadi untuk membantu pekerjaan administrasi dan pembelajaran.",
+    cover: "buku-kumpulan-prompt-untuk-guru.webp",
+    price: 10000,
+    normalPrice: 49000,
+    url: "https://lynk.id/gradeupstudio/1zkp41g8nd0j",
+  },
+  {
+    title:
+      "Paket Perangkat Ajar PJOK Kelas 1 SD Pembelajaran Mendalam Tahun Pelajaran 2026/2027",
+    detail: "Perangkat Guru • PJOK Kelas 1 SD • 2026/2027 • 8 bab",
+    description:
+      "Paket perangkat ajar PJOK khusus guru Kelas 1 SD tahun pelajaran 2026/2027, 8 bab semester ganjil dan genap berisi modul, LKPD, asesmen, dan buku materi siap pakai.",
+    cover: "buku-perangkat-ajar-pjok-kelas-1-sd.webp",
+    price: 25000,
+    normalPrice: 99000,
+    url: "https://lynk.id/gradeupstudio/mloenee0ym7k",
+  },
+  {
+    title:
+      "Paket Perangkat Ajar PJOK Kelas 2 SD Pembelajaran Mendalam Tahun Pelajaran 2026/2027",
+    detail: "Perangkat Guru • PJOK Kelas 2 SD • 2026/2027 • 8 bab",
+    description:
+      "Paket perangkat ajar PJOK khusus guru Kelas 2 SD tahun pelajaran 2026/2027, 8 bab semester ganjil dan genap berisi modul, LKPD, asesmen, dan buku materi siap pakai.",
+    cover: "buku-perangkat-ajar-pjok-kelas-2-sd.webp",
+    price: 25000,
+    normalPrice: 99000,
+    url: "https://lynk.id/gradeupstudio/o3nqp6p2l5wm",
+  },
+  {
+    title:
+      "Paket Perangkat Ajar PJOK Kelas 3 SD Pembelajaran Mendalam Tahun Pelajaran 2026/2027",
+    detail: "Perangkat Guru • PJOK Kelas 3 SD • 2026/2027 • 8 bab",
+    description:
+      "Paket perangkat ajar PJOK khusus guru Kelas 3 SD tahun pelajaran 2026/2027, 8 bab semester ganjil dan genap berisi modul, LKPD, asesmen, dan buku materi siap pakai.",
+    cover: "buku-perangkat-ajar-pjok-kelas-3-sd.webp",
+    price: 25000,
+    normalPrice: 99000,
+    url: "https://lynk.id/gradeupstudio/k6g7lw1yqlvl",
+  },
+  {
+    title:
+      "Paket Perangkat Ajar PJOK Kelas 4 SD Pembelajaran Mendalam Tahun Pelajaran 2026/2027",
+    detail: "Perangkat Guru • PJOK Kelas 4 SD • 2026/2027 • 8 bab",
+    description:
+      "Paket perangkat ajar PJOK khusus guru Kelas 4 SD tahun pelajaran 2026/2027, 8 bab semester ganjil dan genap berisi modul, LKPD, asesmen, dan buku materi siap pakai.",
+    cover: "buku-perangkat-ajar-pjok-kelas-4-sd.webp",
+    price: 25000,
+    normalPrice: 99000,
+    url: "https://lynk.id/gradeupstudio/v4yq2jgpwyv5",
+  },
+  {
+    title:
+      "Paket Perangkat Ajar PJOK Kelas 5 SD Pembelajaran Mendalam Tahun Pelajaran 2026/2027",
+    detail: "Perangkat Guru • PJOK Kelas 5 SD • 2026/2027 • 8 bab",
+    description:
+      "Paket perangkat ajar PJOK khusus guru Kelas 5 SD tahun pelajaran 2026/2027, 8 bab semester ganjil dan genap berisi modul, LKPD, asesmen, dan buku materi siap pakai.",
+    cover: "buku-perangkat-ajar-pjok-kelas-5-sd.webp",
+    price: 25000,
+    normalPrice: 99000,
+    url: "https://lynk.id/gradeupstudio/k3qo00vxexn4",
+  },
+  {
+    title:
+      "Paket Perangkat Ajar PJOK Kelas 6 SD Pembelajaran Mendalam Tahun Pelajaran 2026/2027",
+    detail: "Perangkat Guru • PJOK Kelas 6 SD • 2026/2027 • 8 bab",
+    description:
+      "Paket perangkat ajar PJOK khusus guru Kelas 6 SD tahun pelajaran 2026/2027, 8 bab semester ganjil dan genap berisi modul, LKPD, asesmen, dan buku materi siap pakai.",
+    cover: "buku-perangkat-ajar-pjok-kelas-6-sd.webp",
+    price: 25000,
+    normalPrice: 99000,
+    url: "https://lynk.id/gradeupstudio/6k1p94eqk8kx",
+  },
+  {
+    title:
+      "Paket Perangkat Ajar PJOK SD Kelas 1-6 Pembelajaran Mendalam Tahun Pelajaran 2026/2027",
+    detail: "Perangkat Guru • PJOK Kelas 1–6 SD • 2026/2027 • 222 berkas",
+    description:
+      "Bundle perangkat ajar PJOK untuk guru kelas 1–6 SD tahun pelajaran 2026/2027: 222 berkas Word, Excel, dan PDF siap edit untuk pembelajaran satu tahun pelajaran.",
+    cover: "buku-perangkat-ajar-pjok-kelas-1-6-sd.webp",
+    price: 69000,
+    normalPrice: 199000,
+    url: "https://lynk.id/gradeupstudio/plj3p3kew3q5",
   },
   {
     title: "Kalkulator Jari Anak SD: 600 Latihan Tambah Kurang Kali Bagi",
@@ -1377,10 +1474,10 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
   },
   {
     title:
-      "Paket Perangkat Ajar Guru Kelas SD Kelas 1–6 Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (372 Berkas)",
-    detail: "Perangkat Guru • Kelas 1–6 SD • 2026/2027 • 372 berkas",
+      "Paket Perangkat Ajar Guru Kelas SD Kelas 1–6 Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (366 Berkas)",
+    detail: "Perangkat Guru • Kelas 1–6 SD • 2026/2027 • 366 berkas",
     description:
-      "Paket perangkat ajar untuk guru kelas 1–6 SD dengan pendekatan Pembelajaran Mendalam tahun pelajaran 2026/2027: 372 berkas Word, Excel, dan PDF siap edit, siap membantu guru menyiapkan pembelajaran satu tahun pelajaran.",
+      "Paket perangkat ajar untuk guru kelas 1–6 SD dengan pendekatan Pembelajaran Mendalam tahun pelajaran 2026/2027: 366 berkas Word, Excel, dan PDF siap edit, siap membantu guru menyiapkan pembelajaran satu tahun pelajaran.",
     cover: "buku-paket-perangkat-ajar-guru-kelas-sd.webp",
     price: 69000,
     normalPrice: 199000,
