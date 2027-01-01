@@ -652,7 +652,7 @@ export function SidebarShell({
             >
               <p
                 className={cn(
-                  "flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.13em] text-teal-900/75 dark:text-emerald-200/80",
+                  "flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.13em] text-emerald-200/75 dark:text-emerald-200/80",
                   compactMenu && "text-[9px] tracking-[0.12em]"
                 )}
               >
@@ -679,8 +679,8 @@ export function SidebarShell({
                   compactMenu && "gap-2.5 px-3 py-2 text-xs",
                   isCollapsed && "justify-center px-0",
                   isActive
-                    ? "bg-teal-700 text-white dark:bg-emerald-600"
-                    : "text-slate-700 hover:bg-white/70 hover:text-teal-900 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
+                    ? "bg-white text-teal-900 shadow-[0_6px_16px_-8px_rgba(0,0,0,0.55)] dark:bg-emerald-600 dark:text-white"
+                    : "text-emerald-50/85 hover:bg-white/10 hover:text-white dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
                 )
               }
             >
@@ -717,7 +717,7 @@ export function SidebarShell({
             onClick={visibleActionItem.onClick}
             title={isCollapsed ? visibleActionItem.label : undefined}
             className={cn(
-              "group relative flex w-full items-center gap-3 overflow-hidden rounded-full bg-teal-700 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-teal-800 motion-reduce:transition-none dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400",
+              "group relative flex w-full items-center gap-3 overflow-hidden rounded-full bg-emerald-400 px-4 py-2.5 text-sm font-bold text-emerald-950 transition-colors hover:bg-emerald-300 motion-reduce:transition-none dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400",
               compactMenu && "gap-2.5 py-2 text-xs",
               isCollapsed && "justify-center px-0"
             )}
@@ -751,12 +751,12 @@ export function SidebarShell({
 
       {/* ========================================
           SIDEBAR DESKTOP
-          Hijau sage lembut, sedikit lebih pekat dari isi halaman
-          putih agar terasa sebagai pemisah; dark mode tetap gelap.
+          Hijau tua elegan agar jelas terpisah dari isi halaman
+          pastel terang; teks terang, pill aktif putih menonjol.
       ======================================== */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-30 isolate hidden h-dvh max-h-dvh flex-col overflow-hidden border-r border-emerald-900/[0.12] bg-[linear-gradient(180deg,#e7f2ea_0%,#dcebe0_100%)] transition-[width] duration-300 motion-reduce:transition-none dark:border-white/10 dark:bg-brand-deep-dark lg:flex",
+          "fixed inset-y-0 left-0 z-30 isolate hidden h-dvh max-h-dvh flex-col overflow-hidden border-r border-emerald-950/40 bg-[linear-gradient(180deg,#0c4438_0%,#08332b_58%,#062a24_100%)] transition-[width] duration-300 motion-reduce:transition-none dark:border-white/10 dark:bg-brand-deep-dark lg:flex",
           collapsed ? "w-[76px]" : "w-56"
         )}
       >
@@ -772,11 +772,11 @@ export function SidebarShell({
           {/* Logo */}
           <div
             className={cn(
-              "relative flex h-16 shrink-0 items-center border-b border-emerald-900/[0.06] dark:border-white/10 px-4",
+              "relative flex h-16 shrink-0 items-center border-b border-white/10 dark:border-white/10 px-4",
               collapsed && "justify-center px-0"
             )}
           >
-            <Logo compact={collapsed} to={logoTo} variant="light" />
+            <Logo compact={collapsed} to={logoTo} variant="dark" />
 
             <span
               aria-hidden="true"
@@ -789,7 +789,7 @@ export function SidebarShell({
             <div className="px-5 pt-4">
               <Badge
                 variant="default"
-                className="gap-1.5 border border-teal-900/10 bg-white/70 text-teal-900 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-200"
+                className="gap-1.5 border border-white/15 bg-white/10 text-emerald-100 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-200"
               >
                 <span
                   aria-hidden="true"
@@ -811,12 +811,12 @@ export function SidebarShell({
           )}
 
           {/* Tombol collapse */}
-          <div className="shrink-0 border-t border-emerald-900/[0.10] bg-white/25 p-3 dark:border-white/10 dark:bg-white/[0.04]">
+          <div className="shrink-0 border-t border-white/10 bg-black/15 p-3 dark:border-white/10 dark:bg-white/[0.04]">
             <Button
               variant="ghost"
               size="sm"
               className={cn(
-                "w-full text-slate-700 hover:bg-white/70 hover:text-teal-900 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white",
+                "w-full text-emerald-50/85 hover:bg-white/10 hover:text-white dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white",
                 collapsed ? "px-0" : "justify-start"
               )}
               onClick={() => setCollapsed((value) => !value)}
@@ -852,7 +852,7 @@ export function SidebarShell({
             onClick={() => setMobileOpen(false)}
           />
 
-          <aside className="absolute inset-y-0 left-0 isolate flex h-dvh max-h-dvh w-72 max-w-[85vw] animate-fade-up flex-col overflow-hidden bg-[linear-gradient(180deg,#e7f2ea_0%,#dcebe0_100%)] shadow-2xl dark:bg-brand-deep-dark">
+          <aside className="absolute inset-y-0 left-0 isolate flex h-dvh max-h-dvh w-72 max-w-[85vw] animate-fade-up flex-col overflow-hidden bg-[linear-gradient(180deg,#0c4438_0%,#08332b_58%,#062a24_100%)] shadow-2xl dark:bg-brand-deep-dark">
             <span
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-4 top-0 z-10 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent"
@@ -861,14 +861,15 @@ export function SidebarShell({
             <div className="relative flex h-full w-full flex-col">
               <SidebarDecor />
 
-              <div className="relative flex h-16 shrink-0 items-center justify-between border-b border-emerald-900/[0.06] dark:border-white/10 px-4">
-                <Logo to={logoTo} variant="light" />
+              <div className="relative flex h-16 shrink-0 items-center justify-between border-b border-white/10 dark:border-white/10 px-4">
+                <Logo to={logoTo} variant="dark" />
 
                 <Button
                   variant="ghost"
                   size="icon"
                   onClick={() => setMobileOpen(false)}
                   aria-label="Tutup menu"
+                  className="text-emerald-50 hover:bg-white/10 hover:text-white"
                 >
                   <X />
                 </Button>
@@ -878,7 +879,7 @@ export function SidebarShell({
                 <div className="px-5 pt-4">
                   <Badge
                     variant="default"
-                    className="gap-1.5 border border-teal-900/10 bg-white/70 text-teal-900 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-200"
+                    className="gap-1.5 border border-white/15 bg-white/10 text-emerald-100 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-200"
                   >
                     <span
                       aria-hidden="true"
