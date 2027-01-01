@@ -10,10 +10,10 @@ const Card = React.forwardRef<
     ref={ref}
     className={cn(
       [
-        "rounded-2xl",
-        "border border-border/80",
+        "rounded-3xl",
+        "border border-slate-200 dark:border-slate-800",
         "bg-card text-card-foreground",
-        "shadow-[0_2px_10px_rgba(15,23,42,0.035)]",
+        "shadow-[0_1px_2px_rgba(15,61,41,0.05)]",
         "transition-all duration-200 ease-out",
         "dark:shadow-[0_2px_10px_rgba(0,0,0,0.12)]",
       ].join(" "),

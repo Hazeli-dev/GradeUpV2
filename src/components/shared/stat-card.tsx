@@ -13,18 +13,14 @@ interface StatCardProps {
 
 export function StatCard({ label, value, icon: Icon, trend, hint }: StatCardProps) {
   return (
-    <Card className="group p-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-glow">
-      <div className="flex items-start justify-between">
-        <div className="space-y-1.5">
-          <p className="text-sm font-medium text-muted-foreground">{label}</p>
-          <p className="text-2xl font-extrabold tracking-tight sm:text-3xl">{value}</p>
-        </div>
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-soft text-primary transition-transform duration-300 group-hover:scale-110 dark:text-accent">
-          <Icon className="h-5 w-5" />
-        </span>
-      </div>
+    <Card className="p-5 sm:p-6">
+      <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+        <Icon className="h-5 w-5" />
+      </span>
+      <p className="mt-5 text-sm font-medium text-muted-foreground">{label}</p>
+      <p className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{value}</p>
       {(trend || hint) && (
-        <div className="mt-3 flex items-center gap-2 text-xs">
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs leading-relaxed">
           {trend && (
             <span
               className={cn(

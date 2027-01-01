@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(
   ({ className, ...props }, ref) => (
-    <div className="relative w-full overflow-x-auto rounded-xl border border-border/70">
+    <div className="relative w-full overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
       <table
         ref={ref}
         className={cn("w-full caption-bottom text-sm", className)}
@@ -21,7 +21,7 @@ const TableHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <thead
     ref={ref}
-    className={cn("border-b border-border/70 bg-muted/50 [&_tr]:border-b-0", className)}
+    className={cn("border-b border-border/70 bg-emerald-50/60 dark:bg-emerald-950/30 [&_tr]:border-b-0", className)}
     {...props}
   />
 ));
@@ -46,7 +46,7 @@ const TableRow = React.forwardRef<
   <tr
     ref={ref}
     className={cn(
-      "border-b border-border/50 transition-colors duration-150 hover:bg-muted/40 data-[state=selected]:bg-muted",
+      "border-b border-border/50 transition-colors duration-150 hover:bg-emerald-50/60 dark:hover:bg-emerald-950/30 data-[state=selected]:bg-muted",
       className
     )}
     {...props}
@@ -75,7 +75,7 @@ const TableCell = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <td
     ref={ref}
-    className={cn("px-4 py-3.5 align-middle text-sm text-foreground", className)}
+    className={cn("px-4 py-4 align-middle text-sm text-foreground", className)}
     {...props}
   />
 ));

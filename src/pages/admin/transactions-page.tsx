@@ -69,7 +69,7 @@ const STATUS_OPTIONS = [
 
 // Permukaan kaca lembut untuk card dan panel.
 const GLASS =
-  "border border-emerald-900/10 bg-white/75 backdrop-blur-md shadow-[0_10px_35px_-15px_rgba(6,78,59,0.25)] dark:border-emerald-400/10 dark:bg-slate-900/60 dark:shadow-[0_10px_35px_-15px_rgba(0,0,0,0.55)]";
+  "border border-emerald-900/10 bg-white/75 shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-emerald-400/10 dark:bg-slate-900/60 dark:shadow-[0_1px_2px_rgba(15,61,41,0.05)]";
 
 // Permukaan kecil di dalam card dan dialog.
 const INSET =

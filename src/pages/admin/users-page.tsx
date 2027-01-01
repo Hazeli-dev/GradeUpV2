@@ -84,7 +84,7 @@ type DurationUnit = "days" | "months" | "years" | "custom";
 // =====================================================
 
 const cardGlass =
-  "relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/85 shadow-[0_12px_36px_-24px_rgba(15,118,110,0.35)] backdrop-blur-sm dark:border-slate-700/70 dark:bg-slate-900/80";
+  "relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-slate-700/70 dark:bg-slate-900";
 
 const headingText = "text-slate-950 dark:text-white";
 
@@ -97,7 +97,7 @@ const primaryBtn =
   "rounded-xl bg-teal-700 font-bold text-white shadow-md shadow-teal-700/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-teal-800 motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400";
 
 const statCard =
-  "group relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/85 p-4 shadow-[0_10px_30px_-22px_rgba(15,118,110,0.3)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-300/80 hover:shadow-[0_20px_44px_-24px_rgba(15,118,110,0.4)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-slate-700/70 dark:bg-slate-900/80 dark:hover:border-emerald-700/70 md:p-5";
+  "group relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,61,41,0.05)] transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-300/80 hover:shadow-[0_1px_2px_rgba(15,61,41,0.05)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-slate-700/70 dark:bg-slate-900 dark:hover:border-emerald-700/70 md:p-5";
 
 /** Garis aksen tipis di tepi atas kartu. */
 function CardAccent({ via = "via-emerald-400/70" }: { via?: string }) {
@@ -865,7 +865,7 @@ export function AdminUsersPage() {
   return (
     <div className="min-h-full space-y-6 p-4 md:space-y-8 md:p-6">
       {/* Header */}
-      <section className="relative isolate overflow-hidden rounded-3xl border border-emerald-300/30 bg-gradient-to-br from-[#0f3324] via-[#174b34] to-[#0b2e22] p-5 shadow-[0_30px_80px_-40px_rgba(6,78,59,0.7)] ring-1 ring-inset ring-white/10 md:p-7">
+      <section className="relative isolate overflow-hidden rounded-3xl border border-emerald-300/30 bg-gradient-to-br from-[#0f3324] via-[#174b34] to-[#0b2e22] p-5 shadow-[0_1px_2px_rgba(15,61,41,0.05)] ring-1 ring-inset ring-white/10 md:p-7">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_15%_0%,rgba(52,211,153,0.25),transparent_50%),radial-gradient(circle_at_100%_100%,rgba(20,184,166,0.22),transparent_45%)]"
@@ -1155,7 +1155,7 @@ export function AdminUsersPage() {
               placeholder="Cari nama atau email..."
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              className="h-10 rounded-xl border-slate-300 bg-white/80 pl-9 pr-9 focus-visible:ring-teal-500/30 dark:border-slate-700 dark:bg-slate-900/80"
+              className="h-10 rounded-xl border-slate-300 bg-white/80 pl-9 pr-9 focus-visible:ring-teal-500/30 dark:border-slate-700 dark:bg-slate-900"
             />
 
             {search && (

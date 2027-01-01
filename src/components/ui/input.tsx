@@ -12,7 +12,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       className={cn(
         [
           "flex h-11 w-full",
-          "rounded-xl border border-input",
+          "rounded-2xl border border-input",
           "bg-card px-4 py-2",
           "text-sm text-foreground",
           "shadow-sm shadow-black/[0.02]",
@@ -44,7 +44,7 @@ const Textarea = React.forwardRef<
     className={cn(
       [
         "flex min-h-[120px] w-full",
-        "rounded-xl border border-input",
+        "rounded-2xl border border-input",
         "bg-card px-4 py-3",
         "text-sm leading-relaxed text-foreground",
         "shadow-sm shadow-black/[0.02]",
