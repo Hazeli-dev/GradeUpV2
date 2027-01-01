@@ -8,7 +8,7 @@ import {
   Wallet,
   RefreshCw,
   AlertCircle,
-  FileSpreadsheet,
+  Crown,
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase";
@@ -21,8 +21,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { PageHeader } from "@/components/shared/page-header";
-import { StatCard } from "@/components/shared/stat-card";
 import { ErrorState, PageSkeleton } from "@/components/shared/states";
 import { PaymentBadge } from "@/components/admin/badges";
 import { SystemStatusPanel } from "@/components/admin/system-status-panel";
@@ -37,120 +35,45 @@ import {
 import { cn } from "@/lib/utils";
 
 // =====================================================
-// DEKORASI VISUAL (tampilan saja, tidak interaktif)
+// GAYA PANEL: bersih, lega, ringan (tanpa blur/animasi berat)
 // =====================================================
 
 const panelSurface =
-  "border border-slate-200/80 bg-white/90 shadow-[0_16px_44px_-28px_rgba(15,118,110,0.35)] backdrop-blur-sm transition-colors duration-300 dark:border-slate-700/70 dark:bg-slate-900/85";
-
-const heroPanel =
-  "relative isolate overflow-hidden rounded-3xl border border-emerald-200/60 bg-gradient-to-br from-white via-emerald-50/80 to-teal-50/70 shadow-[0_24px_60px_-34px_rgba(15,118,110,0.45)] ring-1 ring-inset ring-white/60 transition-colors duration-300 dark:border-emerald-900/40 dark:from-slate-900 dark:via-emerald-950/40 dark:to-slate-900 dark:ring-white/5";
+  "rounded-3xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-slate-800 dark:bg-slate-900";
 
 const insetPanel =
-  "rounded-2xl border border-emerald-200/60 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20";
-
-const chartSurface = `${panelSurface} rounded-3xl ring-1 ring-emerald-900/[0.04] dark:ring-white/5`;
+  "rounded-3xl border border-emerald-100 bg-emerald-50/50 dark:border-emerald-900/40 dark:bg-emerald-950/20";
 
 const rowHover =
-  "-mx-2 rounded-xl px-2 py-1.5 transition-colors duration-200 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/30";
+  "-mx-2 rounded-2xl px-2 py-2 transition-colors hover:bg-emerald-50/70 dark:hover:bg-emerald-950/30";
 
-const patternLine =
-  "[--gu-line:rgba(15,118,110,0.12)] dark:[--gu-line:rgba(52,211,153,0.10)]";
+type SummaryCard = {
+  label: string;
+  period: string;
+  value: string;
+  hint: string;
+  icon: typeof Users;
+  chip: string;
+};
 
-function AdminStyles() {
+function SummaryCards({ cards }: { cards: SummaryCard[] }) {
   return (
-    <style>{`
-      @keyframes gu-drift {
-        0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-        50% { transform: translate3d(22px, -16px, 0) scale(1.07); }
-      }
-      @keyframes gu-drift-rev {
-        0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-        50% { transform: translate3d(-20px, 14px, 0) scale(1.06); }
-      }
-      @keyframes gu-reveal {
-        from { opacity: 0; transform: translate3d(0, 12px, 0); }
-        to { opacity: 1; transform: translate3d(0, 0, 0); }
-      }
-      .gu-drift { animation: gu-drift 22s ease-in-out infinite; }
-      .gu-drift-rev { animation: gu-drift-rev 26s ease-in-out infinite; }
-      .gu-reveal { animation: gu-reveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
-      .gu-reveal-1 { animation-delay: 0.08s; }
-      .gu-reveal-2 { animation-delay: 0.16s; }
-
-      .gu-grid {
-        background-image:
-          linear-gradient(to right, var(--gu-line) 1px, transparent 1px),
-          linear-gradient(to bottom, var(--gu-line) 1px, transparent 1px);
-        background-size: 44px 44px;
-        -webkit-mask-image: radial-gradient(ellipse 80% 55% at 50% 30%, #000 20%, transparent 100%);
-        mask-image: radial-gradient(ellipse 80% 55% at 50% 30%, #000 20%, transparent 100%);
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .gu-drift, .gu-drift-rev, .gu-reveal {
-          animation: none !important;
-        }
-      }
-    `}</style>
-  );
-}
-
-/** Latar ambient untuk seluruh halaman. Diletakkan sebagai anak terakhir wrapper `relative isolate`. */
-function AdminDecor() {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 -z-10 !mt-0 overflow-hidden rounded-[2rem]"
-    >
-      <div
-        className={`gu-grid absolute inset-0 opacity-70 ${patternLine}`}
-      />
-      <div className="gu-drift absolute -right-32 -top-24 h-[26rem] w-[26rem] rounded-full bg-emerald-300/30 blur-3xl dark:bg-emerald-500/10" />
-      <div className="gu-drift-rev absolute -left-36 top-1/3 h-[24rem] w-[24rem] rounded-full bg-teal-300/25 blur-3xl dark:bg-teal-500/10" />
-      <div className="absolute -bottom-32 right-1/4 h-[22rem] w-[22rem] rounded-full bg-emerald-200/30 blur-3xl dark:bg-emerald-600/10" />
-      <div className="absolute right-[6%] top-24 h-56 w-56 rounded-full border border-emerald-300/30 dark:border-emerald-400/10" />
-      <div className="absolute -left-8 bottom-32 h-32 w-32 rotate-12 rounded-[2rem] border border-teal-300/30 bg-gradient-to-br from-white/40 to-transparent dark:border-teal-400/10 dark:from-white/5" />
-    </div>
-  );
-}
-
-/** Dekorasi kecil di dalam panel (butuh parent `relative isolate overflow-hidden`). */
-function PanelGlow() {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-    >
-      <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-emerald-300/35 blur-3xl dark:bg-emerald-500/15" />
-      <div className="absolute -bottom-24 left-1/4 h-48 w-48 rounded-full bg-teal-300/30 blur-3xl dark:bg-teal-500/10" />
-      <div className="absolute -right-10 -top-14 h-44 w-44 rounded-full border border-emerald-300/40 dark:border-emerald-400/10" />
-      <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent dark:via-emerald-500/30" />
-    </div>
-  );
-}
-
-/** Pembungkus kartu statistik: efek angkat dan cahaya emerald saat hover. */
-function StatFrame({
-  children,
-  delay = "",
-}: {
-  children: React.ReactNode;
-  delay?: string;
-}) {
-  return (
-    <div
-      className={`gu-reveal ${delay} group relative isolate transition-transform duration-300 hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0`}
-    >
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-1 -z-10 rounded-3xl bg-emerald-400/0 blur-xl transition-colors duration-500 group-hover:bg-emerald-400/20 dark:group-hover:bg-emerald-500/15"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-6 top-0 z-10 h-px bg-gradient-to-r from-transparent via-emerald-400/0 to-transparent transition-colors duration-500 group-hover:via-emerald-400/70"
-      />
-      {children}
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {cards.map((card) => (
+        <section key={card.label} className={`${panelSurface} p-5 sm:p-6`}>
+          <div className="flex items-start justify-between gap-3">
+            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${card.chip}`}>
+              <card.icon className="h-5 w-5" />
+            </span>
+            <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
+              {card.period}
+            </span>
+          </div>
+          <p className="mt-5 text-sm font-medium text-muted-foreground">{card.label}</p>
+          <p className="mt-1 text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">{card.value}</p>
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{card.hint}</p>
+        </section>
+      ))}
     </div>
   );
 }
@@ -439,376 +362,259 @@ export default function AdminOverviewPage() {
   // TAMPILAN OVERVIEW ADMIN
   // ===================================================
 
-  return (
-    <div className="relative isolate space-y-6">
-      <AdminStyles />
+  const summaryCards: SummaryCard[] = [
+    {
+      label: "Total Siswa Terdaftar",
+      period: "Semua waktu",
+      value: totalUsers.toLocaleString("id-ID"),
+      hint: "Seluruh akun siswa yang terdaftar di GradeUp.",
+      icon: Users,
+      chip: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
+    },
+    {
+      label: "Siswa Belajar",
+      period: "30 hari terakhir",
+      value: activeStudents.toLocaleString("id-ID"),
+      hint: "Siswa unik yang membuka materi/latihan atau memulai ujian (WIB).",
+      icon: GraduationCap,
+      chip: "bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300",
+    },
+    {
+      label: "Premium Aktif",
+      period: "Sekarang",
+      value: data.premiumActive.toLocaleString("id-ID"),
+      hint: "Siswa dengan Premium yang masa berlakunya belum habis.",
+      icon: Crown,
+      chip: "bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
+    },
+    {
+      label: "Pendapatan Premium",
+      period: "Bulan ini",
+      value: formatRupiah(currentMonthRevenue),
+      hint: "Transaksi Production berstatus settlement bulan berjalan.",
+      icon: Wallet,
+      chip: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
+    },
+  ];
 
-      <div className={cn(heroPanel, "gu-reveal p-4 sm:p-6")}>
-        <PanelGlow />
-
-        <PageHeader
-          title="Overview Admin"
-          description="Pantau kondisi dan perkembangan platform GradeUp. Data diperbarui otomatis tiap 30 detik saat tab terlihat."
-          actions={
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => void loadOverview()}
-              disabled={loading || refreshing}
-              className="gap-2 rounded-xl border-slate-300 bg-white/80 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900/80 dark:hover:border-teal-700 dark:hover:bg-slate-800"
-            >
-              <RefreshCw
-                className={cn(
-                  "h-4 w-4",
-                  refreshing && "animate-spin"
-                )}
-              />
-              Muat Ulang
-            </Button>
-          }
-        />
+  const examActivity = data.recentExamActivity;
+  const examRow = (activity: RecentExamActivity) => (
+    <div key={activity.id} className={`flex items-center gap-3 ${rowHover}`}>
+      <Avatar className="h-9 w-9 shrink-0">
+        <AvatarFallback>{initials(activity.studentName)}</AvatarFallback>
+      </Avatar>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-semibold">{activity.studentName}</p>
+        <p className="truncate text-xs text-muted-foreground">{activity.examTitle}</p>
+        <p className="text-[11px] text-muted-foreground">
+          Mulai {formatDateTime(activity.startedAt)}
+          {activity.status === "in_progress" && activity.expiresAt
+            ? `, batas ${formatDateTime(activity.expiresAt)}`
+            : ""}
+        </p>
       </div>
-
-      <div
-        className={cn(
-          panelSurface,
-          "gu-reveal gu-reveal-1 flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3"
-        )}
+      <Badge
+        variant={activity.status === "in_progress" ? "default" : activity.status === "completed" ? "muted" : "outline"}
+        className={activity.status === "expired" ? "shrink-0 border-amber-300 text-amber-700 dark:border-amber-700 dark:text-amber-300" : "shrink-0"}
       >
-        <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-teal-700 dark:bg-emerald-950 dark:text-emerald-300">
-            <FileSpreadsheet className="h-4 w-4" />
-          </span>
+        {activity.status === "in_progress" ? "Sedang mengerjakan" : activity.status === "completed" ? "Selesai" : "Belum selesai (kedaluwarsa)"}
+      </Badge>
+    </div>
+  );
 
-          <div>
-            <p className="flex items-center gap-2 text-sm font-medium">
-              Data dashboard
-              <span
-                aria-hidden="true"
-                className="relative flex h-2 w-2"
-              >
-                <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400/70 motion-safe:animate-ping" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-              </span>
+  return (
+    <div className="mx-auto w-full max-w-[1400px] space-y-6 pb-4">
+      {/* JUDUL */}
+      <header className="flex flex-wrap items-end justify-between gap-4 pt-1">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+            Dasbor Operasional
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            GradeUp — siswa, ujian, promo, dan kesehatan sistem dalam satu pandangan.
+          </p>
+          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+            <span className="relative flex h-2 w-2" aria-hidden="true">
+              <span className="absolute h-full w-full rounded-full bg-emerald-400/70 motion-safe:animate-ping" />
+              <span className="relative h-2 w-2 rounded-full bg-emerald-500" />
+            </span>
+            {data.generatedAt ? `Diperbarui ${formatDateTime(data.generatedAt)}` : "Waktu pembaruan tidak tersedia"}
+            <span aria-hidden="true">·</span>
+            <span>otomatis tiap 30 detik saat tab terlihat</span>
+          </p>
+          {refreshError ? (
+            <p className="mt-2 max-w-xl rounded-2xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+              Pembaruan terakhir gagal, menampilkan data terakhir yang berhasil dimuat. {refreshError}
             </p>
-            <p className="text-xs text-muted-foreground">
-              Terhubung langsung dengan database Supabase,
-              diperbarui otomatis tiap 30 detik saat tab terlihat
-            </p>
-            {refreshError ? (
-              <p className="mt-1 text-xs font-medium text-amber-700 dark:text-amber-300">
-                Pembaruan terakhir gagal, menampilkan data
-                terakhir yang berhasil dimuat. {refreshError}
-              </p>
-            ) : null}
-          </div>
+          ) : null}
         </div>
+        <Button
+          onClick={() => void loadOverview()}
+          disabled={loading || refreshing}
+          className="min-h-11 gap-2 rounded-2xl bg-emerald-600 px-4 text-white hover:bg-emerald-700"
+        >
+          <RefreshCw className={cn("h-4 w-4", refreshing && "animate-spin")} />
+          Muat Ulang
+        </Button>
+      </header>
 
-        <Badge variant="outline">
-          {data.generatedAt
-            ? `Diperbarui ${formatDateTime(data.generatedAt)}`
-            : "Waktu pembaruan tidak tersedia"}
-        </Badge>
-      </div>
+      {/* KARTU RINGKASAN BESAR */}
+      <SummaryCards cards={summaryCards} />
 
-      {/* STATISTIK UTAMA */}
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatFrame>
-          <StatCard
-            label="Total Siswa"
-            value={totalUsers.toLocaleString("id-ID")}
-            icon={Users}
-            hint="Siswa terdaftar"
-          />
-        </StatFrame>
-
-        <StatFrame delay="gu-reveal-1">
-          <StatCard
-            label="Siswa Belajar 30 Hari"
-            value={activeStudents.toLocaleString("id-ID")}
-            icon={GraduationCap}
-            hint="Membuka materi/latihan atau memulai ujian, 30 hari terakhir (WIB)"
-          />
-        </StatFrame>
-
-        <StatFrame delay="gu-reveal-2">
-          <StatCard
-            label="Paket Ujian"
-            value={String(data.examPackagesTotal)}
-            icon={ClipboardList}
-            hint={`${publishedPackages} paket dipublikasikan`}
-          />
-        </StatFrame>
-
-        <StatFrame delay="gu-reveal-2">
-          <StatCard
-            label="Pendapatan"
-            value={formatRupiah(currentMonthRevenue)}
-            icon={Wallet}
-            hint="Transaksi Production settlement bulan ini"
-          />
-        </StatFrame>
-      </div>
-
-      {/* SEDANG MENGERJAKAN UJIAN + AKTIVITAS UJIAN TERBARU */}
-
-      <Card className={cn(chartSurface, "overflow-hidden")}>
-        <CardHeader className="flex-row items-center justify-between space-y-0 border-b border-emerald-200/50 bg-emerald-50/50 dark:border-emerald-900/40 dark:bg-slate-800/40">
-          <CardTitle>Sedang Mengerjakan Ujian</CardTitle>
-
-          <Badge
-            variant={
-              data.examSessionsInProgress > 0
-                ? "default"
-                : "muted"
-            }
-          >
-            Sekarang
-          </Badge>
-        </CardHeader>
-
-        <CardContent className="space-y-5 pt-5">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <p className="text-3xl font-bold tracking-tight">
-              {data.examStudentsInProgress.toLocaleString(
-                "id-ID"
-              )}{" "}
-              siswa
-              <span className="text-muted-foreground">
-                {" "}
-                /{" "}
-                {data.examSessionsInProgress.toLocaleString(
-                  "id-ID"
-                )}{" "}
-                sesi
-              </span>
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {data.examSessionsInProgress > 0
-                ? "Sesi ujian yang masih dalam batas durasi paketnya."
-                : "Saat ini tidak ada siswa yang sedang mengerjakan ujian."}
-            </p>
-          </div>
-
-          <div>
-            <p className="text-sm font-semibold">
-              Aktivitas Ujian Terbaru
-            </p>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              Maksimal 10 sesi terakhir menurut waktu mulai
-              ujian.
-            </p>
-
-            {data.recentExamActivity.length > 0 ? (
-              <div className="mt-3 space-y-1">
-                {data.recentExamActivity.map((activity) => (
-                  <div
-                    key={activity.id}
-                    className={`flex items-center gap-3 ${rowHover}`}
-                  >
-                    <Avatar className="h-9 w-9 shrink-0 ring-2 ring-emerald-200/70 dark:ring-emerald-900/60">
-                      <AvatarFallback>
-                        {initials(activity.studentName)}
-                      </AvatarFallback>
-                    </Avatar>
-
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold">
-                        {activity.studentName}
-                      </p>
-                      <p className="truncate text-xs text-muted-foreground">
-                        {activity.examTitle}
-                      </p>
-                      <p className="text-[11px] text-muted-foreground">
-                        Mulai{" "}
-                        {formatDateTime(activity.startedAt)}
-                        {activity.status === "in_progress" &&
-                        activity.expiresAt
-                          ? `, batas ${formatDateTime(
-                              activity.expiresAt
-                            )}`
-                          : ""}
-                      </p>
-                    </div>
-
-                    <Badge
-                      variant={
-                        activity.status === "in_progress"
-                          ? "default"
-                          : activity.status === "completed"
-                            ? "muted"
-                            : "outline"
-                      }
-                      className={
-                        activity.status === "expired"
-                          ? "shrink-0 border-amber-300 text-amber-700 dark:border-amber-700 dark:text-amber-300"
-                          : "shrink-0"
-                      }
-                    >
-                      {activity.status === "in_progress"
-                        ? "Sedang mengerjakan"
-                        : activity.status === "completed"
-                          ? "Selesai"
-                          : "Belum selesai (kedaluwarsa)"}
-                    </Badge>
-                  </div>
-                ))}
+      {/* GRAFIK PERKEMBANGAN + PANEL PERHATIAN */}
+      <div className="grid items-start gap-6 xl:grid-cols-3">
+        <div className="min-w-0 xl:col-span-2">
+          <GrowthStatsPanel />
+        </div>
+        <div className="min-w-0 space-y-6">
+          <OnlineStudentsPanel />
+          <section className={`${panelSurface} p-5 sm:p-6`}>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="flex items-center gap-2 text-base font-bold">
+                  <ClipboardList className="h-5 w-5 text-emerald-700 dark:text-emerald-300" />
+                  Sedang Mengerjakan Ujian
+                </h2>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Sesi yang masih dalam batas durasi paketnya.
+                </p>
               </div>
-            ) : (
-              <p className="mt-3 py-4 text-center text-sm text-muted-foreground">
-                Belum ada aktivitas ujian.
+              <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
+                Sekarang
+              </span>
+            </div>
+            <p className="mt-5 text-4xl font-bold tracking-tight">
+              {data.examStudentsInProgress.toLocaleString("id-ID")}
+              <span className="text-lg font-semibold text-muted-foreground"> siswa</span>
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {data.examSessionsInProgress.toLocaleString("id-ID")} sesi ujian berjalan
+              {data.examSessionsInProgress === 0 ? " — belum ada yang mengerjakan saat ini." : "."}
+            </p>
+            <div className="mt-5 border-t border-slate-100 pt-4 dark:border-slate-800">
+              <p className="text-sm font-semibold">Paket Ujian</p>
+              <p className="mt-1 text-2xl font-bold tracking-tight">
+                {data.examPackagesPublished.toLocaleString("id-ID")}
+                <span className="text-sm font-semibold text-muted-foreground"> terbit</span>
               </p>
-            )}
+              <p className="mt-1 text-xs text-muted-foreground">
+                dari {data.examPackagesTotal.toLocaleString("id-ID")} paket keseluruhan.
+              </p>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      {/* AKTIVITAS UJIAN TERBARU: 5 tampil, sisanya dilipat */}
+      <Card className={`${panelSurface} overflow-hidden`}>
+        <CardHeader className="flex-row items-center justify-between space-y-0">
+          <div>
+            <CardTitle>Aktivitas Ujian Terbaru</CardTitle>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Maksimal 10 sesi terakhir menurut waktu mulai ujian.
+            </p>
           </div>
+          <Badge variant="outline">10 terakhir</Badge>
+        </CardHeader>
+        <CardContent className="pt-0">
+          {examActivity.length > 0 ? (
+            <>
+              <div className="space-y-1">{examActivity.slice(0, 5).map(examRow)}</div>
+              {examActivity.length > 5 ? (
+                <details className="group mt-2">
+                  <summary className="cursor-pointer list-none rounded-2xl px-2 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-950/40 [&::-webkit-details-marker]:hidden">
+                    <span className="group-open:hidden">Lihat {examActivity.length - 5} aktivitas berikutnya</span>
+                    <span className="hidden group-open:inline">Tutup</span>
+                  </summary>
+                  <div className="space-y-1">{examActivity.slice(5).map(examRow)}</div>
+                </details>
+              ) : null}
+            </>
+          ) : (
+            <p className="py-6 text-center text-sm text-muted-foreground">Belum ada aktivitas ujian.</p>
+          )}
         </CardContent>
       </Card>
 
-      {/* SISWA ONLINE: aktif 1 jam terakhir */}
-      <OnlineStudentsPanel />
-
-      {/* PERKEMBANGAN HARIAN: ringkasan penting di atas */}
-      <GrowthStatsPanel />
-
-      {/* PROMO + PENGGINAT */}
+      {/* PROMO + PENGINGAT */}
       <PremiumPromoStatusPanel />
 
-      {/* STATUS SISTEM: rincian teknis di bawah */}
+      {/* STATUS SISTEM */}
       <SystemStatusPanel />
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* REGISTRASI TERBARU */}
-
-        <Card className={cn(chartSurface, "overflow-hidden")}>
-          <CardHeader className="flex-row items-center justify-between space-y-0 border-b border-emerald-200/50 bg-emerald-50/50 dark:border-emerald-900/40 dark:bg-slate-800/40">
+      {/* REGISTRASI + TRANSAKSI */}
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <Card className={`${panelSurface} overflow-hidden`}>
+          <CardHeader className="flex-row items-center justify-between space-y-0">
             <CardTitle>Registrasi Terbaru</CardTitle>
-
-            <Button
-              asChild
-              variant="ghost"
-              size="sm"
-              className="rounded-xl hover:bg-emerald-100/70 dark:hover:bg-emerald-950/50"
-            >
+            <Button asChild variant="ghost" size="sm" className="rounded-xl">
               <Link to="/admin/users">Semua</Link>
             </Button>
           </CardHeader>
-
-          <CardContent className="space-y-4 pt-5">
+          <CardContent className="space-y-1 pt-0">
             {recentUsers.length > 0 ? (
               recentUsers.map((user) => (
-                <div
-                  key={user.id}
-                  className={`flex items-center gap-3 ${rowHover}`}
-                >
-                  <Avatar className="h-9 w-9 ring-2 ring-emerald-200/70 dark:ring-emerald-900/60">
-                    <AvatarFallback>
-                      {initials(user.name)}
-                    </AvatarFallback>
+                <div key={user.id} className={`flex items-center gap-3 ${rowHover}`}>
+                  <Avatar className="h-9 w-9">
+                    <AvatarFallback>{initials(user.name)}</AvatarFallback>
                   </Avatar>
-
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold">
-                      {user.name}
-                    </p>
-
+                    <p className="truncate text-sm font-semibold">{user.name}</p>
                     <p className="truncate text-xs text-muted-foreground">
-                      {user.joinedAt
-                        ? formatDate(user.joinedAt)
-                        : "Tanggal tidak tersedia"}
+                      {user.joinedAt ? formatDate(user.joinedAt) : "Tanggal tidak tersedia"}
                     </p>
                   </div>
-
-                  <Badge
-                    variant={
-                      user.plan === "Premium"
-                        ? "default"
-                        : user.plan === "Premium Dijeda"
-                          ? "warning"
-                          : "muted"
-                    }
-                  >
+                  <Badge variant={user.plan === "Premium" ? "default" : user.plan === "Premium Dijeda" ? "warning" : "muted"}>
                     {user.plan}
                   </Badge>
                 </div>
               ))
             ) : (
               <div className="py-8 text-center">
-                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-teal-700 dark:bg-emerald-950 dark:text-emerald-300">
+                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
                   <Users className="h-7 w-7" />
                 </span>
-                <p className="mt-3 text-sm font-medium">
-                  Belum ada siswa
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Registrasi siswa akan muncul di sini.
-                </p>
+                <p className="mt-3 text-sm font-medium">Belum ada siswa</p>
+                <p className="mt-1 text-xs text-muted-foreground">Registrasi siswa akan muncul di sini.</p>
               </div>
             )}
           </CardContent>
         </Card>
 
-        {/* TRANSAKSI TERBARU */}
-
-        <Card className={cn(chartSurface, "overflow-hidden")}>
-          <CardHeader className="flex-row items-center justify-between space-y-0 border-b border-emerald-200/50 bg-emerald-50/50 dark:border-emerald-900/40 dark:bg-slate-800/40">
+        <Card className={`${panelSurface} overflow-hidden`}>
+          <CardHeader className="flex-row items-center justify-between space-y-0">
             <CardTitle>Transaksi Terbaru</CardTitle>
-
-            <Button
-              asChild
-              variant="ghost"
-              size="sm"
-              className="rounded-xl hover:bg-emerald-100/70 dark:hover:bg-emerald-950/50"
-            >
+            <Button asChild variant="ghost" size="sm" className="rounded-xl">
               <Link to="/admin/transactions">Semua</Link>
             </Button>
           </CardHeader>
-
-          <CardContent className="space-y-4 pt-5">
+          <CardContent className="space-y-1 pt-0">
             {recentTransactions.length > 0 ? (
               recentTransactions.map((transaction) => (
-                <div
-                  key={transaction.id}
-                  className={`flex items-center justify-between gap-3 ${rowHover}`}
-                >
+                <div key={transaction.id} className={`flex items-center justify-between gap-3 ${rowHover}`}>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold">
-                      {transaction.userName}
-                    </p>
-
-                    <p className="text-xs text-muted-foreground">
-                      {formatRupiah(transaction.amount)}
-                    </p>
-
+                    <p className="truncate text-sm font-semibold">{transaction.userName}</p>
+                    <p className="text-xs text-muted-foreground">{formatRupiah(transaction.amount)}</p>
                     <p className="text-[11px] text-muted-foreground">
-                      {transaction.createdAt
-                        ? formatDate(transaction.createdAt)
-                        : "Tanggal tidak tersedia"}
+                      {transaction.createdAt ? formatDate(transaction.createdAt) : "Tanggal tidak tersedia"}
                     </p>
                   </div>
-
                   <PaymentBadge
                     status={
-                      transaction.status === "settlement"
-                        ? "Berhasil"
-                        : transaction.status === "pending"
-                          ? "Menunggu"
-                          : transaction.status === "refund"
-                            ? "Refund"
-                            : "Gagal"
+                      transaction.status === "settlement" ? "Berhasil"
+                      : transaction.status === "pending" ? "Menunggu"
+                      : transaction.status === "refund" ? "Refund"
+                      : "Gagal"
                     }
                   />
                 </div>
               ))
             ) : (
               <div className="py-8 text-center">
-                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-teal-700 dark:bg-emerald-950 dark:text-emerald-300">
+                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
                   <Wallet className="h-7 w-7" />
                 </span>
-
-                <p className="mt-3 text-sm font-medium">
-                  Belum ada transaksi Production
-                </p>
-
+                <p className="mt-3 text-sm font-medium">Belum ada transaksi Production</p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   Transaksi Production pengguna akan muncul di sini.
                 </p>
@@ -818,53 +624,27 @@ export default function AdminOverviewPage() {
         </Card>
       </div>
 
-      {/* KETERANGAN STATISTIK: dilipat, definisi ringkas */}
-      <details className={cn(insetPanel, "group p-4")}>
+      {/* KETERANGAN STATISTIK */}
+      <details className={`${insetPanel} group p-4 sm:p-5`}>
         <summary className="flex cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-teal-700 dark:bg-emerald-950 dark:text-emerald-300">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
             <AlertCircle className="h-4 w-4" />
           </span>
           <span className="text-sm font-medium">Keterangan statistik</span>
-          <span className="ml-auto text-xs font-semibold text-teal-700 group-open:hidden dark:text-emerald-300">
-            Lihat definisi
-          </span>
-          <span className="ml-auto hidden text-xs font-semibold text-teal-700 group-open:inline dark:text-emerald-300">
-            Tutup
-          </span>
+          <span className="ml-auto text-xs font-semibold text-emerald-700 group-open:hidden dark:text-emerald-300">Lihat definisi</span>
+          <span className="ml-auto hidden text-xs font-semibold text-emerald-700 group-open:inline dark:text-emerald-300">Tutup</span>
         </summary>
         <ul className="mt-3 list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-muted-foreground sm:columns-2 sm:gap-8">
-          <li>
-            <strong>Pendapatan:</strong> hanya transaksi Duitku Production
-            berstatus settlement; Sandbox tidak dihitung.
-          </li>
-          <li>
-            <strong>Siswa Belajar 30 Hari:</strong> siswa unik yang membuka
-            materi/latihan atau memulai ujian dalam 30 hari kalender WIB
-            termasuk hari ini.
-          </li>
-          <li>
-            <strong>Sedang Mengerjakan Ujian:</strong> sesi yang masih dalam
-            batas durasi paketnya; sesi kedaluwarsa tidak dihitung.
-          </li>
-          <li>
-            <strong>Aktivitas ujian:</strong> waktu yang tampil adalah waktu
-            mulai sesi, maksimal 10 sesi terakhir.
-          </li>
-          <li>
-            <strong>Paket ujian:</strong> total seluruh paket; angka
-            dipublikasikan hanya paket berstatus terbit.
-          </li>
-          <li>
-            <strong>Perkembangan Harian:</strong> memakai tanggal WIB; online
-            hari ini adalah siswa unik yang aktif hari itu.
-          </li>
-          <li>
-            Data diperbarui otomatis tiap 30 detik saat tab terlihat.
-          </li>
+          <li><strong>Pendapatan Premium:</strong> hanya transaksi Duitku Production berstatus settlement bulan berjalan; Sandbox tidak dihitung.</li>
+          <li><strong>Siswa Belajar:</strong> siswa unik yang membuka materi/latihan atau memulai ujian dalam 30 hari kalender WIB termasuk hari ini.</li>
+          <li><strong>Premium Aktif:</strong> siswa yang masa Premiumnya belum habis saat data dibuat.</li>
+          <li><strong>Sedang Mengerjakan Ujian:</strong> sesi yang masih dalam batas durasi paketnya; sesi kedaluwarsa tidak dihitung.</li>
+          <li><strong>Aktivitas ujian:</strong> waktu yang tampil adalah waktu mulai sesi, maksimal 10 sesi terakhir.</li>
+          <li><strong>Paket ujian:</strong> angka terbit hanya paket berstatus terbit, dari total seluruh paket.</li>
+          <li><strong>Perkembangan Harian:</strong> memakai tanggal WIB; online hari ini adalah siswa unik yang aktif hari itu.</li>
+          <li>Data diperbarui otomatis tiap 30 detik saat tab terlihat.</li>
         </ul>
       </details>
-
-      <AdminDecor />
     </div>
   );
 }
