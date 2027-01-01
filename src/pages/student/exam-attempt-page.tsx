@@ -128,12 +128,12 @@ function TimerBadge({ expiresAt }: { expiresAt: string | null }) {
   return (
     <div
       className={cn(
-        "flex min-w-[112px] items-center justify-center gap-2 rounded-xl border px-3 py-2 font-mono text-sm font-extrabold tabular-nums transition-colors sm:min-w-[132px] sm:px-4",
+        "flex min-w-[112px] items-center justify-center gap-2 rounded-full border px-4 py-2.5 font-mono text-base font-extrabold tabular-nums transition-colors sm:min-w-[140px] sm:px-5",
         timeCritical
           ? "animate-pulse border-red-500/50 bg-red-500/15 text-red-600 dark:text-red-400"
           : timeLow
             ? "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300"
-            : "border-border bg-card text-foreground"
+            : "border-emerald-900/10 bg-emerald-50 text-teal-800 dark:border-white/10 dark:bg-emerald-500/10 dark:text-emerald-200"
       )}
       role="timer"
       aria-label="Sisa waktu"
@@ -755,9 +755,9 @@ export default function ExamAttemptPage() {
   if (submitted) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
-        <Card className="w-full max-w-2xl overflow-hidden border-border shadow-xl">
-          <div className="bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 px-6 py-10 text-center text-white sm:px-10">
-            <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-3xl border border-white/25 bg-white/15 shadow-lg">
+        <Card className="gu-ops-card w-full max-w-2xl overflow-hidden">
+          <div className="bg-emerald-50 px-6 py-10 text-center text-slate-950 dark:bg-emerald-500/10 dark:text-white sm:px-10">
+            <div className="gu-icon-chip mx-auto mb-4 h-20 w-20">
               {finalPassed ? (
                 <Trophy className="h-10 w-10" />
               ) : (
@@ -765,7 +765,7 @@ export default function ExamAttemptPage() {
               )}
             </div>
 
-            <Badge className="border-white/25 bg-white/15 text-white hover:bg-white/20">
+            <Badge className="gu-period-pill border-0 px-3 py-1 hover:bg-teal-50">
               Ujian selesai
             </Badge>
 
@@ -775,7 +775,7 @@ export default function ExamAttemptPage() {
                 : "Ujian berhasil dikumpulkan"}
             </h1>
 
-            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-white/80">
+            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               Hasil pengerjaan untuk <strong>{exam.title}</strong> telah
               diproses dan disimpan.
             </p>
@@ -783,11 +783,11 @@ export default function ExamAttemptPage() {
 
           <CardContent className="space-y-6 p-5 sm:p-8">
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-2xl border border-border bg-muted/40 p-5 text-center">
+              <div className="gu-ops-card p-5 text-center">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Skor akhir
                 </p>
-                <p className="mt-2 text-3xl font-black tracking-tight text-foreground">
+                <p className="gu-metric-value mt-2 text-4xl">
                   {finalScore}%
                   <span className="text-base font-semibold text-muted-foreground">
                     {" "}/ 100%
@@ -799,7 +799,7 @@ export default function ExamAttemptPage() {
                 <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                   XP diperoleh
                 </p>
-                <p className="mt-2 flex items-center justify-center gap-1.5 text-3xl font-black text-emerald-700 dark:text-emerald-300">
+                <p className="gu-metric-value mt-2 flex items-center justify-center gap-1.5 text-4xl text-emerald-700 dark:text-emerald-300">
                   <Zap className="h-6 w-6 fill-current" />
                   +{earnedXp}
                 </p>
@@ -807,32 +807,32 @@ export default function ExamAttemptPage() {
             </div>
 
             <div className="grid grid-cols-3 gap-2">
-              <div className="rounded-xl bg-emerald-500/10 p-3 text-center">
+              <div className="rounded-2xl bg-emerald-50 p-4 text-center dark:bg-emerald-500/10">
                 <CheckCircle2 className="mx-auto h-5 w-5 text-emerald-600 dark:text-emerald-400" />
                 <p className="mt-2 text-xs text-muted-foreground">Benar</p>
-                <p className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400">
+                <p className="gu-metric-value text-2xl text-emerald-600 dark:text-emerald-300">
                   {finalCorrect}
                 </p>
               </div>
 
-              <div className="rounded-xl bg-red-500/10 p-3 text-center">
+              <div className="rounded-2xl bg-red-50 p-4 text-center dark:bg-red-500/10">
                 <AlertCircle className="mx-auto h-5 w-5 text-red-600 dark:text-red-400" />
                 <p className="mt-2 text-xs text-muted-foreground">Salah</p>
-                <p className="text-xl font-extrabold text-red-600 dark:text-red-400">
+                <p className="gu-metric-value text-2xl text-red-600 dark:text-red-300">
                   {finalWrong}
                 </p>
               </div>
 
-              <div className="rounded-xl bg-muted p-3 text-center">
+              <div className="rounded-2xl bg-slate-50 p-4 text-center dark:bg-slate-800/60">
                 <CircleHelp className="mx-auto h-5 w-5 text-muted-foreground" />
                 <p className="mt-2 text-xs text-muted-foreground">Kosong</p>
-                <p className="text-xl font-extrabold text-foreground">
+                <p className="gu-metric-value text-2xl">
                   {finalUnanswered}
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-col gap-3 rounded-xl border border-border bg-muted/30 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 rounded-2xl border border-emerald-900/10 bg-emerald-50/60 p-4 dark:border-white/10 dark:bg-emerald-950/30 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-sm font-bold text-foreground">
                   Status kelulusan
@@ -858,7 +858,7 @@ export default function ExamAttemptPage() {
               <Button
                 variant="outline"
                 size="lg"
-                className="min-h-12 w-full sm:flex-1"
+                className="min-h-12 w-full rounded-full sm:flex-1"
                 asChild
               >
                 <Link to="/dashboard/exams">Daftar Paket Ujian</Link>
@@ -866,7 +866,7 @@ export default function ExamAttemptPage() {
 
               <Button
                 size="lg"
-                className="min-h-12 w-full bg-emerald-600 font-bold text-white hover:bg-emerald-700 sm:flex-1"
+                className="min-h-12 w-full rounded-full bg-emerald-600 font-bold text-white hover:bg-emerald-700 sm:flex-1"
                 asChild
               >
                 <Link to="/dashboard/results">Lihat Hasil Belajar</Link>
@@ -882,7 +882,7 @@ export default function ExamAttemptPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* Header ujian */}
-      <header className="sticky top-0 z-30 border-b border-border bg-background/95 shadow-sm backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-emerald-900/[0.08] bg-white shadow-sm dark:border-white/10 dark:bg-slate-900">
         <div className="container flex min-h-[68px] items-center justify-between gap-3 py-2">
           <div className="flex min-w-0 items-center gap-3">
             <Logo compact />
@@ -908,7 +908,7 @@ export default function ExamAttemptPage() {
 
             <Button
               onClick={() => setConfirmOpen(true)}
-              className="hidden bg-primary font-bold text-primary-foreground shadow-sm sm:inline-flex"
+              className="hidden rounded-full bg-primary font-bold text-primary-foreground shadow-sm sm:inline-flex"
               disabled={submitting}
             >
               {submitting ? (
@@ -925,7 +925,7 @@ export default function ExamAttemptPage() {
 
         <div className="h-1.5 bg-muted">
           <div
-            className="h-full rounded-r-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-300"
+            className="h-full rounded-r-full bg-emerald-500 transition-all duration-300"
             style={{ width: `${progressPercentage}%` }}
           />
         </div>
@@ -977,12 +977,12 @@ export default function ExamAttemptPage() {
             </div>
           </div>
 
-          <Card className="overflow-hidden border-border shadow-sm">
-            <div className="h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500" />
+          <Card className="gu-ops-card overflow-hidden">
+            <div className="h-1 bg-emerald-500" />
 
-            <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 border-b border-border bg-muted/20 px-5 py-4 sm:px-7">
+            <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 border-b border-emerald-900/[0.07] bg-emerald-50/60 px-5 py-4 dark:border-white/10 dark:bg-emerald-950/30 sm:px-7">
               <div className="flex items-center gap-2">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-sm font-black text-primary">
+                <span className="gu-icon-chip h-10 w-10 text-sm font-extrabold">
                   {current + 1}
                 </span>
                 <div>
@@ -1007,7 +1007,7 @@ export default function ExamAttemptPage() {
                 onClick={toggleFlag}
                 aria-pressed={flagged.has(currentQuestion.id)}
                 className={cn(
-                  "shrink-0",
+                  "shrink-0 rounded-full",
                   flagged.has(currentQuestion.id) &&
                     "border-amber-500/30 bg-amber-500/10 text-amber-700 hover:bg-amber-500/15 dark:text-amber-300"
                 )}
@@ -1060,7 +1060,7 @@ export default function ExamAttemptPage() {
                     return (
                       <div
                         key={statement.id}
-                        className="rounded-2xl border border-border bg-card p-4"
+                        className="gu-ops-card p-4 sm:p-5"
                       >
                         <QuestionText
                           text={`${stmtIndex + 1}. ${statement.text}`}
@@ -1098,7 +1098,7 @@ export default function ExamAttemptPage() {
                                   );
                                 }}
                                 className={cn(
-                                  "flex-1 rounded-xl border-2 px-3 py-2.5 text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed sm:flex-none sm:px-6",
+                                  "flex-1 rounded-full border-2 px-4 py-3 text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed sm:flex-none sm:px-6",
                                   active && value === "Benar" &&
                                     "border-emerald-600 bg-emerald-600/10 text-emerald-700 dark:text-emerald-400",
                                   active && value === "Salah" &&
@@ -1138,10 +1138,10 @@ export default function ExamAttemptPage() {
                       <label
                         key={option.id}
                         className={cn(
-                          "flex w-full cursor-pointer items-start gap-3 rounded-2xl border-2 p-3.5 text-left transition-all sm:items-center sm:p-4",
+                          "flex w-full cursor-pointer items-start gap-3 rounded-[1.25rem] border-2 p-4 text-left transition-all sm:items-center sm:gap-4 sm:p-5",
                           picked
-                            ? "border-primary bg-primary/[0.07] shadow-sm"
-                            : "border-border bg-card hover:border-primary/40 hover:bg-muted/50"
+                            ? "border-emerald-500 bg-emerald-50/80 shadow-sm dark:bg-emerald-500/10"
+                            : "border-emerald-900/10 bg-white hover:border-emerald-400 hover:bg-emerald-50/60 dark:border-white/10 dark:bg-slate-900 dark:hover:bg-emerald-950/30"
                         )}
                       >
                         <input
@@ -1170,10 +1170,10 @@ export default function ExamAttemptPage() {
                         />
                         <span
                           className={cn(
-                            "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold",
+                            "flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-extrabold",
                             picked
                               ? "bg-primary text-primary-foreground"
-                              : "bg-muted text-muted-foreground"
+                              : "bg-emerald-50 text-teal-700 dark:bg-emerald-500/10 dark:text-emerald-300"
                           )}
                         >
                           {option.id}
@@ -1212,18 +1212,18 @@ export default function ExamAttemptPage() {
                       }
                       disabled={submitting}
                       className={cn(
-                        "group flex w-full items-start gap-3 rounded-2xl border-2 p-3.5 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-70 sm:items-center sm:gap-4 sm:p-4",
+                        "group flex w-full items-start gap-3 rounded-[1.25rem] border-2 p-4 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-70 sm:items-center sm:gap-4 sm:p-5",
                         selected
-                          ? "border-primary bg-primary/[0.07] shadow-sm"
-                          : "border-border bg-card hover:border-primary/40 hover:bg-muted/50"
+                          ? "border-emerald-500 bg-emerald-50/80 shadow-sm dark:bg-emerald-500/10"
+                          : "border-emerald-900/10 bg-white hover:border-emerald-400 hover:bg-emerald-50/60 dark:border-white/10 dark:bg-slate-900 dark:hover:bg-emerald-950/30"
                       )}
                     >
                       <span
                         className={cn(
-                          "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold transition-all",
+                          "flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-extrabold transition-all",
                           selected
                             ? "bg-primary text-primary-foreground shadow-sm"
-                            : "bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary"
+                            : "bg-emerald-50 text-teal-700 group-hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-300"
                         )}
                       >
                         {option.id || String.fromCharCode(65 + index)}
@@ -1252,7 +1252,7 @@ export default function ExamAttemptPage() {
               <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
                 <Button
                   variant="outline"
-                  className="w-full sm:w-auto"
+                  className="w-full rounded-full sm:w-auto"
                   disabled={current === 0 || submitting}
                   onClick={() => setCurrent((previous) => previous - 1)}
                 >
@@ -1262,7 +1262,7 @@ export default function ExamAttemptPage() {
 
                 {current < questions.length - 1 ? (
                   <Button
-                    className="w-full font-bold sm:w-auto"
+                    className="w-full rounded-full font-bold sm:w-auto"
                     onClick={() => setCurrent((previous) => previous + 1)}
                     disabled={submitting}
                   >
@@ -1271,7 +1271,7 @@ export default function ExamAttemptPage() {
                   </Button>
                 ) : (
                   <Button
-                    className="w-full bg-emerald-600 font-bold text-white hover:bg-emerald-700 sm:w-auto"
+                    className="w-full rounded-full bg-emerald-600 font-bold text-white hover:bg-emerald-700 sm:w-auto"
                     onClick={() => setConfirmOpen(true)}
                     disabled={submitting}
                   >
@@ -1284,7 +1284,7 @@ export default function ExamAttemptPage() {
           </Card>
 
           {/* Navigasi ringkas untuk layar kecil */}
-          <Card className="border-border lg:hidden">
+          <Card className="gu-ops-card lg:hidden">
             <CardContent className="space-y-4 p-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
@@ -1315,7 +1315,7 @@ export default function ExamAttemptPage() {
                       }${isFlag ? ", ditandai" : ""}`}
                       aria-current={index === current ? "step" : undefined}
                       className={cn(
-                        "relative flex h-10 items-center justify-center rounded-xl border text-sm font-bold transition-all",
+                        "relative flex h-11 items-center justify-center rounded-full border text-sm font-bold tabular-nums transition-all",
                         index === current &&
                           "border-primary bg-primary text-primary-foreground ring-2 ring-primary/20",
                         index !== current &&
@@ -1340,8 +1340,8 @@ export default function ExamAttemptPage() {
 
         {/* Panel samping desktop */}
         <aside className="hidden space-y-4 lg:block">
-          <Card className="sticky top-24 overflow-hidden border-border shadow-sm">
-            <div className="border-b border-border bg-muted/30 px-5 py-4">
+          <Card className="gu-ops-card sticky top-24 overflow-hidden">
+            <div className="border-b border-emerald-900/[0.07] bg-emerald-50/60 px-5 py-4 dark:border-white/10 dark:bg-emerald-950/30">
               <div className="flex items-center gap-2">
                 <LayoutGrid className="h-4 w-4 text-primary" />
                 <CardTitle className="text-base">Navigasi Soal</CardTitle>
@@ -1371,7 +1371,7 @@ export default function ExamAttemptPage() {
                       }${isFlag ? ", ditandai" : ""}`}
                       aria-current={index === current ? "step" : undefined}
                       className={cn(
-                        "relative flex h-11 items-center justify-center rounded-xl border text-sm font-bold transition-all",
+                        "relative flex h-11 items-center justify-center rounded-full border text-sm font-bold tabular-nums transition-all",
                         index === current &&
                           "border-primary bg-primary text-primary-foreground shadow-sm ring-2 ring-primary/20",
                         index !== current &&
@@ -1401,23 +1401,23 @@ export default function ExamAttemptPage() {
                 <Progress value={progressPercentage} className="h-2" />
 
                 <div className="grid grid-cols-2 gap-2 pt-1">
-                  <div className="rounded-xl bg-emerald-500/10 p-3">
+                  <div className="rounded-2xl bg-emerald-50 p-3.5 dark:bg-emerald-500/10">
                     <p className="text-xs text-muted-foreground">Dijawab</p>
-                    <p className="mt-1 text-lg font-extrabold text-emerald-700 dark:text-emerald-300">
+                    <p className="gu-metric-value mt-1 text-xl text-emerald-700 dark:text-emerald-300">
                       {answeredCount}
                     </p>
                   </div>
-                  <div className="rounded-xl bg-muted p-3">
+                  <div className="rounded-2xl bg-slate-50 p-3.5 dark:bg-slate-800/60">
                     <p className="text-xs text-muted-foreground">
                       Belum dijawab
                     </p>
-                    <p className="mt-1 text-lg font-extrabold text-foreground">
+                    <p className="gu-metric-value mt-1 text-xl">
                       {unanswered}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between rounded-xl bg-amber-500/10 px-3 py-2.5">
+                <div className="flex items-center justify-between rounded-full bg-amber-50 px-4 py-2.5 dark:bg-amber-500/10">
                   <span className="flex items-center gap-2 text-xs font-medium text-amber-700 dark:text-amber-300">
                     <Flag className="h-3.5 w-3.5" />
                     Soal ditandai
@@ -1429,7 +1429,7 @@ export default function ExamAttemptPage() {
               </div>
 
               <Button
-                className="w-full bg-emerald-600 font-bold text-white hover:bg-emerald-700"
+                className="w-full rounded-full bg-emerald-600 font-bold text-white hover:bg-emerald-700"
                 onClick={() => setConfirmOpen(true)}
                 disabled={submitting}
               >

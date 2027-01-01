@@ -61,25 +61,10 @@ function Navbar() {
       className={cn(
         "sticky top-0 z-40 isolate w-full border-b transition-all duration-300 motion-reduce:transition-none",
         scrolled || open
-          ? "border-emerald-200/60 bg-[#f3faf5]/90 shadow-[0_10px_30px_-18px_rgba(6,78,59,0.35)] backdrop-blur-xl dark:border-emerald-900/50 dark:bg-[#0b2016]/90 dark:shadow-[0_10px_30px_-18px_rgba(16,185,129,0.2)]"
-          : "border-transparent bg-[#f3faf5]/70 backdrop-blur-md dark:bg-[#0b2016]/70"
+          ? "border-emerald-900/[0.08] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_32px_-24px_rgba(15,118,110,0.35)] dark:border-white/10 dark:bg-slate-900"
+          : "border-transparent bg-[#f7fbf8] dark:bg-slate-950"
       )}
     >
-      {/* DEKORASI HEADER (tidak interaktif) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-      >
-        <div className="absolute -left-24 -top-28 h-48 w-48 rounded-full bg-emerald-300/30 blur-3xl dark:bg-emerald-500/10" />
-        <div className="absolute -right-24 -top-28 h-48 w-48 rounded-full bg-teal-300/30 blur-3xl dark:bg-teal-500/10" />
-        <div className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-emerald-200 via-emerald-500 to-teal-400 opacity-80" />
-        <div
-          className={cn(
-            "absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent transition-opacity duration-300 dark:via-emerald-500/40",
-            scrolled || open ? "opacity-100" : "opacity-0"
-          )}
-        />
-      </div>
 
       <div className="container flex h-16 items-center justify-between gap-4 lg:h-[76px]">
         <div className="shrink-0">
@@ -87,7 +72,7 @@ function Navbar() {
         </div>
 
         <nav
-          className="hidden items-center gap-1 rounded-2xl border border-emerald-200/60 bg-white/60 p-1 shadow-sm shadow-emerald-900/5 backdrop-blur-md dark:border-slate-700/60 dark:bg-slate-900/50 dark:shadow-none lg:flex"
+          className="hidden items-center gap-1 rounded-full border border-emerald-900/[0.08] bg-white p-1 dark:border-white/10 dark:bg-slate-900 lg:flex"
           aria-label="Navigasi utama"
         >
           {PUBLIC_NAV.map((item) => (
@@ -97,9 +82,9 @@ function Navbar() {
               end={item.to === "/"}
               className={({ isActive }) =>
                 cn(
-                  "relative rounded-xl px-3 py-2 text-sm font-semibold xl:px-3.5 transition-all duration-300 motion-reduce:transition-none",
+                  "relative rounded-full px-3 py-2 text-sm font-semibold xl:px-3.5 transition-colors duration-300 motion-reduce:transition-none",
                   isActive
-                    ? "bg-white text-teal-800 shadow-sm ring-1 ring-emerald-200/70 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-800/50"
+                    ? "bg-teal-700 text-white dark:bg-emerald-500 dark:text-slate-950"
                     : "text-slate-600 hover:bg-white/80 hover:text-teal-800 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
                 )
               }
@@ -118,14 +103,14 @@ function Navbar() {
             <Button
               asChild
               variant="ghost"
-              className="rounded-xl font-semibold text-slate-700 transition-colors duration-300 hover:bg-white/80 hover:text-teal-800 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white"
+              className="rounded-full font-semibold text-slate-700 transition-colors duration-300 hover:bg-emerald-50 hover:text-teal-800 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white"
             >
               <Link to={loggedIn ? "/dashboard" : "/login"}>{loggedIn ? "Dashboard" : "Masuk"}</Link>
             </Button>
 
             <Button
               asChild
-              className="group rounded-xl bg-teal-700 px-5 font-bold text-white shadow-lg shadow-teal-700/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-teal-800 hover:shadow-xl motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:bg-emerald-500 dark:text-slate-950 dark:shadow-emerald-500/10 dark:hover:bg-emerald-400"
+              className="group rounded-full bg-teal-700 px-5 font-bold text-white shadow-lg shadow-teal-700/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-teal-800 hover:shadow-xl motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:bg-emerald-500 dark:text-slate-950 dark:shadow-emerald-500/10 dark:hover:bg-emerald-400"
             >
               <Link to={loggedIn ? "/dashboard" : "/register"}>
                 {loggedIn ? "Lanjut Belajar" : "Daftar Gratis"}
@@ -137,7 +122,7 @@ function Navbar() {
           <Button
             variant="ghost"
             size="icon"
-            className="rounded-xl border border-emerald-200/70 bg-white/70 text-slate-700 transition-colors duration-300 hover:bg-teal-50 hover:text-teal-800 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:bg-slate-800 lg:hidden"
+            className="rounded-full border border-emerald-900/[0.08] bg-white text-slate-700 transition-colors duration-300 hover:bg-teal-50 hover:text-teal-800 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:bg-slate-800 lg:hidden"
             onClick={() => setOpen((previous) => !previous)}
             aria-label={open ? "Tutup menu" : "Buka menu"}
             aria-expanded={open}
@@ -155,7 +140,7 @@ function Navbar() {
       {open && (
         <div
           id="mobile-navigation"
-          className="animate-fade-up border-t border-emerald-200/60 bg-[#f3faf5]/95 shadow-lg shadow-emerald-950/5 backdrop-blur-xl dark:border-emerald-900/50 dark:bg-[#0b2016]/95 lg:hidden"
+          className="animate-fade-up border-t border-emerald-900/[0.08] bg-white dark:border-white/10 dark:bg-slate-900 lg:hidden"
         >
           <div className="container pt-4 xl:hidden">
             <GlobalSearch variant="public" />
@@ -171,9 +156,9 @@ function Navbar() {
                 end={item.to === "/"}
                 className={({ isActive }) =>
                   cn(
-                    "flex items-center rounded-xl px-4 py-3 text-sm font-semibold transition-colors duration-300",
+                    "flex items-center rounded-full px-4 py-3 text-sm font-semibold transition-colors duration-300",
                     isActive
-                      ? "bg-white text-teal-800 shadow-sm ring-1 ring-emerald-200/70 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-800/50"
+                      ? "bg-teal-700 text-white dark:bg-emerald-500 dark:text-slate-950"
                       : "text-slate-600 hover:bg-white/70 hover:text-teal-800 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
                   )
                 }
@@ -186,14 +171,14 @@ function Navbar() {
               <Button
                 asChild
                 variant="outline"
-                className="rounded-xl border-slate-300 bg-white/80 font-semibold text-slate-700 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-100 dark:hover:border-teal-700 dark:hover:bg-slate-800"
+                className="rounded-full border-slate-300 bg-white font-semibold text-slate-700 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-100 dark:hover:border-teal-700 dark:hover:bg-slate-800"
               >
                 <Link to={loggedIn ? "/dashboard" : "/login"}>{loggedIn ? "Dashboard" : "Masuk"}</Link>
               </Button>
 
               <Button
                 asChild
-                className="rounded-xl bg-teal-700 font-bold text-white shadow-lg shadow-teal-700/20 transition-colors duration-300 hover:bg-teal-800 dark:bg-emerald-500 dark:text-slate-950 dark:shadow-emerald-500/10 dark:hover:bg-emerald-400"
+                className="rounded-full bg-teal-700 font-bold text-white shadow-lg shadow-teal-700/20 transition-colors duration-300 hover:bg-teal-800 dark:bg-emerald-500 dark:text-slate-950 dark:shadow-emerald-500/10 dark:hover:bg-emerald-400"
               >
                 <Link to={loggedIn ? "/dashboard" : "/register"}>{loggedIn ? "Lanjut Belajar" : "Daftar Gratis"}</Link>
               </Button>
@@ -205,48 +190,11 @@ function Navbar() {
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Dekorasi footer (murni tampilan, tidak interaktif)                  */
-/* ------------------------------------------------------------------ */
-
-function FooterStyles() {
-  return (
-    <style>{`
-      @keyframes gu-drift {
-        0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-        50% { transform: translate3d(22px, -16px, 0) scale(1.07); }
-      }
-      @keyframes gu-drift-rev {
-        0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-        50% { transform: translate3d(-20px, 14px, 0) scale(1.06); }
-      }
-      .gu-drift { animation: gu-drift 20s ease-in-out infinite; }
-      .gu-drift-rev { animation: gu-drift-rev 24s ease-in-out infinite; }
-
-      .gu-grid {
-        background-image:
-          linear-gradient(to right, var(--gu-line) 1px, transparent 1px),
-          linear-gradient(to bottom, var(--gu-line) 1px, transparent 1px);
-        background-size: 44px 44px;
-        -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 25%, transparent 100%);
-        mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 25%, transparent 100%);
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .gu-drift, .gu-drift-rev {
-          animation: none !important;
-        }
-      }
-    `}</style>
-  );
-}
-
 const footerHeading = "text-slate-950 dark:text-white";
 
 const footerText = "text-slate-600 dark:text-slate-300";
 
-const footerIconBox =
-  "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-200/70 bg-white/80 text-teal-700 shadow-sm transition-colors duration-300 group-hover:border-emerald-300 group-hover:bg-teal-700 group-hover:text-white dark:border-slate-700/70 dark:bg-slate-900/80 dark:text-emerald-300 dark:group-hover:border-emerald-600 dark:group-hover:bg-emerald-500 dark:group-hover:text-slate-950";
+const footerIconBox = "gu-icon-chip h-9 w-9";
 
 function Footer() {
   const loggedIn = useAuthSession();
@@ -338,23 +286,7 @@ function Footer() {
   const phoneHref = `tel:${contact.phone.replace(/[^\d+]/g, "")}`;
 
   return (
-    <footer className="relative isolate overflow-hidden border-t border-emerald-300/50 bg-gradient-to-b from-[#d3eddf] via-[#c3e8d3] to-[#b9e4cc] transition-colors duration-300 ease-in-out dark:border-emerald-900/40 dark:from-[#0c2418] dark:via-[#0b2016] dark:to-[#08170f]">
-      <FooterStyles />
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-      >
-        <div
-          className="gu-grid absolute inset-0 [--gu-line:rgba(15,118,110,0.14)] dark:[--gu-line:rgba(52,211,153,0.10)]"
-        />
-        <div className="gu-drift absolute -left-32 -top-24 h-96 w-96 rounded-full bg-emerald-400/50 blur-[100px] dark:bg-emerald-500/20" />
-        <div className="gu-drift-rev absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-teal-300/60 blur-[100px] dark:bg-teal-600/20" />
-        <div className="absolute right-[6%] top-10 h-56 w-56 rounded-full border border-emerald-400/45 dark:border-emerald-500/10" />
-        <div className="absolute -left-8 bottom-20 h-32 w-32 rotate-12 rounded-[2rem] border border-teal-400/45 bg-gradient-to-br from-white/50 to-transparent dark:border-teal-500/10 dark:from-white/5" />
-      </div>
-
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-200 via-emerald-500 to-teal-400 opacity-80" />
+    <footer className="border-t border-emerald-900/[0.08] bg-[#f4f8f6] transition-colors duration-300 ease-in-out dark:border-white/10 dark:bg-slate-950">
 
       <div className="container grid gap-10 py-14 md:grid-cols-2 md:py-16 lg:grid-cols-5">
         <div className="space-y-5 lg:col-span-2">
@@ -429,7 +361,7 @@ function Footer() {
         ))}
       </div>
 
-      <div className="relative border-t border-emerald-300/50 bg-white/30 backdrop-blur-sm dark:border-emerald-900/40 dark:bg-black/20">
+      <div className="border-t border-emerald-900/[0.08] dark:border-white/10">
         <div
           className={`container flex flex-col items-center justify-between gap-3 py-5 text-center text-xs sm:flex-row sm:text-left ${footerText}`}
         >

@@ -287,13 +287,13 @@ export default function GradeUpAdventureGame() {
   return (
     <div className="space-y-6">
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-700 via-violet-700 to-purple-900 p-6 text-white shadow-lg md:p-9">
-        <div className="absolute -right-12 -top-12 h-56 w-56 rounded-full bg-white/10" />
-        <div className="absolute -bottom-20 right-32 h-56 w-56 rounded-full bg-white/5" />
+      <section className="gu-ops-hero relative overflow-hidden p-6 text-slate-950 dark:text-white md:p-9">
+        <div className="absolute -right-12 -top-12 h-56 w-56 rounded-full bg-emerald-100/70 dark:bg-emerald-500/10" />
+        <div className="absolute -bottom-20 right-32 h-56 w-56 rounded-full bg-teal-50 dark:bg-emerald-500/10" />
 
         <div className="relative z-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="max-w-2xl">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-sm">
+            <div className="gu-period-pill mb-4 gap-2 px-3 py-1.5 text-sm">
               <Sparkles size={16} />
               GradeUp Games
             </div>
@@ -302,25 +302,25 @@ export default function GradeUpAdventureGame() {
               GradeUp Adventure
             </h1>
 
-            <p className="mt-3 text-sm leading-relaxed text-indigo-100 md:text-base">
+            <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300 md:text-base">
               Jelajahi dunia pengetahuan, pecahkan tantangan,
               dan taklukkan lima checkpoint dalam satu petualangan!
             </p>
 
             <div className="mt-5 flex flex-wrap gap-3 text-sm">
-              <span className="rounded-full bg-white/15 px-3 py-1.5">
+              <span className="gu-period-pill px-3 py-1.5 text-xs">
                 🧭 Mode Solo
               </span>
-              <span className="rounded-full bg-white/15 px-3 py-1.5">
+              <span className="gu-period-pill px-3 py-1.5 text-xs">
                 📚 25 Soal
               </span>
-              <span className="rounded-full bg-white/15 px-3 py-1.5">
+              <span className="gu-period-pill px-3 py-1.5 text-xs">
                 🏆 5 Checkpoint
               </span>
             </div>
           </div>
 
-          <div className="hidden h-36 w-36 shrink-0 items-center justify-center rounded-3xl border border-white/20 bg-white/10 md:flex">
+          <div className="gu-icon-chip hidden h-36 w-36 shrink-0 items-center justify-center rounded-[1.25rem] md:flex">
             <Compass size={82} strokeWidth={1.3} />
           </div>
         </div>
@@ -330,7 +330,7 @@ export default function GradeUpAdventureGame() {
       {gameSession && currentQuestion ? (
         <section className="space-y-6">
           {/* Progress */}
-          <div className="rounded-3xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 md:p-7">
+          <div className="gu-ops-card p-5 md:p-7">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-sm text-gray-500 dark:text-gray-400">
@@ -342,14 +342,14 @@ export default function GradeUpAdventureGame() {
                 </h2>
               </div>
 
-              <span className="rounded-full bg-violet-100 px-4 py-2 text-sm font-bold text-violet-700 dark:bg-violet-950 dark:text-violet-300">
+              <span className="gu-period-pill px-4 py-2 text-sm">
                 Soal {currentQuestion.question_order}/25
               </span>
             </div>
 
             <div className="mt-5 h-3 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 transition-all duration-500"
+                className="h-full rounded-full bg-emerald-500 transition-all duration-500"
                 style={{
                   width: `${(currentQuestion.question_order / 25) * 100}%`,
                 }}
@@ -366,11 +366,11 @@ export default function GradeUpAdventureGame() {
                 return (
                   <div
                     key={checkpoint.number}
-                    className={`rounded-xl border p-2 text-center ${
+                    className={`rounded-2xl border p-2.5 text-center ${
                       active
-                        ? "border-violet-500 bg-violet-100 dark:bg-violet-950"
+                        ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50"
                         : completed
-                          ? "border-green-200 bg-green-50 dark:border-green-900 dark:bg-green-950/30"
+                          ? "border-emerald-200 bg-emerald-50/60 dark:border-emerald-900 dark:bg-emerald-950/30"
                           : "border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800"
                     }`}
                   >
@@ -387,9 +387,9 @@ export default function GradeUpAdventureGame() {
           </div>
 
           {/* Question */}
-          <div className="rounded-3xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 md:p-8">
+          <div className="gu-ops-card p-5 md:p-8">
             <div className="mb-5 flex items-center gap-2">
-              <span className="rounded-lg bg-violet-100 px-3 py-1.5 text-xs font-bold text-violet-700 dark:bg-violet-950 dark:text-violet-300">
+              <span className="gu-period-pill px-3 py-1.5 text-xs">
                 CHECKPOINT {currentQuestion.checkpoint}
               </span>
               <span className="text-xs text-gray-500 dark:text-gray-400">
@@ -417,7 +417,7 @@ export default function GradeUpAdventureGame() {
                   option.id.toUpperCase();
 
                 let optionClass =
-                  "border-gray-200 bg-white hover:border-violet-400 hover:bg-violet-50 dark:border-gray-700 dark:bg-gray-950 dark:hover:bg-violet-950/30";
+                  "border-emerald-900/10 bg-white hover:border-emerald-400 hover:bg-emerald-50 dark:border-white/10 dark:bg-slate-900 dark:hover:bg-emerald-950/30";
 
                 if (feedback && isCorrectOption) {
                   optionClass =
@@ -427,7 +427,7 @@ export default function GradeUpAdventureGame() {
                     "border-red-500 bg-red-50 text-red-800 dark:border-red-500 dark:bg-red-950/30 dark:text-red-300";
                 } else if (isSelected) {
                   optionClass =
-                    "border-violet-500 bg-violet-50 text-violet-800 ring-2 ring-violet-200 dark:border-violet-500 dark:bg-violet-950/40 dark:text-violet-300 dark:ring-violet-900";
+                    "border-emerald-500 bg-emerald-50 text-emerald-800 ring-2 ring-emerald-200 dark:border-emerald-500 dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-900";
                 }
 
                 return (
@@ -436,9 +436,9 @@ export default function GradeUpAdventureGame() {
                     type="button"
                     disabled={Boolean(feedback) || submittingAnswer}
                     onClick={() => setSelectedAnswer(option.id)}
-                    className={`flex w-full items-center gap-4 rounded-xl border p-4 text-left transition-colors disabled:cursor-default ${optionClass}`}
+                    className={`flex w-full items-center gap-4 rounded-[1.25rem] border p-4 sm:p-5 text-left transition-colors disabled:cursor-default ${optionClass}`}
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-sm font-bold text-gray-700 dark:bg-gray-800 dark:text-gray-200">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-sm font-extrabold text-teal-700 dark:bg-emerald-500/10 dark:text-emerald-300">
                       {option.id}
                     </span>
 
@@ -473,7 +473,7 @@ export default function GradeUpAdventureGame() {
               <div
                 className={`mt-6 rounded-2xl border p-5 ${
                   feedback.correct
-                    ? "border-green-200 bg-green-50 dark:border-green-900 dark:bg-green-950/30"
+                    ? "border-emerald-200 bg-emerald-50/60 dark:border-emerald-900 dark:bg-emerald-950/30"
                     : "border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950/30"
                 }`}
               >
@@ -528,7 +528,7 @@ export default function GradeUpAdventureGame() {
                 type="button"
                 onClick={handleSubmitAnswer}
                 disabled={!selectedAnswer || submittingAnswer}
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 py-3.5 font-bold text-white transition-colors hover:bg-violet-700 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:opacity-60 dark:disabled:bg-gray-700"
+                className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-6 py-3.5 font-bold text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:opacity-60 dark:disabled:bg-gray-700"
               >
                 {submittingAnswer
                   ? "Memeriksa Jawaban..."
@@ -539,7 +539,7 @@ export default function GradeUpAdventureGame() {
               <button
                 type="button"
                 onClick={resetGame}
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 py-3.5 font-bold text-white transition-colors hover:bg-violet-700"
+                className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-6 py-3.5 font-bold text-white transition-colors hover:bg-emerald-700"
               >
                 Lihat Halaman Pemilihan
                 <RotateCcw size={18} />
@@ -549,7 +549,7 @@ export default function GradeUpAdventureGame() {
                 type="button"
                 onClick={handleNextQuestion}
                 disabled={!nextQuestion}
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 py-3.5 font-bold text-white transition-colors hover:bg-violet-700 disabled:opacity-60"
+                className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-6 py-3.5 font-bold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60"
               >
                 Lanjut ke Soal Berikutnya
                 <ChevronRight size={19} />
@@ -559,12 +559,12 @@ export default function GradeUpAdventureGame() {
         </section>
       ) : gameResult ? (
         /* Result */
-        <section className="rounded-3xl border border-gray-200 bg-white p-6 text-center shadow-sm dark:border-gray-800 dark:bg-gray-900 md:p-10">
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-amber-100 dark:bg-amber-950/40">
+        <section className="gu-ops-card p-6 text-center md:p-10">
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-amber-50 dark:bg-amber-950/40">
             <Trophy size={42} className="text-amber-500" />
           </div>
 
-          <p className="mt-5 text-sm font-bold uppercase tracking-widest text-violet-600 dark:text-violet-400">
+          <p className="mt-5 text-sm font-bold uppercase tracking-widest text-teal-700 dark:text-emerald-300">
             Petualangan Selesai
           </p>
 
@@ -577,11 +577,11 @@ export default function GradeUpAdventureGame() {
           </p>
 
           <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
-            <div className="rounded-2xl bg-violet-50 p-4 dark:bg-violet-950/30">
+            <div className="rounded-2xl bg-emerald-50 p-4 dark:bg-emerald-950/30">
               <p className="text-xs text-gray-500 dark:text-gray-400">
                 Nilai
               </p>
-              <p className="mt-2 text-3xl font-extrabold text-violet-700 dark:text-violet-300">
+              <p className="gu-metric-value mt-2 text-3xl text-emerald-700 dark:text-emerald-300">
                 {gameResult.score}
               </p>
             </div>
@@ -590,7 +590,7 @@ export default function GradeUpAdventureGame() {
               <p className="text-xs text-gray-500 dark:text-gray-400">
                 Benar
               </p>
-              <p className="mt-2 text-3xl font-extrabold text-green-600">
+              <p className="gu-metric-value mt-2 text-3xl text-emerald-600 dark:text-emerald-300">
                 {gameResult.correct_count}
               </p>
             </div>
@@ -599,7 +599,7 @@ export default function GradeUpAdventureGame() {
               <p className="text-xs text-gray-500 dark:text-gray-400">
                 Salah
               </p>
-              <p className="mt-2 text-3xl font-extrabold text-red-600">
+              <p className="gu-metric-value mt-2 text-3xl text-red-600 dark:text-red-300">
                 {gameResult.wrong_count}
               </p>
             </div>
@@ -608,7 +608,7 @@ export default function GradeUpAdventureGame() {
               <p className="text-xs text-gray-500 dark:text-gray-400">
                 Total Soal
               </p>
-              <p className="mt-2 text-3xl font-extrabold text-gray-800 dark:text-white">
+              <p className="gu-metric-value mt-2 text-3xl">
                 {gameResult.total_questions}
               </p>
             </div>
@@ -617,7 +617,7 @@ export default function GradeUpAdventureGame() {
           <button
             type="button"
             onClick={resetGame}
-            className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-6 py-3.5 font-bold text-white transition-colors hover:bg-violet-700 md:w-auto"
+            className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-7 py-3.5 font-bold text-white transition-colors hover:bg-emerald-700 md:w-auto"
           >
             <RotateCcw size={18} />
             Kembali ke Pemilihan
@@ -626,10 +626,10 @@ export default function GradeUpAdventureGame() {
       ) : (
         <>
           {/* Selection */}
-          <section className="rounded-3xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 md:p-7">
+          <section className="gu-ops-card p-5 md:p-7">
             <div className="mb-6">
               <div className="flex items-center gap-2">
-                <GraduationCap className="text-violet-600" size={22} />
+                <GraduationCap className="text-teal-700 dark:text-emerald-300" size={22} />
                 <h2 className="text-xl font-bold text-gray-900 dark:text-white">
                   Persiapkan Petualanganmu
                 </h2>
@@ -651,7 +651,7 @@ export default function GradeUpAdventureGame() {
                   onChange={(event) =>
                     handleLevelChange(event.target.value as EducationLevel)
                   }
-                  className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100 dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                  className="w-full rounded-2xl border border-emerald-900/10 bg-white px-4 py-3.5 text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 dark:border-white/10 dark:bg-slate-900 dark:text-white dark:text-white"
                 >
                   {educationLevels.map((level) => (
                     <option key={level} value={level}>
@@ -672,7 +672,7 @@ export default function GradeUpAdventureGame() {
                     resetGame();
                     setGrade(Number(event.target.value));
                   }}
-                  className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100 dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                  className="w-full rounded-2xl border border-emerald-900/10 bg-white px-4 py-3.5 text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 dark:border-white/10 dark:bg-slate-900 dark:text-white dark:text-white"
                 >
                   {gradeOptions[educationLevel].map((item) => (
                     <option key={item} value={item}>
@@ -695,7 +695,7 @@ export default function GradeUpAdventureGame() {
                   setGameError("");
                 }}
                 disabled={loadingSubjects || subjects.length === 0}
-                className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:disabled:bg-gray-800 dark:disabled:text-gray-400"
+                className="w-full rounded-2xl border border-emerald-900/10 bg-white px-4 py-3.5 text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 dark:border-white/10 dark:bg-slate-900 dark:text-white dark:disabled:bg-slate-800 dark:disabled:text-slate-400"
               >
                 <option value="">
                   {loadingSubjects
@@ -726,7 +726,7 @@ export default function GradeUpAdventureGame() {
                 <button
                   type="button"
                   onClick={() => setSubjectReload((value) => value + 1)}
-                  className="mt-2 text-xs font-semibold text-violet-600 hover:underline dark:text-violet-400"
+                  className="mt-2 text-xs font-semibold text-teal-700 dark:text-emerald-300 hover:underline"
                 >
                   Coba muat ulang mata pelajaran
                 </button>
@@ -737,7 +737,7 @@ export default function GradeUpAdventureGame() {
               type="button"
               onClick={handleStartAdventure}
               disabled={!subject || startingGame || loadingSubjects}
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 py-3.5 font-bold text-white transition-colors hover:bg-violet-700 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:opacity-60 dark:disabled:bg-gray-700"
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-6 py-3.5 font-bold text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:opacity-60 dark:disabled:bg-gray-700"
             >
               {startingGame
                 ? "Menyiapkan Petualangan..."
@@ -753,9 +753,9 @@ export default function GradeUpAdventureGame() {
           </section>
 
           {/* Checkpoint Map */}
-          <section className="rounded-3xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 md:p-7">
+          <section className="gu-ops-card p-5 md:p-7">
             <div className="mb-6 flex items-center gap-3">
-              <Map className="text-violet-600" size={23} />
+              <Map className="text-teal-700 dark:text-emerald-300" size={23} />
 
               <div>
                 <h2 className="text-xl font-bold text-gray-900 dark:text-white">
@@ -771,13 +771,13 @@ export default function GradeUpAdventureGame() {
               {checkpoints.map((checkpoint) => (
                 <div
                   key={checkpoint.number}
-                  className="rounded-2xl border border-violet-100 bg-violet-50/70 p-4 text-center dark:border-violet-900/50 dark:bg-violet-950/20"
+                  className="gu-ops-card p-4 text-center"
                 >
-                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-3xl shadow-sm dark:bg-gray-800">
+                  <div className="gu-icon-chip mx-auto h-14 w-14 text-3xl">
                     {checkpoint.icon}
                   </div>
 
-                  <p className="mt-3 text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
+                  <p className="mt-3 text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-emerald-300">
                     Checkpoint {checkpoint.number}
                   </p>
 
@@ -793,7 +793,7 @@ export default function GradeUpAdventureGame() {
               ))}
             </div>
 
-            <div className="mt-5 rounded-xl bg-gray-50 p-4 text-sm text-gray-600 dark:bg-gray-800/70 dark:text-gray-300">
+            <div className="mt-5 rounded-2xl bg-emerald-50/70 p-4 text-sm text-slate-600 dark:bg-emerald-950/30 dark:text-slate-300">
               <div className="flex items-start gap-3">
                 <Trophy className="mt-0.5 shrink-0 text-amber-500" size={19} />
                 <p>

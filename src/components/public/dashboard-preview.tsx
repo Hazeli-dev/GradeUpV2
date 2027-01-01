@@ -17,14 +17,14 @@ import {
  * angka dan nama materi di bawah adalah contoh wajar yang diberi label
  * "Contoh tampilan dashboard siswa" agar pengunjung tidak mengira ini
  * data pribadi seseorang. Susunan kartunya mengikuti Overview siswa asli:
- * hero hijau tua, target belajar mingguan, streak, rekomendasi kelas,
+ * hero terang, target belajar mingguan, streak, rekomendasi kelas,
  * serta XP dan badge.
  */
 export function DashboardPreview() {
   return (
     <section
       aria-labelledby="dashboard-preview-title"
-      className="relative isolate overflow-hidden bg-gradient-to-b from-[#d3eddf] via-[#eaf6ef] to-[#d3eddf] py-20 dark:from-[#0c2418] dark:via-[#0d2116] dark:to-[#0c2418] sm:py-28"
+      className="bg-white py-20 dark:bg-slate-950 sm:py-28"
     >
       <div className="container">
         <div className="mx-auto max-w-2xl text-center">
@@ -44,32 +44,32 @@ export function DashboardPreview() {
         </div>
 
         <figure className="mx-auto mt-12 max-w-4xl">
-          <div className="overflow-hidden rounded-[1.75rem] border border-emerald-100 bg-[#f3faf5] shadow-[0_40px_100px_-40px_rgba(6,78,59,0.45)] dark:border-emerald-900/40 dark:bg-slate-900">
+          <div className="gu-ops-card overflow-hidden bg-[#f7fbf8] dark:bg-slate-900">
             <div className="grid sm:grid-cols-[150px_1fr]">
-              {/* Sidebar mini hijau tua, seperti dashboard asli */}
+              {/* Sidebar mini terang, seperti dashboard asli */}
               <div
                 aria-hidden="true"
-                className="hidden bg-[#0f3d29] p-4 text-emerald-50 sm:block"
+                className="hidden border-r border-emerald-900/[0.08] bg-white p-4 dark:border-white/10 dark:bg-slate-900 sm:block"
               >
                 <div className="flex items-center gap-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-400 text-[#0f3d29]">
+                  <span className="gu-icon-chip h-8 w-8">
                     <GraduationCap className="h-5 w-5" />
                   </span>
-                  <span className="text-sm font-extrabold tracking-wide">
+                  <span className="text-sm font-extrabold tracking-wide text-slate-950 dark:text-white">
                     GradeUp
                   </span>
                 </div>
                 <ul className="mt-6 space-y-1 text-xs font-semibold">
-                  <li className="flex items-center gap-2 rounded-lg bg-white/15 px-2.5 py-2">
+                  <li className="flex items-center gap-2 rounded-full bg-teal-700 px-2.5 py-2 text-white dark:bg-emerald-500 dark:text-slate-950">
                     <LayoutDashboard className="h-4 w-4" /> Overview
                   </li>
-                  <li className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-emerald-100/80">
+                  <li className="flex items-center gap-2 rounded-full px-2.5 py-2 text-slate-600 dark:text-slate-300">
                     <BookOpen className="h-4 w-4" /> Materi Belajar
                   </li>
-                  <li className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-emerald-100/80">
+                  <li className="flex items-center gap-2 rounded-full px-2.5 py-2 text-slate-600 dark:text-slate-300">
                     <ClipboardList className="h-4 w-4" /> Paket Ujian
                   </li>
-                  <li className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-emerald-100/80">
+                  <li className="flex items-center gap-2 rounded-full px-2.5 py-2 text-slate-600 dark:text-slate-300">
                     <Award className="h-4 w-4" /> Pencapaian
                   </li>
                 </ul>
@@ -77,31 +77,31 @@ export function DashboardPreview() {
 
               <div className="p-4 sm:p-6">
                 {/* Hero Overview */}
-                <div className="rounded-2xl bg-gradient-to-br from-[#0f3d29] to-[#14533a] p-5 text-white">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-300">
+                <div className="gu-ops-hero p-5">
+                  <p className="gu-period-pill text-[10px] uppercase tracking-[0.14em]">
                     Selamat belajar
                   </p>
-                  <p className="mt-2 text-lg font-extrabold leading-snug sm:text-xl">
+                  <p className="mt-3 text-lg font-extrabold leading-snug text-slate-950 dark:text-white sm:text-xl">
                     Lanjutkan langkah belajarmu hari ini
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5">
-                      <Flame className="h-3.5 w-3.5 text-amber-300" />
+                    <span className="gu-period-pill gap-1.5 px-3 py-1.5 text-xs">
+                      <Flame className="h-3.5 w-3.5 text-teal-700 dark:text-emerald-300" />
                       Streak 4 hari
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5">
-                      <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                    <span className="gu-period-pill gap-1.5 px-3 py-1.5 text-xs">
+                      <Sparkles className="h-3.5 w-3.5 text-teal-700 dark:text-emerald-300" />
                       1.250 XP · Level 3
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5">
-                      <Trophy className="h-3.5 w-3.5 text-amber-300" />
+                    <span className="gu-period-pill gap-1.5 px-3 py-1.5 text-xs">
+                      <Trophy className="h-3.5 w-3.5 text-teal-700 dark:text-emerald-300" />
                       3 badge terbuka
                     </span>
                   </div>
                 </div>
 
                 {/* Target belajar mingguan */}
-                <div className="mt-4 rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+                <div className="gu-ops-card mt-4 p-5">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white">
@@ -134,8 +134,8 @@ export function DashboardPreview() {
                     Untuk Kelasmu
                   </p>
                   <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-teal-700 dark:bg-emerald-950 dark:text-emerald-300">
+                    <div className="gu-ops-card p-4">
+                      <span className="gu-icon-chip h-9 w-9">
                         <BookOpen className="h-5 w-5" />
                       </span>
                       <p className="mt-3 text-sm font-bold text-slate-900 dark:text-white">
@@ -146,8 +146,8 @@ export function DashboardPreview() {
                         pelajaran terakhir.
                       </p>
                     </div>
-                    <div className="rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950 dark:text-amber-300">
+                    <div className="gu-ops-card p-4">
+                      <span className="gu-icon-chip h-9 w-9">
                         <ClipboardList className="h-5 w-5" />
                       </span>
                       <p className="mt-3 text-sm font-bold text-slate-900 dark:text-white">
