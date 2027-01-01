@@ -24,7 +24,7 @@ export function TkaAksesBadge({
       <Gift className="h-3.5 w-3.5" /> {label ?? "Gratis"}
     </Badge>
   ) : (
-    <Badge variant="warning" className="gap-1">
+    <Badge variant="warning" className="gu-premium-chip gap-1">
       <Crown className="h-3.5 w-3.5" /> {label ?? "Premium"}
     </Badge>
   );

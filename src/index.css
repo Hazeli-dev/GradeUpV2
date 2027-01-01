@@ -2456,3 +2456,127 @@ button[aria-pressed="true"].gu-ops-row {
 .dark .gu-ops-card[aria-selected="true"] {
   background-color: rgba(16, 185, 129, 0.16);
 }
+
+/* =========================================
+   KARTU BERWARNA (1 Jan 2027, ACC pemilik)
+   Kepala pastel bergilir mint/biru/
+   lavender/peach, gelombang + bintik di
+   kepala, isi putih bersih, chip emas.
+   CSS bersama, tanpa gambar per kartu.
+   ========================================= */
+:root {
+  --gu-head-1a: #a7e8c8; --gu-head-1b: #d9f6e7; --gu-head-1-ink: #065f46;
+  --gu-head-2a: #a5d8fb; --gu-head-2b: #e0f2fe; --gu-head-2-ink: #075985;
+  --gu-head-3a: #d3bdfa; --gu-head-3b: #ede9fe; --gu-head-3-ink: #5b21b6;
+  --gu-head-4a: #fbd9a7; --gu-head-4b: #ffedd5; --gu-head-4-ink: #9a3412;
+}
+.dark {
+  --gu-head-1a: #134e3a; --gu-head-1b: #0d3529; --gu-head-1-ink: #a7f3d0;
+  --gu-head-2a: #16405e; --gu-head-2b: #102c42; --gu-head-2-ink: #bae6fd;
+  --gu-head-3a: #3b2a63; --gu-head-3b: #2a1e47; --gu-head-3-ink: #ddd6fe;
+  --gu-head-4a: #5c3a17; --gu-head-4b: #402810; --gu-head-4-ink: #fed7aa;
+}
+
+/* Kepala berwarna untuk kartu dalam grid:
+   pita pastel 104px + gelombang putih +
+   bintik di kanan atas, badan putih. */
+div.grid > .gu-ops-card,
+div.grid > * > .gu-ops-card,
+div.grid > .card-premium,
+div.grid > * > .card-premium {
+  background-color: hsl(var(--card));
+  background-image:
+    radial-gradient(circle, rgba(6, 60, 48, 0.20) 1.3px, transparent 1.4px),
+    radial-gradient(130% 110px at 88% -38px, rgba(255,255,255,0.65), rgba(255,255,255,0) 62%),
+    radial-gradient(90% 64px at 8% 118px, rgba(255,255,255,0.9), rgba(255,255,255,0) 70%),
+    linear-gradient(135deg, var(--gu-head-1a), var(--gu-head-1b));
+  background-size: 88px 52px, 100% 104px, 100% 104px, 100% 104px;
+  background-position: right 10px top 8px, top left, top left, top left;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+}
+div.grid > *:nth-child(4n + 2).gu-ops-card,
+div.grid > *:nth-child(4n + 2) > .gu-ops-card,
+div.grid > *:nth-child(4n + 2).card-premium,
+div.grid > *:nth-child(4n + 2) > .card-premium {
+  background-image:
+    radial-gradient(circle, rgba(7, 60, 110, 0.20) 1.3px, transparent 1.4px),
+    radial-gradient(130% 110px at 88% -38px, rgba(255,255,255,0.65), rgba(255,255,255,0) 62%),
+    radial-gradient(90% 64px at 8% 118px, rgba(255,255,255,0.9), rgba(255,255,255,0) 70%),
+    linear-gradient(135deg, var(--gu-head-2a), var(--gu-head-2b));
+}
+div.grid > *:nth-child(4n + 3).gu-ops-card,
+div.grid > *:nth-child(4n + 3) > .gu-ops-card,
+div.grid > *:nth-child(4n + 3).card-premium,
+div.grid > *:nth-child(4n + 3) > .card-premium {
+  background-image:
+    radial-gradient(circle, rgba(76, 29, 149, 0.20) 1.3px, transparent 1.4px),
+    radial-gradient(130% 110px at 88% -38px, rgba(255,255,255,0.65), rgba(255,255,255,0) 62%),
+    radial-gradient(90% 64px at 8% 118px, rgba(255,255,255,0.9), rgba(255,255,255,0) 70%),
+    linear-gradient(135deg, var(--gu-head-3a), var(--gu-head-3b));
+}
+div.grid > *:nth-child(4n + 4).gu-ops-card,
+div.grid > *:nth-child(4n + 4) > .gu-ops-card,
+div.grid > *:nth-child(4n + 4).card-premium,
+div.grid > *:nth-child(4n + 4) > .card-premium {
+  background-image:
+    radial-gradient(circle, rgba(154, 52, 18, 0.20) 1.3px, transparent 1.4px),
+    radial-gradient(130% 110px at 88% -38px, rgba(255,255,255,0.65), rgba(255,255,255,0) 62%),
+    radial-gradient(90% 64px at 8% 118px, rgba(255,255,255,0.9), rgba(255,255,255,0) 70%),
+    linear-gradient(135deg, var(--gu-head-4a), var(--gu-head-4b));
+}
+
+/* Kepala kartu topik TKA: pastel bergilir,
+   gelombang bawah, bintik, chip emas */
+.gu-card-head {
+  position: relative;
+  background-image:
+    radial-gradient(circle, rgba(6, 60, 48, 0.22) 1.3px, transparent 1.4px),
+    radial-gradient(120% 90px at 90% -30px, rgba(255,255,255,0.7), rgba(255,255,255,0) 60%),
+    radial-gradient(95% 58px at 6% 112%, rgba(255,255,255,0.95), rgba(255,255,255,0) 72%),
+    linear-gradient(135deg, var(--gu-head-1a), var(--gu-head-1b));
+  background-size: 76px 44px, 100% 100%, 100% 100%, 100% 100%;
+  background-position: right 64px top 6px, center, center, center;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+  color: var(--gu-head-1-ink);
+}
+div.grid > *:nth-child(4n + 2) .gu-card-head {
+  background-image:
+    radial-gradient(circle, rgba(7, 60, 110, 0.22) 1.3px, transparent 1.4px),
+    radial-gradient(120% 90px at 90% -30px, rgba(255,255,255,0.7), rgba(255,255,255,0) 60%),
+    radial-gradient(95% 58px at 6% 112%, rgba(255,255,255,0.95), rgba(255,255,255,0) 72%),
+    linear-gradient(135deg, var(--gu-head-2a), var(--gu-head-2b));
+  color: var(--gu-head-2-ink);
+}
+div.grid > *:nth-child(4n + 3) .gu-card-head {
+  background-image:
+    radial-gradient(circle, rgba(76, 29, 149, 0.22) 1.3px, transparent 1.4px),
+    radial-gradient(120% 90px at 90% -30px, rgba(255,255,255,0.7), rgba(255,255,255,0) 60%),
+    radial-gradient(95% 58px at 6% 112%, rgba(255,255,255,0.95), rgba(255,255,255,0) 72%),
+    linear-gradient(135deg, var(--gu-head-3a), var(--gu-head-3b));
+  color: var(--gu-head-3-ink);
+}
+div.grid > *:nth-child(4n + 4) .gu-card-head {
+  background-image:
+    radial-gradient(circle, rgba(154, 52, 18, 0.22) 1.3px, transparent 1.4px),
+    radial-gradient(120% 90px at 90% -30px, rgba(255,255,255,0.7), rgba(255,255,255,0) 60%),
+    radial-gradient(95% 58px at 6% 112%, rgba(255,255,255,0.95), rgba(255,255,255,0) 72%),
+    linear-gradient(135deg, var(--gu-head-4a), var(--gu-head-4b));
+  color: var(--gu-head-4-ink);
+}
+.gu-card-head .gu-num-chip {
+  box-shadow: 0 2px 8px rgba(15, 42, 36, 0.18);
+  color: inherit;
+}
+.gu-card-head .gu-premium-chip {
+  background-image: linear-gradient(135deg, #fde68a, #f59e0b);
+  border-color: rgba(146, 64, 14, 0.35);
+  color: #451a03;
+  box-shadow: 0 2px 8px rgba(146, 64, 14, 0.25);
+}
+
+/* Ikon chip di kepala berwarna: putih ber-ring */
+div.grid .gu-icon-chip {
+  background-color: rgba(255,255,255,0.92);
+  box-shadow: 0 2px 8px rgba(15, 42, 36, 0.14), inset 0 0 0 1px rgba(255,255,255,0.9);
+}
+.dark div.grid .gu-icon-chip { background-color: rgba(255,255,255,0.12); }
