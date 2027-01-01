@@ -100,7 +100,7 @@ const games = [
 /* ------------------------------------------------------------------ */
 
 const glassCard =
-  "border border-emerald-900/10 bg-white/80 backdrop-blur-sm dark:border-emerald-400/10 dark:bg-slate-900/70";
+  "gu-ops-card";
 
 const patternLine =
   "[--gg-line:rgba(15,118,110,0.10)] dark:[--gg-line:rgba(52,211,153,0.08)]";
@@ -189,15 +189,15 @@ export default function StudentGamesPage() {
       <AmbientBackground />
 
       {/* HERO */}
-      <section className="gg-reveal relative isolate overflow-hidden rounded-3xl border border-emerald-300/20 bg-gradient-to-br from-[#0b2418] via-[#0f3d29] to-[#14533a] p-6 shadow-[0_30px_80px_-40px_rgba(6,78,59,0.7)] ring-1 ring-inset ring-white/10 md:p-9">
+      <section className="gg-reveal relative isolate overflow-hidden rounded-3xl border border-emerald-300/20 bg-white dark:bg-slate-900 p-6  ring-1 ring-inset ring-emerald-900/5 dark:ring-white/10 md:p-9">
         {/* Decorative Background */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-hidden"
         >
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_0%,rgba(52,211,153,0.22),transparent_55%),radial-gradient(circle_at_0%_100%,rgba(20,184,166,0.16),transparent_50%)]" />
-          <div className="gg-drift absolute -right-20 -top-32 h-80 w-80 rounded-full bg-emerald-400/25 blur-3xl" />
-          <div className="gg-drift-rev absolute -bottom-40 right-1/3 h-80 w-80 rounded-full bg-teal-400/15 blur-3xl" />
+          <div className="gg-drift absolute -right-20 -top-32 h-80 w-80 rounded-full bg-emerald-400/25" />
+          <div className="gg-drift-rev absolute -bottom-40 right-1/3 h-80 w-80 rounded-full bg-teal-400/15" />
           <div className="absolute inset-0 opacity-[0.08] [background-image:radial-gradient(#ffffff_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_80%_70%_at_60%_40%,#000_30%,transparent_100%)]" />
           <div className="absolute -right-16 -top-20 h-64 w-64 rounded-full border border-emerald-300/20" />
           <div className="absolute -left-10 bottom-8 h-32 w-32 rotate-12 rounded-[2rem] border border-emerald-300/15 bg-gradient-to-br from-white/10 to-transparent" />
@@ -206,44 +206,44 @@ export default function StudentGamesPage() {
 
         <div className="relative z-10 grid items-center gap-8 lg:grid-cols-[1fr_auto]">
           <div className="max-w-2xl">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-semibold text-emerald-100 backdrop-blur-md">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-900/10 dark:border-white/15 bg-emerald-50 dark:bg-white/10 px-3.5 py-2 text-xs font-semibold text-slate-600 dark:text-emerald-100">
               <Sparkles size={15} className="text-yellow-300" />
               PUSAT PERMAINAN EDUKATIF
             </div>
 
-            <h1 className="text-3xl font-extrabold tracking-tight text-white md:text-5xl">
-              GradeUp <span className="text-emerald-300">Games</span>
+            <h1 className="text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white md:text-5xl">
+              GradeUp <span className="text-slate-600 dark:text-emerald-300">Games</span>
             </h1>
 
-            <p className="mt-4 max-w-xl text-sm leading-7 text-emerald-50/80 md:text-base">
+            <p className="mt-4 max-w-xl text-sm leading-7 text-slate-600 dark:text-emerald-50/80 md:text-base">
               Belajar dengan cara yang lebih menyenangkan. Jelajahi
               permainan edukatif, asah kemampuan berpikir, dan temukan
               pengalaman belajar baru melalui tantangan interaktif.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-md">
+              <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-900/10 dark:border-white/15 bg-emerald-50 dark:bg-white/10 px-4 py-2.5 text-sm font-semibold text-slate-950 dark:text-white">
                 <Zap size={16} className="text-yellow-300" />
                 100% Gratis
               </div>
 
-              <div className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-md">
-                <GraduationCap size={17} className="text-emerald-300" />
+              <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-900/10 dark:border-white/15 bg-emerald-50 dark:bg-white/10 px-4 py-2.5 text-sm font-semibold text-slate-950 dark:text-white">
+                <GraduationCap size={17} className="text-slate-600 dark:text-emerald-300" />
                 Belajar Sambil Bermain
               </div>
             </div>
           </div>
 
           <div className="hidden lg:flex lg:items-center lg:justify-center">
-            <div className="relative flex h-52 w-52 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] shadow-[0_0_80px_-20px_rgba(52,211,153,0.45)]">
+            <div className="relative flex h-52 w-52 items-center justify-center rounded-full border border-emerald-900/10 dark:border-white/10 bg-white/[0.04] shadow-[0_0_80px_-20px_rgba(52,211,153,0.45)]">
               <div className="absolute inset-5 rounded-full border border-dashed border-emerald-300/30" />
-              <div className="gg-float flex h-32 w-32 items-center justify-center rounded-[2rem] border border-white/20 bg-gradient-to-br from-emerald-400/30 to-teal-500/20 text-emerald-200 shadow-2xl shadow-emerald-950/40 backdrop-blur-xl">
+              <div className="gg-float flex h-32 w-32 items-center justify-center rounded-[2rem] border border-emerald-900/10 dark:border-white/20 bg-gradient-to-br from-emerald-400/30 to-teal-500/20 text-slate-600 dark:text-emerald-200 shadow-2xl shadow-emerald-950/40">
                 <Gamepad2 size={68} strokeWidth={1.2} />
               </div>
-              <div className="gg-float-slow absolute right-1 top-7 rounded-xl border border-white/10 bg-white/10 p-2.5 text-yellow-300 backdrop-blur-md">
+              <div className="gg-float-slow absolute right-1 top-7 rounded-xl border border-emerald-900/10 dark:border-white/10 bg-emerald-50 dark:bg-white/10 p-2.5 text-yellow-300">
                 <Star size={19} />
               </div>
-              <div className="gg-float absolute bottom-5 left-0 rounded-xl border border-white/10 bg-white/10 p-2.5 text-emerald-300 backdrop-blur-md">
+              <div className="gg-float absolute bottom-5 left-0 rounded-xl border border-emerald-900/10 dark:border-white/10 bg-emerald-50 dark:bg-white/10 p-2.5 text-slate-600 dark:text-emerald-300">
                 <Brain size={20} />
               </div>
             </div>
@@ -377,16 +377,16 @@ export default function StudentGamesPage() {
                     GAME {game.number}
                   </span>
 
-                  <span className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
+                  <span className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-1.5 text-xs font-semibold text-white">
                     <Sparkles size={12} />
                     Gratis
                   </span>
 
-                  <div className="relative flex h-24 w-24 items-center justify-center rounded-[1.75rem] border border-white/30 bg-white/15 text-white shadow-xl backdrop-blur-md transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-hover:rotate-0">
+                  <div className="relative flex h-24 w-24 items-center justify-center rounded-[1.75rem] border border-white/30 bg-white/15 text-white shadow-xl transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-hover:rotate-0">
                     <Icon size={46} strokeWidth={1.5} />
                   </div>
 
-                  <div className="absolute bottom-4 left-4 rounded-full bg-black/20 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
+                  <div className="absolute bottom-4 left-4 rounded-full bg-black/20 px-3 py-1 text-[11px] font-semibold text-white">
                     {game.highlight}
                   </div>
                 </div>

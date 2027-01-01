@@ -77,7 +77,7 @@ const patternLine =
 const patternLineInverse = "[--gu-line:rgba(167,243,208,0.12)]";
 
 const panelSurface =
-  "border border-emerald-200/70 bg-card/90 shadow-[0_16px_44px_-28px_rgba(15,118,110,0.4)] backdrop-blur-sm dark:border-emerald-900/40";
+  "gu-ops-card";
 
 function ExamDetailStyles() {
   return (
@@ -498,15 +498,15 @@ export default function StudentExamDetailPage() {
           Kembali ke Paket Ujian
         </Link>
 
-        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200/70 bg-card/70 px-3 py-1.5 text-xs font-medium text-muted-foreground backdrop-blur dark:border-emerald-900/40">
+        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200/70 bg-card/70 px-3 py-1.5 text-xs font-medium text-muted-foreground dark:border-emerald-900/40">
           <GraduationCap className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           GradeUp Exam Center
         </div>
       </div>
 
       {/* HERO */}
-      <section className="gu-reveal relative isolate overflow-hidden rounded-[28px] border border-emerald-400/25 bg-slate-950 shadow-[0_30px_80px_-35px_rgba(6,78,59,0.65)] ring-1 ring-inset ring-white/10">
-        <div className="absolute inset-0 -z-10 bg-gradient-to-br from-emerald-700 via-teal-800 to-slate-950" />
+      <section className="gu-reveal relative isolate overflow-hidden rounded-[28px] border border-emerald-400/25 bg-white dark:bg-slate-950  ring-1 ring-inset ring-emerald-900/5 dark:ring-white/10">
+        <div className="absolute inset-0 -z-10 bg-white dark:bg-slate-900" />
 
         <div
           aria-hidden="true"
@@ -520,12 +520,12 @@ export default function StudentExamDetailPage() {
 
         <div
           aria-hidden="true"
-          className="gu-drift pointer-events-none absolute -right-20 -top-28 -z-10 h-80 w-80 rounded-full bg-emerald-400/25 blur-3xl"
+          className="gu-drift pointer-events-none absolute -right-20 -top-28 -z-10 h-80 w-80 rounded-full bg-emerald-400/25"
         />
 
         <div
           aria-hidden="true"
-          className="gu-drift-rev pointer-events-none absolute -bottom-32 left-1/3 -z-10 h-80 w-80 rounded-full bg-cyan-400/15 blur-3xl"
+          className="gu-drift-rev pointer-events-none absolute -bottom-32 left-1/3 -z-10 h-80 w-80 rounded-full bg-cyan-400/15"
         />
 
         <div
@@ -535,7 +535,7 @@ export default function StudentExamDetailPage() {
 
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute right-[30%] top-0 -z-10 hidden h-24 w-24 rotate-12 rounded-3xl border border-white/10 bg-white/5 sm:block"
+          className="pointer-events-none absolute right-[30%] top-0 -z-10 hidden h-24 w-24 rotate-12 rounded-3xl border border-emerald-900/10 dark:border-white/10 bg-emerald-50 dark:bg-white/5 sm:block"
         />
 
         <div
@@ -547,21 +547,21 @@ export default function StudentExamDetailPage() {
           aria-hidden="true"
           className="gu-float pointer-events-none absolute right-6 top-6 hidden opacity-[0.08] sm:block"
         >
-          <ClipboardCheck className="h-52 w-52 text-white" />
+          <ClipboardCheck className="h-52 w-52 text-slate-950 dark:text-white" />
         </div>
 
         <div className="relative p-6 sm:p-8 lg:p-10">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-100 backdrop-blur-md">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-900/10 dark:border-white/20 bg-emerald-50 dark:bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-emerald-100">
               <Sparkles className="h-3.5 w-3.5" />
               Detail Paket Ujian
             </span>
 
-            <Badge className="border-0 bg-white text-emerald-800 hover:bg-white">
+            <Badge className="border-0 bg-emerald-50 text-teal-800 hover:bg-emerald-100">
               {exam.category}
             </Badge>
 
-            <Badge className="border border-white/20 bg-white/10 text-white hover:bg-white/15">
+            <Badge className="border border-emerald-900/10 dark:border-white/20 bg-emerald-50 dark:bg-white/10 text-slate-950 dark:text-white hover:bg-emerald-50 dark:bg-white/15">
               {exam.level}
             </Badge>
 
@@ -574,28 +574,28 @@ export default function StudentExamDetailPage() {
           </div>
 
           <div className="mt-6 max-w-3xl">
-            <h1 className="text-2xl font-black leading-tight tracking-tight text-white sm:text-3xl lg:text-4xl">
+            <h1 className="text-2xl font-black leading-tight tracking-tight text-slate-950 dark:text-white sm:text-3xl lg:text-4xl">
               {exam.title}
             </h1>
 
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-emerald-50/80 sm:text-base">
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-emerald-50/80 sm:text-base">
               {exam.description}
             </p>
           </div>
 
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            <div className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-xs font-semibold text-white shadow-lg shadow-black/10 backdrop-blur-md">
-              <BookOpen className="h-4 w-4 text-emerald-200" />
+            <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-900/10 dark:border-white/15 bg-emerald-50 dark:bg-white/10 px-3.5 py-2.5 text-xs font-semibold text-slate-950 dark:text-white shadow-lg shadow-black/10">
+              <BookOpen className="h-4 w-4 text-slate-600 dark:text-emerald-200" />
               {exam.questionCount} Pertanyaan
             </div>
 
-            <div className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-xs font-semibold text-white shadow-lg shadow-black/10 backdrop-blur-md">
-              <Clock className="h-4 w-4 text-emerald-200" />
+            <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-900/10 dark:border-white/15 bg-emerald-50 dark:bg-white/10 px-3.5 py-2.5 text-xs font-semibold text-slate-950 dark:text-white shadow-lg shadow-black/10">
+              <Clock className="h-4 w-4 text-slate-600 dark:text-emerald-200" />
               {formatDuration(exam.duration)}
             </div>
 
-            <div className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-xs font-semibold text-white shadow-lg shadow-black/10 backdrop-blur-md">
-              <Users className="h-4 w-4 text-emerald-200" />
+            <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-900/10 dark:border-white/15 bg-emerald-50 dark:bg-white/10 px-3.5 py-2.5 text-xs font-semibold text-slate-950 dark:text-white shadow-lg shadow-black/10">
+              <Users className="h-4 w-4 text-slate-600 dark:text-emerald-200" />
               {exam.participants.toLocaleString("id-ID")} Peserta
             </div>
           </div>
@@ -613,14 +613,11 @@ export default function StudentExamDetailPage() {
               return (
                 <Card
                   key={stat.label}
-                  className={`group relative overflow-hidden rounded-2xl transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-400/60 hover:shadow-[0_24px_50px_-28px_rgba(15,118,110,0.5)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${panelSurface}`}
+                  className={`gu-ops-card overflow-hidden ${panelSurface}`}
                 >
-                  <span
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute -bottom-12 -right-12 h-32 w-32 rounded-full blur-3xl ${stat.glow}`}
-                  />
+                 
 
-                  <CardContent className="relative p-4">
+                  <CardContent className="relative p-5">
                     <div
                       className={cn(
                         "flex h-10 w-10 items-center justify-center rounded-xl",
@@ -635,7 +632,7 @@ export default function StudentExamDetailPage() {
                       {stat.label}
                     </p>
 
-                    <p className="mt-1 text-lg font-black tracking-tight text-foreground sm:text-xl">
+                    <p className="gu-metric-value mt-1">
                       {stat.value}
                     </p>
 
@@ -652,7 +649,7 @@ export default function StudentExamDetailPage() {
           <Card className={`overflow-hidden rounded-2xl ${panelSurface}`}>
             <CardHeader className="border-b border-emerald-100 bg-gradient-to-r from-emerald-50/80 via-transparent to-teal-50/60 px-5 py-5 dark:border-emerald-900/30 dark:from-emerald-950/30 dark:to-teal-950/20 sm:px-6">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-700/20">
+                <div className="gu-icon-chip">
                   <ClipboardList className="h-5 w-5" />
                 </div>
 
@@ -708,7 +705,7 @@ export default function StudentExamDetailPage() {
           </Card>
 
           {/* PREPARATION NOTE */}
-          <div className="relative overflow-hidden rounded-2xl border border-sky-500/25 bg-gradient-to-br from-sky-50/80 to-sky-500/5 p-4 shadow-sm backdrop-blur-sm dark:from-sky-950/20 dark:to-sky-500/5 sm:p-5">
+          <div className="relative overflow-hidden rounded-2xl border border-sky-500/25 bg-gradient-to-br from-sky-50/80 to-sky-500/5 p-4 shadow-sm dark:from-sky-950/20 dark:to-sky-500/5 sm:p-5">
             <span
               aria-hidden="true"
               className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-sky-400/20 blur-3xl dark:bg-sky-500/10"

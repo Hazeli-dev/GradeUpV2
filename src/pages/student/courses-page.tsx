@@ -717,12 +717,12 @@ export default function StudentCoursesPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white/80 px-3 py-2 text-xs font-semibold text-slate-800 shadow-sm backdrop-blur-sm dark:border-slate-700/70 dark:bg-slate-900/70 dark:text-slate-100">
+              <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white/80 px-3 py-2 text-xs font-semibold text-slate-800 shadow-sm dark:border-slate-700/70 dark:bg-slate-900/70 dark:text-slate-100">
                 <BookOpen className="h-4 w-4 text-teal-600 dark:text-emerald-400" />
                 Materi terstruktur
               </div>
 
-              <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white/80 px-3 py-2 text-xs font-semibold text-slate-800 shadow-sm backdrop-blur-sm dark:border-slate-700/70 dark:bg-slate-900/70 dark:text-slate-100">
+              <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white/80 px-3 py-2 text-xs font-semibold text-slate-800 shadow-sm dark:border-slate-700/70 dark:bg-slate-900/70 dark:text-slate-100">
                 <GraduationCap className="h-4 w-4 text-teal-600 dark:text-emerald-400" />
                 Berbagai jenjang
               </div>
@@ -796,7 +796,7 @@ export default function StudentCoursesPage() {
       </section>
 
       {/* KONTEKS PROFIL SISWA */}
-      <section className="relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-emerald-300/50 bg-gradient-to-r from-emerald-100/70 via-white/80 to-white/80 p-4 shadow-[0_10px_30px_-22px_rgba(15,118,110,0.3)] backdrop-blur-sm dark:border-emerald-800/50 dark:from-emerald-950/50 dark:via-slate-900/80 dark:to-slate-900/80 sm:flex-row sm:items-center sm:justify-between">
+      <section className="relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-emerald-300/50 bg-gradient-to-r from-emerald-100/70 via-white/80 to-white/80 p-4 shadow-[0_10px_30px_-22px_rgba(15,118,110,0.3)] dark:border-emerald-800/50 dark:from-emerald-950/50 dark:via-slate-900/80 dark:to-slate-900/80 sm:flex-row sm:items-center sm:justify-between">
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-3 left-0 w-1 rounded-r-full bg-gradient-to-b from-teal-600 to-emerald-400"

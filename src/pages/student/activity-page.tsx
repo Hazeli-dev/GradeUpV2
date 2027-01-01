@@ -101,7 +101,7 @@ const activityMeta: Record<
 /* ------------------------------------------------------------------ */
 
 const glassCard =
-  "border border-emerald-900/10 bg-white/80 backdrop-blur-sm shadow-[0_10px_30px_-22px_rgba(15,118,110,0.35)] dark:border-emerald-400/10 dark:bg-slate-900/70";
+  "gu-ops-card";
 
 const hoverLift =
   "transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-300/70 hover:shadow-[0_20px_50px_-28px_rgba(15,118,110,0.45)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:hover:border-emerald-700/60";
@@ -606,7 +606,7 @@ export default function ActivityPage() {
           </div>
 
           <Tabs value={filter} onValueChange={setFilter}>
-            <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1 border border-emerald-900/10 bg-white/70 backdrop-blur-sm dark:border-emerald-400/10 dark:bg-slate-900/60">
+            <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1 border border-emerald-900/10 bg-white/70 dark:border-emerald-400/10 dark:bg-slate-900/60">
               <TabsTrigger value="all">Semua</TabsTrigger>
               <TabsTrigger value="exam">Ujian</TabsTrigger>
               <TabsTrigger value="course">Materi</TabsTrigger>
@@ -898,7 +898,7 @@ export default function ActivityPage() {
           variant="outline"
           size="sm"
           onClick={() => void loadActivities()}
-          className="gap-2 border-emerald-900/15 bg-white/70 backdrop-blur-sm transition-colors duration-300 hover:border-emerald-300 hover:bg-emerald-50 dark:border-emerald-400/15 dark:bg-slate-900/60 dark:hover:border-emerald-700 dark:hover:bg-slate-800"
+          className="gap-2 border-emerald-900/15 bg-white/70 transition-colors duration-300 hover:border-emerald-300 hover:bg-emerald-50 dark:border-emerald-400/15 dark:bg-slate-900/60 dark:hover:border-emerald-700 dark:hover:bg-slate-800"
         >
           <Activity className="h-4 w-4" />
           Muat ulang aktivitas

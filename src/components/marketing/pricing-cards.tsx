@@ -437,7 +437,7 @@ export function PricingCards() {
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {/* Paket gratis (disembunyikan untuk siswa Premium aktif) */}
           {freePlan && isPremium !== true && (
-            <div className="relative flex flex-col rounded-3xl border bg-card p-7 shadow-soft transition-all duration-300 hover:-translate-y-1">
+            <div className="gu-ops-card relative flex flex-col p-7">
               <h3 className="text-lg font-bold">
                 {freePlan.name}
               </h3>
@@ -447,7 +447,7 @@ export function PricingCards() {
               </p>
 
               <p className="mt-6 flex items-baseline gap-1">
-                <span className="text-4xl font-extrabold tracking-tight">
+                <span className="text-4xl font-extrabold tracking-tight tabular-nums">
                   {formatRupiah(0)}
                 </span>
 
@@ -513,7 +513,7 @@ export function PricingCards() {
               <div
                 key={plan.id}
                 className={cn(
-                  "relative flex flex-col rounded-3xl border bg-card p-7 shadow-soft transition-all duration-300 hover:-translate-y-1",
+                  "gu-ops-card relative flex flex-col p-7",
                   isPopular && "border-primary shadow-glow",
                   isSelected && "ring-2 ring-primary"
                 )}
@@ -568,7 +568,7 @@ export function PricingCards() {
                     hasAnyPromo ? "mt-1" : "mt-6"
                   )}
                 >
-                  <span className="text-4xl font-extrabold tracking-tight">
+                  <span className="text-4xl font-extrabold tracking-tight tabular-nums">
                     {formatRupiah(Number(plan.price))}
                   </span>
 

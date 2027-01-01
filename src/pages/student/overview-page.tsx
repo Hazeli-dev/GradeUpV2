@@ -382,6 +382,14 @@ export default function StudentOverviewPage() {
   const [courses, setCourses] =
     useState<CourseItem[]>([]);
 
+  // Materi terakhir yang benar-benar dibuka siswa (1 baris
+  // learning_activities terbaru dari halaman materi).
+  const [lastLesson, setLastLesson] = useState<{
+    title: string;
+    courseId: string;
+    lessonId: string;
+  } | null>(null);
+
   const [schedules, setSchedules] =
     useState<ExamSchedule[]>([]);
 
@@ -578,6 +586,7 @@ export default function StudentOverviewPage() {
           learningResult,
           achievementsResult,
           badgesResult,
+          lastLessonResult,
         ] = await Promise.all([
           // PROFILE
           supabase
@@ -633,6 +642,16 @@ export default function StudentOverviewPage() {
             .select(
               "id,title,description,icon_name,category,rarity,xp_reward,is_premium_only,required_value"
             ),
+
+          // MATERI TERAKHIR DIBUKA (hemat: 1 baris saja)
+          supabase
+            .from("learning_activities")
+            .select("title,metadata")
+            .eq("user_id", user.id)
+            .eq("metadata->>source", "LessonLearningPage")
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle(),
         ]);
 
         if (cancelled) return;
@@ -655,6 +674,22 @@ export default function StudentOverviewPage() {
 
         if (badgesResult.error) {
           throw badgesResult.error;
+        }
+
+        // Kegagalan query materi terakhir tidak boleh
+        // menjatuhkan dasbor; kartu jatuh ke rekomendasi.
+        const lastMeta = (lastLessonResult.data?.metadata ??
+          null) as { course_id?: unknown; lesson_id?: unknown } | null;
+        if (
+          lastLessonResult.data?.title &&
+          typeof lastMeta?.course_id === "string" &&
+          typeof lastMeta?.lesson_id === "string"
+        ) {
+          setLastLesson({
+            title: lastLessonResult.data.title,
+            courseId: lastMeta.course_id,
+            lessonId: lastMeta.lesson_id,
+          });
         }
 
         // ----------------------------------------------
@@ -1311,7 +1346,7 @@ export default function StudentOverviewPage() {
   return (
     <div className="space-y-6">
       {/* HEADER */}
-      <div className="relative isolate overflow-hidden rounded-3xl border border-emerald-300/30 bg-brand-deep p-5 text-white shadow-[0_30px_80px_-40px_rgba(6,78,59,0.7)] ring-1 ring-inset ring-white/10 dark:bg-brand-deep-dark sm:p-7">
+      <div className="relative isolate overflow-hidden rounded-3xl border border-emerald-300/30 gu-ops-card p-5 text-slate-950 dark:text-white  ring-1 ring-inset ring-emerald-900/5 dark:ring-white/10 sm:p-7">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_15%_0%,rgba(52,211,153,0.25),transparent_50%),radial-gradient(circle_at_100%_100%,rgba(20,184,166,0.22),transparent_45%)]"
@@ -1326,7 +1361,7 @@ export default function StudentOverviewPage() {
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-2 -top-10 -z-10 h-40 w-40 rounded-full bg-emerald-400/10 blur-2xl"
+          className="pointer-events-none absolute -right-2 -top-10 -z-10 h-40 w-40 rounded-full bg-emerald-400/10"
         />
         <div
           aria-hidden="true"
@@ -1352,7 +1387,7 @@ export default function StudentOverviewPage() {
                 Halo, {studentName} 👋
               </h1>
 
-              <p className="mt-1 text-xs leading-5 text-emerald-100/80 sm:text-sm">
+              <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-emerald-100/80 sm:text-sm">
                 {isPremium && profile?.premium_until
                   ? `Member Premium s/d ${new Date(
                       profile.premium_until
@@ -1366,13 +1401,13 @@ export default function StudentOverviewPage() {
               </p>
 
               <div className="mt-3 flex flex-wrap gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/20 bg-white/15 px-3 py-1 text-[11px] font-bold text-emerald-100 ring-1 ring-inset ring-white/20 backdrop-blur-sm">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/20 bg-emerald-50 dark:bg-white/15 px-3 py-1 text-[11px] font-bold text-slate-600 dark:text-emerald-100 ring-1 ring-inset ring-emerald-900/5 dark:ring-white/20">
                   <Zap className="h-3 w-3 fill-current text-amber-300" />
                   +{totalXp} XP
                 </span>
 
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/20 bg-white/15 px-3 py-1 text-[11px] font-bold text-emerald-100 ring-1 ring-inset ring-white/20 backdrop-blur-sm">
-                  <CheckCircle2 className="h-3 w-3 text-emerald-300" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/20 bg-emerald-50 dark:bg-white/15 px-3 py-1 text-[11px] font-bold text-slate-600 dark:text-emerald-100 ring-1 ring-inset ring-emerald-900/5 dark:ring-white/20">
+                  <CheckCircle2 className="h-3 w-3 text-slate-600 dark:text-emerald-300" />
                   {completedCount} / {currentTargetExams} ujian minggu ini
                 </span>
               </div>
@@ -1380,7 +1415,7 @@ export default function StudentOverviewPage() {
           </div>
 
           {isPremium ? (
-            <Badge className="shrink-0 gap-1 self-start border border-amber-300/40 bg-amber-400/15 px-3 py-1.5 font-bold text-amber-200 ring-1 ring-inset ring-amber-300/40 shadow-[0_0_28px_-8px_rgba(251,191,36,0.6)] sm:self-center">
+            <Badge className="shrink-0 gap-1 self-start border border-amber-300/40 bg-amber-400/15 px-3 py-1.5 font-bold text-amber-700 dark:text-amber-200 ring-1 ring-inset ring-amber-300/40 shadow-[0_0_28px_-8px_rgba(251,191,36,0.6)] sm:self-center">
               <Crown className="h-4 w-4 fill-current" />
               Premium
             </Badge>
@@ -1388,7 +1423,7 @@ export default function StudentOverviewPage() {
             <Button
               variant="outline"
               size="sm"
-              className="shrink-0 gap-2 self-start rounded-xl border-emerald-300/40 bg-white/10 font-bold text-white transition-colors duration-300 hover:border-emerald-200/60 hover:bg-white/20 hover:text-white sm:self-center"
+              className="shrink-0 gap-2 self-start rounded-xl border-emerald-300/40 bg-emerald-50 dark:bg-white/10 font-bold text-slate-950 dark:text-white transition-colors duration-300 hover:border-emerald-200/60 hover:bg-emerald-50 dark:bg-white/20 hover:text-slate-950 dark:text-white sm:self-center"
               onClick={openUpgrade}
             >
               <Sparkles className="h-4 w-4 text-amber-300" />
@@ -1413,19 +1448,21 @@ export default function StudentOverviewPage() {
             <div className="flex min-w-0 items-start gap-4">
               <span className="gu-icon-chip h-12 w-12"><BookOpen className="h-6 w-6" /></span>
               <div className="min-w-0">
-                <span className="gu-period-pill">Lanjut belajar</span>
+                <span className="gu-period-pill">{lastLesson ? "Terakhir dibuka" : "Rekomendasi materi"}</span>
                 <h2 className={`mt-3 text-xl font-extrabold leading-snug tracking-tight ${headingText}`}>
-                  {courses[0]?.title ?? "Pilih materi pertamamu"}
+                  {lastLesson?.title ?? courses[0]?.title ?? "Pilih materi pertamamu"}
                 </h2>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                  {courses[0]
-                    ? `${courses[0].category}${courses[0].grade != null ? ` · Kelas ${courses[0].grade}` : ""}${courses[0].premium && !isPremium ? " · Khusus Premium" : ""}`
-                    : "Materi yang sesuai kelasmu akan tampil di sini."}
+                  {lastLesson
+                    ? "Lanjutkan materi terakhir yang kamu buka."
+                    : courses[0]
+                      ? `${courses[0].category}${courses[0].grade != null ? ` · Kelas ${courses[0].grade}` : ""}${courses[0].premium && !isPremium ? " · Khusus Premium" : ""}`
+                      : "Materi yang sesuai kelasmu akan tampil di sini."}
                 </p>
               </div>
             </div>
-            <Button className={`shrink-0 gap-2 ${primaryBtn}`} onClick={() => navigate(courses[0] ? `/dashboard/courses/${courses[0].id}` : "/dashboard/courses")}>
-              {courses[0]?.premium && !isPremium ? "Lihat Premium" : "Buka Materi"}
+            <Button className={`shrink-0 gap-2 ${primaryBtn}`} onClick={() => navigate(lastLesson ? `/dashboard/courses/${lastLesson.courseId}/learn/${lastLesson.lessonId}` : courses[0] ? `/dashboard/courses/${courses[0].id}` : "/dashboard/courses")}>
+              {!lastLesson && courses[0]?.premium && !isPremium ? "Lihat Premium" : "Buka Materi"}
               <ChevronRight className="h-4 w-4" />
             </Button>
           </CardContent>
@@ -1456,7 +1493,7 @@ export default function StudentOverviewPage() {
       {/* NEXT EXAM */}
 
       {nextExam && (
-        <Card className="relative overflow-hidden rounded-3xl border border-emerald-300/60 bg-gradient-to-r from-emerald-100/80 via-white/90 to-white/90 shadow-[0_14px_40px_-26px_rgba(15,118,110,0.45)] backdrop-blur-sm dark:border-emerald-800/50 dark:from-emerald-950/60 dark:via-slate-900/85 dark:to-slate-900/85 gu-fresh-glow">
+        <Card className="relative overflow-hidden rounded-3xl border border-emerald-300/60 bg-gradient-to-r from-emerald-100/80 via-white/90 to-white/90 shadow-[0_14px_40px_-26px_rgba(15,118,110,0.45)] dark:border-emerald-800/50 dark:from-emerald-950/60 dark:via-slate-900/85 dark:to-slate-900/85 gu-fresh-glow">
           <span
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-4 left-0 w-1.5 rounded-r-full bg-gradient-to-b from-teal-600 to-emerald-400"
@@ -1924,7 +1961,7 @@ export default function StudentOverviewPage() {
 
           {/* BADGES */}
 
-          <Card className="relative overflow-hidden rounded-3xl border border-emerald-300/50 bg-gradient-to-b from-emerald-100/70 via-white/85 to-white/85 shadow-[0_14px_40px_-26px_rgba(15,118,110,0.4)] backdrop-blur-sm dark:border-emerald-800/50 dark:from-emerald-950/50 dark:via-slate-900/80 dark:to-slate-900/80">
+          <Card className="relative overflow-hidden rounded-3xl border border-emerald-300/50 bg-gradient-to-b from-emerald-100/70 via-white/85 to-white/85 shadow-[0_14px_40px_-26px_rgba(15,118,110,0.4)] dark:border-emerald-800/50 dark:from-emerald-950/50 dark:via-slate-900/80 dark:to-slate-900/80">
             <CardAccent tone="amber" />
             <span
               aria-hidden="true"

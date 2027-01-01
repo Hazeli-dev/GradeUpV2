@@ -172,7 +172,7 @@ type SubmitAnswerResult = {
 // =====================================================
 
 // Permukaan premium untuk card dan panel (sama seperti halaman siswa lain).
-const GLASS = "card-premium";
+const GLASS = "gu-ops-card";
 
 // Permukaan kecil di dalam card (baris, pilihan jawaban).
 const INSET =
@@ -1612,28 +1612,28 @@ export default function LessonLearningPage() {
           <button
             onClick={() => void closeAssessment()}
             disabled={submitting}
-            className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-900/10 bg-white/60 px-3 py-1.5 text-sm font-medium text-muted-foreground backdrop-blur-md transition hover:bg-emerald-500/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 disabled:opacity-50 dark:border-emerald-400/10 dark:bg-slate-900/50 motion-reduce:transition-none"
+            className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-900/10 bg-white/60 px-3 py-1.5 text-sm font-medium text-muted-foreground transition hover:bg-emerald-500/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 disabled:opacity-50 dark:border-emerald-400/10 dark:bg-slate-900/50 motion-reduce:transition-none"
           >
             <ArrowLeft className="h-4 w-4" />
             Kembali ke materi
           </button>
 
           <div className={GLASS}>
-            <div className="relative overflow-hidden bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 p-6 text-white md:p-9">
+            <div className="relative overflow-hidden bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 p-6 text-slate-950 dark:text-white md:p-9">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0"
               >
                 <div className="absolute inset-0 opacity-40 [background-image:radial-gradient(rgba(255,255,255,0.22)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom_left,black,transparent_70%)]" />
-                <div className="gu-drift absolute -right-12 -top-16 h-48 w-48 rounded-full bg-white/10 blur-sm" />
-                <div className="absolute -bottom-20 right-24 h-40 w-40 rounded-full bg-teal-300/15 blur-2xl" />
-                <div className="absolute -right-6 bottom-4 h-28 w-28 rounded-full border border-white/15" />
-                <div className="absolute -right-20 -bottom-8 h-48 w-48 rounded-full border border-white/10" />
+                <div className="gu-drift absolute -right-12 -top-16 h-48 w-48 rounded-full bg-emerald-50 dark:bg-white/10" />
+                <div className="absolute -bottom-20 right-24 h-40 w-40 rounded-full bg-teal-300/15" />
+                <div className="absolute -right-6 bottom-4 h-28 w-28 rounded-full border border-emerald-900/10 dark:border-white/15" />
+                <div className="absolute -right-20 -bottom-8 h-48 w-48 rounded-full border border-emerald-900/10 dark:border-white/10" />
                 <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />
               </div>
 
               <div className="relative">
-                <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
+                <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-900/10 dark:border-white/20 bg-emerald-50 dark:bg-white/10 px-3 py-1.5 text-xs font-semibold text-slate-950 dark:text-white">
                   <ShieldCheck className="h-4 w-4" />
                   {activeAssessment.assessment_type === "checkpoint"
                     ? "Checkpoint Materi"
@@ -1644,7 +1644,7 @@ export default function LessonLearningPage() {
                   {activeAssessment.title}
                 </h1>
 
-                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-emerald-50 md:text-base">
+                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-emerald-50 md:text-base">
                   Jawab semua pertanyaan dengan benar untuk melanjutkan
                   pembelajaran. Jika jawaban belum tepat, kamu dapat
                   mencoba kembali.
@@ -1917,7 +1917,7 @@ export default function LessonLearningPage() {
       <PageDecor />
 
       {/* TOP BAR */}
-      <header className="sticky top-0 z-30 border-b border-emerald-900/10 bg-background/80 shadow-sm shadow-emerald-900/[0.03] backdrop-blur-xl dark:border-emerald-400/10">
+      <header className="sticky top-0 z-30 border-b border-emerald-900/10 bg-background/80 shadow-sm shadow-emerald-900/[0.03] dark:border-emerald-400/10">
         <div className="flex w-full items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-5 lg:px-8">
           <button
             type="button"
@@ -2005,7 +2005,7 @@ export default function LessonLearningPage() {
             <div
               aria-hidden="true"
               onClick={() => setNavOpen(false)}
-              className="fixed inset-0 z-[60] bg-slate-950/40 backdrop-blur-[2px] 2xl:hidden"
+              className="fixed inset-0 z-[60] bg-slate-950/40-[2px] 2xl:hidden"
             />
           )}
 
@@ -2514,7 +2514,7 @@ export default function LessonLearningPage() {
 
             {/* ASSESSMENT ERROR */}
             {assessmentError && !activeAssessment && (
-              <div className="mt-4 flex items-start gap-3 rounded-xl border border-amber-500/20 bg-amber-500/10 p-4 text-sm text-amber-700 backdrop-blur-md dark:text-amber-300">
+              <div className="mt-4 flex items-start gap-3 rounded-xl border border-amber-500/20 bg-amber-500/10 p-4 text-sm text-amber-700 dark:text-amber-300">
                 <XCircle className="mt-0.5 h-5 w-5 shrink-0" />
                 <p>{assessmentError}</p>
               </div>
@@ -2522,7 +2522,7 @@ export default function LessonLearningPage() {
 
             {/* FINAL ASSESSMENT CARD */}
             {canOpenFinalAssessment && finalAssessment && (
-              <section className="relative mt-5 overflow-hidden rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-500/[0.12] via-white/60 to-teal-500/[0.08] p-5 shadow-[0_10px_35px_-15px_rgba(6,78,59,0.25)] backdrop-blur-md dark:via-slate-900/50 sm:p-6">
+              <section className="relative mt-5 overflow-hidden rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-500/[0.12] via-white/60 to-teal-500/[0.08] p-5 shadow-[0_10px_35px_-15px_rgba(6,78,59,0.25)] dark:via-slate-900/50 sm:p-6">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0"

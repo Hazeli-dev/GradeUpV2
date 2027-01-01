@@ -107,7 +107,7 @@ const DEFAULT_PASSING_SCORE = 70;
 
 // Permukaan kaca lembut untuk card dan panel.
 const GLASS =
-  "border border-emerald-900/10 bg-white/75 backdrop-blur-md shadow-[0_10px_35px_-15px_rgba(6,78,59,0.25)] dark:border-emerald-400/10 dark:bg-slate-900/60 dark:shadow-[0_10px_35px_-15px_rgba(0,0,0,0.55)]";
+  "gu-ops-card";
 
 // Input dan select.
 const FIELD =
@@ -1057,46 +1057,46 @@ export default function StudentExamsPage() {
 
       <div className="relative space-y-6 pb-10 sm:space-y-7">
         {/* HERO */}
-        <section className="relative isolate overflow-hidden rounded-3xl border border-emerald-400/20 bg-slate-950 shadow-[0_24px_60px_-24px_rgba(6,78,59,0.6)]">
-          <div className="absolute inset-0 -z-10 bg-gradient-to-br from-emerald-600 via-teal-800 to-[#06241c]" />
+        <section className="relative isolate overflow-hidden rounded-3xl border border-emerald-400/20 bg-white dark:bg-slate-950 ">
+          <div className="absolute inset-0 -z-10 bg-white dark:bg-slate-900" />
           <div className="absolute inset-0 -z-10 opacity-40 [background-image:radial-gradient(rgba(255,255,255,0.2)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom_left,black,transparent_70%)]" />
-          <div className="gu-drift absolute -right-24 -top-28 -z-10 h-80 w-80 rounded-full bg-emerald-300/25 blur-3xl" />
-          <div className="absolute -bottom-36 left-1/3 -z-10 h-80 w-80 rounded-full bg-cyan-400/12 blur-3xl" />
-          <div className="absolute -right-14 bottom-6 -z-10 h-40 w-40 rounded-full border border-white/10" />
-          <div className="absolute -right-28 -bottom-8 -z-10 h-64 w-64 rounded-full border border-white/10" />
+          <div className="gu-drift absolute -right-24 -top-28 -z-10 h-80 w-80 rounded-full bg-emerald-300/25" />
+          <div className="absolute -bottom-36 left-1/3 -z-10 h-80 w-80 rounded-full bg-cyan-400/12" />
+          <div className="absolute -right-14 bottom-6 -z-10 h-40 w-40 rounded-full border border-emerald-900/10 dark:border-white/10" />
+          <div className="absolute -right-28 -bottom-8 -z-10 h-64 w-64 rounded-full border border-emerald-900/10 dark:border-white/10" />
           <div className="absolute inset-x-0 top-0 -z-10 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />
 
           <div className="absolute right-5 top-5 hidden opacity-[0.06] sm:block">
-            <GraduationCap className="h-56 w-56 text-white" />
+            <GraduationCap className="h-56 w-56 text-slate-950 dark:text-white" />
           </div>
 
           <div className="relative p-5 sm:p-8 lg:p-9">
             <div className="flex flex-col gap-6">
               <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
                 <div className="flex min-w-0 items-start gap-3.5 sm:gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/10 text-white shadow-lg ring-1 ring-inset ring-white/10 backdrop-blur-md sm:h-16 sm:w-16">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-emerald-900/10 dark:border-white/20 bg-emerald-50 dark:bg-white/10 text-slate-950 dark:text-white shadow-lg ring-1 ring-inset ring-emerald-900/5 dark:ring-white/10 sm:h-16 sm:w-16">
                     <Trophy className="h-6 w-6 sm:h-8 sm:w-8" />
                   </div>
 
                   <div className="min-w-0">
-                    <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-100 backdrop-blur-md">
+                    <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-emerald-900/10 dark:border-white/15 bg-emerald-50 dark:bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-600 dark:text-emerald-100">
                       <Sparkles className="h-3.5 w-3.5" />
                       GradeUp Exam Center
                     </div>
 
-                    <h1 className="text-2xl font-black tracking-tight text-white sm:text-3xl lg:text-4xl">
-                      Ruang Ujian <span className="text-emerald-300">Siswa</span>
+                    <h1 className="text-2xl font-black tracking-tight text-slate-950 dark:text-white sm:text-3xl lg:text-4xl">
+                      Ruang Ujian <span className="text-slate-600 dark:text-emerald-300">Siswa</span>
                     </h1>
 
-                    <p className="mt-2 max-w-xl text-sm leading-relaxed text-emerald-50/75 sm:text-[15px]">
+                    <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-emerald-50/75 sm:text-[15px]">
                       Selamat datang,{" "}
-                      <span className="font-bold text-white">{studentName}</span>.
+                      <span className="font-bold text-slate-950 dark:text-white">{studentName}</span>.
                       Siapkan dirimu dan tunjukkan kemampuan terbaikmu hari ini.
                     </p>
                   </div>
                 </div>
 
-                <div className="flex w-fit items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-xs font-bold text-white backdrop-blur-md">
+                <div className="flex w-fit items-center gap-2 rounded-xl border border-emerald-900/10 dark:border-white/15 bg-emerald-50 dark:bg-white/10 px-3.5 py-2.5 text-xs font-bold text-slate-950 dark:text-white">
                   <span className="relative flex h-2.5 w-2.5">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-50 motion-reduce:animate-none" />
                     <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-300" />
@@ -1105,30 +1105,30 @@ export default function StudentExamsPage() {
                 </div>
               </div>
 
-              <div className="grid gap-4 border-t border-white/15 pt-5 sm:pt-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+              <div className="grid gap-4 border-t border-emerald-900/10 dark:border-white/15 pt-5 sm:pt-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
                 {/* XP */}
-                <div className="rounded-2xl border border-white/10 bg-black/15 p-4 shadow-inner shadow-black/10 backdrop-blur-sm sm:p-5">
+                <div className="rounded-2xl border border-emerald-900/10 dark:border-white/10 bg-emerald-50 dark:bg-black/15 p-4 shadow-inner shadow-black/10 sm:p-5">
                   <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2 text-sm font-bold text-white">
+                    <div className="flex items-center gap-2 text-sm font-bold text-slate-950 dark:text-white">
                       <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-400/15 text-amber-300">
                         <Star className="h-4 w-4" />
                       </div>
                       Level {level}
                     </div>
-                    <span className="text-xs font-semibold text-emerald-100/80">
+                    <span className="text-xs font-semibold text-slate-600 dark:text-emerald-100/80">
                       Progres XP
                     </span>
                   </div>
 
                   <div className="mt-4 flex items-end justify-between gap-3">
                     <div>
-                      <p className="text-3xl font-black tracking-tight text-white tabular-nums">
+                      <p className="text-3xl font-black tracking-tight text-slate-950 dark:text-white tabular-nums">
                         {currentXp.toLocaleString("id-ID")}
-                        <span className="ml-1 text-sm font-semibold text-emerald-100/70">
+                        <span className="ml-1 text-sm font-semibold text-slate-600 dark:text-emerald-100/70">
                           XP
                         </span>
                       </p>
-                      <p className="mt-1 text-xs text-emerald-100/70">
+                      <p className="mt-1 text-xs text-slate-600 dark:text-emerald-100/70">
                         {xpRemaining.toLocaleString("id-ID")} XP menuju target
                         progres berikutnya
                       </p>
@@ -1136,14 +1136,14 @@ export default function StudentExamsPage() {
                     <Zap className="mb-1 h-7 w-7 text-amber-300" />
                   </div>
 
-                  <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-black/25 ring-1 ring-white/10">
+                  <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-emerald-50 dark:bg-black/25 ring-1 ring-emerald-900/5 dark:ring-white/10">
                     <div
                       className="h-full rounded-full bg-gradient-to-r from-amber-300 via-emerald-200 to-white shadow-[0_0_12px_rgba(255,255,255,0.35)] transition-all duration-700 motion-reduce:transition-none"
                       style={{ width: `${xpPercentage}%` }}
                     />
                   </div>
 
-                  <div className="mt-2 flex justify-between text-[10px] font-semibold text-emerald-100/60">
+                  <div className="mt-2 flex justify-between text-[10px] font-semibold text-slate-600 dark:text-emerald-100/60">
                     <span>Level {level}</span>
                     <span>{maxXp.toLocaleString("id-ID")} XP</span>
                   </div>
@@ -1156,7 +1156,7 @@ export default function StudentExamsPage() {
                       label: "Tersedia",
                       value: statusCounts.Tersedia,
                       icon: Play,
-                      color: "text-emerald-300",
+                      color: "text-slate-600 dark:text-emerald-300",
                       bg: "bg-emerald-400/10",
                     },
                     {
@@ -1170,8 +1170,8 @@ export default function StudentExamsPage() {
                       label: "Berakhir",
                       value: statusCounts.Berakhir,
                       icon: CheckCircle2,
-                      color: "text-slate-300",
-                      bg: "bg-white/10",
+                      color: "text-slate-600 dark:text-slate-300",
+                      bg: "bg-emerald-50 dark:bg-white/10",
                     },
                   ].map((item) => {
                     const Icon = item.icon;
@@ -1179,7 +1179,7 @@ export default function StudentExamsPage() {
                     return (
                       <div
                         key={item.label}
-                        className="rounded-2xl border border-white/10 bg-white/[0.07] p-3 backdrop-blur-md transition-colors hover:bg-white/[0.12] motion-reduce:transition-none sm:p-4"
+                        className="rounded-2xl border border-emerald-900/10 dark:border-white/10 bg-white/[0.07] p-3 transition-colors hover:bg-white/[0.12] motion-reduce:transition-none sm:p-4"
                       >
                         <div className="flex flex-col gap-3">
                           <div
@@ -1192,10 +1192,10 @@ export default function StudentExamsPage() {
                             <Icon className="h-4 w-4" />
                           </div>
                           <div>
-                            <p className="text-2xl font-black text-white tabular-nums sm:text-3xl">
+                            <p className="text-2xl font-black text-slate-950 dark:text-white tabular-nums sm:text-3xl">
                               {item.value}
                             </p>
-                            <p className="mt-0.5 text-[10px] font-bold text-white/55 sm:text-xs">
+                            <p className="mt-0.5 text-[10px] font-bold text-slate-600 dark:text-white/55 sm:text-xs">
                               {item.label}
                             </p>
                           </div>
@@ -1578,7 +1578,7 @@ export default function StudentExamsPage() {
 
         {/* ERROR STATE */}
         {loadError && (
-          <div className="flex flex-col gap-4 rounded-2xl border border-rose-500/20 bg-rose-500/5 p-5 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 rounded-2xl border border-rose-500/20 bg-rose-500/5 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
                 <AlertCircle className="h-5 w-5" />
@@ -1608,7 +1608,7 @@ export default function StudentExamsPage() {
         {!loadError && (
           <div className="space-y-8">
             {totalShown === 0 ? (
-              <div className="relative overflow-hidden rounded-3xl border border-dashed border-emerald-600/25 bg-white/60 px-5 py-16 text-center backdrop-blur-md dark:bg-slate-900/50">
+              <div className="relative overflow-hidden rounded-3xl border border-dashed border-emerald-600/25 bg-white/60 px-5 py-16 text-center dark:bg-slate-900/50">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute left-1/2 top-0 h-40 w-72 -translate-x-1/2 rounded-full bg-emerald-400/15 blur-3xl"
@@ -1968,7 +1968,7 @@ export default function StudentExamsPage() {
         )}
 
         {/* FOOTER INFORMATION */}
-        <section className="relative overflow-hidden rounded-2xl border border-emerald-500/20 bg-gradient-to-br from-emerald-500/15 via-white/60 to-teal-500/10 p-5 shadow-[0_10px_35px_-15px_rgba(6,78,59,0.25)] backdrop-blur-md dark:via-slate-900/60 sm:p-6">
+        <section className="relative overflow-hidden rounded-2xl border border-emerald-500/20 bg-gradient-to-br from-emerald-500/15 via-white/60 to-teal-500/10 p-5 shadow-[0_10px_35px_-15px_rgba(6,78,59,0.25)] dark:via-slate-900/60 sm:p-6">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(rgba(5,150,105,0.25)_1px,transparent_1px)] [background-size:20px_20px] [mask-image:linear-gradient(to_bottom_left,black,transparent_65%)]"

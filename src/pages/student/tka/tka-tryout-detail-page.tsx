@@ -271,7 +271,7 @@ export default function TkaTryoutDetailPage() {
 
       {!error && pkg && (
         <>
-          <Card className="card-premium">
+          <Card className="gu-ops-card">
             <CardContent className="flex flex-col gap-2 p-5 text-sm">
               <div className="flex flex-wrap gap-x-6 gap-y-2">
                 <span className="inline-flex items-center gap-1.5 font-semibold">
@@ -300,7 +300,7 @@ export default function TkaTryoutDetailPage() {
           </Card>
 
           {terhalangPremium ? (
-            <Card className="card-premium border-amber-500/50">
+            <Card className="gu-ops-card border-amber-500/50">
               <CardContent className="space-y-3 p-5">
                 <p className="flex items-center gap-2 font-extrabold text-amber-800 dark:text-amber-200">
                   <Crown className="h-5 w-5 shrink-0" />
@@ -325,7 +325,7 @@ export default function TkaTryoutDetailPage() {
               </CardContent>
             </Card>
           ) : (
-          <Card className="card-premium">
+          <Card className="gu-ops-card">
             <CardHeader className="pb-2">
               <CardTitle className="flex items-center gap-2 text-lg">
                 <UserRound className="h-5 w-5 text-teal-600 dark:text-emerald-400" />
