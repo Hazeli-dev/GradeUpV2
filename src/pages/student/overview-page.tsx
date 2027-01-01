@@ -180,7 +180,7 @@ function CardAccent({
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-x-6 top-0 h-[3px] rounded-full bg-gradient-to-r from-transparent ${accentTones[tone]} to-transparent`}
+      className={`pointer-events-none absolute inset-x-6 top-0 h-[3px] rounded-full ${accentTones[tone]} `}
     />
   );
 }
@@ -1436,7 +1436,7 @@ export default function StudentOverviewPage() {
             <div className="flex min-w-0 items-start gap-4">
               <span className="gu-icon-chip h-12 w-12"><BookOpen className="h-6 w-6" /></span>
               <div className="min-w-0">
-                <span className="gu-period-pill">{lastLesson ? "Terakhir dibuka" : "Rekomendasi materi"}</span>
+                <span className="gu-eyebrow">{lastLesson ? "Terakhir dibuka" : "Rekomendasi materi"}</span>
                 <h2 className={`mt-3 text-xl font-extrabold leading-snug tracking-tight ${headingText}`}>
                   {lastLesson?.title ?? courses[0]?.title ?? "Pilih materi pertamamu"}
                 </h2>
@@ -1480,10 +1480,10 @@ export default function StudentOverviewPage() {
       {/* NEXT EXAM */}
 
       {nextExam && (
-        <Card className="relative overflow-hidden rounded-3xl border border-emerald-300/60 bg-gradient-to-r from-emerald-100/80 via-white/90 to-white/90 shadow-[0_14px_40px_-26px_rgba(15,118,110,0.45)] dark:border-emerald-800/50 dark:from-emerald-950/60 dark:via-slate-900/85 dark:to-slate-900/85 gu-fresh-glow">
+        <Card className="relative overflow-hidden rounded-2xl border border-emerald-300/60 shadow-[0_14px_40px_-26px_rgba(15,118,110,0.45)] dark:border-emerald-800/50 gu-fresh-glow bg-white dark:bg-slate-900">
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-4 left-0 w-1.5 rounded-r-full bg-gradient-to-b from-teal-600 to-emerald-400"
+            className="pointer-events-none absolute inset-y-4 left-0 w-1.5 rounded-r-full"
           />
           <span
             aria-hidden="true"
@@ -1492,7 +1492,7 @@ export default function StudentOverviewPage() {
 
           <CardContent className="relative flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
             <div className="flex items-start gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-700 to-emerald-500 text-white shadow-md shadow-teal-700/25 dark:from-emerald-500 dark:to-teal-400 dark:text-slate-950">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white shadow-md shadow-teal-700/25 dark:text-slate-950 bg-teal-700">
                 {nextExam.status === "available" ? (
                   <PlayCircle className="h-6 w-6" />
                 ) : (
@@ -1619,7 +1619,7 @@ export default function StudentOverviewPage() {
             </CardHeader>
 
             <CardContent>
-              <div className="rounded-2xl border border-emerald-100 bg-gradient-to-b from-emerald-50 via-white to-teal-50/60 p-2 dark:border-emerald-900/40 dark:from-emerald-950/40 dark:via-slate-900 dark:to-teal-950/30">
+              <div className="rounded-2xl border border-emerald-100 p-2 dark:border-emerald-900/40">
                 <div className="h-52 w-full pt-2">
                   <ResponsiveContainer
                     width="100%"
@@ -1791,11 +1791,11 @@ export default function StudentOverviewPage() {
 
               <Progress
                 value={completionPercentage}
-                className="h-3 rounded-full bg-emerald-100 dark:bg-slate-800 [&>div]:bg-gradient-to-r [&>div]:from-teal-600 [&>div]:to-emerald-400"
+                className="h-3 rounded-full bg-emerald-100 dark:bg-slate-800 [&>div]: [&>div]: [&>div]:"
               />
 
               <div className="grid gap-3 pt-2 sm:grid-cols-2">
-                <div className="flex items-center justify-between rounded-2xl border border-teal-500/20 bg-gradient-to-br from-teal-500/10 to-teal-500/[0.03] p-3.5">
+                <div className="flex items-center justify-between rounded-2xl border border-teal-500/20 p-3.5">
                   <div className="flex items-center gap-3">
                     <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-600 text-white shadow-md shadow-teal-600/25">
                       <Clock className="h-5 w-5" />
@@ -1813,7 +1813,7 @@ export default function StudentOverviewPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between rounded-2xl border border-emerald-500/20 bg-gradient-to-br from-emerald-500/10 to-emerald-500/[0.03] p-3.5">
+                <div className="flex items-center justify-between rounded-2xl border border-emerald-500/20 p-3.5">
                   <div className="flex items-center gap-3">
                     <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500 text-white shadow-md shadow-emerald-500/25">
                       <CheckCircle2 className="h-5 w-5" />
@@ -1895,7 +1895,7 @@ export default function StudentOverviewPage() {
                     className={`flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between ${listItem}`}
                   >
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-500/25 dark:from-emerald-500 dark:to-teal-400 dark:text-slate-950">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-md shadow-emerald-500/25 dark:text-slate-950 bg-teal-700">
                         <BookOpen className="h-5 w-5" />
                       </div>
 
@@ -1948,7 +1948,7 @@ export default function StudentOverviewPage() {
 
           {/* BADGES */}
 
-          <Card className="relative overflow-hidden rounded-3xl border border-emerald-300/50 bg-gradient-to-b from-emerald-100/70 via-white/85 to-white/85 shadow-[0_14px_40px_-26px_rgba(15,118,110,0.4)] dark:border-emerald-800/50 dark:from-emerald-950/50 dark:via-slate-900/80 dark:to-slate-900/80">
+          <Card className="relative overflow-hidden rounded-2xl border border-emerald-300/50 shadow-[0_14px_40px_-26px_rgba(15,118,110,0.4)] dark:border-emerald-800/50 bg-white dark:bg-slate-900">
             <CardAccent tone="amber" />
             <span
               aria-hidden="true"
@@ -2133,7 +2133,7 @@ export default function StudentOverviewPage() {
               )}
 
               {unlockedBadges.length === 0 ? (
-                <div className="rounded-2xl border border-amber-200/60 bg-gradient-to-br from-amber-50 via-white to-amber-50/40 p-5 text-center dark:border-amber-900/40 dark:from-amber-950/40 dark:via-slate-900 dark:to-amber-950/20">
+                <div className="rounded-2xl border border-amber-200/60 p-5 text-center dark:border-amber-900/40">
                   <Trophy className="mx-auto mb-2 h-8 w-8 text-amber-400" />
 
                   <p className="text-sm font-bold text-amber-700 dark:text-amber-300">
@@ -2302,7 +2302,7 @@ export default function StudentOverviewPage() {
                       }`}
                       className={`relative flex h-8 w-full items-center justify-center rounded-lg transition-all ${
                         isSelected
-                          ? "scale-105 bg-gradient-to-br from-teal-700 to-emerald-500 font-black text-white shadow-md shadow-teal-700/30 dark:from-emerald-500 dark:to-teal-400 dark:text-slate-950"
+                          ? "scale-105 font-black text-white shadow-md shadow-teal-700/30 dark:text-slate-950"
                           : isToday
                             ? "border border-teal-400/50 bg-teal-100/70 font-bold text-teal-800 dark:border-emerald-500/40 dark:bg-emerald-950/60 dark:text-emerald-200"
                             : "text-foreground hover:bg-emerald-100/70 dark:hover:bg-emerald-950/50"

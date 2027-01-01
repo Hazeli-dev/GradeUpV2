@@ -115,7 +115,7 @@ export function ClassRecommendations() {
     <Card className="card-premium">
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-6 top-0 h-[3px] rounded-full bg-gradient-to-r from-transparent via-teal-400/70 to-transparent"
+        className="pointer-events-none absolute inset-x-6 top-0 h-[3px] rounded-full"
       />
       <CardHeader className="flex flex-row items-center justify-between pb-2">
         <div>

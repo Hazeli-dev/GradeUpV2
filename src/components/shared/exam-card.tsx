@@ -26,7 +26,7 @@ export function ExamCard({ exam, actionLabel = "Lihat Paket", onAction, classNam
   return (
     <div
       className={cn(
-        "group gu-ops-card flex flex-col gap-4 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-teal-200 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-6",
+        "group gu-ops-card flex flex-col gap-3 bg-white p-4 transition-colors duration-200 hover:border-teal-200 dark:bg-slate-900 sm:p-5",
         className
       )}
     >
@@ -40,8 +40,8 @@ export function ExamCard({ exam, actionLabel = "Lihat Paket", onAction, classNam
         </div>
       </div>
       <div className="space-y-1.5">
-        <p className="text-xs font-semibold text-primary dark:text-accent">{exam.category}</p>
-        <h3 className="line-clamp-2 text-base font-bold leading-snug">{exam.title}</h3>
+        <p className="text-[11px] font-bold uppercase tracking-wide text-teal-700 dark:text-emerald-300">{exam.category}</p>
+        <h3 className="line-clamp-2 text-base font-extrabold leading-snug tracking-tight">{exam.title}</h3>
         <p className="line-clamp-2 text-sm text-muted-foreground">{exam.description}</p>
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">

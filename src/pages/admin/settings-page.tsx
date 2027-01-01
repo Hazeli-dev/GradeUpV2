@@ -146,7 +146,7 @@ const CONFIRM_KEYWORD = "RESET-XP";
 // =====================================================
 
 const cardGlass =
-  "relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-slate-700/70 dark:bg-slate-900";
+  "relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-slate-700/70 dark:bg-slate-900";
 
 const headingText = "text-slate-950 dark:text-white";
 
@@ -172,7 +172,7 @@ function CardAccent({ via = "via-emerald-400/70" }: { via?: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-x-6 top-0 z-10 h-px bg-gradient-to-r from-transparent ${via} to-transparent`}
+      className={`pointer-events-none absolute inset-x-6 top-0 z-10 h-px ${via} `}
     />
   );
 }
@@ -916,7 +916,7 @@ export default function AdminSettingsPage() {
 
         {/* TAB SEASON & GAMIFIKASI */}
         <TabsContent value="gamification" className="space-y-6">
-          <Card className="relative overflow-hidden rounded-3xl border border-emerald-300/50 bg-gradient-to-br from-emerald-100/70 via-white/80 to-white/80 shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-emerald-800/50 dark:from-emerald-950/50 dark:via-slate-900/80 dark:to-slate-900/80">
+          <Card className="relative overflow-hidden rounded-2xl border border-emerald-300/50 shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-emerald-800/50 bg-white dark:bg-slate-900">
             <CardAccent via="via-emerald-400/70" />
             <span
               aria-hidden="true"
@@ -1045,7 +1045,7 @@ export default function AdminSettingsPage() {
           </Card>
 
           {/* RESET MANUAL */}
-          <Card className="relative overflow-hidden rounded-3xl border border-destructive/30 bg-gradient-to-br from-destructive/10 via-white/80 to-white/80 shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:from-destructive/15 dark:via-slate-900/80 dark:to-slate-900/80">
+          <Card className="relative overflow-hidden rounded-2xl border border-destructive/30 shadow-[0_1px_2px_rgba(15,61,41,0.05)] bg-white dark:bg-slate-900">
             <CardAccent via="via-rose-400/60" />
 
             <CardHeader>
@@ -1104,10 +1104,10 @@ export default function AdminSettingsPage() {
                     </Button>
                   </DialogTrigger>
 
-                  <DialogContent className="rounded-3xl border-destructive/20 sm:max-w-md">
+                  <DialogContent className="rounded-2xl border-destructive/20 sm:max-w-md">
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-rose-400/70 to-transparent"
+                      className="pointer-events-none absolute inset-x-6 top-0 h-px"
                     />
 
                     <DialogHeader>

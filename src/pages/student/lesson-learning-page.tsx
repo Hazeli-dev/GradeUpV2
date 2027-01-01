@@ -180,11 +180,11 @@ const INSET =
 
 // Tombol utama emerald.
 const BTN_PRIMARY =
-  "bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-700/20 hover:from-emerald-600 hover:to-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 motion-reduce:transition-none";
+  "text-white shadow-md shadow-emerald-700/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 motion-reduce:transition-none bg-teal-700";
 
 // Tombol utama versi lebih pekat (evaluasi akhir).
 const BTN_DEEP =
-  "bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-md shadow-emerald-800/25 hover:from-emerald-700 hover:to-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 motion-reduce:transition-none";
+  "text-white shadow-md shadow-emerald-800/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 motion-reduce:transition-none bg-teal-700";
 
 // Animasi ringan. Dimatikan otomatis jika prefers-reduced-motion aktif.
 const PAGE_STYLES = `
@@ -210,7 +210,7 @@ function PageDecor() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
     >
-      <div className="absolute inset-0 bg-gradient-to-b from-emerald-50/80 via-transparent to-teal-50/60 dark:from-emerald-950/30 dark:via-transparent dark:to-teal-950/20" />
+      <div className="absolute inset-0" />
 
       <div className="absolute inset-0 opacity-60 [background-image:linear-gradient(to_right,rgba(5,150,105,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(5,150,105,0.07)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,black,transparent)] dark:opacity-40" />
 
@@ -1619,7 +1619,7 @@ export default function LessonLearningPage() {
           </button>
 
           <div className={GLASS}>
-            <div className="relative overflow-hidden bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 p-6 text-slate-950 dark:text-white md:p-9">
+            <div className="relative overflow-hidden p-6 text-slate-950 dark:text-white md:p-9 bg-teal-700">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0"
@@ -1629,7 +1629,7 @@ export default function LessonLearningPage() {
                 <div className="absolute -bottom-20 right-24 h-40 w-40 rounded-full bg-teal-300/15" />
                 <div className="absolute -right-6 bottom-4 h-28 w-28 rounded-full border border-emerald-900/10 dark:border-white/15" />
                 <div className="absolute -right-20 -bottom-8 h-48 w-48 rounded-full border border-emerald-900/10 dark:border-white/10" />
-                <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+                <div className="absolute inset-x-0 top-0 h-px" />
               </div>
 
               <div className="relative">
@@ -1676,7 +1676,7 @@ export default function LessonLearningPage() {
                 aria-valuemax={100}
               >
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500 motion-reduce:transition-none"
+                  className="h-full rounded-full transition-all duration-500 motion-reduce:transition-none bg-emerald-500"
                   style={{ width: `${percentage}%` }}
                 />
               </div>
@@ -1695,7 +1695,7 @@ export default function LessonLearningPage() {
                     className="pointer-events-none absolute left-1/2 top-0 h-48 w-80 -translate-x-1/2 rounded-full bg-emerald-400/15 blur-3xl"
                   />
 
-                  <div className="relative mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-emerald-500/15 to-teal-500/10 ring-1 ring-emerald-500/20">
+                  <div className="relative mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl ring-1 ring-emerald-500/20 bg-white dark:bg-slate-900">
                     <Trophy className="h-10 w-10 text-emerald-600 dark:text-emerald-400" />
                   </div>
 
@@ -1777,7 +1777,7 @@ export default function LessonLearningPage() {
                           <span
                             className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold transition motion-reduce:transition-none ${
                               isSelected
-                                ? "bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-700/20"
+                                ? "text-white shadow-md shadow-emerald-700/20"
                                 : "bg-muted text-muted-foreground group-hover:bg-emerald-500/10 group-hover:text-emerald-600"
                             }`}
                           >
@@ -1948,7 +1948,7 @@ export default function LessonLearningPage() {
 
             <div className="h-2 overflow-hidden rounded-full bg-emerald-900/10 dark:bg-white/10">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500 motion-reduce:transition-none"
+                className="h-full rounded-full transition-all duration-500 motion-reduce:transition-none bg-emerald-500"
                 style={{ width: `${progressPercentage}%` }}
               />
             </div>
@@ -2024,7 +2024,7 @@ export default function LessonLearningPage() {
             <div className="relative flex items-center gap-1">
               <button
                 onClick={() => setShowOutline((value) => !value)}
-                className="relative flex flex-1 items-center justify-between gap-3 bg-gradient-to-r from-emerald-500/[0.08] via-transparent to-transparent p-4 text-left transition hover:bg-emerald-500/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500/50 motion-reduce:transition-none sm:p-5"
+                className="relative flex flex-1 items-center justify-between gap-3 p-4 text-left transition hover:bg-emerald-500/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500/50 motion-reduce:transition-none sm:p-5"
               >
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
@@ -2159,10 +2159,10 @@ export default function LessonLearningPage() {
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0"
                 >
-                  <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/[0.12] via-teal-500/[0.05] to-transparent" />
+                  <div className="absolute inset-0" />
                   <div className="absolute inset-0 opacity-50 [background-image:radial-gradient(rgba(5,150,105,0.22)_1px,transparent_1px)] [background-size:20px_20px] [mask-image:linear-gradient(to_bottom_left,black,transparent_60%)]" />
                   <div className="gu-drift absolute -right-12 -top-16 h-44 w-44 rounded-full bg-emerald-400/20 blur-3xl" />
-                  <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent" />
+                  <div className="absolute inset-x-6 top-0 h-px" />
                 </div>
 
                 <div className="relative">
@@ -2266,7 +2266,7 @@ export default function LessonLearningPage() {
                       {selectedSection.title}
                     </h2>
 
-                    <div className="mt-4 h-1 w-14 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400" />
+                    <div className="mt-4 h-1 w-14 rounded-full" />
                   </div>
 
                   {/* VIDEO PENJELASAN (hanya tampil bila bagian ini
@@ -2522,19 +2522,19 @@ export default function LessonLearningPage() {
 
             {/* FINAL ASSESSMENT CARD */}
             {canOpenFinalAssessment && finalAssessment && (
-              <section className="relative mt-5 overflow-hidden rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-500/[0.12] via-white/60 to-teal-500/[0.08] p-5 shadow-[0_10px_35px_-15px_rgba(6,78,59,0.25)] dark:via-slate-900/50 sm:p-6">
+              <section className="relative mt-5 overflow-hidden rounded-2xl border border-emerald-500/25 p-5 shadow-[0_10px_35px_-15px_rgba(6,78,59,0.25)] sm:p-6">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0"
                 >
                   <div className="absolute inset-0 opacity-50 [background-image:radial-gradient(rgba(5,150,105,0.22)_1px,transparent_1px)] [background-size:20px_20px] [mask-image:linear-gradient(to_bottom_left,black,transparent_60%)]" />
                   <div className="gu-drift absolute -right-10 -top-14 h-40 w-40 rounded-full bg-emerald-400/20 blur-3xl" />
-                  <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent" />
+                  <div className="absolute inset-x-6 top-0 h-px" />
                 </div>
 
                 <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                   <div className="flex items-start gap-3">
-                    <div className="rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 p-3 text-white shadow-md shadow-emerald-700/25">
+                    <div className="rounded-xl p-3 text-white shadow-md shadow-emerald-700/25 bg-teal-700">
                       <Trophy className="h-6 w-6" />
                     </div>
                     <div>

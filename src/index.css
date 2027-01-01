@@ -2607,3 +2607,86 @@ div.grid > *:nth-child(4n+4) .gu-icon-chip { background-image: none; background-
 }
 /* sidebar polos tetap */
 .gu-sidebar-polos { background-color: #08332b; background-image: none; }
+
+/* =========================================
+   SISTEM BERSIH BATCH 2 (1 Jan 2027)
+   Tutup sisa audit: login/daftar/FAQ satu
+   bahasa, kartu kosong padat, gradasi hero
+   inline habis, chip beda kategori di semua
+   kartu, pill redundan jadi label kecil,
+   hierarki tipografi, admin & ujian/hasil
+   konsisten. Logika/isi tidak berubah.
+   ========================================= */
+/* Dekorasi latar (blob blur, pola grid/titik,
+   lingkaran) tidak lagi tampil di permukaan
+   mana pun; latar polos #f5f7f4 saja. */
+div[aria-hidden="true"].pointer-events-none.absolute.inset-0 { display: none; }
+.gu-dots, .gu-grid { background-image: none !important; }
+.gu-drift, .gu-drift-rev { animation: none !important; }
+/* Pengaman gradasi hero/shell tersisa */
+section[class*="bg-gradient-to-"], header[class*="bg-gradient-to-"] {
+  background-image: none !important;
+  background-color: var(--gu-page);
+}
+.dark section[class*="bg-gradient-to-"], .dark header[class*="bg-gradient-to-"] {
+  background-color: #0c1a16;
+}
+[class*="bg-brand-gradient"] { background-image: none !important; background-color: #08332b; }
+.glass { backdrop-filter: none; background-image: none; }
+/* Kartu selalu putih polos radius 16, tanpa kaca */
+.gu-ops-card, .card-premium, .gu-fresh-surface {
+  background-color: #ffffff;
+  backdrop-filter: none;
+}
+.dark .gu-ops-card, .dark .card-premium, .dark .gu-fresh-surface {
+  background-color: #0f231d;
+}
+.gu-ops-card[aria-pressed="true"], .gu-ops-card[aria-selected="true"],
+.card-premium[aria-pressed="true"], .card-premium[aria-selected="true"] {
+  background-color: #dcf3e6;
+}
+.dark .gu-ops-card[aria-pressed="true"], .dark .gu-ops-card[aria-selected="true"],
+.dark .card-premium[aria-pressed="true"], .dark .card-premium[aria-selected="true"] {
+  background-color: rgba(16,185,129,.22);
+}
+/* Kartu isi sedikit dipadatkan */
+.gu-ops-card > .p-8, .gu-ops-hero > .p-8 { padding: 1.5rem; }
+.gu-ops-card > .p-6 { padding: 1.25rem; }
+@media (max-width: 640px) {
+  .gu-ops-hero { padding: 1.25rem; }
+  .gu-metric-value { font-size: 1.65rem; }
+}
+/* Label kecil di atas judul (pengganti pill ornamen) */
+.gu-eyebrow {
+  display: inline-flex; align-items: center; gap: .5rem;
+  font-size: 11px; font-weight: 800; letter-spacing: .14em;
+  text-transform: uppercase; color: #0f766e;
+}
+.dark .gu-eyebrow { color: #6ee7b7; }
+.gu-period-pill { box-shadow: none; padding: .2rem .55rem; }
+/* Chip ikon beda kategori di SEMUA grid kartu,
+   bukan hanya div.grid; tone eksplisit menang */
+.grid > *:nth-child(4n+2) .gu-icon-chip { background-image: none; background-color: #e0f0fe; color: #0369a1; }
+.grid > *:nth-child(4n+3) .gu-icon-chip { background-image: none; background-color: #ede9fe; color: #6d28d9; }
+.grid > *:nth-child(4n+4) .gu-icon-chip { background-image: none; background-color: #fef3c7; color: #b45309; }
+.gu-icon-chip.gu-chip-gold { background-color: #fef3c7 !important; color: #b45309 !important; }
+.gu-icon-chip.gu-chip-orange { background-color: #ffedd5 !important; color: #c2410c !important; }
+.gu-icon-chip.gu-chip-violet { background-color: #ede9fe !important; color: #6d28d9 !important; }
+.gu-icon-chip.gu-chip-blue { background-color: #e0f0fe !important; color: #0369a1 !important; }
+.gu-icon-chip.gu-chip-emerald { background-color: #dcf3e6 !important; color: #047857 !important; }
+.dark .grid > *:nth-child(4n+2) .gu-icon-chip { background-color: rgba(56,189,248,.16); color: #7dd3fc; }
+.dark .grid > *:nth-child(4n+3) .gu-icon-chip { background-color: rgba(167,139,250,.18); color: #c4b5fd; }
+.dark .grid > *:nth-child(4n+4) .gu-icon-chip { background-color: rgba(245,158,11,.18); color: #fcd34d; }
+/* Hierarki tipografi: judul tegas, angka terbesar */
+h1, h2 { letter-spacing: -0.02em; }
+.gu-metric-value { font-variant-numeric: tabular-nums; }
+/* Tabel admin di dalam kartu: kepala label kecil,
+   baris rapat, tetap terbaca di HP */
+.gu-ops-card table th {
+  font-size: 11px; font-weight: 700; letter-spacing: .04em;
+  text-transform: uppercase; color: #64748b;
+}
+.dark .gu-ops-card table th { color: #94a3b8; }
+.gu-ops-card table td { padding-top: .625rem; padding-bottom: .625rem; }
+/* Fokus keyboard konsisten satu aksen */
+:focus-visible { outline-color: rgba(15,118,110,.55); }

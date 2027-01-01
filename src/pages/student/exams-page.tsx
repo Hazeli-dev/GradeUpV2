@@ -115,7 +115,7 @@ const FIELD =
 
 // Tombol utama emerald.
 const BTN_PRIMARY =
-  "bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-700/20 hover:from-emerald-600 hover:to-teal-700 hover:shadow-lg hover:shadow-emerald-700/25 focus-visible:ring-2 focus-visible:ring-emerald-500/50";
+  "text-white shadow-md shadow-emerald-700/20 hover:shadow-lg hover:shadow-emerald-700/25 focus-visible:ring-2 focus-visible:ring-emerald-500/50 bg-teal-700";
 
 // Animasi ringan. Dimatikan otomatis jika prefers-reduced-motion aktif.
 const PAGE_STYLES = `
@@ -1057,14 +1057,14 @@ export default function StudentExamsPage() {
 
       <div className="relative space-y-6 pb-10 sm:space-y-7">
         {/* HERO */}
-        <section className="relative isolate overflow-hidden rounded-3xl border border-emerald-400/20 bg-white dark:bg-slate-950 ">
+        <section className="relative isolate overflow-hidden rounded-2xl border border-emerald-400/20 bg-white dark:bg-slate-950 ">
           <div className="absolute inset-0 -z-10 bg-white dark:bg-slate-900" />
           <div className="absolute inset-0 -z-10 opacity-40 [background-image:radial-gradient(rgba(255,255,255,0.2)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom_left,black,transparent_70%)]" />
           <div className="gu-drift absolute -right-24 -top-28 -z-10 h-80 w-80 rounded-full bg-emerald-300/25" />
           <div className="absolute -bottom-36 left-1/3 -z-10 h-80 w-80 rounded-full bg-cyan-400/12" />
           <div className="absolute -right-14 bottom-6 -z-10 h-40 w-40 rounded-full border border-emerald-900/10 dark:border-white/10" />
           <div className="absolute -right-28 -bottom-8 -z-10 h-64 w-64 rounded-full border border-emerald-900/10 dark:border-white/10" />
-          <div className="absolute inset-x-0 top-0 -z-10 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+          <div className="absolute inset-x-0 top-0 -z-10 h-px" />
 
           <div className="absolute right-5 top-5 hidden opacity-[0.06] sm:block">
             <GraduationCap className="h-56 w-56 text-slate-950 dark:text-white" />
@@ -1138,7 +1138,7 @@ export default function StudentExamsPage() {
 
                   <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-emerald-50 dark:bg-black/25 ring-1 ring-emerald-900/5 dark:ring-white/10">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-amber-300 via-emerald-200 to-white shadow-[0_0_12px_rgba(255,255,255,0.35)] transition-all duration-700 motion-reduce:transition-none"
+                      className="h-full rounded-full shadow-[0_0_12px_rgba(255,255,255,0.35)] transition-all duration-700 motion-reduce:transition-none bg-emerald-500"
                       style={{ width: `${xpPercentage}%` }}
                     />
                   </div>
@@ -1608,7 +1608,7 @@ export default function StudentExamsPage() {
         {!loadError && (
           <div className="space-y-8">
             {totalShown === 0 ? (
-              <div className="relative overflow-hidden rounded-3xl border border-dashed border-emerald-600/25 bg-white/60 px-5 py-16 text-center dark:bg-slate-900/50">
+              <div className="relative overflow-hidden rounded-2xl border border-dashed border-emerald-600/25 bg-white/60 px-5 py-16 text-center dark:bg-slate-900/50">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute left-1/2 top-0 h-40 w-72 -translate-x-1/2 rounded-full bg-emerald-400/15 blur-3xl"
@@ -1699,7 +1699,7 @@ export default function StudentExamsPage() {
                         </p>
                       </div>
 
-                      <div className="hidden h-px flex-1 bg-gradient-to-r from-emerald-500/30 to-transparent sm:block" />
+                      <div className="hidden h-px flex-1 sm:block" />
                     </div>
 
                     <div className="grid gap-4">
@@ -1736,7 +1736,7 @@ export default function StudentExamsPage() {
 
                             <div
                               className={cn(
-                                "absolute inset-y-0 left-0 w-1 bg-gradient-to-b",
+                                "absolute inset-y-0 left-0 w-1 bg-emerald-500",
                                 theme.gradient,
                                 isDone && "from-slate-400 to-slate-500"
                               )}
@@ -1747,7 +1747,7 @@ export default function StudentExamsPage() {
                                 <div className="flex min-w-0 gap-3.5 sm:gap-4">
                                   <div
                                     className={cn(
-                                      "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-md ring-1 ring-inset ring-white/20 transition-transform duration-300 group-hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none sm:h-14 sm:w-14",
+                                      "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white shadow-md ring-1 ring-inset ring-white/20 transition-transform duration-300 group-hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none sm:h-14 sm:w-14 bg-teal-700",
                                       theme.gradient,
                                       isDone && "from-slate-400 to-slate-500"
                                     )}
@@ -1885,7 +1885,7 @@ export default function StudentExamsPage() {
                                                 "h-full rounded-full transition-all motion-reduce:transition-none",
                                                 isUrgent
                                                   ? "bg-rose-500"
-                                                  : "bg-gradient-to-r from-emerald-500 to-teal-400"
+                                                  : ""
                                               )}
                                               style={{
                                                 width: `${pkg.time_progress}%`,
@@ -1968,7 +1968,7 @@ export default function StudentExamsPage() {
         )}
 
         {/* FOOTER INFORMATION */}
-        <section className="relative overflow-hidden rounded-2xl border border-emerald-500/20 bg-gradient-to-br from-emerald-500/15 via-white/60 to-teal-500/10 p-5 shadow-[0_10px_35px_-15px_rgba(6,78,59,0.25)] dark:via-slate-900/60 sm:p-6">
+        <section className="relative overflow-hidden rounded-2xl border border-emerald-500/20 p-5 shadow-[0_10px_35px_-15px_rgba(6,78,59,0.25)] sm:p-6">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(rgba(5,150,105,0.25)_1px,transparent_1px)] [background-size:20px_20px] [mask-image:linear-gradient(to_bottom_left,black,transparent_65%)]"
@@ -1979,11 +1979,11 @@ export default function StudentExamsPage() {
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent"
+            className="pointer-events-none absolute inset-x-6 top-0 h-px"
           />
 
           <div className="relative flex items-start gap-4">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-600/25">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white shadow-md shadow-emerald-600/25 bg-teal-700">
               <Target className="h-5 w-5" />
             </div>
 

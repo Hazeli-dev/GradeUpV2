@@ -39,10 +39,10 @@ import { cn } from "@/lib/utils";
 // =====================================================
 
 const panelSurface =
-  "rounded-3xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-slate-800 dark:bg-slate-900";
+  "rounded-2xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-slate-800 dark:bg-slate-900";
 
 const insetPanel =
-  "rounded-3xl border border-emerald-100 bg-emerald-50/50 dark:border-emerald-900/40 dark:bg-emerald-950/20";
+  "rounded-2xl border border-emerald-100 bg-emerald-50/50 dark:border-emerald-900/40 dark:bg-emerald-950/20";
 
 const rowHover =
   "-mx-2 rounded-2xl px-2 py-2 transition-colors hover:bg-emerald-50/70 dark:hover:bg-emerald-950/30";

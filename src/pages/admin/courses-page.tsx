@@ -51,7 +51,7 @@ const LessonAssessmentPanel = lazyWithReload(
 
 function StudioPanelFallback() {
   return (
-    <div className="flex min-h-[160px] items-center justify-center gap-2 rounded-3xl border border-slate-200/80 bg-white p-6 text-sm text-muted-foreground dark:border-slate-700/70 dark:bg-slate-900">
+    <div className="flex min-h-[160px] items-center justify-center gap-2 rounded-2xl border border-slate-200/80 bg-white p-6 text-sm text-muted-foreground dark:border-slate-700/70 dark:bg-slate-900">
       <Loader2 className="h-5 w-5 animate-spin text-teal-600 dark:text-emerald-400" />
       Memuat panel studio…
     </div>
@@ -129,10 +129,10 @@ const panelSurface =
   "border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,61,41,0.05)] transition-colors duration-300 dark:border-slate-700/70 dark:bg-slate-900";
 
 const heroPanel =
-  "relative isolate overflow-hidden rounded-3xl border border-emerald-200/60 bg-gradient-to-br from-white via-emerald-50/80 to-teal-50/70 shadow-[0_1px_2px_rgba(15,61,41,0.05)] ring-1 ring-inset ring-white/60 transition-colors duration-300 dark:border-emerald-900/40 dark:from-slate-900 dark:via-emerald-950/40 dark:to-slate-900 dark:ring-white/5";
+  "relative isolate overflow-hidden rounded-2xl border border-emerald-200/60 shadow-[0_1px_2px_rgba(15,61,41,0.05)] ring-1 ring-inset ring-white/60 transition-colors duration-300 dark:border-emerald-900/40 dark:ring-white/5 bg-white dark:bg-slate-900";
 
 const dialogSurface =
-  "border-emerald-200/60 bg-gradient-to-b from-white to-emerald-50/40 dark:border-emerald-900/50 dark:from-slate-900 dark:to-slate-900";
+  "border-emerald-200/60 dark:border-emerald-900/50";
 
 const insetPanel =
   "rounded-2xl border border-emerald-200/60 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20";
@@ -182,7 +182,7 @@ function AdminDecor() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 -z-10 !mt-0 overflow-hidden rounded-[2rem]"
+      className="pointer-events-none absolute inset-0 -z-10 !mt-0 overflow-hidden rounded-2xl"
     >
       <div
         className={`gu-grid absolute inset-0 opacity-70 ${patternLine}`}
@@ -191,7 +191,7 @@ function AdminDecor() {
       <div className="gu-drift-rev absolute -left-36 top-1/3 h-[24rem] w-[24rem] rounded-full bg-teal-300/25 opacity-50 dark:bg-teal-500/10" />
       <div className="absolute -bottom-32 right-1/4 h-[22rem] w-[22rem] rounded-full bg-emerald-200/30 opacity-50 dark:bg-emerald-600/10" />
       <div className="absolute right-[6%] top-24 h-56 w-56 rounded-full border border-emerald-300/30 dark:border-emerald-400/10" />
-      <div className="absolute -left-8 bottom-32 h-32 w-32 rotate-12 rounded-[2rem] border border-teal-300/30 bg-gradient-to-br from-white/40 to-transparent dark:border-teal-400/10 dark:from-white/5" />
+      <div className="absolute -left-8 bottom-32 h-32 w-32 rotate-12 rounded-2xl border border-teal-300/30 dark:border-teal-400/10 bg-white dark:bg-slate-900" />
     </div>
   );
 }
@@ -206,7 +206,7 @@ function PanelGlow() {
       <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-emerald-300/35 opacity-50 dark:bg-emerald-500/15" />
       <div className="absolute -bottom-24 left-1/4 h-48 w-48 rounded-full bg-teal-300/30 opacity-50 dark:bg-teal-500/10" />
       <div className="absolute -right-10 -top-14 h-44 w-44 rounded-full border border-emerald-300/40 dark:border-emerald-400/10" />
-      <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent dark:via-emerald-500/30" />
+      <div className="absolute inset-x-8 top-0 h-px" />
     </div>
   );
 }
@@ -2431,7 +2431,7 @@ export default function AdminCoursesPage() {
               <Card
                 className={cn(
                   panelSurface,
-                  "flex min-h-[300px] flex-col items-center justify-center gap-3 rounded-3xl p-6"
+                  "flex min-h-[300px] flex-col items-center justify-center gap-3 rounded-2xl p-6"
                 )}
               >
                 <Loader2 className="h-8 w-8 animate-spin text-teal-600 dark:text-emerald-400" />
@@ -2444,7 +2444,7 @@ export default function AdminCoursesPage() {
               <Card
                 className={cn(
                   panelSurface,
-                  "flex min-h-[300px] flex-col items-center justify-center rounded-3xl p-6 text-center"
+                  "flex min-h-[300px] flex-col items-center justify-center rounded-2xl p-6 text-center"
                 )}
               >
                 <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-teal-700 dark:bg-emerald-950 dark:text-emerald-300">
@@ -2464,7 +2464,7 @@ export default function AdminCoursesPage() {
               <Card
                 className={cn(
                   panelSurface,
-                  "space-y-4 rounded-3xl p-4 sm:p-5"
+                  "space-y-4 rounded-2xl p-4 sm:p-5"
                 )}
               >
                 <div>
@@ -2526,7 +2526,7 @@ export default function AdminCoursesPage() {
                 <Card
                   className={cn(
                     panelSurface,
-                    "space-y-4 rounded-3xl p-4 sm:p-5"
+                    "space-y-4 rounded-2xl p-4 sm:p-5"
                   )}
                 >
                   <div className="space-y-2">
@@ -2886,7 +2886,7 @@ export default function AdminCoursesPage() {
       <Card
         className={cn(
           panelSurface,
-          "overflow-hidden rounded-3xl ring-1 ring-emerald-900/[0.04] dark:ring-white/5"
+          "overflow-hidden rounded-2xl ring-1 ring-emerald-900/[0.04] dark:ring-white/5"
         )}
       >
         {loading ? (
@@ -2928,7 +2928,7 @@ export default function AdminCoursesPage() {
                     <div className="flex items-center gap-3">
                       <div
                         className={cn(
-                          "relative h-12 w-20 shrink-0 overflow-hidden rounded-xl bg-gradient-to-br shadow-sm ring-1 ring-emerald-900/10 dark:ring-white/10",
+                          "relative h-12 w-20 shrink-0 overflow-hidden rounded-xl bg-teal-700 shadow-sm ring-1 ring-emerald-900/10 dark:ring-white/10",
                           gradients[0]
                         )}
                       >
@@ -3122,7 +3122,7 @@ export default function AdminCoursesPage() {
         <DialogContent
           className={cn(
             dialogSurface,
-            "max-h-[90vh] max-w-4xl overflow-y-auto rounded-3xl"
+            "max-h-[90vh] max-w-4xl overflow-y-auto rounded-2xl"
           )}
         >
           <DialogHeader>
@@ -3140,7 +3140,7 @@ export default function AdminCoursesPage() {
           </DialogHeader>
 
           <div className="space-y-5">
-            <div className="rounded-2xl border border-dashed border-emerald-300/70 bg-gradient-to-br from-emerald-50/80 via-white to-teal-50/70 p-5 transition-colors duration-300 hover:border-emerald-400 dark:border-emerald-800/60 dark:from-emerald-950/30 dark:via-slate-900 dark:to-teal-950/20">
+            <div className="rounded-2xl border border-dashed border-emerald-300/70 p-5 transition-colors duration-300 hover:border-emerald-400 dark:border-emerald-800/60">
               <div className="flex flex-col items-center gap-3 text-center">
                 <div className="rounded-full bg-emerald-100 p-3 dark:bg-emerald-950">
                   <Upload className="h-7 w-7 text-teal-700 dark:text-emerald-300" />
@@ -3417,7 +3417,7 @@ export default function AdminCoursesPage() {
         <DialogContent
           className={cn(
             dialogSurface,
-            "max-h-[90vh] max-w-xl overflow-y-auto rounded-3xl"
+            "max-h-[90vh] max-w-xl overflow-y-auto rounded-2xl"
           )}
         >
           {draft && (

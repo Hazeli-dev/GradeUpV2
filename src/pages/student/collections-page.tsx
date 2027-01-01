@@ -55,7 +55,7 @@ type ActiveTab = "favorites" | "bookmarks";
 // ======================================================
 
 const cardGlass =
-  "relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/85 shadow-[0_12px_36px_-24px_rgba(15,118,110,0.35)] dark:border-slate-700/70 dark:bg-slate-900/80";
+  "relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white/85 shadow-[0_12px_36px_-24px_rgba(15,118,110,0.35)] dark:border-slate-700/70 dark:bg-slate-900/80";
 
 const headingText = "text-slate-950 dark:text-white";
 
@@ -80,7 +80,7 @@ function CardAccent({ via = "via-emerald-400/70" }: { via?: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-x-6 top-0 z-10 h-px bg-gradient-to-r from-transparent ${via} to-transparent`}
+      className={`pointer-events-none absolute inset-x-6 top-0 z-10 h-px ${via} `}
     />
   );
 }
@@ -297,13 +297,13 @@ export default function StudentCollectionsPage() {
     const isFavorite = type === "favorites";
 
     return (
-      <div className="relative overflow-hidden rounded-3xl border border-dashed border-teal-300/70 bg-white/60 px-6 py-14 text-center dark:border-slate-700 dark:bg-slate-900/60">
+      <div className="relative overflow-hidden rounded-2xl border border-dashed border-teal-300/70 bg-white/60 px-6 py-14 text-center dark:border-slate-700 dark:bg-slate-900/60">
         <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-teal-400/20 blur-3xl dark:bg-teal-500/10" />
         <div className="pointer-events-none absolute -bottom-16 -left-16 h-48 w-48 rounded-full bg-emerald-400/20 blur-3xl dark:bg-emerald-500/10" />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(5,150,105,0.22)_1.2px,transparent_1.5px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_60%_60%_at_50%_40%,#000,transparent_80%)] dark:bg-[radial-gradient(rgba(110,231,183,0.14)_1.2px,transparent_1.5px)]" />
 
         <div
-          className={`relative mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-3xl shadow-sm ${
+          className={`relative mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl shadow-sm ${
             isFavorite
               ? "bg-amber-100 text-amber-600 dark:bg-amber-950/40 dark:text-amber-300"
               : "bg-teal-100 text-teal-700 dark:bg-teal-950/50 dark:text-teal-300"
@@ -366,7 +366,7 @@ export default function StudentCollectionsPage() {
   return (
     <div className="mx-auto w-full max-w-[1600px] space-y-8 pb-10">
       {/* HERO */}
-      <section className="relative isolate overflow-hidden rounded-3xl border border-emerald-300/30 bg-white dark:bg-slate-900 p-6  ring-1 ring-inset ring-emerald-900/5 dark:ring-white/10 sm:p-8 lg:p-9">
+      <section className="relative isolate overflow-hidden rounded-2xl border border-emerald-300/30 bg-white dark:bg-slate-900 p-6  ring-1 ring-inset ring-emerald-900/5 dark:ring-white/10 sm:p-8 lg:p-9">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_15%_0%,rgba(52,211,153,0.25),transparent_50%),radial-gradient(circle_at_100%_100%,rgba(20,184,166,0.22),transparent_45%)]"
@@ -385,7 +385,7 @@ export default function StudentCollectionsPage() {
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-8 top-0 -z-10 h-px bg-gradient-to-r from-transparent via-emerald-200/60 to-transparent"
+          className="pointer-events-none absolute inset-x-8 top-0 -z-10 h-px"
         />
 
         <div className="pointer-events-none absolute right-8 top-8 hidden h-52 w-52 items-center justify-center rounded-full border border-emerald-300/30 sm:flex lg:right-16 lg:top-1/2 lg:-translate-y-1/2">
@@ -467,7 +467,7 @@ export default function StudentCollectionsPage() {
             </div>
           </CardContent>
 
-          <div className="h-1 bg-gradient-to-r from-amber-400 to-orange-300" />
+          <div className="h-1" />
         </Card>
 
         <Card className={`group ${listCard}`}>
@@ -499,7 +499,7 @@ export default function StudentCollectionsPage() {
             </div>
           </CardContent>
 
-          <div className="h-1 bg-gradient-to-r from-teal-500 to-emerald-400" />
+          <div className="h-1" />
         </Card>
       </section>
 
@@ -636,7 +636,7 @@ export default function StudentCollectionsPage() {
                   <CardAccent via="via-emerald-400/70" />
 
                   {/* GAMBAR KURSUS */}
-                  <div className="relative h-48 overflow-hidden bg-gradient-to-br from-emerald-100 to-teal-50 dark:from-emerald-950 dark:to-slate-800">
+                  <div className="relative h-48 overflow-hidden">
                     {course.thumbnail ? (
                       <img
                         // Kartu koleksi: turunan WebP 640 + srcset,
@@ -667,7 +667,7 @@ export default function StudentCollectionsPage() {
                       </div>
                     )}
 
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0b2e22]/70 via-transparent to-slate-950/10" />
+                    <div className="absolute inset-0" />
 
                     <div className="absolute left-4 top-4 flex flex-wrap gap-2">
                       {course.premium && (
@@ -767,7 +767,7 @@ export default function StudentCollectionsPage() {
               <Card key={lesson.id} className={listCard}>
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-4 left-0 w-1 rounded-r-full bg-gradient-to-b from-teal-600 to-emerald-400 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                  className="pointer-events-none absolute inset-y-4 left-0 w-1 rounded-r-full opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                 />
 
                 <CardContent className="flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
@@ -857,7 +857,7 @@ export default function StudentCollectionsPage() {
       </section>
 
       {/* FOOTER */}
-      <div className="relative flex flex-col items-center justify-between gap-3 overflow-hidden rounded-2xl border border-emerald-300/50 bg-gradient-to-r from-emerald-100/70 via-white/80 to-white/80 px-5 py-4 dark:border-emerald-800/50 dark:from-emerald-950/50 dark:via-slate-900/80 dark:to-slate-900/80 sm:flex-row">
+      <div className="relative flex flex-col items-center justify-between gap-3 overflow-hidden rounded-2xl border border-emerald-300/50 px-5 py-4 dark:border-emerald-800/50 sm:flex-row">
         <div className={`flex items-center gap-2 text-xs ${mutedSoft}`}>
           <FolderHeart className="h-4 w-4 text-teal-600 dark:text-emerald-400" />
           Koleksi belajarmu tersimpan di akun GradeUp.

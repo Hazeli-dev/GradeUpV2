@@ -707,7 +707,7 @@ export function WelcomeTour() {
         aria-label={`Tur panduan GradeUp, langkah ${step + 1} dari ${steps.length}: ${current.title}`}
         tabIndex={-1}
         style={cardStyle}
-        className="fixed z-[92] overflow-y-auto rounded-3xl border border-emerald-900/10 bg-gradient-to-b from-[#fdf6e3] to-emerald-50 p-5 shadow-2xl outline-none dark:border-emerald-400/15 dark:from-slate-900 dark:to-[#0a1f1b] sm:p-6"
+        className="fixed z-[92] overflow-y-auto rounded-2xl border border-emerald-900/10 p-5 shadow-2xl outline-none dark:border-emerald-400/15 sm:p-6 bg-white dark:bg-slate-900"
       >
         <div className="flex items-start gap-4">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-700 text-white shadow-lg shadow-teal-700/25 dark:bg-emerald-400 dark:text-[#123b29]">

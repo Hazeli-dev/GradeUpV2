@@ -135,7 +135,7 @@ const mutedText = "text-slate-600 dark:text-slate-300";
 const cardSurface =
   "gu-ops-card";
 const progressBar =
-  "[&>div]:bg-gradient-to-r [&>div]:from-teal-600 [&>div]:to-emerald-400";
+  "[&>div]: [&>div]: [&>div]:";
 
 function rarityKey(value: string): Rarity {
   return value === "rare" || value === "epic" || value === "legendary"
@@ -547,7 +547,7 @@ export default function StudentAchievementsPage() {
           </section>
 
           {badges.length > 0 && unlockedCount === 0 && (
-            <Card className="border border-emerald-200 bg-gradient-to-r from-emerald-50 via-[#fdf6e3] to-emerald-50 dark:border-emerald-900/60 dark:from-emerald-950/60 dark:via-slate-900 dark:to-emerald-950/60">
+            <Card className="border border-emerald-200 dark:border-emerald-900/60">
               <CardContent className="flex flex-col items-start gap-3 py-6 sm:flex-row sm:items-center lg:px-8">
                 <span className="gu-icon-chip h-12 w-12">
                   <BookOpen className="h-6 w-6" />

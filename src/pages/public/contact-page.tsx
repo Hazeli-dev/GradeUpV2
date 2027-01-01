@@ -301,7 +301,7 @@ export default function ContactPage() {
   ];
 
   return (
-    <section className="relative isolate overflow-hidden bg-gradient-to-b from-[#c9ecd8] via-[#e6f5ec] to-[#d3eddf] dark:from-[#0b2418] dark:via-[#0d2a1b] dark:to-[#0c2418]">
+    <section className="relative isolate overflow-hidden bg-[#f5f7f4] dark:bg-[#0c1a16]">
       <ContactStyles />
 
       <DecorLayer>
@@ -312,8 +312,8 @@ export default function ContactPage() {
         <div className="absolute -bottom-32 right-1/4 h-96 w-96 rounded-full bg-emerald-300/55 blur-3xl dark:bg-emerald-700/20" />
         <div className="absolute right-[6%] top-16 h-64 w-64 rounded-full border border-emerald-400/45 dark:border-emerald-400/10" />
         <div className="absolute right-[10%] top-24 h-40 w-40 rounded-full border border-teal-400/45 dark:border-teal-400/10" />
-        <div className="absolute -left-10 top-56 h-36 w-36 rotate-12 rounded-[2rem] border border-teal-400/45 bg-gradient-to-br from-white/70 to-emerald-200/30 dark:border-teal-400/20 dark:from-white/5" />
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent dark:via-emerald-500/30" />
+        <div className="absolute -left-10 top-56 h-36 w-36 rotate-12 rounded-2xl border border-teal-400/45 dark:border-teal-400/20 bg-white dark:bg-slate-900" />
+        <div className="absolute inset-x-0 top-0 h-px" />
       </DecorLayer>
 
       <div className="container py-16 sm:py-24">
@@ -366,13 +366,13 @@ export default function ContactPage() {
           <div className="relative lg:col-span-3">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-emerald-400/40 via-teal-300/25 to-transparent blur-2xl dark:from-emerald-600/20 dark:via-teal-700/10"
+              className="pointer-events-none absolute -inset-6 rounded-[2.5rem] blur-2xl"
             />
 
             <form
               onSubmit={submit}
               noValidate
-              className="relative space-y-4 rounded-3xl border border-emerald-200/70 bg-card/90 p-6 shadow-[0_30px_80px_-35px_rgba(15,118,110,0.5)] ring-1 ring-emerald-900/[0.04] backdrop-blur-md dark:border-emerald-900/40 dark:ring-white/5 sm:p-8"
+              className="relative space-y-4 rounded-2xl border border-emerald-200/70 bg-card/90 p-6 shadow-[0_30px_80px_-35px_rgba(15,118,110,0.5)] ring-1 ring-emerald-900/[0.04] backdrop-blur-md dark:border-emerald-900/40 dark:ring-white/5 sm:p-8"
             >
               <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
                 <p className="text-sm font-medium">

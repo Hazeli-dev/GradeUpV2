@@ -84,7 +84,7 @@ type DurationUnit = "days" | "months" | "years" | "custom";
 // =====================================================
 
 const cardGlass =
-  "relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-slate-700/70 dark:bg-slate-900";
+  "relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-slate-700/70 dark:bg-slate-900";
 
 const headingText = "text-slate-950 dark:text-white";
 
@@ -97,14 +97,14 @@ const primaryBtn =
   "rounded-xl bg-teal-700 font-bold text-white shadow-md shadow-teal-700/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-teal-800 motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400";
 
 const statCard =
-  "group relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,61,41,0.05)] transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-300/80 hover:shadow-[0_1px_2px_rgba(15,61,41,0.05)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-slate-700/70 dark:bg-slate-900 dark:hover:border-emerald-700/70 md:p-5";
+  "group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,61,41,0.05)] transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-300/80 hover:shadow-[0_1px_2px_rgba(15,61,41,0.05)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-slate-700/70 dark:bg-slate-900 dark:hover:border-emerald-700/70 md:p-5";
 
 /** Garis aksen tipis di tepi atas kartu. */
 function CardAccent({ via = "via-emerald-400/70" }: { via?: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-x-6 top-0 z-10 h-px bg-gradient-to-r from-transparent ${via} to-transparent`}
+      className={`pointer-events-none absolute inset-x-6 top-0 z-10 h-px ${via} `}
     />
   );
 }
@@ -865,7 +865,7 @@ export function AdminUsersPage() {
   return (
     <div className="min-h-full space-y-6 p-4 md:space-y-8 md:p-6">
       {/* Header */}
-      <section className="relative isolate overflow-hidden rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-5 shadow-[0_1px_2px_rgba(15,61,41,0.05)]  md:p-7">
+      <section className="relative isolate overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-5 shadow-[0_1px_2px_rgba(15,61,41,0.05)]  md:p-7">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_15%_0%,rgba(52,211,153,0.25),transparent_50%),radial-gradient(circle_at_100%_100%,rgba(20,184,166,0.22),transparent_45%)]"
@@ -884,7 +884,7 @@ export function AdminUsersPage() {
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-8 top-0 -z-10 h-px bg-gradient-to-r from-transparent via-emerald-200/60 to-transparent"
+          className="pointer-events-none absolute inset-x-8 top-0 -z-10 h-px"
         />
 
         <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
@@ -1544,7 +1544,7 @@ export function AdminUsersPage() {
           }
         }}
       >
-        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-3xl border-red-200/70 dark:border-red-900/50 sm:max-w-md">
+        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-2xl border-red-200/70 dark:border-red-900/50 sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-lg">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-500/10 text-red-600 dark:text-red-400">
@@ -1647,10 +1647,10 @@ export function AdminUsersPage() {
           }
         }}
       >
-        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-3xl border-emerald-200/70 dark:border-emerald-900/50 sm:max-w-md">
+        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-2xl border-emerald-200/70 dark:border-emerald-900/50 sm:max-w-md">
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/70 to-transparent"
+            className="pointer-events-none absolute inset-x-6 top-0 h-px"
           />
 
           <DialogHeader>
@@ -1672,7 +1672,7 @@ export function AdminUsersPage() {
           </DialogHeader>
 
           {/* Status saat ini */}
-          <div className="rounded-2xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50/80 to-transparent p-4 dark:border-emerald-900/50 dark:from-emerald-950/40">
+          <div className="rounded-2xl border border-emerald-200/70 p-4 dark:border-emerald-900/50">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className={`text-xs ${mutedSoft}`}>

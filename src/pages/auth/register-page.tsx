@@ -35,7 +35,7 @@ type Errors = Partial<
 const linkText =
   "font-semibold text-teal-700 transition-colors duration-300 hover:text-teal-800 hover:underline dark:text-emerald-400 dark:hover:text-emerald-300";
 
-const labelText = "text-sm font-semibold text-slate-700 dark:text-slate-200";
+const labelText = "text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400";
 
 /**
  * Gaya untuk semua <input> di dalam form, termasuk input di dalam
@@ -237,7 +237,7 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="relative isolate flex w-full flex-col space-y-6 overflow-hidden rounded-3xl border border-white/80 bg-white/75 p-6 shadow-[0_30px_80px_-40px_rgba(6,78,59,0.45)] ring-1 ring-inset ring-white/60 backdrop-blur-xl transition-colors duration-300 dark:border-emerald-900/40 dark:bg-slate-900/70 dark:shadow-[0_30px_80px_-40px_rgba(16,185,129,0.25)] dark:ring-white/5 sm:p-8">
+    <div className="gu-ops-card flex w-full flex-col space-y-5 bg-white p-6 dark:bg-slate-900 sm:p-7">
       {/* DEKORASI BACKGROUND (tidak interaktif) */}
       <div
         aria-hidden="true"
@@ -246,12 +246,12 @@ export function RegisterPage() {
         <div className="absolute -right-20 -top-20 h-60 w-60 rounded-full bg-emerald-400/30 blur-3xl dark:bg-emerald-500/15" />
         <div className="absolute -bottom-24 -left-20 h-64 w-64 rounded-full bg-teal-300/35 blur-3xl dark:bg-teal-600/15" />
         <div className="absolute inset-0 bg-[radial-gradient(rgba(5,150,105,0.2)_1px,transparent_1.5px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_80%_40%_at_50%_0%,#000_20%,transparent_100%)] [-webkit-mask-image:radial-gradient(ellipse_80%_40%_at_50%_0%,#000_20%,transparent_100%)] dark:bg-[radial-gradient(rgba(110,231,183,0.16)_1px,transparent_1.5px)]" />
-        <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent dark:via-emerald-500/40" />
+        <div className="absolute inset-x-8 top-0 h-px" />
         <div className="absolute -right-10 top-10 h-32 w-32 rounded-full border border-emerald-400/40 dark:border-emerald-400/10" />
       </div>
 
       <div className="flex flex-col space-y-4">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-700 text-white shadow-lg shadow-teal-700/25 dark:bg-emerald-400 dark:text-[#123b29] dark:shadow-emerald-500/20">
+        <div className="gu-icon-chip h-11 w-11">
           <GraduationCap className="h-6 w-6" />
         </div>
 
@@ -461,7 +461,7 @@ export function RegisterPage() {
         <Button
           type="submit"
           size="lg"
-          className="h-12 w-full rounded-xl bg-teal-700 font-bold text-white shadow-lg shadow-teal-700/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-teal-800 hover:shadow-xl disabled:hover:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:bg-emerald-500 dark:text-slate-950 dark:shadow-emerald-500/10 dark:hover:bg-emerald-400"
+          className="h-11 w-full rounded-xl bg-teal-700 text-sm font-bold text-white transition-colors duration-200 hover:bg-teal-800 disabled:hover:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:bg-emerald-500 dark:text-slate-950 dark:shadow-emerald-500/10 dark:hover:bg-emerald-400"
           disabled={loading}
         >
           {loading ? (

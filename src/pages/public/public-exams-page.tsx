@@ -185,7 +185,7 @@ export default function PublicExamsPage() {
     <>
       <CatalogStyles />
 
-      <section className="relative isolate bg-gradient-to-b from-[#c3e8e0] via-[#e2f3f0] to-[#cfeae3] dark:from-[#0a2420] dark:via-[#0c2220] dark:to-[#0b1f19]">
+      <section className="relative isolate bg-[#f5f7f4] dark:bg-[#0c1a16]">
         <DecorLayer>
           <div className={`gu-grid absolute inset-0 ${patternLine}`} />
           <div className={`gu-dots absolute inset-x-0 bottom-0 h-2/3 ${patternDot}`} />
@@ -198,14 +198,14 @@ export default function PublicExamsPage() {
 
           <div className="absolute right-[6%] top-16 h-44 w-44 rotate-45 rounded-[2.5rem] border border-teal-400/45 dark:border-teal-400/10" />
 
-          <div className="absolute left-[4%] top-56 h-28 w-28 rotate-12 rounded-3xl border border-emerald-400/45 bg-gradient-to-br from-white/70 to-teal-200/30 dark:border-emerald-400/20 dark:from-white/5" />
+          <div className="absolute left-[4%] top-56 h-28 w-28 rotate-12 rounded-2xl border border-emerald-400/45 dark:border-emerald-400/20 bg-white dark:bg-slate-900" />
 
           <div className="absolute -right-20 bottom-24 h-64 w-64 rounded-full border border-emerald-400/45 dark:border-emerald-500/10" />
 
-          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-teal-400/50 to-transparent dark:via-teal-500/30" />
+          <div className="absolute inset-x-0 top-0 h-px" />
         </DecorLayer>
 
-        <div className="container relative z-10 py-14 sm:py-20">
+        <div className="container relative z-10 py-10 sm:py-12">
           <SectionHeading
             eyebrow="Paket Ujian"
             title="Katalog paket ujian"

@@ -15,15 +15,15 @@ export function PageHeader({
   eyebrow,
 }: PageHeaderProps) {
   return (
-    <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-      <div className="min-w-0 space-y-2">
-        {eyebrow && <span className="gu-period-pill">{eyebrow}</span>}
-        <h1 className="text-[1.7rem] font-extrabold leading-tight tracking-tight text-foreground sm:text-[2rem]">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0 space-y-1.5">
+        {eyebrow && <span className="gu-eyebrow">{eyebrow}</span>}
+        <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-foreground sm:text-[1.75rem]">
           {title}
         </h1>
 
         {description && (
-          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
             {description}
           </p>
         )}
@@ -58,18 +58,17 @@ export function SectionHeading({
       }
     >
       {eyebrow && (
-        <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-cyan-100 bg-cyan-50 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-cyan-700 dark:border-cyan-900 dark:bg-cyan-950/50 dark:text-cyan-300">
-          <span className="h-1.5 w-1.5 rounded-full bg-cyan-500" />
+        <span className="gu-eyebrow mb-3">
           {eyebrow}
         </span>
       )}
 
-      <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-4xl">
+      <h2 className="text-2xl font-extrabold leading-tight tracking-tight text-foreground sm:text-3xl">
         {title}
       </h2>
 
       {description && (
-        <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
           {description}
         </p>
       )}

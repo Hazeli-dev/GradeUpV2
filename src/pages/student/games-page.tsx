@@ -189,7 +189,7 @@ export default function StudentGamesPage() {
       <AmbientBackground />
 
       {/* HERO */}
-      <section className="gg-reveal relative isolate overflow-hidden rounded-3xl border border-emerald-300/20 bg-white dark:bg-slate-900 p-6  ring-1 ring-inset ring-emerald-900/5 dark:ring-white/10 md:p-9">
+      <section className="gg-reveal relative isolate overflow-hidden rounded-2xl border border-emerald-300/20 bg-white dark:bg-slate-900 p-6  ring-1 ring-inset ring-emerald-900/5 dark:ring-white/10 md:p-9">
         {/* Decorative Background */}
         <div
           aria-hidden="true"
@@ -200,8 +200,8 @@ export default function StudentGamesPage() {
           <div className="gg-drift-rev absolute -bottom-40 right-1/3 h-80 w-80 rounded-full bg-teal-400/15" />
           <div className="absolute inset-0 opacity-[0.08] [background-image:radial-gradient(#ffffff_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_80%_70%_at_60%_40%,#000_30%,transparent_100%)]" />
           <div className="absolute -right-16 -top-20 h-64 w-64 rounded-full border border-emerald-300/20" />
-          <div className="absolute -left-10 bottom-8 h-32 w-32 rotate-12 rounded-[2rem] border border-emerald-300/15 bg-gradient-to-br from-white/10 to-transparent" />
-          <div className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-emerald-200/50 to-transparent" />
+          <div className="absolute -left-10 bottom-8 h-32 w-32 rotate-12 rounded-2xl border border-emerald-300/15 bg-white dark:bg-slate-900" />
+          <div className="absolute inset-x-10 top-0 h-px" />
         </div>
 
         <div className="relative z-10 grid items-center gap-8 lg:grid-cols-[1fr_auto]">
@@ -237,7 +237,7 @@ export default function StudentGamesPage() {
           <div className="hidden lg:flex lg:items-center lg:justify-center">
             <div className="relative flex h-52 w-52 items-center justify-center rounded-full border border-emerald-900/10 dark:border-white/10 bg-white/[0.04] shadow-[0_0_80px_-20px_rgba(52,211,153,0.45)]">
               <div className="absolute inset-5 rounded-full border border-dashed border-emerald-300/30" />
-              <div className="gg-float flex h-32 w-32 items-center justify-center rounded-[2rem] border border-emerald-900/10 dark:border-white/20 bg-gradient-to-br from-emerald-400/30 to-teal-500/20 text-slate-600 dark:text-emerald-200 shadow-2xl shadow-emerald-950/40">
+              <div className="gg-float flex h-32 w-32 items-center justify-center rounded-2xl border border-emerald-900/10 dark:border-white/20 text-slate-600 dark:text-emerald-200 shadow-2xl shadow-emerald-950/40 bg-white dark:bg-slate-900">
                 <Gamepad2 size={68} strokeWidth={1.2} />
               </div>
               <div className="gg-float-slow absolute right-1 top-7 rounded-xl border border-emerald-900/10 dark:border-white/10 bg-emerald-50 dark:bg-white/10 p-2.5 text-yellow-300">
@@ -354,7 +354,7 @@ export default function StudentGamesPage() {
               >
                 {/* Card Header */}
                 <div
-                  className={`relative flex h-44 items-center justify-center overflow-hidden bg-gradient-to-br ${game.color}`}
+                  className={`relative flex h-44 items-center justify-center overflow-hidden ${game.color}`}
                 >
                   <div
                     aria-hidden="true"
@@ -395,7 +395,7 @@ export default function StudentGamesPage() {
                 <div className="relative flex flex-1 flex-col p-5">
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/0 to-transparent transition-colors duration-500 group-hover:via-emerald-400/70"
+                    className="pointer-events-none absolute inset-x-6 top-0 h-px transition-colors duration-500 group-hover:"
                   />
                   <span
                     aria-hidden="true"
@@ -459,7 +459,7 @@ export default function StudentGamesPage() {
       </section>
 
       {/* FOOTER NOTE */}
-      <section className="relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-dashed border-teal-300/70 bg-gradient-to-r from-emerald-50/90 via-teal-50/70 to-emerald-50/50 p-5 dark:border-teal-800/50 dark:from-teal-950/40 dark:via-slate-900/60 dark:to-emerald-950/30 sm:flex-row sm:items-center">
+      <section className="relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-dashed border-teal-300/70 p-5 dark:border-teal-800/50 sm:flex-row sm:items-center">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -left-10 -top-10 h-32 w-32 rounded-full bg-emerald-300/40 blur-3xl dark:bg-emerald-600/15"

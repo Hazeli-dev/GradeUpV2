@@ -78,7 +78,7 @@ export function DashboardPreview() {
               <div className="p-4 sm:p-6">
                 {/* Hero Overview */}
                 <div className="gu-ops-hero p-5">
-                  <p className="gu-period-pill text-[10px] uppercase tracking-[0.14em]">
+                  <p className="gu-eyebrow">
                     Selamat belajar
                   </p>
                   <p className="mt-3 text-lg font-extrabold leading-snug text-slate-950 dark:text-white sm:text-xl">
@@ -121,7 +121,7 @@ export function DashboardPreview() {
                     aria-label="Contoh progres target mingguan: 3 dari 5 aktivitas"
                     className="mt-4 h-2.5 overflow-hidden rounded-full bg-emerald-100 dark:bg-slate-700"
                   >
-                    <div className="h-full w-3/5 rounded-full bg-gradient-to-r from-teal-600 to-emerald-500" />
+                    <div className="h-full w-3/5 rounded-full bg-emerald-500" />
                   </div>
                   <p className="mt-3 text-xs leading-5 text-slate-600 dark:text-slate-300">
                     Tinggal 2 aktivitas lagi minggu ini. Kamu bisa!

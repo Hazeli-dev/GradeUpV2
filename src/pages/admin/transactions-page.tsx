@@ -167,7 +167,7 @@ function StatCard({
       </div>
 
       <div
-        className={`absolute bottom-0 left-0 h-1 w-full bg-gradient-to-r ${tones[tone].accent}`}
+        className={`absolute bottom-0 left-0 h-1 w-full ${tones[tone].accent}`}
       />
     </Card>
   );
@@ -427,7 +427,7 @@ export default function AdminTransactionsPage() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
       >
-        <div className="absolute inset-0 bg-gradient-to-b from-emerald-50/80 via-transparent to-teal-50/60 dark:from-emerald-950/30 dark:via-transparent dark:to-teal-950/20" />
+        <div className="absolute inset-0" />
 
         <div className="absolute inset-0 opacity-60 [background-image:linear-gradient(to_right,rgba(5,150,105,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(5,150,105,0.07)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,black,transparent)] dark:opacity-40" />
 
@@ -481,14 +481,14 @@ export default function AdminTransactionsPage() {
         <Card className={cn("relative overflow-hidden", GLASS)}>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px"
           />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-emerald-400/10 opacity-50"
           />
 
-          <div className="relative flex flex-col gap-4 border-b border-emerald-900/10 bg-gradient-to-r from-emerald-500/[0.07] via-transparent to-transparent p-5 dark:border-emerald-400/10 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative flex flex-col gap-4 border-b border-emerald-900/10 p-5 dark:border-emerald-400/10 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <div className="flex items-center gap-2">
                 <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-600 ring-1 ring-emerald-500/15 dark:text-emerald-400">
@@ -792,16 +792,16 @@ export default function AdminTransactionsPage() {
         open={!!detail}
         onOpenChange={(open) => !open && setDetail(null)}
       >
-        <DialogContent className="max-h-[90vh] overflow-y-auto border-emerald-900/10 bg-gradient-to-b from-white to-emerald-50/70 dark:border-emerald-400/10 dark:from-slate-900 dark:to-[#0a1f1b] sm:max-w-xl">
+        <DialogContent className="max-h-[90vh] overflow-y-auto border-emerald-900/10 dark:border-emerald-400/10 sm:max-w-xl">
           {detail && (
             <>
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/70 to-transparent"
+                className="pointer-events-none absolute inset-x-6 top-0 h-px"
               />
 
               <DialogHeader>
-                <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-700/25">
+                <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl text-white shadow-md shadow-emerald-700/25 bg-teal-700">
                   <ReceiptText className="h-5 w-5" />
                 </div>
 
@@ -815,7 +815,7 @@ export default function AdminTransactionsPage() {
               </DialogHeader>
 
               <div className="mt-3 space-y-5">
-                <div className="relative overflow-hidden rounded-xl border border-emerald-500/20 bg-gradient-to-br from-emerald-500/10 via-white/50 to-teal-500/10 p-4 dark:via-slate-900/40">
+                <div className="relative overflow-hidden rounded-xl border border-emerald-500/20 p-4">
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-emerald-400/20 blur-2xl"
@@ -934,7 +934,7 @@ export default function AdminTransactionsPage() {
 
                 {detail.payment_url && (
                   <Button
-                    className="w-full gap-2 bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-700/20 hover:from-emerald-600 hover:to-teal-700 hover:text-white"
+                    className="w-full gap-2 text-white shadow-md shadow-emerald-700/20 hover:text-white bg-teal-700"
                     onClick={() =>
                       window.open(
                         detail.payment_url,
@@ -967,7 +967,7 @@ export default function AdminTransactionsPage() {
         open={!!refundTarget}
         onOpenChange={(open) => !open && !refunding && setRefundTarget(null)}
       >
-        <DialogContent className="border-emerald-900/10 bg-gradient-to-b from-white to-emerald-50/70 dark:border-emerald-400/10 dark:from-slate-900 dark:to-[#0a1f1b] sm:max-w-md">
+        <DialogContent className="border-emerald-900/10 dark:border-emerald-400/10 sm:max-w-md">
           {refundTarget && (
             <>
               <DialogHeader>

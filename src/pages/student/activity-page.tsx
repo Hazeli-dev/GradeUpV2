@@ -107,7 +107,7 @@ const hoverLift =
   "transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-300/70 hover:shadow-[0_20px_50px_-28px_rgba(15,118,110,0.45)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:hover:border-emerald-700/60";
 
 const cardHeaderTone =
-  "border-b border-emerald-900/10 bg-gradient-to-r from-emerald-50/80 via-transparent to-transparent dark:border-emerald-400/10 dark:from-emerald-500/10";
+  "border-b border-emerald-900/10 dark:border-emerald-400/10";
 
 const patternLine =
   "[--ga-line:rgba(15,118,110,0.10)] dark:[--ga-line:rgba(52,211,153,0.08)]";
@@ -499,7 +499,7 @@ export default function ActivityPage() {
       {/* RINGKASAN AKTIVITAS */}
       <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Card
-          className={`group relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-500/15 via-white/80 to-white/80 dark:from-emerald-500/15 dark:via-slate-900/70 dark:to-slate-900/70 ${glassCard} ${hoverLift}`}
+          className={`group relative overflow-hidden rounded-2xl ${glassCard} ${hoverLift}`}
         >
           <span
             aria-hidden="true"
@@ -620,7 +620,7 @@ export default function ActivityPage() {
           >
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent"
+              className="pointer-events-none absolute inset-x-8 top-0 h-px"
             />
             <span
               aria-hidden="true"
@@ -864,7 +864,7 @@ export default function ActivityPage() {
             </CardContent>
           </Card>
 
-          <Card className="relative overflow-hidden rounded-2xl border-emerald-500/20 bg-gradient-to-br from-emerald-500/[0.10] via-white/70 to-teal-500/[0.06] shadow-[0_10px_30px_-22px_rgba(15,118,110,0.35)] dark:from-emerald-500/15 dark:via-slate-900/70 dark:to-teal-500/10">
+          <Card className="relative overflow-hidden rounded-2xl border-emerald-500/20 shadow-[0_10px_30px_-22px_rgba(15,118,110,0.35)]">
             <span
               aria-hidden="true"
               className="pointer-events-none absolute -bottom-12 -right-12 h-36 w-36 rounded-full bg-emerald-400/25 blur-3xl dark:bg-emerald-500/15"

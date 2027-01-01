@@ -116,7 +116,7 @@ function CardAccent({ via = "via-emerald-400/70" }: { via?: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-x-6 top-0 h-[3px] rounded-full bg-gradient-to-r from-transparent ${via} to-transparent`}
+      className={`pointer-events-none absolute inset-x-6 top-0 h-[3px] rounded-full ${via} `}
     />
   );
 }
@@ -678,7 +678,7 @@ export default function StudentCoursesPage() {
       />
 
       {/* HERO */}
-      <section className="relative isolate overflow-hidden rounded-3xl border border-emerald-300/50 bg-gradient-to-br from-emerald-100/90 via-white/80 to-teal-50/80 p-5 shadow-[0_20px_60px_-35px_rgba(15,118,110,0.45)] dark:border-emerald-800/50 dark:from-emerald-950/60 dark:via-slate-900/80 dark:to-slate-900/80 sm:p-8">
+      <section className="relative isolate overflow-hidden rounded-2xl border border-emerald-300/50 p-5 shadow-[0_20px_60px_-35px_rgba(15,118,110,0.45)] dark:border-emerald-800/50 sm:p-8 bg-white dark:bg-slate-900">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
@@ -687,7 +687,7 @@ export default function StudentCoursesPage() {
           <div className="absolute -bottom-24 right-1/4 h-52 w-52 rounded-full bg-teal-300/50 blur-3xl dark:bg-teal-600/15" />
           <div className="absolute inset-0 bg-[radial-gradient(rgba(5,150,105,0.3)_1.2px,transparent_1.5px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_70%_80%_at_85%_20%,#000,transparent_75%)] dark:bg-[radial-gradient(rgba(110,231,183,0.2)_1.2px,transparent_1.5px)]" />
           <div className="absolute -right-10 -top-14 h-56 w-56 rounded-full border border-emerald-400/40 dark:border-emerald-400/10" />
-          <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent" />
+          <div className="absolute inset-x-8 top-0 h-px" />
         </div>
 
         <div className="relative flex flex-col justify-between gap-7 sm:flex-row sm:items-center">
@@ -702,7 +702,7 @@ export default function StudentCoursesPage() {
                 className={`text-2xl font-extrabold leading-tight tracking-[-0.035em] sm:text-3xl lg:text-4xl ${headingText}`}
               >
                 Belajar Lebih Terarah,
-                <span className="block bg-gradient-to-r from-teal-700 to-emerald-500 bg-clip-text text-transparent dark:from-teal-300 dark:to-emerald-300">
+                <span className="block text-teal-800 dark:text-emerald-300">
                   Berkembang Tanpa Batas.
                 </span>
               </h2>
@@ -730,7 +730,7 @@ export default function StudentCoursesPage() {
           </div>
 
           <div className="hidden shrink-0 sm:flex">
-            <div className="relative flex h-32 w-32 items-center justify-center rounded-[2rem] bg-brand-gradient text-white shadow-xl shadow-teal-700/25 ring-1 ring-inset ring-white/30 lg:h-40 lg:w-40">
+            <div className="relative flex h-32 w-32 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-xl shadow-teal-700/25 ring-1 ring-inset ring-white/30 lg:h-40 lg:w-40">
               <div className="absolute inset-3 rounded-[1.5rem] border border-white/25" />
               <GraduationCap className="h-16 w-16 lg:h-20 lg:w-20" />
               <div className="absolute -right-2 -top-2 flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-100 bg-white text-teal-700 shadow-md dark:border-slate-700 dark:bg-slate-900 dark:text-emerald-300">
@@ -796,10 +796,10 @@ export default function StudentCoursesPage() {
       </section>
 
       {/* KONTEKS PROFIL SISWA */}
-      <section className="relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-emerald-300/50 bg-gradient-to-r from-emerald-100/70 via-white/80 to-white/80 p-4 shadow-[0_10px_30px_-22px_rgba(15,118,110,0.3)] dark:border-emerald-800/50 dark:from-emerald-950/50 dark:via-slate-900/80 dark:to-slate-900/80 sm:flex-row sm:items-center sm:justify-between">
+      <section className="relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-emerald-300/50 p-4 shadow-[0_10px_30px_-22px_rgba(15,118,110,0.3)] dark:border-emerald-800/50 sm:flex-row sm:items-center sm:justify-between">
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-3 left-0 w-1 rounded-r-full bg-gradient-to-b from-teal-600 to-emerald-400"
+          className="pointer-events-none absolute inset-y-3 left-0 w-1 rounded-r-full"
         />
 
         <div className="flex min-w-0 items-start gap-3">
@@ -1166,7 +1166,7 @@ export default function StudentCoursesPage() {
       {/* FOOTER INFORMASI */}
       {!loading && !error && courses.length > 0 && (
         <div className="card-premium flex items-start gap-3 p-4 sm:p-5">
-          <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-600/20">
+          <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-md shadow-emerald-600/20 bg-teal-700">
             <GraduationCap className="h-5 w-5" />
           </div>
 

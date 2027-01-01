@@ -181,7 +181,7 @@ function SidebarDecor() {
       <div className="absolute -left-16 -top-16 h-56 w-56 rounded-full bg-emerald-400/20 dark:bg-emerald-500/20" />
       <div className="absolute -bottom-20 -right-20 h-64 w-64 rounded-full bg-teal-300/25 dark:bg-teal-500/20" />
       <div className="absolute inset-x-0 bottom-0 h-2/5 bg-[radial-gradient(rgba(5,150,105,0.28)_1px,transparent_1.5px)] [background-size:22px_22px] [mask-image:linear-gradient(to_top,#000,transparent)] dark:bg-[radial-gradient(rgba(110,231,183,0.18)_1px,transparent_1.5px)]" />
-      <div className="absolute -right-10 top-1/3 h-32 w-32 rotate-12 rounded-[2rem] border border-emerald-400/30 dark:border-emerald-400/15" />
+      <div className="absolute -right-10 top-1/3 h-32 w-32 rotate-12 rounded-2xl border border-emerald-400/30 dark:border-emerald-400/15" />
     </div>
   );
 }
@@ -708,7 +708,7 @@ export function SidebarShell({
       {visibleActionItem && (
         <div className="pt-2">
           {!isCollapsed && (
-            <div className="mb-3 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent" />
+            <div className="mb-3 h-px" />
           )}
 
           <button
@@ -762,7 +762,7 @@ export function SidebarShell({
       >
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-4 top-0 z-10 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent"
+          className="pointer-events-none absolute inset-x-4 top-0 z-10 h-px"
         />
 
         {/* Wrapper "dark": seluruh isi sidebar memakai tema gelap */}
@@ -780,7 +780,7 @@ export function SidebarShell({
 
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-4 bottom-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent"
+              className="pointer-events-none absolute inset-x-4 bottom-0 h-px"
             />
           </div>
 
@@ -855,7 +855,7 @@ export function SidebarShell({
           <aside className="absolute inset-y-0 left-0 isolate flex h-dvh max-h-dvh w-72 max-w-[85vw] animate-fade-up flex-col overflow-hidden gu-sidebar-polos shadow-2xl dark:bg-brand-deep-dark">
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-4 top-0 z-10 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent"
+              className="pointer-events-none absolute inset-x-4 top-0 z-10 h-px"
             />
 
             <div className="relative flex h-full w-full flex-col">
@@ -995,7 +995,7 @@ export function SidebarShell({
               align="end"
               className="max-h-[min(480px,75vh)] w-[350px] max-w-[calc(100vw-2rem)] overflow-y-auto border-emerald-200/70 p-0 shadow-xl shadow-emerald-900/10 dark:border-emerald-900/50"
             >
-              <div className="flex items-center justify-between bg-gradient-to-r from-emerald-50/80 to-transparent px-4 py-3 dark:from-emerald-950/40">
+              <div className="flex items-center justify-between px-4 py-3">
                 <div>
                   <p className="text-sm font-bold">Notifikasi</p>
                   <p className="text-xs text-muted-foreground">
@@ -1234,7 +1234,7 @@ export function SidebarShell({
             <>
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/70 to-transparent"
+                className="pointer-events-none absolute inset-x-6 top-0 h-px"
               />
 
               <DialogHeader>
@@ -1285,7 +1285,7 @@ export function SidebarShell({
             <>
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/70 to-transparent"
+                className="pointer-events-none absolute inset-x-6 top-0 h-px"
               />
 
               <DialogHeader>

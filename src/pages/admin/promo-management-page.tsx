@@ -133,7 +133,7 @@ interface PromoForm {
 // ==========================================
 
 const cardGlass =
-  "relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-slate-700/70 dark:bg-slate-900";
+  "relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-slate-700/70 dark:bg-slate-900";
 
 const headingText = "text-slate-950 dark:text-white";
 
@@ -155,7 +155,7 @@ function CardAccent({ via = "via-emerald-400/70" }: { via?: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-x-6 top-0 z-10 h-px bg-gradient-to-r from-transparent ${via} to-transparent`}
+      className={`pointer-events-none absolute inset-x-6 top-0 z-10 h-px ${via} `}
     />
   );
 }
@@ -307,7 +307,7 @@ function StatCard({
   color: string;
 }) {
   return (
-    <div className="group relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,61,41,0.05)] transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-300/80 hover:shadow-[0_1px_2px_rgba(15,61,41,0.05)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-slate-700/70 dark:bg-slate-900 dark:hover:border-emerald-700/70">
+    <div className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,61,41,0.05)] transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-300/80 hover:shadow-[0_1px_2px_rgba(15,61,41,0.05)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-slate-700/70 dark:bg-slate-900 dark:hover:border-emerald-700/70">
       <CardAccent />
 
       <div className="flex items-center justify-between">
@@ -382,10 +382,10 @@ function Modal({
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4">
-      <div className="relative my-auto w-full max-w-2xl overflow-hidden rounded-3xl border border-emerald-200/70 bg-background shadow-2xl dark:border-emerald-900/50">
+      <div className="relative my-auto w-full max-w-2xl overflow-hidden rounded-2xl border border-emerald-200/70 bg-background shadow-2xl dark:border-emerald-900/50">
         <CardAccent via="via-emerald-400/70" />
 
-        <div className="flex items-start justify-between border-b border-slate-200/70 bg-gradient-to-r from-emerald-100/60 to-transparent p-5 dark:border-slate-800 dark:from-emerald-950/40">
+        <div className="flex items-start justify-between border-b border-slate-200/70 p-5 dark:border-slate-800">
           <div>
             <h2 className={`text-lg font-bold ${headingText}`}>
               {title}
@@ -1356,7 +1356,7 @@ export default function AdminPromoManagementPage() {
   return (
     <div className="space-y-6 pb-10">
       {/* HEADER */}
-      <section className="relative isolate overflow-hidden rounded-3xl border border-emerald-300/50 bg-gradient-to-br from-emerald-100/90 via-white/80 to-teal-50/80 p-5 shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-emerald-800/50 dark:from-emerald-950/60 dark:via-slate-900/80 dark:to-slate-900/80 sm:p-7">
+      <section className="relative isolate overflow-hidden rounded-2xl border border-emerald-300/50 p-5 shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-emerald-800/50 sm:p-7 bg-white dark:bg-slate-900">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
@@ -1365,7 +1365,7 @@ export default function AdminPromoManagementPage() {
           <div className="absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-teal-300/50 opacity-50 dark:bg-teal-600/15" />
           <div className="absolute inset-0 bg-[radial-gradient(rgba(5,150,105,0.3)_1.2px,transparent_1.5px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_70%_80%_at_85%_20%,#000,transparent_75%)] dark:bg-[radial-gradient(rgba(110,231,183,0.2)_1.2px,transparent_1.5px)]" />
           <div className="absolute -right-10 -top-14 h-52 w-52 rounded-full border border-emerald-400/40 dark:border-emerald-400/10" />
-          <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent" />
+          <div className="absolute inset-x-8 top-0 h-px" />
         </div>
 
         <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -2322,7 +2322,7 @@ export default function AdminPromoManagementPage() {
               </FormField>
             </div>
 
-            <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50/70 to-transparent p-4 dark:border-emerald-900/50 dark:from-emerald-950/30">
+            <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-emerald-200/70 p-4 dark:border-emerald-900/50">
               <input
                 type="checkbox"
                 checked={campaignForm.is_active}
@@ -2579,7 +2579,7 @@ export default function AdminPromoManagementPage() {
               </FormField>
             </div>
 
-            <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50/70 to-transparent p-4 dark:border-emerald-900/50 dark:from-emerald-950/30">
+            <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-emerald-200/70 p-4 dark:border-emerald-900/50">
               <input
                 type="checkbox"
                 checked={promoForm.is_active}
@@ -2780,7 +2780,7 @@ export default function AdminPromoManagementPage() {
               </FormField>
             </div>
 
-            <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50/70 to-transparent p-4 dark:border-emerald-900/50 dark:from-emerald-950/30">
+            <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-emerald-200/70 p-4 dark:border-emerald-900/50">
               <input
                 type="checkbox"
                 checked={bonusForm.is_active}

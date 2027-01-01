@@ -121,7 +121,7 @@ export function FloatingPromo({
           "fixed bottom-20 right-4 z-40 h-12 w-12 justify-center sm:bottom-24 sm:right-7 sm:h-auto sm:w-auto",
           "group flex items-center gap-2.5 rounded-full",
           "border border-emerald-300/50",
-          "bg-gradient-to-r from-teal-700 via-emerald-600 to-emerald-500",
+          "",
           "px-0 py-0 text-sm font-bold text-white sm:px-4 sm:py-3",
           "shadow-xl shadow-emerald-600/25",
           "transition-all duration-300 ease-out",
@@ -162,7 +162,7 @@ export function FloatingPromo({
             aria-modal="false"
             aria-labelledby="gradeup-promo-title"
             className={cn(
-              "relative overflow-hidden rounded-3xl",
+              "relative overflow-hidden rounded-2xl",
               "border border-emerald-200/80 bg-card",
               "shadow-2xl shadow-emerald-950/15",
               "dark:border-emerald-900/70"
@@ -172,7 +172,7 @@ export function FloatingPromo({
             <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-emerald-500/5 blur-2xl" />
 
             {/* HEADER */}
-            <div className="relative overflow-hidden bg-gradient-to-br from-teal-700 via-emerald-600 to-emerald-500 dark:from-emerald-600 dark:via-emerald-500 dark:to-teal-500 p-5 text-white">
+            <div className="relative overflow-hidden p-5 text-white bg-teal-700">
               <div className="pointer-events-none absolute -right-6 -top-8 h-36 w-36 rounded-full border-[18px] border-white/10" />
 
               <div className="pointer-events-none absolute -bottom-12 right-20 h-28 w-28 rounded-full bg-amber-300/20 blur-xl" />
@@ -227,7 +227,7 @@ export function FloatingPromo({
               )}
 
               {/* INFO BOX */}
-              <div className="mt-4 flex items-start gap-3 rounded-2xl border border-emerald-100 bg-gradient-to-r from-emerald-50 to-teal-50 p-3.5 dark:border-emerald-900/60 dark:from-emerald-950/40 dark:to-teal-950/40">
+              <div className="mt-4 flex items-start gap-3 rounded-2xl border border-emerald-100 p-3.5 dark:border-emerald-900/60">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-900/60 dark:text-emerald-300">
                   <Zap className="h-4 w-4" />
                 </div>
@@ -253,7 +253,7 @@ export function FloatingPromo({
                 }}
                 className={cn(
                   "mt-5 flex w-full items-center justify-center gap-2",
-                  "rounded-2xl bg-gradient-to-r",
+                  "rounded-xl bg-teal-700",
                   "from-teal-700 via-emerald-600 to-emerald-500",
                   "px-4 py-3.5 text-sm font-extrabold text-white",
                   "shadow-lg shadow-emerald-600/20",

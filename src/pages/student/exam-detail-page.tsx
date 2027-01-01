@@ -535,12 +535,12 @@ export default function StudentExamDetailPage() {
 
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute right-[30%] top-0 -z-10 hidden h-24 w-24 rotate-12 rounded-3xl border border-emerald-900/10 dark:border-white/10 bg-emerald-50 dark:bg-white/5 sm:block"
+          className="pointer-events-none absolute right-[30%] top-0 -z-10 hidden h-24 w-24 rotate-12 rounded-2xl border border-emerald-900/10 dark:border-white/10 bg-emerald-50 dark:bg-white/5 sm:block"
         />
 
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-10 top-0 -z-10 h-px bg-gradient-to-r from-transparent via-emerald-200/60 to-transparent"
+          className="pointer-events-none absolute inset-x-10 top-0 -z-10 h-px"
         />
 
         <div
@@ -647,7 +647,7 @@ export default function StudentExamDetailPage() {
 
           {/* INSTRUCTIONS */}
           <Card className={`overflow-hidden rounded-2xl ${panelSurface}`}>
-            <CardHeader className="border-b border-emerald-100 bg-gradient-to-r from-emerald-50/80 via-transparent to-teal-50/60 px-5 py-5 dark:border-emerald-900/30 dark:from-emerald-950/30 dark:to-teal-950/20 sm:px-6">
+            <CardHeader className="border-b border-emerald-100 px-5 py-5 dark:border-emerald-900/30 sm:px-6">
               <div className="flex items-center gap-3">
                 <div className="gu-icon-chip">
                   <ClipboardList className="h-5 w-5" />
@@ -678,7 +678,7 @@ export default function StudentExamDetailPage() {
                         </div>
 
                         {index !== rules.length - 1 && (
-                          <div className="absolute left-1/2 top-11 h-5 w-px -translate-x-1/2 bg-gradient-to-b from-emerald-300/70 to-transparent dark:from-emerald-700/50" />
+                          <div className="absolute left-1/2 top-11 h-5 w-px -translate-x-1/2" />
                         )}
                       </div>
 
@@ -705,7 +705,7 @@ export default function StudentExamDetailPage() {
           </Card>
 
           {/* PREPARATION NOTE */}
-          <div className="relative overflow-hidden rounded-2xl border border-sky-500/25 bg-gradient-to-br from-sky-50/80 to-sky-500/5 p-4 shadow-sm dark:from-sky-950/20 dark:to-sky-500/5 sm:p-5">
+          <div className="relative overflow-hidden rounded-2xl border border-sky-500/25 p-4 shadow-sm sm:p-5">
             <span
               aria-hidden="true"
               className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-sky-400/20 blur-3xl dark:bg-sky-500/10"
@@ -740,7 +740,7 @@ export default function StudentExamDetailPage() {
               className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-emerald-400/25 blur-3xl dark:bg-emerald-500/10"
             />
 
-            <div className="relative h-1.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500" />
+            <div className="relative h-1.5" />
 
             <CardContent className="relative space-y-5 p-5 sm:p-6">
               <div className="flex items-center justify-between">
@@ -788,7 +788,7 @@ export default function StudentExamDetailPage() {
                 </p>
               </div>
 
-              <div className="space-y-3 rounded-xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50/70 to-transparent p-3.5 dark:border-emerald-900/40 dark:from-emerald-950/25">
+              <div className="space-y-3 rounded-xl border border-emerald-200/70 p-3.5 dark:border-emerald-900/40">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">Durasi</span>
 
@@ -818,7 +818,7 @@ export default function StudentExamDetailPage() {
 
               <Button
                 size="lg"
-                className="h-12 w-full gap-2 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 font-bold text-white shadow-lg shadow-emerald-600/25 transition-all hover:from-emerald-600 hover:to-teal-700 hover:shadow-xl"
+                className="h-12 w-full gap-2 rounded-xl font-bold text-white shadow-lg shadow-emerald-600/25 transition-all hover:shadow-xl bg-teal-700"
                 onClick={handleStartExam}
               >
                 {exam.premium && !isPremium ? (
@@ -848,7 +848,7 @@ export default function StudentExamDetailPage() {
 
           {/* HISTORY */}
           <Card className={`overflow-hidden rounded-2xl ${panelSurface}`}>
-            <CardHeader className="border-b border-emerald-100 bg-gradient-to-r from-emerald-50/70 via-transparent to-teal-50/50 px-5 py-4 dark:border-emerald-900/30 dark:from-emerald-950/25 dark:to-teal-950/15">
+            <CardHeader className="border-b border-emerald-100 px-5 py-4 dark:border-emerald-900/30">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
                   <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400">
@@ -940,7 +940,7 @@ export default function StudentExamDetailPage() {
                       className="group flex items-center justify-between gap-3 rounded-xl border border-emerald-200/60 bg-background/70 p-3 transition-all hover:border-emerald-500/50 hover:bg-emerald-50/70 dark:border-emerald-900/40 dark:hover:bg-emerald-950/30"
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm shadow-emerald-700/20">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white shadow-sm shadow-emerald-700/20 bg-teal-700">
                           <ClipboardCheck className="h-4 w-4" />
                         </div>
 
@@ -991,13 +991,13 @@ export default function StudentExamDetailPage() {
         <DialogContent className="flex max-h-[calc(100dvh-2rem)] max-w-xl flex-col gap-0 overflow-hidden rounded-2xl border-emerald-200/70 bg-card p-0 dark:border-emerald-900/50 sm:max-h-[90dvh]">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-500"
+            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-1"
           />
 
           {/* Area konten yang bergulir */}
           <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-5 pb-5 pt-6 sm:px-6">
           <DialogHeader>
-            <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-700/25">
+            <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-lg shadow-emerald-700/25 bg-teal-700">
               <ClipboardCheck className="h-6 w-6" />
             </div>
 
@@ -1014,7 +1014,7 @@ export default function StudentExamDetailPage() {
 
           {/* EXAM SUMMARY */}
           <div className="my-2 grid grid-cols-2 gap-3">
-            <div className="rounded-xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50/70 to-transparent p-3 dark:border-emerald-900/40 dark:from-emerald-950/25">
+            <div className="rounded-xl border border-emerald-200/70 p-3 dark:border-emerald-900/40">
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Clock className="h-4 w-4" />
                 <span className="text-[10px] font-semibold">Durasi</span>
@@ -1025,7 +1025,7 @@ export default function StudentExamDetailPage() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50/70 to-transparent p-3 dark:border-emerald-900/40 dark:from-emerald-950/25">
+            <div className="rounded-xl border border-emerald-200/70 p-3 dark:border-emerald-900/40">
               <div className="flex items-center gap-2 text-muted-foreground">
                 <HelpCircle className="h-4 w-4" />
                 <span className="text-[10px] font-semibold">
@@ -1065,7 +1065,7 @@ export default function StudentExamDetailPage() {
           </div>
 
           {/* WARNING */}
-          <div className="rounded-xl border border-amber-500/25 bg-gradient-to-br from-amber-50/80 to-amber-500/5 p-3.5 dark:from-amber-950/20 dark:to-amber-500/5">
+          <div className="rounded-xl border border-amber-500/25 p-3.5">
             <div className="flex items-start gap-2.5">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
 
@@ -1122,7 +1122,7 @@ export default function StudentExamDetailPage() {
                 type="button"
                 disabled={!agreed}
                 onClick={handleConfirmStart}
-                className="min-h-11 gap-2 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 font-bold text-white shadow-lg shadow-emerald-700/25 hover:from-emerald-600 hover:to-teal-700"
+                className="min-h-11 gap-2 rounded-xl font-bold text-white shadow-lg shadow-emerald-700/25 bg-teal-700"
               >
                 <Play className="h-4 w-4 fill-current" />
                 Mulai Sekarang

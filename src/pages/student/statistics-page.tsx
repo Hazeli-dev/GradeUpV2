@@ -258,7 +258,7 @@ const glassCardStatic =
   "gu-ops-card";
 
 const cardHeaderTone =
-  "border-b border-emerald-900/10 bg-gradient-to-r from-emerald-50/80 via-transparent to-transparent px-4 py-4 dark:border-emerald-400/10 dark:from-emerald-500/10 sm:px-6";
+  "border-b border-emerald-900/10 px-4 py-4 dark:border-emerald-400/10 sm:px-6";
 
 const innerTile =
   "rounded-xl border border-emerald-900/10 bg-emerald-50/50 dark:border-emerald-400/10 dark:bg-slate-800/50";
@@ -1033,7 +1033,7 @@ export default function StatisticsPage() {
       {/* GAMIFIKASI */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <Card
-          className={`group relative overflow-hidden bg-gradient-to-br from-emerald-500/15 via-white/80 to-white/80 dark:from-emerald-500/15 dark:via-slate-900/70 dark:to-slate-900/70 ${glassCard}`}
+          className={`group relative overflow-hidden ${glassCard}`}
         >
           <span
             aria-hidden="true"
@@ -1331,7 +1331,7 @@ export default function StatisticsPage() {
       </div>
 
       {/* INSIGHT */}
-      <Card className="relative isolate overflow-hidden rounded-2xl border border-emerald-400/30 bg-gradient-to-br from-emerald-100/80 via-white/80 to-teal-50/70 shadow-[0_24px_60px_-34px_rgba(15,118,110,0.45)] dark:border-emerald-500/20 dark:from-emerald-500/10 dark:via-slate-900/70 dark:to-teal-900/20">
+      <Card className="relative isolate overflow-hidden rounded-2xl border border-emerald-400/30 shadow-[0_24px_60px_-34px_rgba(15,118,110,0.45)] dark:border-emerald-500/20 bg-white dark:bg-slate-900">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
@@ -1499,7 +1499,7 @@ export default function StatisticsPage() {
                   </div>
                 )}
 
-                <div className="min-h-0 flex-1 rounded-2xl border border-emerald-100 bg-gradient-to-b from-emerald-50/80 via-white to-teal-50/50 px-1 pt-2 dark:border-emerald-900/40 dark:from-emerald-950/40 dark:via-slate-900 dark:to-teal-950/30">
+                <div className="min-h-0 flex-1 rounded-2xl border border-emerald-100 px-1 pt-2 dark:border-emerald-900/40">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart
                       data={scoreTrend}
@@ -1616,7 +1616,7 @@ export default function StatisticsPage() {
                 description="Rata-rata nilai pada setiap kategori ujian"
                 height={300}
               >
-                <div className="h-full rounded-2xl border border-emerald-100 bg-gradient-to-b from-emerald-50/70 via-white to-teal-50/40 px-1 pt-2 dark:border-emerald-900/40 dark:from-emerald-950/40 dark:via-slate-900 dark:to-teal-950/30">
+                <div className="h-full rounded-2xl border border-emerald-100 px-1 pt-2 dark:border-emerald-900/40">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart
                       data={categoryPerformance}
@@ -1683,7 +1683,7 @@ export default function StatisticsPage() {
                 description="Perbandingan jawaban benar, salah, dan belum dijawab"
                 height={300}
               >
-                <div className="relative h-full rounded-2xl border border-emerald-100 bg-gradient-to-b from-emerald-50/70 via-white to-teal-50/40 dark:border-emerald-900/40 dark:from-emerald-950/40 dark:via-slate-900 dark:to-teal-950/30">
+                <div className="relative h-full rounded-2xl border border-emerald-100 dark:border-emerald-900/40">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>
                       <Pie

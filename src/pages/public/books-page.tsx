@@ -169,7 +169,7 @@ export default function BooksPage() {
 
   return (
     <section className="relative isolate overflow-hidden bg-[#f7faf8] transition-colors duration-300 ease-in-out dark:bg-[#0b1f19]">
-      <div className="container py-14 sm:py-20">
+      <div className="container py-10 sm:py-12">
         <div className="mx-auto max-w-2xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-teal-200/80 bg-teal-50 px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.16em] text-teal-800 transition-colors duration-300 dark:border-teal-800/70 dark:bg-teal-950/60 dark:text-teal-200 sm:text-[11px]">
             <BookOpen className="h-3.5 w-3.5" />
