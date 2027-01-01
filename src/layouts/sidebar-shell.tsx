@@ -1215,7 +1215,7 @@ export function SidebarShell({
           <Outlet />
 
           <footer className="mt-10 border-t border-slate-200/70 pt-4 text-center text-xs text-slate-400 dark:border-slate-800 dark:text-slate-500">
-            GradeUp — Naik Kelas Lebih Cepat · © 2026
+            GradeUp — Naik Kelas Lebih Cepat · © {new Date().getFullYear()}
           </footer>
         </main>
       </div>
