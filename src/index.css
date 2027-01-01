@@ -2472,3 +2472,34 @@ button[aria-pressed="true"].gu-ops-row {
     box-shadow: var(--gu-card-shadow-hover);
   }
 }
+
+/* Kartu pilihan terpilih: mint jelas, tidak
+   sama dengan yang tidak terpilih (putih) */
+.card-premium[aria-selected="true"],
+.card-premium[aria-pressed="true"],
+.gu-ops-card[aria-selected="true"],
+.gu-ops-card[aria-pressed="true"],
+a[aria-selected="true"].card-premium,
+button[aria-pressed="true"].card-premium {
+  background-color: #d9f2e4;
+  background-image: linear-gradient(135deg, #cdeedd, #e6f7ee);
+  border-color: #0f766e;
+  box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.35), var(--gu-card-shadow);
+  color: #064e3b;
+}
+.dark .card-premium[aria-selected="true"],
+.dark .card-premium[aria-pressed="true"],
+.dark .gu-ops-card[aria-selected="true"],
+.dark .gu-ops-card[aria-pressed="true"] {
+  background-color: rgba(16, 185, 129, 0.22);
+  background-image: none;
+  border-color: #34d399;
+  color: #d1fae5;
+}
+@media (hover: hover) {
+  .card-premium[aria-selected="false"]:hover,
+  .gu-ops-card[aria-selected="false"]:hover {
+    background-color: #f2faf5;
+    border-color: rgba(15, 118, 110, 0.4);
+  }
+}
