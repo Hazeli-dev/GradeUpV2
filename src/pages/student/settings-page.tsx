@@ -154,7 +154,7 @@ const DEFAULT_PREFERENCES: PreferencesData = {
 
 // Permukaan kaca lembut untuk card dan panel.
 const GLASS =
-  "border border-emerald-900/10 bg-white/75 backdrop-blur-md shadow-[0_10px_35px_-15px_rgba(6,78,59,0.25)] dark:border-emerald-400/10 dark:bg-slate-900/60 dark:shadow-[0_10px_35px_-15px_rgba(0,0,0,0.55)]";
+  "gu-ops-card";
 
 // Permukaan kecil di dalam card (kotak informasi, baris).
 const INSET =
@@ -166,7 +166,7 @@ const CARD_HEADER =
 
 // Kotak ikon pada header card.
 const ICON_BOX =
-  "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-700/25";
+  "gu-icon-chip";
 
 // Tombol utama emerald.
 const BTN_PRIMARY =
@@ -1273,7 +1273,7 @@ export default function StudentSettingsPage() {
         <Tabs defaultValue="profile" className="w-full">
           <TabsList
             className={cn(
-              "grid h-auto w-full grid-cols-2 gap-1 rounded-xl p-1 sm:grid-cols-5",
+              "grid h-auto w-full grid-cols-2 gap-1 rounded-full p-1.5 sm:grid-cols-5",
               GLASS
             )}
           >

@@ -183,10 +183,10 @@ export default function TkaTryoutListPage() {
             const pkg = byName.get(name);
             const validasi = pkg ? validasiTryoutPackage(pkg, jenjang, mapel) : null;
             return (
-              <Card key={name} className="card-premium flex h-full flex-col">
+              <Card key={name} className="gu-ops-card flex h-full flex-col">
                 <CardContent className="flex flex-1 flex-col gap-3 p-5">
                   <div className="flex items-start justify-between gap-2">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white dark:from-amber-400 dark:to-orange-400 dark:text-slate-950">
+                    <span className="gu-icon-chip">
                       <Trophy className="h-5 w-5" />
                     </span>
                     <span className="flex flex-col items-end gap-1.5">

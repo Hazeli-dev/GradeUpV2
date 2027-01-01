@@ -163,7 +163,7 @@ const DAYS: DayInfo[] = [
 
 // Permukaan kaca lembut untuk card utama.
 const GLASS =
-  "border border-emerald-900/10 bg-white/75 backdrop-blur-md shadow-[0_10px_35px_-15px_rgba(6,78,59,0.25)] dark:border-emerald-400/10 dark:bg-slate-900/60 dark:shadow-[0_10px_35px_-15px_rgba(0,0,0,0.55)]";
+  "gu-ops-card";
 
 // Permukaan kecil di dalam card (baris, input, tombol sekunder).
 const INSET =
@@ -1416,19 +1416,19 @@ export default function StudentLearningSchedulePage() {
       <div className="relative mx-auto w-full max-w-[1500px] space-y-6 px-3 py-5 sm:px-5 sm:py-7 lg:px-7">
 
         {/* HEADER */}
-        <section className="relative overflow-hidden rounded-3xl border border-emerald-400/20 bg-gradient-to-br from-emerald-600 via-emerald-800 to-teal-900 p-5 text-white shadow-[0_20px_50px_-20px_rgba(6,78,59,0.7)] sm:p-7 lg:p-8">
+        <section className="relative overflow-hidden rounded-3xl border border-emerald-400/20 bg-white dark:bg-slate-900 p-5 text-slate-950 dark:text-white  sm:p-7 lg:p-8">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0">
             <div className="absolute inset-0 opacity-40 [background-image:radial-gradient(rgba(255,255,255,0.22)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom_left,black,transparent_70%)]" />
-            <div className="gu-drift absolute -right-16 -top-24 h-72 w-72 rounded-full bg-emerald-300/25 blur-3xl" />
-            <div className="absolute -bottom-28 left-1/3 h-64 w-64 rounded-full bg-teal-300/20 blur-3xl" />
-            <div className="absolute -right-10 bottom-4 h-36 w-36 rounded-full border border-white/10" />
-            <div className="absolute -right-24 bottom-[-1.5rem] h-56 w-56 rounded-full border border-white/10" />
+            <div className="gu-drift absolute -right-16 -top-24 h-72 w-72 rounded-full bg-emerald-300/25" />
+            <div className="absolute -bottom-28 left-1/3 h-64 w-64 rounded-full bg-teal-300/20" />
+            <div className="absolute -right-10 bottom-4 h-36 w-36 rounded-full border border-emerald-900/10 dark:border-white/10" />
+            <div className="absolute -right-24 bottom-[-1.5rem] h-56 w-56 rounded-full border border-emerald-900/10 dark:border-white/10" />
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />
           </div>
 
           <div className="relative flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
             <div className="min-w-0">
-              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold text-emerald-50 backdrop-blur">
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-emerald-900/10 dark:border-white/20 bg-emerald-50 dark:bg-white/10 px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-emerald-50">
                 <CalendarDays className="h-4 w-4" />
                 Jadwal pembelajaran
               </div>
@@ -1437,7 +1437,7 @@ export default function StudentLearningSchedulePage() {
                 Rencanakan belajarmu
               </h1>
 
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-emerald-50/80 sm:text-base">
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-emerald-50/80 sm:text-base">
                 Materi kursus dan latihan tersusun dalam satu tempat.
                 Pelajari materi sesuai jadwal belajarmu.
               </p>
@@ -1445,7 +1445,7 @@ export default function StudentLearningSchedulePage() {
               <p className="mt-4 text-sm font-semibold">
                 Halo, {profile?.full_name || "Siswa"}!
                 {profile?.grade ? (
-                  <span className="ml-2 font-normal text-emerald-100/75">
+                  <span className="ml-2 font-normal text-slate-600 dark:text-emerald-100/75">
                     {profile.education_level || "Kelas"} {profile.grade}
                   </span>
                 ) : null}
@@ -1455,7 +1455,7 @@ export default function StudentLearningSchedulePage() {
             <button
               onClick={() => void loadPage()}
               disabled={loading}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-emerald-900/10 dark:border-white/25 bg-emerald-50 dark:bg-white/10 px-4 py-3 text-sm font-semibold text-slate-950 dark:text-white transition hover:bg-emerald-50 dark:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-900/5 dark:ring-white/60 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
             >
               <RefreshCw className="h-4 w-4" />
               Muat ulang
@@ -1465,14 +1465,14 @@ export default function StudentLearningSchedulePage() {
 
         {/* ALERT */}
         {error && (
-          <div className="flex items-start gap-3 rounded-2xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-600 backdrop-blur dark:text-red-400">
+          <div className="flex items-start gap-3 rounded-2xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-600 dark:text-red-400">
             <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
             <p>{error}</p>
           </div>
         )}
 
         {successMessage && (
-          <div className="flex items-center gap-3 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4 text-sm font-medium text-emerald-700 backdrop-blur dark:text-emerald-300">
+          <div className="flex items-center gap-3 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4 text-sm font-medium text-emerald-700 dark:text-emerald-300">
             <CheckCircle2 className="h-5 w-5 shrink-0" />
             {successMessage}
           </div>
@@ -1755,7 +1755,7 @@ export default function StudentLearningSchedulePage() {
               Memeriksa progres materi...
             </div>
           ) : lessonError ? (
-            <div className="rounded-2xl border border-amber-500/20 bg-amber-500/10 p-5 text-sm text-amber-700 backdrop-blur dark:text-amber-300">
+            <div className="rounded-2xl border border-amber-500/20 bg-amber-500/10 p-5 text-sm text-amber-700 dark:text-amber-300">
               <div className="flex items-center gap-2 font-semibold">
                 <AlertCircle className="h-5 w-5" />
                 Materi belum dapat dimuat
@@ -1888,7 +1888,7 @@ export default function StudentLearningSchedulePage() {
               ))}
             </div>
           ) : (
-            <div className="relative overflow-hidden rounded-3xl border border-dashed border-emerald-600/25 bg-white/60 px-5 py-12 text-center backdrop-blur-md dark:bg-slate-900/50">
+            <div className="relative overflow-hidden rounded-3xl border border-dashed border-emerald-600/25 bg-white/60 px-5 py-12 text-center dark:bg-slate-900/50">
               <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 h-40 w-72 -translate-x-1/2 rounded-full bg-emerald-400/15 blur-3xl" />
 
               <div className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/10 ring-1 ring-emerald-500/20">
@@ -1946,7 +1946,7 @@ export default function StudentLearningSchedulePage() {
           </div>
 
           {recommendationError && (
-            <div className="flex items-start gap-3 rounded-2xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-600 backdrop-blur dark:text-red-400">
+            <div className="flex items-start gap-3 rounded-2xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-600 dark:text-red-400">
               <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
               <div className="min-w-0 flex-1">
                 <p>{recommendationError}</p>
@@ -2097,7 +2097,7 @@ export default function StudentLearningSchedulePage() {
               })}
             </div>
           ) : (
-            <div className="relative overflow-hidden rounded-3xl border border-dashed border-emerald-600/25 bg-white/60 px-5 py-10 text-center backdrop-blur-md dark:bg-slate-900/50">
+            <div className="relative overflow-hidden rounded-3xl border border-dashed border-emerald-600/25 bg-white/60 px-5 py-10 text-center dark:bg-slate-900/50">
               <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 h-36 w-64 -translate-x-1/2 rounded-full bg-teal-400/15 blur-3xl" />
 
               <div className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/10 ring-1 ring-emerald-500/15">
@@ -2126,7 +2126,7 @@ export default function StudentLearningSchedulePage() {
         </section>
 
         {/* FOOTER NOTE */}
-        <div className="relative overflow-hidden rounded-2xl border border-blue-500/20 bg-gradient-to-r from-blue-500/[0.07] via-sky-500/[0.04] to-emerald-500/[0.06] p-4 backdrop-blur-md">
+        <div className="relative overflow-hidden rounded-2xl border border-blue-500/20 bg-gradient-to-r from-blue-500/[0.07] via-sky-500/[0.04] to-emerald-500/[0.06] p-4">
           <div className="flex items-start gap-3">
             <Lock className="mt-0.5 h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" />
             <div>

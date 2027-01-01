@@ -61,7 +61,7 @@ export function DigitalWorkbookCard({
   const TitleTag = headingLevel === 2 ? "h2" : "h3";
 
   return (
-    <article className={`group flex flex-col overflow-hidden ${compact ? "rounded-2xl" : "rounded-3xl"} border border-slate-200/80 bg-white/90 shadow-[0_12px_36px_-22px_rgba(15,118,110,0.35)] transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300/80 hover:shadow-[0_28px_60px_-28px_rgba(15,118,110,0.45)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-slate-700/70 dark:bg-slate-900/85 dark:hover:border-emerald-700/70`}>
+    <article className={`gu-ops-card group flex flex-col overflow-hidden`}>
       {/* Sampul tampil UTUH: object-contain + bantalan di dalam
           bingkai, tidak pernah dipotong tepi bingkai (teks sisi
           sampul seperti "PANCASILA" tidak terpotong). Badge tidak
@@ -122,7 +122,7 @@ export function DigitalWorkbookCard({
             href={book.url}
             target="_blank"
             rel="noopener noreferrer"
-            className={`${compact ? "mt-3 h-9 px-3 text-xs" : "mt-4 h-11 px-5 text-sm"} inline-flex w-full items-center justify-center rounded-xl bg-teal-700 font-bold text-white transition-colors duration-300 hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 dark:focus-visible:ring-emerald-400`}
+            className={`${compact ? "mt-3 h-9 px-3 text-xs" : "mt-4 h-11 px-5 text-sm"} inline-flex w-full items-center justify-center rounded-full bg-teal-700 font-bold text-white transition-colors duration-300 hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 dark:focus-visible:ring-emerald-400`}
           >
             {paid ? (compact ? "Beli" : "Beli di Lynk.id") : compact ? "Ambil Gratis" : "Ambil Gratis di Lynk.id"}
             <ExternalLink className="ml-2 h-4 w-4" />
@@ -136,8 +136,8 @@ export function DigitalWorkbookCard({
 /** Banner bonus Premium untuk kartu bertanda Bonus Premium (kode tidak ditulis di halaman). */
 export function DigitalWorkbooksBonusBanner() {
   return (
-    <div className="mx-auto mt-10 flex max-w-3xl flex-col items-center gap-4 rounded-3xl border border-emerald-300/70 bg-gradient-to-r from-emerald-100/90 via-white/80 to-emerald-100/90 px-6 py-6 text-center shadow-[0_18px_45px_-25px_rgba(6,78,59,0.55)] dark:border-emerald-800/60 dark:from-emerald-950/70 dark:via-slate-900/80 dark:to-emerald-950/70 sm:flex-row sm:text-left">
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-700 text-white shadow-lg shadow-teal-700/25 dark:bg-emerald-400 dark:text-[#123b29]">
+    <div className="gu-ops-card mx-auto mt-10 flex max-w-3xl flex-col items-center gap-4 px-6 py-6 text-center sm:flex-row sm:text-left">
+      <span className="gu-icon-chip h-12 w-12">
         <Gift className="h-6 w-6" />
       </span>
 

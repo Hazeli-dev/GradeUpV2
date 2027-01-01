@@ -55,7 +55,7 @@ type ActiveTab = "favorites" | "bookmarks";
 // ======================================================
 
 const cardGlass =
-  "relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/85 shadow-[0_12px_36px_-24px_rgba(15,118,110,0.35)] backdrop-blur-sm dark:border-slate-700/70 dark:bg-slate-900/80";
+  "relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/85 shadow-[0_12px_36px_-24px_rgba(15,118,110,0.35)] dark:border-slate-700/70 dark:bg-slate-900/80";
 
 const headingText = "text-slate-950 dark:text-white";
 
@@ -73,7 +73,7 @@ const dangerIconBtn =
   "shrink-0 rounded-xl border-slate-300 text-slate-500 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 dark:border-slate-700 dark:text-slate-400 dark:hover:border-red-900 dark:hover:bg-red-950/30";
 
 const listCard =
-  "group relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/85 shadow-[0_10px_30px_-22px_rgba(15,118,110,0.3)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-300/80 hover:shadow-[0_22px_48px_-26px_rgba(15,118,110,0.4)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-slate-700/70 dark:bg-slate-900/80 dark:hover:border-emerald-700/70";
+  "gu-ops-card group relative overflow-hidden";
 
 /** Garis aksen tipis di tepi atas kartu. */
 function CardAccent({ via = "via-emerald-400/70" }: { via?: string }) {
@@ -297,7 +297,7 @@ export default function StudentCollectionsPage() {
     const isFavorite = type === "favorites";
 
     return (
-      <div className="relative overflow-hidden rounded-3xl border border-dashed border-teal-300/70 bg-white/60 px-6 py-14 text-center backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/60">
+      <div className="relative overflow-hidden rounded-3xl border border-dashed border-teal-300/70 bg-white/60 px-6 py-14 text-center dark:border-slate-700 dark:bg-slate-900/60">
         <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-teal-400/20 blur-3xl dark:bg-teal-500/10" />
         <div className="pointer-events-none absolute -bottom-16 -left-16 h-48 w-48 rounded-full bg-emerald-400/20 blur-3xl dark:bg-emerald-500/10" />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(5,150,105,0.22)_1.2px,transparent_1.5px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_60%_60%_at_50%_40%,#000,transparent_80%)] dark:bg-[radial-gradient(rgba(110,231,183,0.14)_1.2px,transparent_1.5px)]" />
@@ -366,7 +366,7 @@ export default function StudentCollectionsPage() {
   return (
     <div className="mx-auto w-full max-w-[1600px] space-y-8 pb-10">
       {/* HERO */}
-      <section className="relative isolate overflow-hidden rounded-3xl border border-emerald-300/30 bg-gradient-to-br from-[#0f3324] via-[#174b34] to-[#0b2e22] p-6 shadow-[0_30px_80px_-40px_rgba(6,78,59,0.7)] ring-1 ring-inset ring-white/10 sm:p-8 lg:p-9">
+      <section className="relative isolate overflow-hidden rounded-3xl border border-emerald-300/30 bg-white dark:bg-slate-900 p-6  ring-1 ring-inset ring-emerald-900/5 dark:ring-white/10 sm:p-8 lg:p-9">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_15%_0%,rgba(52,211,153,0.25),transparent_50%),radial-gradient(circle_at_100%_100%,rgba(20,184,166,0.22),transparent_45%)]"
@@ -377,11 +377,11 @@ export default function StudentCollectionsPage() {
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-20 -top-28 -z-10 h-80 w-80 rounded-full bg-emerald-400/15 blur-3xl"
+          className="pointer-events-none absolute -right-20 -top-28 -z-10 h-80 w-80 rounded-full bg-emerald-400/15"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-36 right-1/3 -z-10 h-72 w-72 rounded-full bg-teal-400/10 blur-3xl"
+          className="pointer-events-none absolute -bottom-36 right-1/3 -z-10 h-72 w-72 rounded-full bg-teal-400/10"
         />
         <div
           aria-hidden="true"
@@ -389,44 +389,44 @@ export default function StudentCollectionsPage() {
         />
 
         <div className="pointer-events-none absolute right-8 top-8 hidden h-52 w-52 items-center justify-center rounded-full border border-emerald-300/30 sm:flex lg:right-16 lg:top-1/2 lg:-translate-y-1/2">
-          <div className="flex h-36 w-36 items-center justify-center rounded-full border border-emerald-300/20 bg-white/5 backdrop-blur-sm">
+          <div className="flex h-36 w-36 items-center justify-center rounded-full border border-emerald-300/20 bg-emerald-50 dark:bg-white/5">
             <FolderHeart
-              className="h-16 w-16 text-emerald-300"
+              className="h-16 w-16 text-slate-600 dark:text-emerald-300"
               strokeWidth={1.2}
             />
           </div>
         </div>
 
         <div className="relative max-w-2xl">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-200/20 bg-white/10 px-3.5 py-2 text-[11px] font-bold tracking-[0.12em] text-emerald-200">
-            <Sparkles className="h-3.5 w-3.5 text-emerald-300" />
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-200/20 bg-emerald-50 dark:bg-white/10 px-3.5 py-2 text-[11px] font-bold tracking-[0.12em] text-slate-600 dark:text-emerald-200">
+            <Sparkles className="h-3.5 w-3.5 text-slate-600 dark:text-emerald-300" />
             RUANG BELAJAR PRIBADI
           </div>
 
-          <h1 className="text-3xl font-extrabold tracking-[-0.035em] text-white sm:text-4xl lg:text-[42px]">
-            Koleksi <span className="text-emerald-300">Saya.</span>
+          <h1 className="text-3xl font-extrabold tracking-[-0.035em] text-slate-950 dark:text-white sm:text-4xl lg:text-[42px]">
+            Koleksi <span className="text-slate-600 dark:text-emerald-300">Saya.</span>
           </h1>
 
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
             Semua materi pilihanmu tersimpan dalam satu tempat.
             Atur koleksi belajar dan lanjutkan perjalanan belajarmu
             kapan saja.
           </p>
 
           <div className="mt-6 flex flex-wrap gap-3">
-            <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-200/15 bg-white/5 px-3 py-2 text-xs font-medium text-slate-200">
+            <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-200/15 bg-emerald-50 dark:bg-white/5 px-3 py-2 text-xs font-medium text-slate-600 dark:text-slate-200">
               <CheckCircle2 className="h-4 w-4 text-emerald-400" />
               Tersimpan otomatis
             </div>
 
-            <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-200/15 bg-white/5 px-3 py-2 text-xs font-medium text-slate-200">
+            <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-200/15 bg-emerald-50 dark:bg-white/5 px-3 py-2 text-xs font-medium text-slate-600 dark:text-slate-200">
               <GraduationCap className="h-4 w-4 text-emerald-400" />
               Akses lebih mudah
             </div>
           </div>
         </div>
 
-        <div className="relative mt-7 flex items-center gap-2 border-t border-white/10 pt-5 text-xs text-slate-300 sm:mt-8">
+        <div className="relative mt-7 flex items-center gap-2 border-t border-emerald-900/10 dark:border-white/10 pt-5 text-xs text-slate-600 dark:text-slate-300 sm:mt-8">
           <FolderHeart className="h-4 w-4 text-emerald-400" />
           <span>
             {loading
@@ -542,7 +542,7 @@ export default function StudentCollectionsPage() {
           <div
             role="tablist"
             aria-label="Jenis koleksi"
-            className="grid w-full grid-cols-2 rounded-2xl border border-slate-200/80 bg-white/70 p-1 shadow-[0_10px_30px_-20px_rgba(15,118,110,0.3)] backdrop-blur-sm dark:border-slate-700/70 dark:bg-slate-900/70 sm:inline-flex sm:w-auto"
+            className="grid w-full grid-cols-2 rounded-2xl border border-slate-200/80 bg-white/70 p-1 shadow-[0_10px_30px_-20px_rgba(15,118,110,0.3)] dark:border-slate-700/70 dark:bg-slate-900/70 sm:inline-flex sm:w-auto"
           >
             <button
               type="button"
@@ -680,13 +680,13 @@ export default function StudentCollectionsPage() {
 
                     <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-2">
                       <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/20 bg-white/15 backdrop-blur">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/20 bg-white/15">
                           <BookOpen className="h-3.5 w-3.5" />
                         </span>
                         Materi Pembelajaran
                       </div>
 
-                      <span className="rounded-lg border border-white/20 bg-black/20 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur">
+                      <span className="rounded-lg border border-white/20 bg-black/20 px-2.5 py-1 text-[10px] font-semibold text-white">
                         Favorit
                       </span>
                     </div>
@@ -857,7 +857,7 @@ export default function StudentCollectionsPage() {
       </section>
 
       {/* FOOTER */}
-      <div className="relative flex flex-col items-center justify-between gap-3 overflow-hidden rounded-2xl border border-emerald-300/50 bg-gradient-to-r from-emerald-100/70 via-white/80 to-white/80 px-5 py-4 backdrop-blur-sm dark:border-emerald-800/50 dark:from-emerald-950/50 dark:via-slate-900/80 dark:to-slate-900/80 sm:flex-row">
+      <div className="relative flex flex-col items-center justify-between gap-3 overflow-hidden rounded-2xl border border-emerald-300/50 bg-gradient-to-r from-emerald-100/70 via-white/80 to-white/80 px-5 py-4 dark:border-emerald-800/50 dark:from-emerald-950/50 dark:via-slate-900/80 dark:to-slate-900/80 sm:flex-row">
         <div className={`flex items-center gap-2 text-xs ${mutedSoft}`}>
           <FolderHeart className="h-4 w-4 text-teal-600 dark:text-emerald-400" />
           Koleksi belajarmu tersimpan di akun GradeUp.

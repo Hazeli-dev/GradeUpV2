@@ -155,6 +155,12 @@
   .gu-metric-value {
     @apply text-[1.7rem] font-extrabold leading-none tracking-tight text-slate-950 tabular-nums dark:text-white;
   }
+  .gu-ops-hero {
+    @apply rounded-[1.25rem] border border-emerald-900/[0.08] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_32px_-24px_rgba(15,118,110,0.35)] dark:border-white/10 dark:bg-slate-900 sm:p-7;
+  }
+  .gu-ops-row {
+    @apply rounded-2xl border border-emerald-900/[0.07] bg-white transition-colors hover:bg-emerald-50/60 dark:border-white/10 dark:bg-slate-900 dark:hover:bg-emerald-950/40;
+  }
   .gu-period-pill {
     @apply inline-flex items-center rounded-full bg-teal-50 px-2.5 py-1 text-[11px] font-bold text-teal-700 dark:bg-emerald-500/10 dark:text-emerald-300;
   }

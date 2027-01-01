@@ -169,7 +169,7 @@ export default function LeaderboardPage() {
           </div>
 
           {board.me && (
-            <div className="rounded-2xl bg-white/15 px-5 py-3.5 text-center backdrop-blur-sm">
+            <div className="rounded-2xl bg-white/15 px-5 py-3.5 text-center">
               <p className="text-xs font-semibold uppercase tracking-wider text-emerald-50/85">
                 Peringkatmu
               </p>

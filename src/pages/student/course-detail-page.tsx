@@ -554,7 +554,7 @@ useEffect(() => {
                 {course.category || "Pembelajaran"}
               </Badge>
 
-              <Badge className="border border-white/20 bg-slate-950/35 text-white backdrop-blur-md hover:bg-slate-950/45">
+              <Badge className="border border-white/20 bg-slate-950/35 text-white hover:bg-slate-950/45">
                 {course.level || "Semua Jenjang"}
               </Badge>
             </div>
@@ -655,11 +655,11 @@ useEffect(() => {
               {/* STATISTICS */}
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 transition-colors hover:bg-emerald-50 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:hover:bg-emerald-950/60">
-                  <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <div className="gu-ops-card p-5">
+                  <div className="gu-icon-chip mb-3">
                     <Layers3 className="h-4 w-4" />
                   </div>
-                  <p className="text-2xl font-extrabold tracking-tight">
+                  <p className="gu-metric-value">
                     {modules.length}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
@@ -667,11 +667,11 @@ useEffect(() => {
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 transition-colors hover:bg-emerald-50 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:hover:bg-emerald-950/60">
-                  <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400">
+                <div className="gu-ops-card p-5">
+                  <div className="gu-icon-chip mb-3">
                     <BookOpen className="h-4 w-4" />
                   </div>
-                  <p className="text-2xl font-extrabold tracking-tight">
+                  <p className="gu-metric-value">
                     {totalLessons}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
@@ -679,8 +679,8 @@ useEffect(() => {
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 transition-colors hover:bg-emerald-50 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:hover:bg-emerald-950/60">
-                  <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                <div className="gu-ops-card p-5">
+                  <div className="gu-icon-chip mb-3">
                     <Clock className="h-4 w-4" />
                   </div>
                   <p className="text-lg font-extrabold tracking-tight">
@@ -691,8 +691,8 @@ useEffect(() => {
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 transition-colors hover:bg-emerald-50 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:hover:bg-emerald-950/60">
-                  <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                <div className="gu-ops-card p-5">
+                  <div className="gu-icon-chip mb-3">
                     <GraduationCap className="h-4 w-4" />
                   </div>
                   <p className="truncate text-base font-extrabold tracking-tight">
@@ -839,7 +839,7 @@ useEffect(() => {
                       className="flex w-full items-center gap-4 p-4 text-left transition-colors hover:bg-emerald-50/60 dark:hover:bg-emerald-950/40 sm:p-5"
                       aria-expanded={isExpanded}
                     >
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 text-lg font-extrabold text-white shadow-md shadow-emerald-600/20">
+                      <div className="gu-icon-chip h-12 w-12 text-lg font-extrabold">
                         {String(moduleIndex + 1).padStart(2, "0")}
                       </div>
 
@@ -877,7 +877,7 @@ useEffect(() => {
                     </button>
 
                     {isExpanded && (
-                      <CardContent className="space-y-2 border-t border-emerald-100 bg-emerald-50/40 p-3 dark:border-emerald-900/50 dark:bg-emerald-950/30 sm:p-4">
+                      <CardContent className="space-y-2 border-t border-emerald-900/[0.06] p-3 dark:border-white/10 sm:p-4">
                         {lessons.length === 0 ? (
                           <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-6 text-center dark:border-emerald-900/50 dark:bg-emerald-950/30">
                             <BookOpen className="mx-auto h-7 w-7 text-muted-foreground/50" />

@@ -145,7 +145,7 @@ export default function TkaMateriPage() {
         <span className="text-muted-foreground">Topik {topic.nomor} dari {jumlahTopik}</span>
       </nav>
 
-      <header className="card-premium rounded-3xl bg-gradient-to-br from-emerald-50 via-white to-amber-50 p-6 dark:from-emerald-950/60 dark:via-slate-900 dark:to-slate-900">
+      <header className="gu-ops-hero">
         <div className="flex flex-wrap items-center gap-2">
           <Badge className="h-auto max-w-full whitespace-normal break-words text-left leading-snug">{topic.kelompok}</Badge>
           <Badge variant="muted">{subject.labelLengkap}</Badge>
@@ -249,7 +249,7 @@ export default function TkaMateriPage() {
         ) : null}
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start xl:pr-16">
           <div className="min-w-0 space-y-5">
-          <Card className="card-premium">
+          <Card className="gu-ops-card">
             <CardHeader className="pb-2">
               <CardTitle className="flex items-center gap-2 text-lg">
                 <BookOpen className="h-5 w-5 text-teal-600 dark:text-emerald-400" />
@@ -261,7 +261,7 @@ export default function TkaMateriPage() {
             </CardContent>
           </Card>
 
-          <Card className="card-premium">
+          <Card className="gu-ops-card">
             <CardHeader className="pb-2">
               <CardTitle className="text-lg">Materi Inti</CardTitle>
             </CardHeader>
@@ -297,7 +297,7 @@ export default function TkaMateriPage() {
 
           </div>
           <div className="min-w-0 space-y-5 xl:sticky xl:top-6">
-          <Card className="card-premium">
+          <Card className="gu-ops-card">
             <CardHeader className="pb-2">
               <CardTitle className="text-lg">Mengapa Penting?</CardTitle>
             </CardHeader>
@@ -306,7 +306,7 @@ export default function TkaMateriPage() {
             </CardContent>
           </Card>
 
-          <Card className="card-premium">
+          <Card className="gu-ops-card">
             <CardHeader className="pb-2">
               <CardTitle className="text-lg">Ringkasan</CardTitle>
             </CardHeader>

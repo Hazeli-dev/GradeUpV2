@@ -150,10 +150,10 @@ export default function TkaLatihanPage() {
             const ada = tkaLatihanTersedia(tersedia, jenjang, mapel, topic.slug, levelInfo.id);
             const gratis = tkaLatihanGratis(jenjang, mapel, topic.slug, levelInfo.id);
             return (
-              <Card key={levelInfo.id} className="card-premium flex h-full flex-col">
+              <Card key={levelInfo.id} className="gu-ops-card flex h-full flex-col">
                 <CardHeader className="pb-2">
                   <span className="flex items-start justify-between gap-2">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-700 text-lg font-extrabold text-white dark:bg-emerald-500 dark:text-slate-950">
+                    <span className="gu-icon-chip text-lg font-extrabold">
                       {i + 1}
                     </span>
                     <TkaAksesBadge gratis={gratis} />
@@ -234,7 +234,7 @@ export default function TkaLatihanPage() {
       </header>
 
       {terhalangPremium || status?.status === "premium" ? (
-        <Card className="card-premium border-amber-500/50">
+        <Card className="gu-ops-card border-amber-500/50">
           <CardContent className="space-y-3 p-5">
             <p className="flex items-center gap-2 font-extrabold text-amber-800 dark:text-amber-200">
               <Crown className="h-5 w-5 shrink-0" />
@@ -281,7 +281,7 @@ export default function TkaLatihanPage() {
           onRetry={() => window.location.reload()}
         />
       ) : status.status === "komposisi-salah" ? (
-        <Card className="card-premium border-amber-500/50">
+        <Card className="gu-ops-card border-amber-500/50">
           <CardContent className="space-y-3 p-5">
             <p className="flex items-center gap-2 font-extrabold text-amber-800 dark:text-amber-200">
               <TriangleAlert className="h-5 w-5 shrink-0" />

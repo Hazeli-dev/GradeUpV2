@@ -199,7 +199,7 @@ export default function TkaPortalPage() {
               { icon: PenLine, label: "Latihan", value: `${jumlahSetPortal} set` },
               { icon: Trophy, label: "Tryout", value: `${jumlahTryoutPortal} kali` },
             ].map((s) => (
-              <div key={s.label} className="rounded-2xl border bg-white/80 p-3 dark:bg-slate-900/80">
+              <div key={s.label} className="gu-ops-card p-3">
                 <s.icon className="mx-auto h-5 w-5 text-teal-600 dark:text-emerald-400" />
                 <p className="mt-1 text-sm font-extrabold">{s.value}</p>
                 <p className="text-[11px] font-semibold text-muted-foreground">{s.label}</p>
@@ -300,7 +300,7 @@ export default function TkaPortalPage() {
 
       {/* Tiga jalur */}
       <div className="grid gap-4 md:grid-cols-3">
-        <Card className="card-premium">
+        <Card className="gu-ops-card">
           <CardHeader className="pb-2">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-700 text-white dark:bg-emerald-500 dark:text-slate-950">
               <BookOpen className="h-5 w-5" />
@@ -312,7 +312,7 @@ export default function TkaPortalPage() {
             bukan video. Pilih satu topik di bawah untuk mulai membaca.
           </CardContent>
         </Card>
-        <Card className="card-premium">
+        <Card className="gu-ops-card">
           <CardHeader className="pb-2">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950">
               <PenLine className="h-5 w-5" />
@@ -325,7 +325,7 @@ export default function TkaPortalPage() {
             Mudah, Sedang, dan Sukar.
           </CardContent>
         </Card>
-        <Card className="card-premium">
+        <Card className="gu-ops-card">
           <CardHeader className="pb-2">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500 text-white dark:bg-amber-400 dark:text-slate-950">
               <Trophy className="h-5 w-5" />
@@ -363,7 +363,7 @@ export default function TkaPortalPage() {
                 <Card key={topic.slug} className="card-premium group flex h-full flex-col overflow-hidden border-emerald-100 transition-shadow hover:shadow-md dark:border-emerald-900/60">
                   {/* Kepala kartu: satu baris — nomor, kelompok, akses.
                       Badge tidak lagi bertumpuk di pojok. */}
-                  <div className="flex min-h-16 items-center gap-2.5 bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-600 px-4 py-3 text-white dark:from-emerald-900 dark:via-teal-900 dark:to-emerald-800">
+                  <div className="flex min-h-16 items-center gap-2.5 border-b border-emerald-900/[0.06] bg-emerald-50 px-4 py-3 text-teal-900 dark:border-white/10 dark:bg-emerald-950/40 dark:text-emerald-100">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/95 text-sm font-extrabold text-emerald-800">
                       {topic.nomor}
                     </span>

@@ -11,7 +11,7 @@ const mutedText = "text-slate-600 dark:text-slate-300";
 const headingText = "text-slate-950 dark:text-white";
 
 const cardSurface =
-  "border border-slate-200/80 bg-white/90 backdrop-blur-sm dark:border-slate-700/70 dark:bg-slate-900/85";
+  "border border-slate-200/80 bg-white/90 dark:border-slate-700/70 dark:bg-slate-900/85";
 
 const smooth = "transition-colors duration-300 ease-in-out";
 
@@ -136,9 +136,9 @@ export default function PricingPage() {
         className={`relative isolate overflow-hidden bg-[#f7faf8] dark:bg-[#0b1f19] ${smooth}`}
       >
         <DecorLayer>
-          <div className="gu-drift absolute -left-40 -top-40 h-[480px] w-[480px] rounded-full bg-emerald-400/55 blur-[100px] dark:bg-emerald-500/25" />
-          <div className="gu-drift-rev absolute -right-32 top-10 h-[430px] w-[430px] rounded-full bg-teal-400/50 blur-[110px] dark:bg-teal-500/25" />
-          <div className="absolute -bottom-32 left-1/3 h-[320px] w-[320px] rounded-full bg-emerald-400/45 blur-[90px] dark:bg-emerald-600/20" />
+          <div className="gu-drift absolute -left-40 -top-40 h-[480px] w-[480px] rounded-full bg-emerald-400/55 dark:bg-emerald-500/25" />
+          <div className="gu-drift-rev absolute -right-32 top-10 h-[430px] w-[430px] rounded-full bg-teal-400/50 dark:bg-teal-500/25" />
+          <div className="absolute -bottom-32 left-1/3 h-[320px] w-[320px] rounded-full bg-emerald-400/45 dark:bg-emerald-600/20" />
           <GridPattern />
           <div className="absolute right-[6%] top-16 h-72 w-72 rounded-full border border-emerald-400/45 dark:border-emerald-400/10" />
           <div className="absolute right-[10%] top-24 h-48 w-48 rounded-full border border-teal-400/45 dark:border-teal-400/10" />
@@ -195,8 +195,8 @@ export default function PricingPage() {
       >
         <DecorLayer>
           <GridPattern />
-          <div className="gu-drift-rev absolute -left-32 top-24 h-96 w-96 rounded-full bg-teal-300/60 blur-3xl dark:bg-teal-600/20" />
-          <div className="gu-drift absolute -right-32 bottom-24 h-[26rem] w-[26rem] rounded-full bg-emerald-300/55 blur-3xl dark:bg-emerald-600/20" />
+          <div className="gu-drift-rev absolute -left-32 top-24 h-96 w-96 rounded-full bg-teal-300/60 dark:bg-teal-600/20" />
+          <div className="gu-drift absolute -right-32 bottom-24 h-[26rem] w-[26rem] rounded-full bg-emerald-300/55 dark:bg-emerald-600/20" />
           <div className="absolute right-[5%] top-16 h-44 w-44 rotate-45 rounded-[2.5rem] border border-teal-300/45 dark:border-teal-500/10" />
           <div className="absolute bottom-24 left-[4%] h-28 w-28 rotate-12 rounded-3xl border border-emerald-300/45 bg-gradient-to-br from-white/50 to-transparent dark:border-emerald-500/10 dark:from-white/5" />
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-teal-300/50 to-transparent dark:via-teal-700/30" />
@@ -210,7 +210,7 @@ export default function PricingPage() {
           </h2>
 
           <div
-            className={`rounded-3xl p-5 shadow-[0_20px_60px_-35px_rgba(15,118,110,0.4)] ring-1 ring-emerald-900/[0.04] transition-colors duration-300 dark:ring-white/5 sm:p-8 ${cardSurface}`}
+            className={`gu-ops-card p-5 sm:p-8 ${cardSurface}`}
           >
             <FaqAccordion
               items={faqs.filter((f) => f.category === "Pembayaran")}

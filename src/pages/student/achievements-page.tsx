@@ -133,7 +133,7 @@ const RARITY_THEME: Record<
 const headingText = "text-slate-950 dark:text-white";
 const mutedText = "text-slate-600 dark:text-slate-300";
 const cardSurface =
-  "border border-emerald-100 bg-white/90 backdrop-blur-sm dark:border-slate-700/70 dark:bg-slate-900/85";
+  "gu-ops-card";
 const progressBar =
   "[&>div]:bg-gradient-to-r [&>div]:from-teal-600 [&>div]:to-emerald-400";
 
@@ -477,11 +477,11 @@ export default function StudentAchievementsPage() {
           <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:gap-5">
             <Card className={cardSurface}>
               <CardContent className="flex items-center gap-4 py-5">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-700 text-white shadow-lg shadow-teal-700/25">
+                <span className="gu-icon-chip h-12 w-12">
                   <Medal className="h-6 w-6" />
                 </span>
                 <div>
-                  <p className={cn("text-2xl font-black", headingText)}>
+                  <p className="gu-metric-value">
                     {unlockedCount}
                     <span className="text-base font-bold text-slate-500">
                       {" "}
@@ -497,11 +497,11 @@ export default function StudentAchievementsPage() {
 
             <Card className={cardSurface}>
               <CardContent className="flex items-center gap-4 py-5">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-500 text-white shadow-lg shadow-emerald-500/25">
+                <span className="gu-icon-chip h-12 w-12">
                   <Zap className="h-6 w-6" />
                 </span>
                 <div>
-                  <p className={cn("text-2xl font-black", headingText)}>
+                  <p className="gu-metric-value">
                     {profile
                       ? profile.total_xp.toLocaleString("id-ID")
                       : "—"}
@@ -515,11 +515,11 @@ export default function StudentAchievementsPage() {
 
             <Card className={cardSurface}>
               <CardContent className="flex items-center gap-4 py-5">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-500 text-white shadow-lg shadow-amber-500/25">
+                <span className="gu-icon-chip h-12 w-12">
                   <Sparkles className="h-6 w-6" />
                 </span>
                 <div>
-                  <p className={cn("text-2xl font-black", headingText)}>
+                  <p className="gu-metric-value">
                     {profile ? `Level ${profile.level}` : "—"}
                   </p>
                   <p className={cn("text-xs font-semibold", mutedText)}>
@@ -535,7 +535,7 @@ export default function StudentAchievementsPage() {
                   <Flame className="h-6 w-6" />
                 </span>
                 <div>
-                  <p className={cn("text-2xl font-black", headingText)}>
+                  <p className="gu-metric-value">
                     {streak === null ? "—" : `${streak} hari`}
                   </p>
                   <p className={cn("text-xs font-semibold", mutedText)}>
@@ -549,7 +549,7 @@ export default function StudentAchievementsPage() {
           {badges.length > 0 && unlockedCount === 0 && (
             <Card className="border border-emerald-200 bg-gradient-to-r from-emerald-50 via-[#fdf6e3] to-emerald-50 dark:border-emerald-900/60 dark:from-emerald-950/60 dark:via-slate-900 dark:to-emerald-950/60">
               <CardContent className="flex flex-col items-start gap-3 py-6 sm:flex-row sm:items-center lg:px-8">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-700 text-white shadow-lg shadow-teal-700/25">
+                <span className="gu-icon-chip h-12 w-12">
                   <BookOpen className="h-6 w-6" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -576,7 +576,7 @@ export default function StudentAchievementsPage() {
           {nextTarget && unlockedCount > 0 && (
             <Card className={cardSurface}>
               <CardContent className="flex flex-col items-start gap-3 py-6 sm:flex-row sm:items-center lg:px-8">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-700 text-white shadow-lg shadow-teal-700/25">
+                <span className="gu-icon-chip h-12 w-12">
                   <Target className="h-6 w-6" />
                 </span>
                 <div className="min-w-0 flex-1">

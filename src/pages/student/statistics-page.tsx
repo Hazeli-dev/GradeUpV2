@@ -134,7 +134,7 @@ const pieColors = [
 /* ------------------------------------------------------------------ */
 
 const tooltipShell =
-  "max-w-[260px] rounded-2xl border border-emerald-900/10 bg-white/95 px-3.5 py-3 shadow-[0_18px_40px_-18px_rgba(6,78,59,0.45)] backdrop-blur-sm dark:border-emerald-400/15 dark:bg-slate-900/95";
+  "max-w-[260px] rounded-2xl border border-emerald-900/10 bg-white/95 px-3.5 py-3 shadow-[0_18px_40px_-18px_rgba(6,78,59,0.45)] dark:border-emerald-400/15 dark:bg-slate-900/95";
 
 function ScoreTrendTooltip({ active, payload }: any) {
   if (!active || !payload?.length) return null;
@@ -252,10 +252,10 @@ const emptyProfileStatistics: ProfileStatistics = {
 /* ------------------------------------------------------------------ */
 
 const glassCard =
-  "rounded-2xl border border-emerald-900/10 bg-white/80 shadow-[0_12px_36px_-24px_rgba(15,118,110,0.35)] backdrop-blur-sm transition-all duration-300 hover:border-emerald-400/50 hover:shadow-[0_24px_56px_-28px_rgba(15,118,110,0.45)] motion-reduce:transition-none dark:border-emerald-400/10 dark:bg-slate-900/70 dark:shadow-[0_12px_36px_-24px_rgba(16,185,129,0.25)] dark:hover:border-emerald-500/30";
+  "gu-ops-card";
 
 const glassCardStatic =
-  "rounded-2xl border border-emerald-900/10 bg-white/80 shadow-[0_12px_36px_-24px_rgba(15,118,110,0.35)] backdrop-blur-sm dark:border-emerald-400/10 dark:bg-slate-900/70 dark:shadow-[0_12px_36px_-24px_rgba(16,185,129,0.25)]";
+  "gu-ops-card";
 
 const cardHeaderTone =
   "border-b border-emerald-900/10 bg-gradient-to-r from-emerald-50/80 via-transparent to-transparent px-4 py-4 dark:border-emerald-400/10 dark:from-emerald-500/10 sm:px-6";
@@ -1331,7 +1331,7 @@ export default function StatisticsPage() {
       </div>
 
       {/* INSIGHT */}
-      <Card className="relative isolate overflow-hidden rounded-2xl border border-emerald-400/30 bg-gradient-to-br from-emerald-100/80 via-white/80 to-teal-50/70 shadow-[0_24px_60px_-34px_rgba(15,118,110,0.45)] backdrop-blur-sm dark:border-emerald-500/20 dark:from-emerald-500/10 dark:via-slate-900/70 dark:to-teal-900/20">
+      <Card className="relative isolate overflow-hidden rounded-2xl border border-emerald-400/30 bg-gradient-to-br from-emerald-100/80 via-white/80 to-teal-50/70 shadow-[0_24px_60px_-34px_rgba(15,118,110,0.45)] dark:border-emerald-500/20 dark:from-emerald-500/10 dark:via-slate-900/70 dark:to-teal-900/20">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
@@ -1730,7 +1730,7 @@ export default function StatisticsPage() {
           </div>
         </>
       ) : (
-        <Card className="rounded-2xl border-dashed border-emerald-500/30 bg-white/60 backdrop-blur-sm dark:bg-slate-900/50">
+        <Card className="rounded-2xl border-dashed border-emerald-500/30 bg-white/60 dark:bg-slate-900/50">
           <CardContent className="flex flex-col items-center justify-center gap-3 py-10 text-center">
             <div className="rounded-2xl bg-emerald-500/10 p-4 text-emerald-600 dark:text-emerald-400">
               <BarChart3 className="h-7 w-7" />

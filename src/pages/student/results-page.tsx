@@ -115,7 +115,7 @@ const statusOptions = ["Lulus", "Belum lulus"];
 
 // Permukaan kaca lembut untuk card dan panel.
 const GLASS =
-  "border border-emerald-900/10 bg-white/75 backdrop-blur-md shadow-[0_10px_35px_-15px_rgba(6,78,59,0.25)] dark:border-emerald-400/10 dark:bg-slate-900/60 dark:shadow-[0_10px_35px_-15px_rgba(0,0,0,0.55)]";
+  "gu-ops-card";
 
 // Tombol utama emerald.
 const BTN_PRIMARY =
@@ -657,30 +657,30 @@ export default function ResultsPage() {
         </div>
 
         {/* INTRODUCTION */}
-        <Card className="relative overflow-hidden rounded-3xl border-emerald-400/20 bg-gradient-to-br from-emerald-600 via-emerald-800 to-teal-900 p-5 text-white shadow-[0_20px_50px_-20px_rgba(6,78,59,0.7)] dark:border-emerald-400/20 dark:from-emerald-700 dark:via-emerald-900 dark:to-teal-950 sm:p-6">
+        <Card className="relative overflow-hidden rounded-3xl border-emerald-400/20 bg-white dark:bg-slate-900 p-5 text-slate-950 dark:text-white  dark:border-emerald-400/20 dark:from-emerald-700 dark:via-emerald-900 dark:to-teal-950 sm:p-6">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
           >
             <div className="absolute inset-0 opacity-40 [background-image:radial-gradient(rgba(255,255,255,0.22)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom_left,black,transparent_70%)]" />
-            <div className="gu-drift absolute -right-16 -top-24 h-64 w-64 rounded-full bg-emerald-300/25 blur-3xl" />
-            <div className="absolute -bottom-24 left-1/3 h-52 w-52 rounded-full bg-teal-300/20 blur-3xl" />
-            <div className="absolute -right-10 bottom-2 h-32 w-32 rounded-full border border-white/10" />
-            <div className="absolute -right-24 -bottom-6 h-52 w-52 rounded-full border border-white/10" />
+            <div className="gu-drift absolute -right-16 -top-24 h-64 w-64 rounded-full bg-emerald-300/25" />
+            <div className="absolute -bottom-24 left-1/3 h-52 w-52 rounded-full bg-teal-300/20" />
+            <div className="absolute -right-10 bottom-2 h-32 w-32 rounded-full border border-emerald-900/10 dark:border-white/10" />
+            <div className="absolute -right-24 -bottom-6 h-52 w-52 rounded-full border border-emerald-900/10 dark:border-white/10" />
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />
           </div>
 
           <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-emerald-100 shadow-lg ring-1 ring-inset ring-white/10 backdrop-blur-md">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-emerald-900/10 dark:border-white/20 bg-emerald-50 dark:bg-white/10 text-slate-600 dark:text-emerald-100 shadow-lg ring-1 ring-inset ring-emerald-900/5 dark:ring-white/10">
                 <FileCheck2 className="h-6 w-6" />
               </div>
 
               <div>
-                <h2 className="font-bold text-white">
+                <h2 className="font-bold text-slate-950 dark:text-white">
                   Evaluasi hasil ujianmu
                 </h2>
-                <p className="mt-1 max-w-2xl text-sm leading-relaxed text-emerald-50/80">
+                <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-emerald-50/80">
                   Semua ujian yang sudah diselesaikan tersimpan di sini.
                   Periksa nilai, status kelulusan, dan pembahasan untuk
                   mengetahui bagian yang perlu dipelajari kembali.
@@ -688,7 +688,7 @@ export default function ResultsPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2 self-start rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs font-semibold text-emerald-50 backdrop-blur-md sm:self-center">
+            <div className="flex items-center gap-2 self-start rounded-full border border-emerald-900/10 dark:border-white/20 bg-emerald-50 dark:bg-white/10 px-3 py-2 text-xs font-semibold text-slate-600 dark:text-emerald-50 sm:self-center">
               <Trophy className="h-4 w-4" />
               Terus berkembang
             </div>
@@ -1041,7 +1041,7 @@ export default function ResultsPage() {
         </Card>
 
         {/* LEARNING GUIDANCE */}
-        <div className="relative overflow-hidden rounded-2xl border border-blue-500/20 bg-gradient-to-r from-blue-500/[0.08] via-sky-500/[0.04] to-emerald-500/[0.07] p-4 backdrop-blur-md sm:p-5">
+        <div className="relative overflow-hidden rounded-2xl border border-blue-500/20 bg-gradient-to-r from-blue-500/[0.08] via-sky-500/[0.04] to-emerald-500/[0.07] p-4 sm:p-5">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-blue-400/15 blur-3xl"
