@@ -1224,6 +1224,7 @@ export default function StudentSettingsPage() {
 
       <div className="relative space-y-6 pb-8">
         <PageHeader
+          eyebrow="Profil & akun"
           title="Pengaturan"
           description="Kelola profil, keamanan akun, target belajar, dan tampilan GradeUp."
         />

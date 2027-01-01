@@ -168,7 +168,7 @@ export default function TkaPortalPage() {
   return (
     <div className="space-y-6">
       {/* Hero portal — gaya B: cerah, mint/krem, hijau tua. */}
-      <div className="card-premium relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-50 via-white to-amber-50 p-6 dark:from-emerald-950/60 dark:via-slate-900 dark:to-slate-900 sm:p-8">
+      <div className="gu-ops-card relative overflow-hidden p-6 sm:p-8">
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="max-w-3xl">
             <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-teal-700 dark:text-emerald-300">
@@ -264,7 +264,7 @@ export default function TkaPortalPage() {
                   aktif && "border-teal-600 ring-2 ring-teal-600/30 dark:border-emerald-400"
                 )}
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-700 text-white dark:bg-emerald-500 dark:text-slate-950">
+                <span className="gu-icon-chip">
                   <Icon className="h-5 w-5" />
                 </span>
                 <span className="min-w-0">

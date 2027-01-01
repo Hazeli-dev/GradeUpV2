@@ -672,6 +672,7 @@ export default function StudentCoursesPage() {
   return (
     <div className="space-y-7 pb-8">
       <PageHeader
+        eyebrow="Katalog kursus"
         title="Materi Belajar"
         description="Temukan kursus dan materi pembelajaran yang sesuai dengan jenjang serta kebutuhan belajarmu."
       />
