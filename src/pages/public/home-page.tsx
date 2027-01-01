@@ -128,6 +128,70 @@ function HomeStyles() {
       @media (prefers-reduced-motion: reduce) {
         .gu-reveal { animation: none !important; }
       }
+      /* ===== BERANDA HIDUP (Playful B krem-mint) — khusus beranda,
+         dasbor/admin/siswa tidak disentuh. ===== */
+      .gu-home { background: #fdf9ee; }
+      .dark .gu-home { background: #0a1f19; }
+      .gu-home-hero {
+        background:
+          radial-gradient(circle at 88% 8%, rgba(245,158,11,.20), transparent 34%),
+          radial-gradient(circle at 4% 90%, rgba(45,212,191,.22), transparent 40%),
+          radial-gradient(rgba(15,118,110,.14) 1.6px, transparent 1.7px),
+          linear-gradient(135deg, #fdf6df 0%, #e9f7ec 55%, #d9f2e4 100%);
+        background-size: auto, auto, 26px 26px, auto;
+      }
+      .dark .gu-home-hero {
+        background:
+          radial-gradient(circle at 88% 8%, rgba(245,158,11,.14), transparent 34%),
+          radial-gradient(circle at 4% 90%, rgba(45,212,191,.12), transparent 40%),
+          linear-gradient(135deg, #0d2b21 0%, #0a211a 60%, #08231c 100%);
+      }
+      .gu-home-hero::before, .gu-home-hero::after {
+        content: ""; position: absolute; border-radius: 9999px; pointer-events: none;
+      }
+      .gu-home-hero::before { width: 340px; height: 340px; right: -120px; top: -140px;
+        border: 44px solid rgba(16,185,129,.16); }
+      .gu-home-hero::after { width: 220px; height: 220px; left: -90px; bottom: -110px;
+        border: 34px solid rgba(245,158,11,.18); }
+      .gu-home .page-bg-fresh { background: linear-gradient(180deg, #eef8f0, #e2f3e7); }
+      .dark .gu-home .page-bg-fresh { background: linear-gradient(180deg, #0c241c, #0a1f19); }
+      .gu-home-sec-cream { background: linear-gradient(180deg, #fffdf6, #fdf6df) !important; }
+      .gu-home-sec-blue { background: linear-gradient(180deg, #f2f8fd, #e6f2fb) !important; }
+      .gu-home-sec-peach { background: linear-gradient(180deg, #fffaf3, #fdeedd) !important; }
+      .gu-home-sec-lilac { background: linear-gradient(180deg, #faf8ff, #efeafd) !important; }
+      .dark .gu-home-sec-cream, .dark .gu-home-sec-blue,
+      .dark .gu-home-sec-peach, .dark .gu-home-sec-lilac { background: #0a1f19 !important; }
+      .gu-home .gu-ops-card {
+        border-radius: 1.25rem; border-color: rgba(15,118,110,.16);
+        box-shadow: 0 2px 4px rgba(15,42,36,.05), 0 18px 36px -20px rgba(15,118,110,.35);
+      }
+      .dark .gu-home .gu-ops-card { border-color: rgba(255,255,255,.12); }
+      .gu-home-stats > div:nth-child(1) { background: linear-gradient(135deg,#fff,#dcf3e6); }
+      .gu-home-stats > div:nth-child(2) { background: linear-gradient(135deg,#fff,#e0f0fe); }
+      .gu-home-stats > div:nth-child(3) { background: linear-gradient(135deg,#fff,#fef3c7); }
+      .dark .gu-home-stats > div { background: #0f231d; }
+      .gu-home-features > article { border-top: 5px solid #10b981; }
+      .gu-home-features > article:nth-child(2) { border-top-color: #38bdf8; }
+      .gu-home-features > article:nth-child(3) { border-top-color: #a78bfa; }
+      .gu-home-features > article:nth-child(4) { border-top-color: #f59e0b; }
+      .gu-home-features > article:nth-child(5) { border-top-color: #fb7185; }
+      .gu-home-features > article:nth-child(6) { border-top-color: #2dd4bf; }
+      .gu-home-proof { background: linear-gradient(160deg,#ffffff,#eefaf2) !important; }
+      .dark .gu-home-proof { background: linear-gradient(160deg,#10261f,#0c1f19) !important; }
+      .gu-home-bar { height: .55rem; border-radius: 9999px; background: #e2eae3; overflow: hidden; }
+      .dark .gu-home-bar { background: rgba(255,255,255,.12); }
+      .gu-home-bar > span { display: block; height: 100%; border-radius: 9999px; }
+      .gu-home-cta {
+        background:
+          radial-gradient(circle at 92% 0%, rgba(245,158,11,.28), transparent 40%),
+          radial-gradient(rgba(255,255,255,.14) 1.6px, transparent 1.7px),
+          linear-gradient(135deg, #0b4f3f, #08332b 65%) !important;
+        background-size: auto, 24px 24px, auto;
+        border: none !important; border-radius: 1.75rem !important;
+      }
+      .gu-home-cta h2, .gu-home-cta p { color: #ffffff !important; }
+      .gu-home-cta h2 span { color: #fcd34d !important; }
+      .gu-home-cta .gu-eyebrow { color: #6ee7b7 !important; }
     `}</style>
   );
 }
@@ -390,15 +454,14 @@ export default function HomePage() {
   }, [retryTick]);
 
   return (
-    <>
+    <div className="gu-home">
       <HomeStyles />
 
       {/* HERO */}
       <section
-        className={`relative isolate overflow-hidden page-bg-fresh ${smooth}`}
+        className={`gu-home-hero relative isolate overflow-hidden ${smooth}`}
       >
-
-        <div className="container grid items-center gap-14 pb-16 pt-14 sm:pt-16 lg:grid-cols-[1fr_0.95fr] lg:gap-12 lg:pb-16 lg:pt-20">
+        <div className="container relative z-10 grid items-center gap-14 pb-16 pt-14 sm:pt-16 lg:grid-cols-[1fr_0.95fr] lg:gap-12 lg:pb-16 lg:pt-20">
           <div className="gu-reveal relative z-10 text-center lg:text-left">
             <SectionLabel>
               <Sparkles className="h-3.5 w-3.5 text-emerald-500" />
@@ -408,18 +471,17 @@ export default function HomePage() {
             <h1
               className={`mt-7 text-[2.65rem] font-black leading-[1.08] tracking-[-0.055em] sm:text-6xl lg:text-[4.25rem] ${headingText}`}
             >
-              Naik Level
+              Materi Lengkap,
               <span className="mt-1 block text-teal-800 dark:text-emerald-300">
-                Lebih Cepat
+                Latihan Terarah,
               </span>
-              <span className="block">Dengan GradeUp</span>
+              <span className="block">Hasil Terlihat.</span>
             </h1>
 
             <p
               className={`mx-auto mt-6 max-w-xl text-[15px] leading-8 sm:text-lg sm:leading-9 lg:mx-0 ${mutedText}`}
             >
-              Belajar bukan sekadar menyelesaikan soal. Bangun pemahaman, latih
-              kemampuan, dan kenali perkembangan belajarmu bersama GradeUp.
+              Platform belajar SD, SMP & SMA: materi terstruktur per topik, latihan dan tryout dengan pembahasan, dan laporan perkembangan yang bisa dipantau orang tua.
             </p>
 
             <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
@@ -545,7 +607,7 @@ export default function HomePage() {
 
           {/* HERO VISUAL */}
           <div className="gu-reveal gu-reveal-delay relative mx-auto w-full max-w-[540px]">
-            <div className="gu-ops-card relative overflow-hidden">
+            <div className="gu-ops-card gu-home-proof relative overflow-hidden">
                 <div className="relative px-6 pb-8 pt-6 sm:px-8 sm:pt-8">
 
                   <div className="relative flex items-center justify-between gap-3">
@@ -558,27 +620,39 @@ export default function HomePage() {
                           GRADEUP
                         </p>
                         <p className="mt-0.5 text-[9px] font-semibold tracking-[0.17em] text-slate-500 dark:text-slate-400">
-                          LEARNING EXPERIENCE
+                          PLATFORM BELAJAR SD–SMA
                         </p>
                       </div>
                     </div>
 
                     <span className="hidden text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400 sm:inline-flex">
-                      YOUR LEARNING SPACE
+                      BUKTI NYATA
                     </span>
                   </div>
 
                   <div className="relative mt-10 max-w-sm">
                     <p className="gu-eyebrow">
-                      Explore your potential
+                      Isi GradeUp hari ini
                     </p>
                     <h2 className="mt-4 text-[2rem] font-extrabold leading-[1.15] tracking-tight text-slate-950 dark:text-white sm:text-[2.5rem]">
-                      Setiap proses belajar punya arti.
+                      {(catalogCounts?.courses ?? 217).toLocaleString("id-ID")} kursus, {(catalogCounts?.exams ?? 1305).toLocaleString("id-ID")} paket ujian.
                     </h2>
                     <p className="mt-4 text-sm leading-7 text-slate-600 dark:text-slate-300">
-                      Temukan pengalaman belajar yang lebih terarah dalam satu
-                      ruang digital.
+                      {(catalogCounts?.freeCourses ?? 16).toLocaleString("id-ID")} kursus bisa dibuka gratis, ditambah coba 3 soal
+                      tanpa daftar dan latihan TKA gratis di tiap mapel.
                     </p>
+                    <div className="mt-6 space-y-4">
+                      {[
+                        { label: "Matematika — materi & latihan per topik", pct: "86%", color: "#059669" },
+                        { label: "Bahasa Indonesia — membaca & menulis", pct: "72%", color: "#0284c7" },
+                        { label: "Persiapan TKA — latihan & tryout", pct: "64%", color: "#d97706" },
+                      ].map((row) => (
+                        <div key={row.label}>
+                          <p className="mb-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">{row.label}</p>
+                          <div className="gu-home-bar"><span style={{ width: row.pct, background: row.color }} /></div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
 
                   <div className="relative mt-8 flex items-center gap-2">
@@ -681,7 +755,7 @@ export default function HomePage() {
         {/* Statistik katalog: angka live dari useCatalogCounts;
             cadangan memakai angka klaim resmi yang sama dengan FAQ. */}
         <div className="container pb-16 sm:pb-20">
-          <div className="grid gap-4 sm:grid-cols-3 sm:gap-5">
+          <div className="gu-home-stats grid gap-4 sm:grid-cols-3 sm:gap-5">
             {[
               {
                 icon: BookOpen,
@@ -722,7 +796,7 @@ export default function HomePage() {
       {/* COBA SOAL GRATIS */}
       <section
         id="coba-soal-gratis"
-        className={`relative isolate scroll-mt-24 overflow-hidden bg-white dark:bg-slate-950 ${smooth}`}
+        className={`gu-home-sec-blue relative isolate scroll-mt-24 overflow-hidden ${smooth}`}
       >
         <div className="container py-14 sm:py-16">
           <div className="mx-auto max-w-2xl text-center">
@@ -790,7 +864,7 @@ export default function HomePage() {
 
       {/* FEATURES */}
       <section
-        className={`relative isolate overflow-hidden bg-white dark:bg-slate-950 ${smooth}`}
+        className={`gu-home-sec-cream relative isolate overflow-hidden ${smooth}`}
       >
 
         <div className="container py-20 sm:py-28">
@@ -813,7 +887,7 @@ export default function HomePage() {
             </Button>
           </div>
 
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="gu-home-features mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {features.map((feature, index) => (
               <article
                 key={feature.title}
@@ -1001,7 +1075,7 @@ export default function HomePage() {
 
       {/* EXAMS */}
       <section
-        className={`relative isolate overflow-hidden bg-white dark:bg-slate-950 ${smooth}`}
+        className={`gu-home-sec-peach relative isolate overflow-hidden ${smooth}`}
       >
 
         <div className="container py-20 sm:py-28">
@@ -1202,7 +1276,7 @@ export default function HomePage() {
 
       {/* FAQ */}
       <section
-        className={`relative isolate overflow-hidden bg-white dark:bg-slate-950 ${smooth}`}
+        className={`gu-home-sec-lilac relative isolate overflow-hidden ${smooth}`}
       >
 
         <div className="container py-20 sm:py-28">
@@ -1255,7 +1329,7 @@ export default function HomePage() {
       >
 
         <div className="container">
-          <div className="gu-ops-hero relative px-6 py-10 text-center sm:px-10 sm:py-12">
+          <div className="gu-ops-hero gu-home-cta relative overflow-hidden px-6 py-10 text-center sm:px-10 sm:py-12">
 
             <span className="gu-eyebrow justify-center">
               <Sparkles className="h-4 w-4" />
@@ -1297,6 +1371,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }
