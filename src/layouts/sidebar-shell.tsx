@@ -756,7 +756,7 @@ export function SidebarShell({
       ======================================== */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-30 isolate hidden h-dvh max-h-dvh flex-col overflow-hidden border-r border-emerald-950/40 gu-sidebar-batik transition-[width] duration-300 motion-reduce:transition-none dark:border-white/10 dark:bg-brand-deep-dark lg:flex",
+          "fixed inset-y-0 left-0 z-30 isolate hidden h-dvh max-h-dvh flex-col overflow-hidden border-r border-emerald-950/40 gu-sidebar-polos transition-[width] duration-300 motion-reduce:transition-none dark:border-white/10 dark:bg-brand-deep-dark lg:flex",
           collapsed ? "w-[76px]" : "w-56"
         )}
       >
@@ -852,7 +852,7 @@ export function SidebarShell({
             onClick={() => setMobileOpen(false)}
           />
 
-          <aside className="absolute inset-y-0 left-0 isolate flex h-dvh max-h-dvh w-72 max-w-[85vw] animate-fade-up flex-col overflow-hidden gu-sidebar-batik shadow-2xl dark:bg-brand-deep-dark">
+          <aside className="absolute inset-y-0 left-0 isolate flex h-dvh max-h-dvh w-72 max-w-[85vw] animate-fade-up flex-col overflow-hidden gu-sidebar-polos shadow-2xl dark:bg-brand-deep-dark">
             <span
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-4 top-0 z-10 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent"
