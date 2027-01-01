@@ -5,17 +5,20 @@ interface PageHeaderProps {
   title: string;
   description?: string;
   actions?: ReactNode;
+  eyebrow?: string;
 }
 
 export function PageHeader({
   title,
   description,
   actions,
+  eyebrow,
 }: PageHeaderProps) {
   return (
     <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0 space-y-2">
-        <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+        {eyebrow && <span className="gu-period-pill">{eyebrow}</span>}
+        <h1 className="text-[1.7rem] font-extrabold leading-tight tracking-tight text-foreground sm:text-[2rem]">
           {title}
         </h1>
 

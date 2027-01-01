@@ -194,7 +194,7 @@ export const CourseCard = memo(function CourseCard({
     <article
       className={cn(
         "group card-premium flex w-full flex-col",
-        "transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300/80 hover:shadow-xl hover:shadow-emerald-600/10",
+        "transition-all duration-300 hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-[0_18px_36px_-24px_rgba(15,118,110,0.45)] motion-reduce:transition-none motion-reduce:hover:translate-y-0",
         className
       )}
     >
@@ -274,7 +274,7 @@ export const CourseCard = memo(function CourseCard({
           )}
         </div>
 
-        <div className="flex flex-1 flex-col gap-3.5 p-4 sm:p-5">
+        <div className="flex flex-1 flex-col gap-4 p-5 sm:p-6">
           <div className="flex items-center justify-between gap-2">
             <Badge
               variant="muted"
@@ -297,7 +297,7 @@ export const CourseCard = memo(function CourseCard({
                 kartu sejajar; judul utuh tetap di atribut title. */}
             <h3
               title={course.title}
-              className="break-words text-base font-extrabold leading-snug tracking-tight text-foreground transition-colors group-hover:text-primary sm:line-clamp-2 sm:min-h-[2.75rem]"
+              className="break-words text-[1.05rem] font-extrabold leading-snug tracking-tight text-foreground transition-colors group-hover:text-primary sm:line-clamp-2 sm:min-h-[2.9rem]"
             >
               {course.title}
             </h3>

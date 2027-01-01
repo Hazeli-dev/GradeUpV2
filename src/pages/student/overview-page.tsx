@@ -48,9 +48,11 @@ import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { checkAndUnlockAchievements } from "@/services/achievement.service";
 import {
+  fetchLeaderboard,
   fetchLearningStreak,
   type LearningStreak,
 } from "@/services/gamification.service";
+import { StatCard } from "@/components/shared/stat-card";
 import { resolveAvatarSrc } from "@/data/avatar-options";
 import { useUpgradeModal } from "@/hooks/use-upgrade-modal";
 import { ClassRecommendations } from "@/components/student/class-recommendations";
@@ -375,6 +377,8 @@ export default function StudentOverviewPage() {
   const [streak, setStreak] =
     useState<LearningStreak | null>(null);
 
+  const [rank, setRank] = useState<number | null>(null);
+
   const [courses, setCourses] =
     useState<CourseItem[]>([]);
 
@@ -511,6 +515,13 @@ export default function StudentOverviewPage() {
     void fetchLearningStreak().then((data) => {
       if (!cancelled && data) {
         setStreak(data);
+      }
+    });
+
+    // Peringkat musim ini; cukup satu entri papan agar ringan.
+    void fetchLeaderboard(1).then((board) => {
+      if (!cancelled && board?.me?.rank) {
+        setRank(board.me.rank);
       }
     });
 
@@ -1125,6 +1136,17 @@ export default function StudentOverviewPage() {
     })
   );
 
+  const todaySchedules = schedulesWithStatus
+    .filter(
+      (schedule) =>
+        schedule.dateStr === getJakartaDateKey(new Date(clockNow))
+    )
+    .sort(
+      (a, b) =>
+        new Date(a.start_time).getTime() -
+        new Date(b.start_time).getTime()
+    );
+
   const selectedSchedules = schedulesWithStatus
     .filter(
       (schedule) =>
@@ -1375,6 +1397,61 @@ export default function StudentOverviewPage() {
           )}
         </div>
       </div>
+
+      {/* RINGKASAN OPERASIONAL */}
+      <section aria-label="Ringkasan belajar" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Total XP" value={totalXp.toLocaleString("id-ID")} icon={Zap} period="Semua waktu" hint="XP terkumpul dari belajarmu" />
+        <StatCard label="Streak Belajar" value={streak ? `${streak.currentStreak} hari` : "—"} icon={Flame} period="Hari ini" hint={streak?.todayDone ? "Sudah belajar hari ini" : "Belajar hari ini untuk menjaga streak"} />
+        <StatCard label="Peringkat Musim Ini" value={rank ? `#${rank}` : "—"} icon={Trophy} period="Musim ini" hint={rank ? "Berdasarkan XP musim ini" : "Selesaikan belajar untuk masuk peringkat"} />
+        <StatCard label="Ujian Minggu Ini" value={`${completedCount} / ${currentTargetExams}`} icon={CheckCircle2} period="Minggu ini" hint="Ujian selesai dari target mingguanmu" />
+      </section>
+
+      {/* LANJUT BELAJAR + JADWAL HARI INI */}
+      <section className="grid gap-4 lg:grid-cols-3" aria-label="Lanjut belajar dan jadwal hari ini">
+        <Card className="gu-ops-card overflow-hidden lg:col-span-2">
+          <CardContent className="flex h-full flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div className="flex min-w-0 items-start gap-4">
+              <span className="gu-icon-chip h-12 w-12"><BookOpen className="h-6 w-6" /></span>
+              <div className="min-w-0">
+                <span className="gu-period-pill">Lanjut belajar</span>
+                <h2 className={`mt-3 text-xl font-extrabold leading-snug tracking-tight ${headingText}`}>
+                  {courses[0]?.title ?? "Pilih materi pertamamu"}
+                </h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                  {courses[0]
+                    ? `${courses[0].category}${courses[0].grade != null ? ` · Kelas ${courses[0].grade}` : ""}${courses[0].premium && !isPremium ? " · Khusus Premium" : ""}`
+                    : "Materi yang sesuai kelasmu akan tampil di sini."}
+                </p>
+              </div>
+            </div>
+            <Button className={`shrink-0 gap-2 ${primaryBtn}`} onClick={() => navigate(courses[0] ? `/dashboard/courses/${courses[0].id}` : "/dashboard/courses")}>
+              {courses[0]?.premium && !isPremium ? "Lihat Premium" : "Buka Materi"}
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card className="gu-ops-card overflow-hidden">
+          <CardContent className="flex h-full flex-col p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="gu-icon-chip"><CalendarClock className="h-5 w-5" /></span>
+                <h2 className={`text-base font-extrabold ${headingText}`}>Jadwal Hari Ini</h2>
+              </div>
+              <span className="gu-period-pill">Hari ini</span>
+            </div>
+            <p className="gu-metric-value mt-5">{todaySchedules.length}</p>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              {todaySchedules[0]
+                ? `${todaySchedules[0].title} · ${formatTime(todaySchedules[0].start_time)} WIB`
+                : "Tidak ada jadwal ujian hari ini."}
+            </p>
+            <Button variant="outline" className={`mt-auto w-full ${outlineBtn}`} onClick={() => navigate("/dashboard/exams")}>
+              Lihat Paket Ujian
+            </Button>
+          </CardContent>
+        </Card>
+      </section>
 
       {/* NEXT EXAM */}
 

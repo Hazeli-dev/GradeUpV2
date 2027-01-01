@@ -10,7 +10,7 @@
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
+    --background: 160 33% 98%;
     --foreground: 222 47% 11%;
 
     --card: 0 0% 100%;
@@ -36,11 +36,11 @@
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
+    --border: 160 18% 89%;
+    --input: 160 18% 87%;
     --ring: 174 77% 26%;
 
-    --radius: 0.75rem;
+    --radius: 1rem;
   }
 
   .dark {
@@ -140,17 +140,27 @@
   }
 
   .card-premium {
-    @apply relative overflow-hidden rounded-3xl border border-emerald-100 bg-white ring-1 ring-emerald-900/[0.04] dark:border-slate-700/70 dark:bg-slate-900 dark:ring-white/[0.04];
-    box-shadow:
-      0 2px 4px rgba(15, 23, 42, 0.05),
-      0 16px 40px -20px rgba(15, 118, 110, 0.35);
+    @apply relative overflow-hidden rounded-[1.25rem] border border-emerald-900/[0.08] bg-white dark:border-white/10 dark:bg-slate-900;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -24px rgba(15, 118, 110, 0.35);
+  }
+
+  /* Bahasa visual operasional GradeUp: permukaan terang, kartu lega,
+     ikon lembut, angka besar, satu aksen hijau. */
+  .gu-ops-card {
+    @apply rounded-[1.25rem] border border-emerald-900/[0.08] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_32px_-24px_rgba(15,118,110,0.35)] dark:border-white/10 dark:bg-slate-900;
+  }
+  .gu-icon-chip {
+    @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-teal-700 dark:bg-emerald-500/10 dark:text-emerald-300;
+  }
+  .gu-metric-value {
+    @apply text-[1.7rem] font-extrabold leading-none tracking-tight text-slate-950 tabular-nums dark:text-white;
+  }
+  .gu-period-pill {
+    @apply inline-flex items-center rounded-full bg-teal-50 px-2.5 py-1 text-[11px] font-bold text-teal-700 dark:bg-emerald-500/10 dark:text-emerald-300;
   }
 
   .page-bg-fresh {
-    background:
-      radial-gradient(circle at 85% 0%, rgba(16, 185, 129, 0.08), transparent 42%),
-      radial-gradient(circle at 0% 18%, rgba(45, 212, 191, 0.06), transparent 38%),
-      linear-gradient(180deg, #ffffff 0%, #f2fbf7 100%);
+    background: linear-gradient(180deg, #fbfdfc 0%, #f4f8f6 100%);
   }
 
   .dark .page-bg-fresh {

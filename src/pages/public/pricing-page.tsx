@@ -133,7 +133,7 @@ export default function PricingPage() {
 
       {/* HARGA */}
       <section
-        className={`relative isolate overflow-hidden bg-gradient-to-br from-[#c9ecd8] via-[#e6f5ec] to-[#d3eddf] dark:from-[#0b2418] dark:via-[#0e2b1c] dark:to-[#0c2418] ${smooth}`}
+        className={`relative isolate overflow-hidden bg-[#f7faf8] dark:bg-[#0b1f19] ${smooth}`}
       >
         <DecorLayer>
           <div className="gu-drift absolute -left-40 -top-40 h-[480px] w-[480px] rounded-full bg-emerald-400/55 blur-[100px] dark:bg-emerald-500/25" />
@@ -191,7 +191,7 @@ export default function PricingPage() {
 
       {/* FAQ HARGA */}
       <section
-        className={`relative isolate overflow-hidden bg-gradient-to-b from-[#d8f0e2] via-[#e2f3f0] to-[#cfeae3] dark:from-[#0b2016] dark:via-[#0c2220] dark:to-[#0b1f19] ${smooth}`}
+        className={`relative isolate overflow-hidden bg-white dark:bg-[#0d241b] ${smooth}`}
       >
         <DecorLayer>
           <GridPattern />
