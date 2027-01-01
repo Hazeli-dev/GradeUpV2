@@ -172,8 +172,8 @@ export function OnlineStudentsPanel() {
   }, [load]);
 
   return (
-    <Card className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white/90 shadow-[0_16px_44px_-28px_rgba(15,118,110,0.35)] backdrop-blur-sm dark:border-slate-700/70 dark:bg-slate-900/85">
-      <CardHeader className="flex-row items-center justify-between space-y-0 border-b border-emerald-200/50 bg-emerald-50/50 dark:border-emerald-900/40 dark:bg-slate-800/40">
+    <Card className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-slate-800 dark:bg-slate-900">
+      <CardHeader className="flex-row items-center justify-between space-y-0 ">
         <CardTitle className="flex items-center gap-2">
           <Radio className="h-5 w-5 text-teal-700 dark:text-emerald-300" />
           Siswa Online
