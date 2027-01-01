@@ -363,11 +363,11 @@ export default function TkaPortalPage() {
                 <Card key={topic.slug} className="card-premium group flex h-full flex-col overflow-hidden border-emerald-100 transition-shadow hover:shadow-md dark:border-emerald-900/60">
                   {/* Kepala kartu: satu baris — nomor, kelompok, akses.
                       Badge tidak lagi bertumpuk di pojok. */}
-                  <div className="gu-card-head flex min-h-[5.5rem] items-center gap-2.5 border-b border-emerald-900/[0.06] px-4 py-3 dark:border-white/10">
-                    <span className="gu-num-chip flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/95 text-sm font-extrabold">
+                  <div className="flex min-h-16 items-center gap-2.5 border-b border-emerald-900/[0.06] bg-emerald-50 px-4 py-3 text-teal-900 dark:border-white/10 dark:bg-emerald-950/40 dark:text-emerald-100">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/95 text-sm font-extrabold text-emerald-800">
                       {topic.nomor}
                     </span>
-                    <span className="min-w-0 flex-1 break-words text-[11px] font-bold uppercase leading-snug tracking-wider opacity-80">
+                    <span className="min-w-0 flex-1 break-words text-[11px] font-bold uppercase leading-snug tracking-wider text-emerald-50">
                       {topic.kelompok}
                     </span>
                     {tkaTopikPunyaLatihanGratis(jenjang, mapel, topic.slug) ? (
