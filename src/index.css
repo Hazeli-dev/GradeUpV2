@@ -2537,3 +2537,73 @@ body,
   .grid.gap-8, .grid.gap-6 { gap: 0.875rem; }
   .grid.gap-5, .grid.gap-4 { gap: 0.625rem; }
 }
+
+/* =========================================
+   SISTEM DESAIN BERSIH (1 Jan 2027, audit)
+   Arah terkunci referensi pemilik: latar
+   polos terang TANPA gambar, kartu putih
+   lega border halus bayangan lembut, ikon
+   chip pastel beda per kategori, angka
+   besar, satu aksen hijau. Blok ini
+   menimpa lapisan dekoratif sebelumnya
+   (jaringan ikon, aksen atas kartu).
+   ========================================= */
+:root {
+  --gu-page: #f5f7f4;
+  --gu-card-border: #e2eae3;
+  --gu-card-shadow: 0 1px 2px rgba(15,42,36,.04), 0 8px 24px -18px rgba(15,60,50,.25);
+  --gu-card-shadow-hover: 0 2px 4px rgba(15,42,36,.05), 0 14px 28px -18px rgba(15,60,50,.30);
+}
+body, .page-bg-fresh {
+  background-color: var(--gu-page);
+  background-image: none;
+}
+.dark body, .dark .page-bg-fresh {
+  background-color: #0c1a16;
+  background-image: none;
+}
+.gu-ops-hero, .gu-fresh-section {
+  background-color: #ffffff;
+  background-image: none;
+  border: 1px solid var(--gu-card-border);
+  border-radius: 1rem;
+  box-shadow: var(--gu-card-shadow);
+}
+.dark .gu-ops-hero, .dark .gu-fresh-section {
+  background-color: #0f231d;
+  background-image: none;
+}
+.gu-ops-card, .card-premium, .gu-fresh-surface {
+  background-image: none;
+  border: 1px solid var(--gu-card-border);
+  border-radius: 1rem;
+  box-shadow: var(--gu-card-shadow);
+}
+div.grid > *:nth-child(n) .gu-ops-card,
+div.grid > *:nth-child(n).gu-ops-card { background-image: none; }
+/* terpilih tetap mint jelas (PR #268) */
+.gu-ops-card[aria-pressed="true"], .gu-ops-card[aria-selected="true"],
+.card-premium[aria-pressed="true"], .card-premium[aria-selected="true"] {
+  background-color: #dcf3e6; background-image: none;
+  border-color: #0f766e;
+  box-shadow: 0 0 0 2px rgba(15,118,110,.30), var(--gu-card-shadow);
+}
+/* chip ikon: pastel rata beda per kategori */
+.gu-icon-chip { background-image: none; background-color: #dcf3e6; color: #047857; border-radius: .75rem; }
+div.grid > *:nth-child(4n+2) .gu-icon-chip { background-image: none; background-color: #e0f0fe; color: #0369a1; }
+div.grid > *:nth-child(4n+3) .gu-icon-chip { background-image: none; background-color: #ede9fe; color: #6d28d9; }
+div.grid > *:nth-child(4n+4) .gu-icon-chip { background-image: none; background-color: #fef3c7; color: #b45309; }
+.gu-chip-gold { background-color: #fef3c7 !important; color: #b45309 !important; }
+.gu-chip-orange { background-color: #ffedd5 !important; color: #c2410c !important; }
+.gu-chip-violet { background-color: #ede9fe !important; color: #6d28d9 !important; }
+.gu-chip-blue { background-color: #e0f0fe !important; color: #0369a1 !important; }
+.gu-chip-emerald { background-color: #dcf3e6 !important; color: #047857 !important; }
+.dark .gu-icon-chip { background-color: rgba(16,185,129,.14); }
+/* tipografi: angka terbesar, label tenang */
+.gu-metric-value { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
+.gu-period-pill {
+  border: 1px solid #d7e6dc; background: #f0f7f2; color: #0f766e;
+  font-size: 11px; font-weight: 700;
+}
+/* sidebar polos tetap */
+.gu-sidebar-polos { background-color: #08332b; background-image: none; }

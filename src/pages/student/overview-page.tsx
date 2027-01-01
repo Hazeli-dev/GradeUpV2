@@ -1344,28 +1344,16 @@ export default function StudentOverviewPage() {
   // ====================================================
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* HEADER */}
-      <div className="relative isolate overflow-hidden rounded-3xl border border-emerald-300/30 gu-ops-card p-5 text-slate-950 dark:text-white  ring-1 ring-inset ring-emerald-900/5 dark:ring-white/10 sm:p-7">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_15%_0%,rgba(52,211,153,0.25),transparent_50%),radial-gradient(circle_at_100%_100%,rgba(20,184,166,0.22),transparent_45%)]"
-        />
+      <div className="gu-ops-card bg-white p-5 text-slate-950 dark:bg-slate-900 dark:text-white sm:p-6">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgba(167,243,208,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(167,243,208,0.08)_1px,transparent_1px)] [background-size:40px_40px] [mask-image:radial-gradient(ellipse_at_top_right,#000,transparent_70%)]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-24 -z-10 h-64 w-64 rounded-full border border-emerald-300/30"
-        />
-        <div
-          aria-hidden="true"
           className="pointer-events-none absolute -right-2 -top-10 -z-10 h-40 w-40 rounded-full bg-emerald-400/10"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-8 top-0 -z-10 h-px bg-gradient-to-r from-transparent via-emerald-200/60 to-transparent"
         />
 
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
@@ -1384,7 +1372,7 @@ export default function StudentOverviewPage() {
 
             <div className="min-w-0">
               <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">
-                Halo, {studentName} 👋
+                Halo, {studentName}
               </h1>
 
               <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-emerald-100/80 sm:text-sm">
@@ -1435,10 +1423,10 @@ export default function StudentOverviewPage() {
 
       {/* RINGKASAN OPERASIONAL */}
       <section aria-label="Ringkasan belajar" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Total XP" value={totalXp.toLocaleString("id-ID")} icon={Zap} period="Semua waktu" hint="XP terkumpul dari belajarmu" />
-        <StatCard label="Streak Belajar" value={streak ? `${streak.currentStreak} hari` : "—"} icon={Flame} period="Hari ini" hint={streak?.todayDone ? "Sudah belajar hari ini" : "Belajar hari ini untuk menjaga streak"} />
-        <StatCard label="Peringkat Musim Ini" value={rank ? `#${rank}` : "—"} icon={Trophy} period="Musim ini" hint={rank ? "Berdasarkan XP musim ini" : "Selesaikan belajar untuk masuk peringkat"} />
-        <StatCard label="Ujian Minggu Ini" value={`${completedCount} / ${currentTargetExams}`} icon={CheckCircle2} period="Minggu ini" hint="Ujian selesai dari target mingguanmu" />
+        <StatCard label="Total XP" value={totalXp.toLocaleString("id-ID")} icon={Zap} tone="gold" hint="XP terkumpul dari belajarmu" />
+        <StatCard label="Streak Belajar" value={streak ? `${streak.currentStreak} hari` : "—"} icon={Flame} tone="orange" hint={streak?.todayDone ? "Sudah belajar hari ini" : "Belajar hari ini untuk menjaga streak"} />
+        <StatCard label="Peringkat Musim Ini" value={rank ? `#${rank}` : "—"} icon={Trophy} tone="violet" hint={rank ? "Berdasarkan XP musim ini" : "Selesaikan belajar untuk masuk peringkat"} />
+        <StatCard label="Ujian Minggu Ini" value={`${completedCount} / ${currentTargetExams}`} icon={CheckCircle2} tone="blue" hint="Ujian selesai dari target mingguanmu" />
       </section>
 
       {/* LANJUT BELAJAR + JADWAL HARI INI */}
@@ -1475,7 +1463,6 @@ export default function StudentOverviewPage() {
                 <span className="gu-icon-chip"><CalendarClock className="h-5 w-5" /></span>
                 <h2 className={`text-base font-extrabold ${headingText}`}>Jadwal Hari Ini</h2>
               </div>
-              <span className="gu-period-pill">Hari ini</span>
             </div>
             <p className="gu-metric-value mt-5">{todaySchedules.length}</p>
             <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">

@@ -10,14 +10,15 @@ interface StatCardProps {
   trend?: { value: string; positive: boolean };
   hint?: string;
   period?: string;
+  tone?: "gold" | "orange" | "violet" | "blue" | "emerald";
 }
 
-export function StatCard({ label, value, icon: Icon, trend, hint, period }: StatCardProps) {
+export function StatCard({ label, value, icon: Icon, trend, hint, period, tone }: StatCardProps) {
   return (
-    <Card className="group min-h-[8.5rem] p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-[0_18px_36px_-24px_rgba(15,118,110,0.45)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-6">
+    <Card className="gu-ops-card bg-white p-5 dark:bg-slate-900 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="gu-icon-chip transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none">
+          <span className={cn("gu-icon-chip", tone && `gu-chip-${tone}`)}>
             <Icon className="h-5 w-5" />
           </span>
           <p className="min-w-0 text-sm font-bold leading-snug text-slate-700 dark:text-slate-200">{label}</p>
