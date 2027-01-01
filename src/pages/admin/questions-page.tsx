@@ -161,7 +161,7 @@ const patternLine =
   "[--gu-line:rgba(15,118,110,0.10)] dark:[--gu-line:rgba(52,211,153,0.09)]";
 
 const panelSurface =
-  "border border-emerald-200/70 bg-card/90 shadow-[0_16px_44px_-28px_rgba(15,118,110,0.4)] backdrop-blur-sm dark:border-emerald-900/40";
+  "border border-emerald-200/70 bg-card/90 shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-emerald-900/40";
 
 function AdminStyles() {
   return (
@@ -788,7 +788,7 @@ export default function AdminQuestionsPage() {
       </DecorLayer>
 
       {/* HEADER */}
-      <div className="gu-reveal relative overflow-hidden rounded-3xl border border-emerald-200/70 bg-gradient-to-br from-emerald-100/80 via-white/70 to-teal-100/70 p-5 shadow-[0_20px_50px_-30px_rgba(15,118,110,0.45)] backdrop-blur-sm dark:border-emerald-900/40 dark:from-emerald-950/60 dark:via-slate-900/60 dark:to-teal-950/50 sm:p-6">
+      <div className="gu-reveal relative overflow-hidden rounded-3xl border border-emerald-200/70 bg-gradient-to-br from-emerald-100/80 via-white/70 to-teal-100/70 p-5 shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-emerald-900/40 dark:from-emerald-950/60 dark:via-slate-900/60 dark:to-teal-950/50 sm:p-6">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-hidden"
@@ -808,7 +808,7 @@ export default function AdminQuestionsPage() {
                 <Button
                   variant="outline"
                   onClick={downloadQuestionTemplate}
-                  className="gap-2 bg-background/70 backdrop-blur"
+                  className="gap-2 bg-background/70"
                 >
                   <Download className="h-4 w-4" />
                   Template Excel
@@ -818,7 +818,7 @@ export default function AdminQuestionsPage() {
                   variant="outline"
                   onClick={downloadBankSoal}
                   disabled={loading || downloading || totalCount === 0}
-                  className="gap-2 bg-background/70 backdrop-blur"
+                  className="gap-2 bg-background/70"
                 >
                   <Download className="h-4 w-4" />
                   Download Bank Soal

@@ -57,10 +57,10 @@ import { cn } from "@/lib/utils";
 ========================================= */
 
 const panelSurface =
-  "border border-slate-200/80 bg-white/90 shadow-[0_16px_44px_-28px_rgba(15,118,110,0.35)] backdrop-blur-sm transition-colors duration-300 dark:border-slate-700/70 dark:bg-slate-900/85";
+  "border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,61,41,0.05)] transition-colors duration-300 dark:border-slate-700/70 dark:bg-slate-900";
 
 const heroPanel =
-  "relative isolate overflow-hidden rounded-3xl border border-emerald-200/60 bg-gradient-to-br from-white via-emerald-50/80 to-teal-50/70 shadow-[0_24px_60px_-34px_rgba(15,118,110,0.45)] ring-1 ring-inset ring-white/60 transition-colors duration-300 dark:border-emerald-900/40 dark:from-slate-900 dark:via-emerald-950/40 dark:to-slate-900 dark:ring-white/5";
+  "relative isolate overflow-hidden rounded-3xl border border-emerald-200/60 bg-gradient-to-br from-white via-emerald-50/80 to-teal-50/70 shadow-[0_1px_2px_rgba(15,61,41,0.05)] ring-1 ring-inset ring-white/60 transition-colors duration-300 dark:border-emerald-900/40 dark:from-slate-900 dark:via-emerald-950/40 dark:to-slate-900 dark:ring-white/5";
 
 const dialogSurface =
   "border-emerald-200/60 bg-gradient-to-b from-white to-emerald-50/40 dark:border-emerald-900/50 dark:from-slate-900 dark:to-slate-900";
@@ -68,10 +68,10 @@ const dialogSurface =
 const insetPanel =
   "rounded-2xl border border-emerald-200/60 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20";
 
-const statCard = `${panelSurface} group rounded-2xl transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300/80 hover:shadow-[0_24px_60px_-28px_rgba(15,118,110,0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:hover:border-emerald-700/70`;
+const statCard = `${panelSurface} group rounded-2xl transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300/80 hover:shadow-[0_1px_2px_rgba(15,61,41,0.05)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:hover:border-emerald-700/70`;
 
 const dashedEmpty =
-  "rounded-3xl border border-dashed border-emerald-300/70 bg-white/60 px-4 py-10 backdrop-blur-sm dark:border-emerald-800/60 dark:bg-slate-900/50";
+  "rounded-3xl border border-dashed border-emerald-300/70 bg-white/60 px-4 py-10 dark:border-emerald-800/60 dark:bg-slate-900/50";
 
 const patternLine =
   "[--gu-line:rgba(15,118,110,0.12)] dark:[--gu-line:rgba(52,211,153,0.10)]";
@@ -759,7 +759,7 @@ export default function AdminCategoriesPage() {
                 variant="outline"
                 onClick={() => void fetchData()}
                 disabled={loading}
-                className="h-9 gap-2 rounded-xl border-slate-300 bg-white/80 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900/80 dark:hover:border-teal-700 dark:hover:bg-slate-800"
+                className="h-9 gap-2 rounded-xl border-slate-300 bg-white/80 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-teal-700 dark:hover:bg-slate-800"
               >
                 <RefreshCw
                   className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
@@ -775,7 +775,7 @@ export default function AdminCategoriesPage() {
                     toast.error("Gagal memuat modul Excel. Periksa koneksi lalu coba lagi.")
                   )
                 }
-                className="h-9 gap-2 rounded-xl border-slate-300 bg-white/80 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900/80 dark:hover:border-teal-700 dark:hover:bg-slate-800"
+                className="h-9 gap-2 rounded-xl border-slate-300 bg-white/80 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-teal-700 dark:hover:bg-slate-800"
               >
                 <Download className="h-4 w-4" />
                 <span className="hidden sm:inline">
@@ -786,7 +786,7 @@ export default function AdminCategoriesPage() {
               <Button
                 variant="outline"
                 onClick={() => setImportOpen(true)}
-                className="h-9 gap-2 rounded-xl border-slate-300 bg-white/80 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900/80 dark:hover:border-teal-700 dark:hover:bg-slate-800"
+                className="h-9 gap-2 rounded-xl border-slate-300 bg-white/80 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-teal-700 dark:hover:bg-slate-800"
               >
                 <FileSpreadsheet className="h-4 w-4" />
                 <span>Import Excel</span>
@@ -848,7 +848,7 @@ export default function AdminCategoriesPage() {
             </div>
           </div>
 
-          <div className="relative flex shrink-0 items-center gap-2 rounded-xl border border-emerald-200/60 bg-white/70 px-3 py-2 backdrop-blur dark:border-emerald-900/40 dark:bg-slate-900/60">
+          <div className="relative flex shrink-0 items-center gap-2 rounded-xl border border-emerald-200/60 bg-white/70 px-3 py-2 dark:border-emerald-900/40 dark:bg-slate-900/60">
             <ShieldAlert className="h-4 w-4 text-teal-700 dark:text-emerald-300" />
             <div>
               <p className="text-[10px] font-medium text-muted-foreground">

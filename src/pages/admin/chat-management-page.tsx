@@ -176,7 +176,7 @@ const patternLine =
   "[--gu-line:rgba(15,118,110,0.10)] dark:[--gu-line:rgba(52,211,153,0.09)]";
 
 const panelSurface =
-  "border border-emerald-200/70 bg-card/90 shadow-[0_16px_44px_-28px_rgba(15,118,110,0.4)] backdrop-blur-sm dark:border-emerald-900/40";
+  "border border-emerald-200/70 bg-card/90 shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-emerald-900/40";
 
 const fieldFocus =
   "focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15";
@@ -787,7 +787,7 @@ export default function ChatManagementPage() {
       </DecorLayer>
 
       {/* HEADER */}
-      <div className="gu-reveal relative overflow-hidden rounded-3xl border border-emerald-200/70 bg-gradient-to-br from-emerald-100/80 via-white/70 to-teal-100/70 p-5 shadow-[0_20px_50px_-30px_rgba(15,118,110,0.45)] backdrop-blur-sm dark:border-emerald-900/40 dark:from-emerald-950/60 dark:via-slate-900/60 dark:to-teal-950/50 sm:p-6">
+      <div className="gu-reveal relative overflow-hidden rounded-3xl border border-emerald-200/70 bg-gradient-to-br from-emerald-100/80 via-white/70 to-teal-100/70 p-5 shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-emerald-900/40 dark:from-emerald-950/60 dark:via-slate-900/60 dark:to-teal-950/50 sm:p-6">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-hidden"
@@ -820,7 +820,7 @@ export default function ChatManagementPage() {
               void loadConversations(true);
               void loadFaqs();
             }}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200/80 bg-background/70 px-4 py-2.5 text-sm font-semibold backdrop-blur transition hover:border-emerald-400/60 hover:bg-background dark:border-emerald-900/50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200/80 bg-background/70 px-4 py-2.5 text-sm font-semibold transition hover:border-emerald-400/60 hover:bg-background dark:border-emerald-900/50"
           >
             <RefreshCw className="h-4 w-4" />
             Muat Ulang
@@ -1087,7 +1087,7 @@ export default function ChatManagementPage() {
             ) : (
               <>
                 {/* HEADER DETAIL */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-100 bg-card/80 p-4 backdrop-blur dark:border-emerald-900/30">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-100 bg-card/80 p-4 dark:border-emerald-900/30">
                   <div className="flex min-w-0 items-center gap-3">
                     <StudentAvatar
                       profile={selectedStudent}
@@ -1310,7 +1310,7 @@ export default function ChatManagementPage() {
                         return (
                           <div
                             key={message.id}
-                            className="mx-auto max-w-[90%] rounded-xl border border-dashed border-emerald-300/70 bg-background/90 px-4 py-3 text-center backdrop-blur-sm dark:border-emerald-800/60"
+                            className="mx-auto max-w-[90%] rounded-xl border border-dashed border-emerald-300/70 bg-background/90 px-4 py-3 text-center dark:border-emerald-800/60"
                           >
                             <p className="text-[10px] font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">
                               Balasan Otomatis GradeUp
@@ -1401,7 +1401,7 @@ export default function ChatManagementPage() {
                     event.preventDefault();
                     void sendReply();
                   }}
-                  className="border-t border-emerald-100 bg-card/90 p-3 backdrop-blur dark:border-emerald-900/30 sm:p-4"
+                  className="border-t border-emerald-100 bg-card/90 p-3 dark:border-emerald-900/30 sm:p-4"
                 >
                   {selectedConversation.status === "resolved" && (
                     <p className="mb-2 flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-300">
@@ -1489,7 +1489,7 @@ export default function ChatManagementPage() {
               {faqs.slice(0, visibleFaqs).map((faq) => (
                 <article
                   key={faq.id}
-                  className={`group relative overflow-hidden rounded-2xl p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-400/60 hover:shadow-[0_24px_50px_-28px_rgba(15,118,110,0.5)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-5 ${panelSurface}`}
+                  className={`group relative overflow-hidden rounded-2xl p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-400/60 hover:shadow-[0_1px_2px_rgba(15,61,41,0.05)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-5 ${panelSurface}`}
                 >
                   <span
                     aria-hidden="true"
@@ -1587,7 +1587,7 @@ export default function ChatManagementPage() {
 
       {/* DIALOG TAMBAH / EDIT FAQ */}
       {faqDialogOpen && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-black/50 p-4">
           <div className="relative my-auto w-full max-w-xl overflow-hidden rounded-2xl border border-emerald-200/70 bg-card shadow-2xl dark:border-emerald-900/50">
             <div
               aria-hidden="true"

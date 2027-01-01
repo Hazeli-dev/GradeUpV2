@@ -97,7 +97,7 @@ export function AuditLogPanel() {
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
-    <Card className="relative overflow-hidden rounded-3xl border-slate-200/80 bg-white/85 shadow-[0_12px_36px_-24px_rgba(15,118,110,0.35)] backdrop-blur-sm dark:border-slate-700/70 dark:bg-slate-900/80">
+    <Card className="relative overflow-hidden rounded-3xl border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-slate-700/70 dark:bg-slate-900">
       <CardHeader className="flex flex-row items-center justify-between gap-3 pb-3">
         <CardTitle className="flex items-center gap-2 text-base font-bold">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-teal-700 dark:bg-emerald-950 dark:text-emerald-300">

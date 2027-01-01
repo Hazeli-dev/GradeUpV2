@@ -84,7 +84,7 @@ interface Stats {
 }
 
 const cardSurface =
-  "relative overflow-hidden rounded-3xl border-slate-200/80 bg-white/85 shadow-[0_12px_36px_-24px_rgba(15,118,110,0.35)] backdrop-blur-sm dark:border-slate-700/70 dark:bg-slate-900/80";
+  "relative overflow-hidden rounded-3xl border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-slate-700/70 dark:bg-slate-900";
 
 function formatDate(value: string | null | undefined): string {
   if (!value) return "-";

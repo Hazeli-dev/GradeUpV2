@@ -51,7 +51,7 @@ const LessonAssessmentPanel = lazyWithReload(
 
 function StudioPanelFallback() {
   return (
-    <div className="flex min-h-[160px] items-center justify-center gap-2 rounded-3xl border border-slate-200/80 bg-white/90 p-6 text-sm text-muted-foreground dark:border-slate-700/70 dark:bg-slate-900/85">
+    <div className="flex min-h-[160px] items-center justify-center gap-2 rounded-3xl border border-slate-200/80 bg-white p-6 text-sm text-muted-foreground dark:border-slate-700/70 dark:bg-slate-900">
       <Loader2 className="h-5 w-5 animate-spin text-teal-600 dark:text-emerald-400" />
       Memuat panel studio…
     </div>
@@ -126,10 +126,10 @@ import type { Level } from "@/types";
 ========================================= */
 
 const panelSurface =
-  "border border-slate-200/80 bg-white/90 shadow-[0_16px_44px_-28px_rgba(15,118,110,0.35)] backdrop-blur-sm transition-colors duration-300 dark:border-slate-700/70 dark:bg-slate-900/85";
+  "border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,61,41,0.05)] transition-colors duration-300 dark:border-slate-700/70 dark:bg-slate-900";
 
 const heroPanel =
-  "relative isolate overflow-hidden rounded-3xl border border-emerald-200/60 bg-gradient-to-br from-white via-emerald-50/80 to-teal-50/70 shadow-[0_24px_60px_-34px_rgba(15,118,110,0.45)] ring-1 ring-inset ring-white/60 transition-colors duration-300 dark:border-emerald-900/40 dark:from-slate-900 dark:via-emerald-950/40 dark:to-slate-900 dark:ring-white/5";
+  "relative isolate overflow-hidden rounded-3xl border border-emerald-200/60 bg-gradient-to-br from-white via-emerald-50/80 to-teal-50/70 shadow-[0_1px_2px_rgba(15,61,41,0.05)] ring-1 ring-inset ring-white/60 transition-colors duration-300 dark:border-emerald-900/40 dark:from-slate-900 dark:via-emerald-950/40 dark:to-slate-900 dark:ring-white/5";
 
 const dialogSurface =
   "border-emerald-200/60 bg-gradient-to-b from-white to-emerald-50/40 dark:border-emerald-900/50 dark:from-slate-900 dark:to-slate-900";
@@ -2329,7 +2329,7 @@ export default function AdminCoursesPage() {
               onClick={() => void closeStudio()}
               disabled={studioClosing}
               aria-label="Kembali ke daftar kursus"
-              className="rounded-xl border-slate-300 bg-white/80 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900/80 dark:hover:border-teal-700 dark:hover:bg-slate-800"
+              className="rounded-xl border-slate-300 bg-white/80 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-teal-700 dark:hover:bg-slate-800"
             >
               {studioClosing ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -2361,7 +2361,7 @@ export default function AdminCoursesPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div className="rounded-full border border-emerald-200/60 bg-white/70 px-3 py-1.5 text-xs backdrop-blur dark:border-emerald-900/40 dark:bg-slate-900/60">
+            <div className="rounded-full border border-emerald-200/60 bg-white/70 px-3 py-1.5 text-xs dark:border-emerald-900/40 dark:bg-slate-900/60">
               {renderSaveStatus()}
             </div>
 
@@ -2389,7 +2389,7 @@ export default function AdminCoursesPage() {
         </div>
 
         {studioError && (
-          <Card className="flex items-start gap-3 rounded-2xl border-destructive/30 bg-white/90 p-4 backdrop-blur-sm dark:bg-slate-900/85">
+          <Card className="flex items-start gap-3 rounded-2xl border-destructive/30 bg-white p-4 dark:bg-slate-900">
             <AlertCircle className="mt-0.5 h-5 w-5 text-destructive" />
 
             <div className="min-w-0">
@@ -2755,7 +2755,7 @@ export default function AdminCoursesPage() {
                 variant="outline"
                 onClick={() => void fetchData()}
                 disabled={loading || studioLoading || lifecycleLoading}
-                className="gap-2 rounded-xl border-slate-300 bg-white/80 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900/80 dark:hover:border-teal-700 dark:hover:bg-slate-800"
+                className="gap-2 rounded-xl border-slate-300 bg-white/80 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-teal-700 dark:hover:bg-slate-800"
               >
                 <RefreshCw
                   className={`h-4 w-4 ${
@@ -2773,7 +2773,7 @@ export default function AdminCoursesPage() {
                   )
                 }
                 disabled={studioLoading || lifecycleLoading}
-                className="gap-2 rounded-xl border-slate-300 bg-white/80 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900/80 dark:hover:border-teal-700 dark:hover:bg-slate-800"
+                className="gap-2 rounded-xl border-slate-300 bg-white/80 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-teal-700 dark:hover:bg-slate-800"
               >
                 <Download className="h-4 w-4" />
                 Download Template
@@ -2790,7 +2790,7 @@ export default function AdminCoursesPage() {
                   lifecycleLoading ||
                   categories.length === 0
                 }
-                className="gap-2 rounded-xl border-slate-300 bg-white/80 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900/80 dark:hover:border-teal-700 dark:hover:bg-slate-800"
+                className="gap-2 rounded-xl border-slate-300 bg-white/80 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-teal-700 dark:hover:bg-slate-800"
               >
                 <Upload className="h-4 w-4" />
                 Impor Massal
