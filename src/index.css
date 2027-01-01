@@ -2456,3 +2456,19 @@ button[aria-pressed="true"].gu-ops-row {
 .dark .gu-ops-card[aria-selected="true"] {
   background-color: rgba(16, 185, 129, 0.16);
 }
+
+/* Poles kerapian kartu (1 Jan 2027): warna
+   kembali mint/putih bersih, tanpa kepala
+   pastel bergilir. Border, bayangan, dan
+   chip rapi saja. */
+.card-premium {
+  border-radius: 1.25rem;
+  box-shadow: var(--gu-card-shadow);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card-premium { transition: transform 180ms ease, box-shadow 180ms ease; }
+  .card-premium:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--gu-card-shadow-hover);
+  }
+}
