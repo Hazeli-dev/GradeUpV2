@@ -146,7 +146,7 @@ const patternLine =
   "[--gu-line:rgba(15,118,110,0.10)] dark:[--gu-line:rgba(52,211,153,0.09)]";
 
 const panelSurface =
-  "border border-emerald-200/70 bg-card/90 shadow-[0_16px_44px_-28px_rgba(15,118,110,0.4)] backdrop-blur-sm dark:border-emerald-900/40";
+  "border border-emerald-200/70 bg-card/90 shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-emerald-900/40";
 
 const selectField =
   "h-10 w-full appearance-none rounded-md border border-input bg-background pl-9 pr-8 text-xs font-medium outline-none transition-colors focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20";
@@ -512,7 +512,7 @@ export default function AdminPremiumPlansPage() {
       </DecorLayer>
 
       {/* HEADER */}
-      <div className="gu-reveal relative overflow-hidden rounded-3xl border border-emerald-200/70 bg-gradient-to-br from-emerald-100/80 via-white/70 to-teal-100/70 p-5 shadow-[0_20px_50px_-30px_rgba(15,118,110,0.45)] backdrop-blur-sm dark:border-emerald-900/40 dark:from-emerald-950/60 dark:via-slate-900/60 dark:to-teal-950/50 sm:p-6">
+      <div className="gu-reveal relative overflow-hidden rounded-3xl border border-emerald-200/70 bg-gradient-to-br from-emerald-100/80 via-white/70 to-teal-100/70 p-5 shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-emerald-900/40 dark:from-emerald-950/60 dark:via-slate-900/60 dark:to-teal-950/50 sm:p-6">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-hidden"
@@ -533,7 +533,7 @@ export default function AdminPremiumPlansPage() {
                   variant="outline"
                   onClick={() => void fetchData()}
                   disabled={loading}
-                  className="h-9 gap-2 bg-background/70 backdrop-blur"
+                  className="h-9 gap-2 bg-background/70"
                 >
                   <RefreshCw
                     className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
@@ -587,7 +587,7 @@ export default function AdminPremiumPlansPage() {
             </div>
           </div>
 
-          <div className="relative flex shrink-0 items-center gap-2 rounded-lg border border-emerald-200/70 bg-background/70 px-3 py-2 backdrop-blur dark:border-emerald-900/40">
+          <div className="relative flex shrink-0 items-center gap-2 rounded-lg border border-emerald-200/70 bg-background/70 px-3 py-2 dark:border-emerald-900/40">
             <ShieldCheck className="h-4 w-4 text-emerald-600" />
             <div>
               <p className="text-[10px] font-medium text-muted-foreground">
@@ -692,7 +692,7 @@ export default function AdminPremiumPlansPage() {
           </div>
 
           {!loading && !error && (
-            <span className="rounded-full border border-emerald-200/70 bg-background/70 px-3 py-1 text-xs text-muted-foreground backdrop-blur dark:border-emerald-900/40">
+            <span className="rounded-full border border-emerald-200/70 bg-background/70 px-3 py-1 text-xs text-muted-foreground dark:border-emerald-900/40">
               {filteredItems.length} dari {items.length} paket
             </span>
           )}
@@ -768,7 +768,7 @@ export default function AdminPremiumPlansPage() {
             onRetry={() => void fetchData()}
           />
         ) : items.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-emerald-300/70 bg-card/60 px-4 py-10 backdrop-blur-sm dark:border-emerald-800/50">
+          <div className="rounded-xl border border-dashed border-emerald-300/70 bg-card/60 px-4 py-10 dark:border-emerald-800/50">
             <EmptyState
               title="Belum ada paket Premium"
               description="Tambahkan paket pertama untuk mulai mengelola langganan GradeUp."
@@ -781,7 +781,7 @@ export default function AdminPremiumPlansPage() {
             />
           </div>
         ) : filteredItems.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-emerald-300/70 bg-card/60 px-4 py-10 backdrop-blur-sm dark:border-emerald-800/50">
+          <div className="rounded-xl border border-dashed border-emerald-300/70 bg-card/60 px-4 py-10 dark:border-emerald-800/50">
             <EmptyState
               title="Data tidak ditemukan"
               description="Tidak ada paket yang sesuai dengan pencarian atau filter."

@@ -146,7 +146,7 @@ const CONFIRM_KEYWORD = "RESET-XP";
 // =====================================================
 
 const cardGlass =
-  "relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/85 shadow-[0_12px_36px_-24px_rgba(15,118,110,0.35)] backdrop-blur-sm dark:border-slate-700/70 dark:bg-slate-900/80";
+  "relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-slate-700/70 dark:bg-slate-900";
 
 const headingText = "text-slate-950 dark:text-white";
 
@@ -159,7 +159,7 @@ const primaryBtn =
   "rounded-xl bg-teal-700 font-bold text-white shadow-md shadow-teal-700/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-teal-800 motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400";
 
 const inputField =
-  "rounded-xl border-slate-300 bg-white/80 focus-visible:ring-teal-500/30 dark:border-slate-700 dark:bg-slate-900/80";
+  "rounded-xl border-slate-300 bg-white/80 focus-visible:ring-teal-500/30 dark:border-slate-700 dark:bg-slate-900";
 
 const tabTrigger =
   "gap-2 rounded-xl text-slate-600 transition-all duration-300 data-[state=active]:bg-teal-700 data-[state=active]:text-white data-[state=active]:shadow-md dark:text-slate-300 dark:data-[state=active]:bg-emerald-500 dark:data-[state=active]:text-slate-950";
@@ -888,7 +888,7 @@ export default function AdminSettingsPage() {
       />
 
       <Tabs defaultValue="gamification">
-        <TabsList className="h-auto flex-wrap justify-start gap-1 rounded-2xl border border-slate-200/80 bg-white/70 p-1.5 shadow-[0_10px_30px_-20px_rgba(15,118,110,0.3)] backdrop-blur-sm dark:border-slate-700/70 dark:bg-slate-900/70">
+        <TabsList className="h-auto flex-wrap justify-start gap-1 rounded-2xl border border-slate-200/80 bg-white/70 p-1.5 shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-slate-700/70 dark:bg-slate-900/70">
           <TabsTrigger value="gamification" className={tabTrigger}>
             <ShieldAlert /> Season & Gamifikasi
           </TabsTrigger>
@@ -916,7 +916,7 @@ export default function AdminSettingsPage() {
 
         {/* TAB SEASON & GAMIFIKASI */}
         <TabsContent value="gamification" className="space-y-6">
-          <Card className="relative overflow-hidden rounded-3xl border border-emerald-300/50 bg-gradient-to-br from-emerald-100/70 via-white/80 to-white/80 shadow-[0_14px_40px_-26px_rgba(15,118,110,0.4)] backdrop-blur-sm dark:border-emerald-800/50 dark:from-emerald-950/50 dark:via-slate-900/80 dark:to-slate-900/80">
+          <Card className="relative overflow-hidden rounded-3xl border border-emerald-300/50 bg-gradient-to-br from-emerald-100/70 via-white/80 to-white/80 shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-emerald-800/50 dark:from-emerald-950/50 dark:via-slate-900/80 dark:to-slate-900/80">
             <CardAccent via="via-emerald-400/70" />
             <span
               aria-hidden="true"
@@ -1045,7 +1045,7 @@ export default function AdminSettingsPage() {
           </Card>
 
           {/* RESET MANUAL */}
-          <Card className="relative overflow-hidden rounded-3xl border border-destructive/30 bg-gradient-to-br from-destructive/10 via-white/80 to-white/80 shadow-[0_14px_40px_-26px_rgba(220,38,38,0.3)] backdrop-blur-sm dark:from-destructive/15 dark:via-slate-900/80 dark:to-slate-900/80">
+          <Card className="relative overflow-hidden rounded-3xl border border-destructive/30 bg-gradient-to-br from-destructive/10 via-white/80 to-white/80 shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:from-destructive/15 dark:via-slate-900/80 dark:to-slate-900/80">
             <CardAccent via="via-rose-400/60" />
 
             <CardHeader>
