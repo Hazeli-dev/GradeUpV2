@@ -364,10 +364,10 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
   },
   {
     title:
-      "Paket Perangkat Ajar PAI SD Kelas 1–6 Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (212 Berkas)",
-    detail: "Perangkat Guru • Kelas 1–6 SD • 2026/2027 • 212 berkas",
+      "Paket Perangkat Ajar PAI SD Kelas 1–6 Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (218 Berkas)",
+    detail: "Perangkat Guru • Kelas 1–6 SD • 2026/2027 • 218 berkas",
     description:
-      "Paket perangkat ajar Pendidikan Agama Islam kelas 1–6 SD dengan pendekatan Pembelajaran Mendalam tahun pelajaran 2026/2027: 212 berkas Word, Excel, dan PDF siap edit, termasuk Buku Materi 250 halaman, siap membantu guru menyiapkan pembelajaran.",
+      "Paket perangkat ajar Pendidikan Agama Islam kelas 1–6 SD dengan pendekatan Pembelajaran Mendalam tahun pelajaran 2026/2027: 218 berkas Word, Excel, dan PDF siap edit, termasuk Buku Materi 250 halaman, siap membantu guru menyiapkan pembelajaran.",
     cover: "buku-paket-perangkat-ajar-pai-sd.webp",
     price: 39000,
     normalPrice: 179000,
@@ -399,10 +399,10 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
   },
   {
     title:
-      "Paket Perangkat Ajar Guru Kelas 1 SD — Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (51 Berkas)",
-    detail: "Perangkat Guru • Kelas 1 SD • 2026/2027 • 51 berkas",
+      "Paket Perangkat Ajar Guru Kelas 1 SD — Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (53 Berkas)",
+    detail: "Perangkat Guru • Kelas 1 SD • 2026/2027 • 53 berkas",
     description:
-      "Paket satuan khusus guru Kelas 1 SD, lengkap satu tahun pelajaran: administrasi CP/TP/ATP/Prota/Promes/KKTP, Modul Ajar/RPM, LKPD, asesmen berkunci dan rubrik, jurnal, remedial-pengayaan, kokurikuler, refleksi guru, checklist supervisi, Excel daftar hadir dan rekap nilai berumus, plus Buku Materi. Total 51 berkas Word, Excel, dan PDF siap edit.",
+      "Paket satuan khusus guru Kelas 1 SD, lengkap satu tahun pelajaran: administrasi CP/TP/ATP/Prota/Promes/KKTP, Modul Ajar/RPM, LKPD, asesmen berkunci dan rubrik, jurnal, remedial-pengayaan, kokurikuler, refleksi guru, checklist supervisi, Excel daftar hadir dan rekap nilai berumus, plus Buku Materi. Total 53 berkas Word, Excel, dan PDF siap edit.",
     cover: "buku-paket-perangkat-ajar-guru-kelas-1-sd.webp",
     price: 25000,
     normalPrice: 99000,
@@ -411,10 +411,10 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
   },
   {
     title:
-      "Paket Perangkat Ajar Guru Kelas 2 SD — Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (52 Berkas)",
-    detail: "Perangkat Guru • Kelas 2 SD • 2026/2027 • 52 berkas",
+      "Paket Perangkat Ajar Guru Kelas 2 SD — Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (53 Berkas)",
+    detail: "Perangkat Guru • Kelas 2 SD • 2026/2027 • 53 berkas",
     description:
-      "Paket satuan khusus guru Kelas 2 SD, lengkap satu tahun pelajaran: administrasi, Modul Ajar/RPM, LKPD, asesmen berkunci, jurnal, remedial-pengayaan, Excel hadir dan rekap nilai berumus, plus Buku Materi. Total 52 berkas Word, Excel, dan PDF siap edit.",
+      "Paket satuan khusus guru Kelas 2 SD, lengkap satu tahun pelajaran: administrasi, Modul Ajar/RPM, LKPD, asesmen berkunci, jurnal, remedial-pengayaan, Excel hadir dan rekap nilai berumus, plus Buku Materi. Total 53 berkas Word, Excel, dan PDF siap edit.",
     cover: "buku-paket-perangkat-ajar-guru-kelas-2-sd.webp",
     price: 25000,
     normalPrice: 99000,
@@ -435,10 +435,10 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
   },
   {
     title:
-      "Paket Perangkat Ajar Guru Kelas 4 SD — Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (69 Berkas)",
-    detail: "Perangkat Guru • Kelas 4 SD • 2026/2027 • 69 berkas",
+      "Paket Perangkat Ajar Guru Kelas 4 SD — Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (103 Berkas)",
+    detail: "Perangkat Guru • Kelas 4 SD • 2026/2027 • 103 berkas • termasuk Bahasa Jawa",
     description:
-      "Paket satuan khusus guru Kelas 4 SD, lengkap satu tahun pelajaran: administrasi, 24 Modul Ajar/RPM dan LKPD, asesmen 240 soal + kunci, jurnal, remedial-pengayaan, Excel daftar hadir dan rekap nilai berumus, plus Buku Materi 88 halaman. Total 69 berkas Word, Excel, dan PDF siap edit.",
+      "Paket satuan khusus guru Kelas 4 SD, lengkap satu tahun pelajaran termasuk Bahasa Jawa: administrasi, Modul Ajar/RPM, LKPD, asesmen berkunci, jurnal, remedial-pengayaan, Excel daftar hadir dan rekap nilai berumus, plus Buku Materi. Total 103 berkas Word, Excel, dan PDF siap edit.",
     cover: "buku-paket-perangkat-ajar-guru-kelas-4-sd.webp",
     price: 25000,
     normalPrice: 99000,
@@ -1474,10 +1474,10 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
   },
   {
     title:
-      "Paket Perangkat Ajar Guru Kelas SD Kelas 1–6 Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (366 Berkas)",
-    detail: "Perangkat Guru • Kelas 1–6 SD • 2026/2027 • 366 berkas",
+      "Paket Perangkat Ajar Guru Kelas SD Kelas 1–6 Pembelajaran Mendalam Tahun Pelajaran 2026/2027 (372 Berkas)",
+    detail: "Perangkat Guru • Kelas 1–6 SD • 2026/2027 • 372 berkas",
     description:
-      "Paket perangkat ajar untuk guru kelas 1–6 SD dengan pendekatan Pembelajaran Mendalam tahun pelajaran 2026/2027: 366 berkas Word, Excel, dan PDF siap edit, siap membantu guru menyiapkan pembelajaran satu tahun pelajaran.",
+      "Paket perangkat ajar untuk guru kelas 1–6 SD dengan pendekatan Pembelajaran Mendalam tahun pelajaran 2026/2027: 372 berkas Word, Excel, dan PDF siap edit, siap membantu guru menyiapkan pembelajaran satu tahun pelajaran.",
     cover: "buku-paket-perangkat-ajar-guru-kelas-sd.webp",
     price: 69000,
     normalPrice: 199000,
