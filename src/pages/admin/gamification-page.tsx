@@ -173,7 +173,7 @@ function formatDate(value: string | null | undefined): string {
 }
 
 const cardSurface =
-  "relative overflow-hidden rounded-3xl border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-slate-700/70 dark:bg-slate-900";
+  "relative overflow-hidden rounded-2xl border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-slate-700/70 dark:bg-slate-900";
 
 export default function AdminGamificationPage() {
   const [data, setData] = useState<GamificationData | null>(null);
@@ -624,7 +624,7 @@ export default function AdminGamificationPage() {
           if (!open) setSeasonalForm(null);
         }}
       >
-        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-3xl border-emerald-200/70 dark:border-emerald-900/50 sm:max-w-lg">
+        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-2xl border-emerald-200/70 dark:border-emerald-900/50 sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>
               {seasonalForm?.id
@@ -848,7 +848,7 @@ export default function AdminGamificationPage() {
           if (!open) setRevokeTarget(null);
         }}
       >
-        <DialogContent className="rounded-3xl border-emerald-200/70 dark:border-emerald-900/50 sm:max-w-md">
+        <DialogContent className="rounded-2xl border-emerald-200/70 dark:border-emerald-900/50 sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Cabut tautan laporan orang tua?</DialogTitle>
             <DialogDescription>

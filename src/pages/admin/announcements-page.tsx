@@ -124,7 +124,7 @@ const CATEGORIES: AnnouncementCategory[] = [
 // =====================================================
 
 const cardGlass =
-  "relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-slate-700/70 dark:bg-slate-900";
+  "relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-slate-700/70 dark:bg-slate-900";
 
 const headingText = "text-slate-950 dark:text-white";
 
@@ -145,17 +145,17 @@ const inputField =
   "rounded-xl border-slate-300 bg-white/80 focus-visible:ring-teal-500/30 dark:border-slate-700 dark:bg-slate-900";
 
 const statCard =
-  "group relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,61,41,0.05)] transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-300/80 hover:shadow-[0_1px_2px_rgba(15,61,41,0.05)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-slate-700/70 dark:bg-slate-900 dark:hover:border-emerald-700/70";
+  "group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,61,41,0.05)] transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-300/80 hover:shadow-[0_1px_2px_rgba(15,61,41,0.05)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-slate-700/70 dark:bg-slate-900 dark:hover:border-emerald-700/70";
 
 const emptyBox =
-  "relative overflow-hidden rounded-3xl border border-dashed border-teal-300/70 bg-white/60 px-4 py-10 dark:border-slate-700 dark:bg-slate-900/60";
+  "relative overflow-hidden rounded-2xl border border-dashed border-teal-300/70 bg-white/60 px-4 py-10 dark:border-slate-700 dark:bg-slate-900/60";
 
 /** Garis aksen tipis di tepi atas kartu. */
 function CardAccent({ via = "via-emerald-400/70" }: { via?: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-x-6 top-0 z-10 h-px bg-gradient-to-r from-transparent ${via} to-transparent`}
+      className={`pointer-events-none absolute inset-x-6 top-0 z-10 h-px ${via} `}
     />
   );
 }
@@ -702,7 +702,7 @@ export default function AdminAnnouncementsPage() {
       />
 
       {/* HERO */}
-      <section className="relative isolate overflow-hidden rounded-3xl border border-emerald-300/50 bg-gradient-to-br from-emerald-100/90 via-white/80 to-teal-50/80 p-5 shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-emerald-800/50 dark:from-emerald-950/60 dark:via-slate-900/80 dark:to-slate-900/80 sm:p-7">
+      <section className="relative isolate overflow-hidden rounded-2xl border border-emerald-300/50 p-5 shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-emerald-800/50 sm:p-7 bg-white dark:bg-slate-900">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
@@ -711,7 +711,7 @@ export default function AdminAnnouncementsPage() {
           <div className="absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-teal-300/50 opacity-50 dark:bg-teal-600/15" />
           <div className="absolute inset-0 bg-[radial-gradient(rgba(5,150,105,0.3)_1.2px,transparent_1.5px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_70%_80%_at_85%_20%,#000,transparent_75%)] dark:bg-[radial-gradient(rgba(110,231,183,0.2)_1.2px,transparent_1.5px)]" />
           <div className="absolute -right-10 -top-14 h-52 w-52 rounded-full border border-emerald-400/40 dark:border-emerald-400/10" />
-          <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent" />
+          <div className="absolute inset-x-8 top-0 h-px" />
         </div>
 
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
@@ -729,7 +729,7 @@ export default function AdminAnnouncementsPage() {
                 className={`text-xl font-extrabold tracking-[-0.035em] sm:text-2xl ${headingText}`}
               >
                 Sampaikan Informasi kepada{" "}
-                <span className="bg-gradient-to-r from-teal-700 to-emerald-500 bg-clip-text text-transparent dark:from-teal-300 dark:to-emerald-300">
+                <span className=" text-teal-800 dark:text-emerald-300">
                   Semua Siswa
                 </span>
               </h2>
@@ -744,7 +744,7 @@ export default function AdminAnnouncementsPage() {
             </div>
           </div>
 
-          <div className="hidden h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-700 to-emerald-500 text-white shadow-xl shadow-teal-700/25 ring-1 ring-inset ring-white/30 dark:from-emerald-500 dark:to-teal-400 dark:text-slate-950 sm:flex">
+          <div className="hidden h-20 w-20 shrink-0 items-center justify-center rounded-2xl text-white shadow-xl shadow-teal-700/25 ring-1 ring-inset ring-white/30 dark:text-slate-950 sm:flex bg-teal-700">
             <CalendarClock className="h-10 w-10" />
           </div>
         </div>
@@ -1193,12 +1193,12 @@ export default function AdminAnnouncementsPage() {
           }
         }}
       >
-        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-3xl border-emerald-200/70 dark:border-emerald-900/50 sm:max-w-xl">
+        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-2xl border-emerald-200/70 dark:border-emerald-900/50 sm:max-w-xl">
           {draft && (
             <>
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/70 to-transparent"
+                className="pointer-events-none absolute inset-x-6 top-0 h-px"
               />
 
               <DialogHeader>
@@ -1291,7 +1291,7 @@ export default function AdminAnnouncementsPage() {
                 </div>
 
                 {/* JENDELA TAMPIL */}
-                <div className="space-y-3 rounded-2xl border border-blue-200/70 bg-gradient-to-br from-blue-50/70 to-transparent p-4 dark:border-blue-900/50 dark:from-blue-950/30">
+                <div className="space-y-3 rounded-2xl border border-blue-200/70 p-4 dark:border-blue-900/50">
                   <div className="flex items-start gap-3">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
                       <CalendarClock className="h-5 w-5" />
@@ -1374,7 +1374,7 @@ export default function AdminAnnouncementsPage() {
                 </div>
 
                 {/* TARGET PENERIMA */}
-                <div className="space-y-3 rounded-2xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50/70 to-transparent p-4 dark:border-emerald-900/50 dark:from-emerald-950/30">
+                <div className="space-y-3 rounded-2xl border border-emerald-200/70 p-4 dark:border-emerald-900/50">
                   <div className="flex items-start gap-3">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-teal-700 dark:text-emerald-300">
                       <Bell className="h-5 w-5" />

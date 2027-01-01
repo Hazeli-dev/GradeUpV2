@@ -161,9 +161,9 @@ export function DigitalWorkbooks() {
       aria-labelledby="buku-latihan-digital"
       className="page-bg-fresh transition-colors duration-300 ease-in-out"
     >
-      <div className="container py-20 sm:py-28">
+      <div className="container py-12 sm:py-16">
         <div className="mx-auto max-w-2xl text-center">
-          <span className="gu-period-pill gap-2 px-3.5 py-2 text-[10px] uppercase tracking-[0.16em] sm:text-[11px]">
+          <span className="gu-eyebrow justify-center">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             Buku Latihan Digital
           </span>

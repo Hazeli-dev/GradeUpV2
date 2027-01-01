@@ -142,8 +142,8 @@ export default function PricingPage() {
           <GridPattern />
           <div className="absolute right-[6%] top-16 h-72 w-72 rounded-full border border-emerald-400/45 dark:border-emerald-400/10" />
           <div className="absolute right-[10%] top-24 h-48 w-48 rounded-full border border-teal-400/45 dark:border-teal-400/10" />
-          <div className="absolute -left-10 bottom-24 h-40 w-40 rotate-12 rounded-[2rem] border border-teal-400/45 bg-gradient-to-br from-white/70 to-emerald-200/30 dark:border-teal-400/20 dark:from-white/8" />
-          <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-emerald-300/60 to-transparent dark:via-emerald-700/50" />
+          <div className="absolute -left-10 bottom-24 h-40 w-40 rotate-12 rounded-2xl border border-teal-400/45 dark:border-teal-400/20 bg-white dark:bg-slate-900" />
+          <div className="absolute inset-x-0 bottom-0 h-px" />
         </DecorLayer>
 
         <div className="container py-16 sm:py-24">
@@ -198,8 +198,8 @@ export default function PricingPage() {
           <div className="gu-drift-rev absolute -left-32 top-24 h-96 w-96 rounded-full bg-teal-300/60 dark:bg-teal-600/20" />
           <div className="gu-drift absolute -right-32 bottom-24 h-[26rem] w-[26rem] rounded-full bg-emerald-300/55 dark:bg-emerald-600/20" />
           <div className="absolute right-[5%] top-16 h-44 w-44 rotate-45 rounded-[2.5rem] border border-teal-300/45 dark:border-teal-500/10" />
-          <div className="absolute bottom-24 left-[4%] h-28 w-28 rotate-12 rounded-3xl border border-emerald-300/45 bg-gradient-to-br from-white/50 to-transparent dark:border-emerald-500/10 dark:from-white/5" />
-          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-teal-300/50 to-transparent dark:via-teal-700/30" />
+          <div className="absolute bottom-24 left-[4%] h-28 w-28 rotate-12 rounded-2xl border border-emerald-300/45 dark:border-emerald-500/10 bg-white dark:bg-slate-900" />
+          <div className="absolute inset-x-0 top-0 h-px" />
         </DecorLayer>
 
         <div className="container max-w-3xl py-16 sm:py-24">

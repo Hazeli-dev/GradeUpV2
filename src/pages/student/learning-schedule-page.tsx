@@ -171,11 +171,11 @@ const INSET =
 
 // Tombol utama emerald.
 const BTN_PRIMARY =
-  "bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-700/20 hover:from-emerald-600 hover:to-teal-700 hover:shadow-lg hover:shadow-emerald-700/25";
+  "text-white shadow-md shadow-emerald-700/20 hover:shadow-lg hover:shadow-emerald-700/25 bg-teal-700";
 
 // Tombol sekunder biru (materi yang sudah selesai).
 const BTN_BLUE =
-  "bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-md shadow-blue-700/20 hover:from-sky-600 hover:to-blue-700";
+  "text-white shadow-md shadow-blue-700/20 bg-teal-700";
 
 // Animasi ringan. Dimatikan otomatis jika prefers-reduced-motion aktif.
 const PAGE_STYLES = `
@@ -1396,7 +1396,7 @@ export default function StudentLearningSchedulePage() {
   // ===================================================
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden bg-gradient-to-b from-emerald-50 via-white to-teal-50/70 text-foreground dark:from-[#07211b] dark:via-[#0a1a1f] dark:to-slate-900">
+    <div className="relative min-h-screen w-full overflow-x-hidden text-foreground">
       <style>{PAGE_STYLES}</style>
 
       {/* BACKGROUND DEKORATIF (tidak interaktif) */}
@@ -1416,14 +1416,14 @@ export default function StudentLearningSchedulePage() {
       <div className="relative mx-auto w-full max-w-[1500px] space-y-6 px-3 py-5 sm:px-5 sm:py-7 lg:px-7">
 
         {/* HEADER */}
-        <section className="relative overflow-hidden rounded-3xl border border-emerald-400/20 bg-white dark:bg-slate-900 p-5 text-slate-950 dark:text-white  sm:p-7 lg:p-8">
+        <section className="relative overflow-hidden rounded-2xl border border-emerald-400/20 bg-white dark:bg-slate-900 p-5 text-slate-950 dark:text-white  sm:p-7 lg:p-8">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0">
             <div className="absolute inset-0 opacity-40 [background-image:radial-gradient(rgba(255,255,255,0.22)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom_left,black,transparent_70%)]" />
             <div className="gu-drift absolute -right-16 -top-24 h-72 w-72 rounded-full bg-emerald-300/25" />
             <div className="absolute -bottom-28 left-1/3 h-64 w-64 rounded-full bg-teal-300/20" />
             <div className="absolute -right-10 bottom-4 h-36 w-36 rounded-full border border-emerald-900/10 dark:border-white/10" />
             <div className="absolute -right-24 bottom-[-1.5rem] h-56 w-56 rounded-full border border-emerald-900/10 dark:border-white/10" />
-            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+            <div className="absolute inset-x-0 top-0 h-px" />
           </div>
 
           <div className="relative flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
@@ -1536,7 +1536,7 @@ export default function StudentLearningSchedulePage() {
         </section>
 
         {/* DAY SELECTOR */}
-        <section className={`relative overflow-hidden rounded-3xl p-4 sm:p-6 ${GLASS}`}>
+        <section className={`relative overflow-hidden rounded-2xl p-4 sm:p-6 ${GLASS}`}>
           <div aria-hidden="true" className="pointer-events-none absolute -left-16 -top-16 h-48 w-48 rounded-full bg-emerald-400/10 blur-3xl" />
 
           <div className="relative mb-5 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
@@ -1572,7 +1572,7 @@ export default function StudentLearningSchedulePage() {
                   onClick={() => handleSelectDay(index)}
                   className={`relative flex min-h-[68px] flex-col items-center justify-center rounded-2xl border px-2 py-3 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 motion-reduce:transition-none sm:min-h-[76px] ${
                     active
-                      ? "border-emerald-400 bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-700/25"
+                      ? "border-emerald-400 text-white shadow-lg shadow-emerald-700/25"
                       : "border-emerald-900/10 bg-white/60 hover:border-emerald-500/50 hover:bg-emerald-500/10 dark:border-emerald-400/10 dark:bg-slate-950/40"
                   }`}
                 >
@@ -1594,7 +1594,7 @@ export default function StudentLearningSchedulePage() {
         </section>
 
         {/* SUBJECT SETTINGS */}
-        <section className={`relative overflow-hidden rounded-3xl p-4 sm:p-6 ${GLASS}`}>
+        <section className={`relative overflow-hidden rounded-2xl p-4 sm:p-6 ${GLASS}`}>
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -right-16 h-56 w-56 rounded-full bg-teal-400/10 blur-3xl" />
 
           <div className="relative flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -1776,11 +1776,11 @@ export default function StudentLearningSchedulePage() {
               {lessonsByCourse.map((group) => (
                 <div
                   key={group.course.id}
-                  className={`relative overflow-hidden rounded-3xl ${GLASS}`}
+                  className={`relative overflow-hidden rounded-2xl ${GLASS}`}
                 >
-                  <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent" />
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px" />
 
-                  <div className="relative flex flex-col justify-between gap-3 border-b border-emerald-900/10 bg-gradient-to-r from-emerald-500/[0.07] via-transparent to-transparent p-4 dark:border-emerald-400/10 sm:flex-row sm:items-center sm:p-5">
+                  <div className="relative flex flex-col justify-between gap-3 border-b border-emerald-900/10 p-4 dark:border-emerald-400/10 sm:flex-row sm:items-center sm:p-5">
                     <div className="flex min-w-0 items-start gap-3">
                       <div className="rounded-xl bg-blue-500/10 p-3 ring-1 ring-blue-500/15">
                         <BookOpen className="h-5 w-5 text-blue-600 dark:text-blue-400" />
@@ -1888,7 +1888,7 @@ export default function StudentLearningSchedulePage() {
               ))}
             </div>
           ) : (
-            <div className="relative overflow-hidden rounded-3xl border border-dashed border-emerald-600/25 bg-white/60 px-5 py-12 text-center dark:bg-slate-900/50">
+            <div className="relative overflow-hidden rounded-2xl border border-dashed border-emerald-600/25 bg-white/60 px-5 py-12 text-center dark:bg-slate-900/50">
               <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 h-40 w-72 -translate-x-1/2 rounded-full bg-emerald-400/15 blur-3xl" />
 
               <div className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/10 ring-1 ring-emerald-500/20">
@@ -2076,7 +2076,7 @@ export default function StudentLearningSchedulePage() {
                       disabled={!canStart || isStarting}
                       className={`relative mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none ${
                         item.can_attempt
-                          ? "border-emerald-500/60 bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-700/20 hover:from-emerald-600 hover:to-teal-700"
+                          ? "border-emerald-500/60 text-white shadow-md shadow-emerald-700/20 "
                           : "border-border bg-muted text-muted-foreground"
                       }`}
                     >
@@ -2097,7 +2097,7 @@ export default function StudentLearningSchedulePage() {
               })}
             </div>
           ) : (
-            <div className="relative overflow-hidden rounded-3xl border border-dashed border-emerald-600/25 bg-white/60 px-5 py-10 text-center dark:bg-slate-900/50">
+            <div className="relative overflow-hidden rounded-2xl border border-dashed border-emerald-600/25 bg-white/60 px-5 py-10 text-center dark:bg-slate-900/50">
               <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 h-36 w-64 -translate-x-1/2 rounded-full bg-teal-400/15 blur-3xl" />
 
               <div className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/10 ring-1 ring-emerald-500/15">
@@ -2126,7 +2126,7 @@ export default function StudentLearningSchedulePage() {
         </section>
 
         {/* FOOTER NOTE */}
-        <div className="relative overflow-hidden rounded-2xl border border-blue-500/20 bg-gradient-to-r from-blue-500/[0.07] via-sky-500/[0.04] to-emerald-500/[0.06] p-4">
+        <div className="relative overflow-hidden rounded-2xl border border-blue-500/20 p-4">
           <div className="flex items-start gap-3">
             <Lock className="mt-0.5 h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" />
             <div>

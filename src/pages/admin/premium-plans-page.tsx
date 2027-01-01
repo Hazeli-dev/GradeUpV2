@@ -512,7 +512,7 @@ export default function AdminPremiumPlansPage() {
       </DecorLayer>
 
       {/* HEADER */}
-      <div className="gu-reveal relative overflow-hidden rounded-3xl border border-emerald-200/70 bg-gradient-to-br from-emerald-100/80 via-white/70 to-teal-100/70 p-5 shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-emerald-900/40 dark:from-emerald-950/60 dark:via-slate-900/60 dark:to-teal-950/50 sm:p-6">
+      <div className="gu-reveal relative overflow-hidden rounded-2xl border border-emerald-200/70 p-5 shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-emerald-900/40 sm:p-6 bg-white dark:bg-slate-900">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-hidden"
@@ -520,7 +520,7 @@ export default function AdminPremiumPlansPage() {
           <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-emerald-400/30 opacity-50 dark:bg-emerald-500/15" />
           <div className="absolute -bottom-24 left-1/3 h-52 w-52 rounded-full bg-teal-400/20 opacity-50 dark:bg-teal-500/10" />
           <div className="absolute -right-10 top-6 h-40 w-40 rounded-full border border-emerald-400/30 dark:border-emerald-400/10" />
-          <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent dark:via-emerald-500/30" />
+          <div className="absolute inset-x-6 top-0 h-px" />
         </div>
 
         <div className="relative">
@@ -562,7 +562,7 @@ export default function AdminPremiumPlansPage() {
           <div className="pointer-events-none absolute -bottom-20 left-1/4 h-40 w-40 rounded-full bg-teal-400/15 opacity-50 dark:bg-teal-500/10" />
 
           <div className="relative flex min-w-0 items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-700/25">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-white shadow-lg shadow-emerald-700/25 bg-teal-700">
               <Crown className="h-6 w-6" />
             </div>
 
@@ -802,7 +802,7 @@ export default function AdminPremiumPlansPage() {
         ) : (
           <Card className={`overflow-hidden ${panelSurface}`}>
             {/* TABLE HEADER */}
-            <div className="flex flex-col gap-1 border-b border-emerald-100 bg-gradient-to-r from-emerald-50/80 via-transparent to-teal-50/60 px-4 py-3 dark:border-emerald-900/30 dark:from-emerald-950/30 dark:to-teal-950/20 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <div className="flex flex-col gap-1 border-b border-emerald-100 px-4 py-3 dark:border-emerald-900/30 sm:flex-row sm:items-center sm:justify-between sm:px-5">
               <div className="flex items-center gap-2">
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-950">
                   <Package className="h-4 w-4 text-emerald-600" />
@@ -858,7 +858,7 @@ export default function AdminPremiumPlansPage() {
                           <div
                             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
                               item.is_active
-                                ? "bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-700/20"
+                                ? "text-white shadow-md shadow-emerald-700/20"
                                 : "bg-muted text-muted-foreground"
                             }`}
                           >
@@ -989,7 +989,7 @@ export default function AdminPremiumPlansPage() {
                 <div key={item.id} className="space-y-3 p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-start gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-700/20">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white shadow-md shadow-emerald-700/20 bg-teal-700">
                         <Crown className="h-5 w-5" />
                       </div>
                       <div className="min-w-0">
@@ -1106,7 +1106,7 @@ export default function AdminPremiumPlansPage() {
             </div>
 
             {/* TABLE FOOTER */}
-            <div className="flex flex-col gap-1 border-t border-emerald-100 bg-gradient-to-r from-emerald-50/70 via-transparent to-teal-50/60 px-4 py-3 dark:border-emerald-900/30 dark:from-emerald-950/25 dark:to-teal-950/20 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <div className="flex flex-col gap-1 border-t border-emerald-100 px-4 py-3 dark:border-emerald-900/30 sm:flex-row sm:items-center sm:justify-between sm:px-5">
               <p className="text-[11px] text-muted-foreground">
                 Menampilkan {filteredItems.length} paket
               </p>
@@ -1133,12 +1133,12 @@ export default function AdminPremiumPlansPage() {
             <>
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-500"
+                className="pointer-events-none absolute inset-x-0 top-0 z-10 h-1"
               />
 
               <DialogHeader className="border-b border-emerald-100 px-5 py-4 text-left dark:border-emerald-900/30 sm:px-6">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-700/20">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white shadow-md shadow-emerald-700/20 bg-teal-700">
                     {draft.id ? (
                       <Pencil className="h-5 w-5" />
                     ) : (
@@ -1467,7 +1467,7 @@ export default function AdminPremiumPlansPage() {
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between gap-3 rounded-lg border border-emerald-200/70 bg-gradient-to-br from-emerald-50/60 to-transparent p-4 dark:border-emerald-900/40 dark:from-emerald-950/20">
+                  <div className="flex items-center justify-between gap-3 rounded-lg border border-emerald-200/70 p-4 dark:border-emerald-900/40">
                     <div className="flex min-w-0 items-center gap-3">
                       <div
                         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
@@ -1529,7 +1529,7 @@ export default function AdminPremiumPlansPage() {
                 </section>
               </div>
 
-              <DialogFooter className="border-t border-emerald-100 bg-gradient-to-r from-emerald-50/60 via-transparent to-teal-50/50 px-5 py-4 dark:border-emerald-900/30 dark:from-emerald-950/20 dark:to-teal-950/15 sm:px-6">
+              <DialogFooter className="border-t border-emerald-100 px-5 py-4 dark:border-emerald-900/30 sm:px-6">
                 <Button
                   variant="outline"
                   onClick={() => {
@@ -1569,7 +1569,7 @@ export default function AdminPremiumPlansPage() {
 
       {/* INFORMATION */}
       {!loading && !error && items.length > 0 && (
-        <div className="flex items-start gap-3 rounded-xl border border-amber-500/25 bg-gradient-to-br from-amber-50/80 to-amber-500/5 p-4 shadow-sm dark:from-amber-950/20 dark:to-amber-500/5">
+        <div className="flex items-start gap-3 rounded-xl border border-amber-500/25 p-4 shadow-sm">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600">
             <AlertTriangle className="h-4 w-4" />
           </div>

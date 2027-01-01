@@ -5,7 +5,7 @@ import { ThemeToggle } from "@/components/shared/theme-toggle";
 
 export function AuthLayout() {
   return (
-    <div className="grid min-h-screen lg:grid-cols-2 bg-background">
+    <div className="grid min-h-screen bg-[#f5f7f4] dark:bg-[#0c1a16] lg:grid-cols-[1.05fr_0.95fr]">
       {/* Sisi Kiri: Form Auth */}
       <div className="flex flex-col px-5 py-6 sm:px-10">
         <div className="flex items-center justify-between">
@@ -21,7 +21,7 @@ export function AuthLayout() {
           </div>
         </div>
 
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
+        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8">
           <Outlet />
         </div>
 
@@ -31,15 +31,15 @@ export function AuthLayout() {
       </div>
 
       {/* Sisi Kanan: Banner Promosi */}
-      <aside className="relative hidden overflow-hidden bg-brand-gradient p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-white/10 blur-2xl" />
-        <div className="absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-accent/30 blur-3xl" />
+      <aside className="relative hidden overflow-hidden bg-[#08332b] p-12 text-white lg:flex lg:flex-col lg:justify-between">
+        
+        
         
         <div className="relative">
-          <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider backdrop-blur">
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-300">
             Belajar. Berlatih. Naik kelas.
-          </span>
-          <h2 className="mt-6 max-w-md text-4xl font-extrabold leading-tight tracking-tight">
+          </p>
+          <h2 className="mt-4 max-w-md text-[2rem] font-extrabold leading-tight tracking-tight">
             Naik kelas lebih cepat bersama GradeUp.
           </h2>
           <p className="mt-4 max-w-md text-white/80">
@@ -48,8 +48,8 @@ export function AuthLayout() {
         </div>
 
         <div className="relative space-y-4">
-          <div className="glass flex items-center gap-4 rounded-2xl !border-white/20 !bg-white/10 p-4 text-white">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20">
+          <div className="flex items-center gap-4 rounded-2xl border border-white/15 bg-white/5 p-4 text-white">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#dcf3e6] text-[#047857]">
               <BookOpenCheck className="h-5 w-5" />
             </span>
             <div>
@@ -58,8 +58,8 @@ export function AuthLayout() {
             </div>
           </div>
 
-          <div className="glass flex items-center gap-4 rounded-2xl !border-white/20 !bg-white/10 p-4 text-white">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20">
+          <div className="flex items-center gap-4 rounded-2xl border border-white/15 bg-white/5 p-4 text-white">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e0f0fe] text-[#0369a1]">
               <Timer className="h-5 w-5" />
             </span>
             <div>
@@ -68,8 +68,8 @@ export function AuthLayout() {
             </div>
           </div>
 
-          <div className="glass flex items-center gap-4 rounded-2xl !border-white/20 !bg-white/10 p-4 text-white">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20">
+          <div className="flex items-center gap-4 rounded-2xl border border-white/15 bg-white/5 p-4 text-white">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#fef3c7] text-[#b45309]">
               <BarChart3 className="h-5 w-5" />
             </span>
             <div>

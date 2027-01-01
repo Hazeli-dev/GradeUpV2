@@ -168,7 +168,7 @@ export default function TkaPortalPage() {
   return (
     <div className="space-y-6">
       {/* Hero portal — gaya B: cerah, mint/krem, hijau tua. */}
-      <div className="gu-ops-card relative overflow-hidden p-6 sm:p-8">
+      <div className="gu-ops-card relative overflow-hidden bg-white p-5 dark:bg-slate-900 sm:p-6">
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="max-w-3xl">
             <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-teal-700 dark:text-emerald-300">
@@ -186,12 +186,7 @@ export default function TkaPortalPage() {
               {TKA_TRYOUT_GRATIS} gratis; set latihan dan tryout lainnya
               khusus Premium.
             </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Badge variant="muted">{subjects.length} mata pelajaran</Badge>
-              <Badge variant="muted">{jumlahTopikPortal} topik</Badge>
-              <Badge variant="muted">{jumlahSetPortal} set latihan</Badge>
-              <Badge variant="muted">{jumlahTryoutPortal} tryout</Badge>
-            </div>
+
           </div>
           <div className="grid shrink-0 grid-cols-3 gap-2 text-center sm:w-64 lg:w-80">
             {[
@@ -299,40 +294,40 @@ export default function TkaPortalPage() {
       </div>
 
       {/* Tiga jalur */}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-3 md:grid-cols-3">
         <Card className="gu-ops-card">
-          <CardHeader className="pb-2">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-700 text-white dark:bg-emerald-500 dark:text-slate-950">
+          <CardHeader className="flex-row items-center gap-3 space-y-0 p-4 pb-0">
+            <div className="gu-icon-chip gu-chip-emerald shrink-0">
               <BookOpen className="h-5 w-5" />
             </div>
-            <CardTitle className="pt-2 text-lg">1 · Materi</CardTitle>
+            <CardTitle className="text-base font-extrabold tracking-tight">1 · Materi</CardTitle>
           </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
+          <CardContent className="p-4 pt-2 text-[13px] leading-relaxed text-muted-foreground">
             Ringkasan konsep, cara pengerjaan, contoh soal, dan ringkasan —
             bukan video. Pilih satu topik di bawah untuk mulai membaca.
           </CardContent>
         </Card>
         <Card className="gu-ops-card">
-          <CardHeader className="pb-2">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950">
+          <CardHeader className="flex-row items-center gap-3 space-y-0 p-4 pb-0">
+            <div className="gu-icon-chip gu-chip-blue shrink-0">
               <PenLine className="h-5 w-5" />
             </div>
-            <CardTitle className="pt-2 text-lg">2 · Latihan</CardTitle>
+            <CardTitle className="text-base font-extrabold tracking-tight">2 · Latihan</CardTitle>
           </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
+          <CardContent className="p-4 pt-2 text-[13px] leading-relaxed text-muted-foreground">
             15 soal per level (5 Pilihan Ganda, 5 Benar/Salah, 5 Jawaban
             Ganda) dalam satu halaman, tanpa timer. Ada 3 level per topik:
             Mudah, Sedang, dan Sukar.
           </CardContent>
         </Card>
         <Card className="gu-ops-card">
-          <CardHeader className="pb-2">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500 text-white dark:bg-amber-400 dark:text-slate-950">
+          <CardHeader className="flex-row items-center gap-3 space-y-0 p-4 pb-0">
+            <div className="gu-icon-chip gu-chip-gold shrink-0">
               <Trophy className="h-5 w-5" />
             </div>
-            <CardTitle className="pt-2 text-lg">3 · Tryout</CardTitle>
+            <CardTitle className="text-base font-extrabold tracking-tight">3 · Tryout</CardTitle>
           </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
+          <CardContent className="p-4 pt-2 text-[13px] leading-relaxed text-muted-foreground">
             {TKA_JUMLAH_TRYOUT} tryout ({TKA_TRYOUT_NAMES[0]} sampai{" "}
             {TKA_TRYOUT_NAMES[TKA_TRYOUT_NAMES.length - 1]}), masing-masing{" "}
             {subject.tryoutJumlahSoal} soal dalam {subject.tryoutDurasiMenit} menit. Isi
@@ -344,7 +339,7 @@ export default function TkaPortalPage() {
 
       {/* Daftar topik per kelompok */}
       {groups.length === 0 && (
-        <p className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+        <p className="rounded-2xl border border-dashed bg-white p-5 text-center text-sm text-muted-foreground dark:bg-slate-900">
           Tidak ada topik yang cocok dengan “{query}”. Coba kata kunci lain.
         </p>
       )}
@@ -363,7 +358,7 @@ export default function TkaPortalPage() {
                 <Card key={topic.slug} className="card-premium group flex h-full flex-col overflow-hidden border-emerald-100 transition-shadow hover:shadow-md dark:border-emerald-900/60">
                   {/* Kepala kartu: satu baris — nomor, kelompok, akses.
                       Badge tidak lagi bertumpuk di pojok. */}
-                  <div className="flex min-h-16 items-center gap-2.5 border-b border-emerald-900/[0.06] bg-emerald-50 px-4 py-3 text-teal-900 dark:border-white/10 dark:bg-emerald-950/40 dark:text-emerald-100">
+                  <div className="flex items-center gap-2.5 border-b border-[#e2eae3] bg-white px-4 py-3 text-teal-900 dark:border-white/10 dark:bg-slate-900 dark:text-emerald-100">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/95 text-sm font-extrabold text-emerald-800">
                       {topic.nomor}
                     </span>
@@ -379,10 +374,10 @@ export default function TkaPortalPage() {
                       <TkaAksesBadge gratis={false} />
                     )}
                   </div>
-                  <CardContent className="flex flex-1 flex-col gap-3 bg-gradient-to-b from-emerald-50/60 to-white p-4 dark:from-emerald-950/30 dark:to-transparent sm:p-5">
+                  <CardContent className="flex flex-1 flex-col gap-3 p-4">
                     <div>
-                      <h3 className="min-h-12 break-words font-extrabold leading-snug group-hover:text-teal-800 dark:group-hover:text-emerald-300">{topic.judul}</h3>
-                      <p className="mt-1 min-h-16 text-sm leading-relaxed text-muted-foreground">
+                      <h3 className="break-words font-extrabold leading-snug group-hover:text-teal-800 dark:group-hover:text-emerald-300">{topic.judul}</h3>
+                      <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
                         {topic.deskripsi}
                       </p>
                     </div>
@@ -447,7 +442,7 @@ export default function TkaPortalPage() {
                       : `Lihat daftar tryout ${name}`
                 }
                 className={cn(
-                  "card-premium group flex h-full items-center gap-3 overflow-hidden rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50/80 to-white p-4 transition-shadow hover:shadow-md dark:border-amber-900/50 dark:from-amber-950/30 dark:to-transparent",
+                  "card-premium group flex h-full items-center gap-3 overflow-hidden rounded-2xl border border-amber-100 p-4 transition-shadow hover:shadow-md dark:border-amber-900/50",
                   belumTersedia && "opacity-70"
                 )}
               >

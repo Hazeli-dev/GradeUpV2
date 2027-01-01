@@ -757,7 +757,7 @@ export default function ExamAttemptPage() {
       <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
         <Card className="gu-ops-card w-full max-w-2xl overflow-hidden">
           <div className="bg-emerald-50 px-6 py-10 text-center text-slate-950 dark:bg-emerald-500/10 dark:text-white sm:px-10">
-            <div className="gu-icon-chip mx-auto mb-4 h-20 w-20">
+            <div className="gu-icon-chip gu-chip-gold mx-auto mb-4 h-16 w-16">
               {finalPassed ? (
                 <Trophy className="h-10 w-10" />
               ) : (
@@ -769,7 +769,7 @@ export default function ExamAttemptPage() {
               Ujian selesai
             </Badge>
 
-            <h1 className="mt-4 text-2xl font-black tracking-tight sm:text-3xl">
+            <h1 className="mt-4 text-2xl font-extrabold tracking-tight">
               {finalPassed
                 ? "Selamat, kamu berhasil!"
                 : "Ujian berhasil dikumpulkan"}

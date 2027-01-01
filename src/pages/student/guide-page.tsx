@@ -75,7 +75,7 @@ export default function GuidePage() {
         description="Kenalan lagi dengan cara belajar di GradeUp, kapan saja kamu mau."
       />
 
-      <Card className="rounded-3xl border-emerald-400/30 bg-gradient-to-br from-[#fdf6e3] to-emerald-50 p-6 dark:from-slate-900 dark:to-emerald-950/40 sm:p-8">
+      <Card className="rounded-2xl border-emerald-400/30 p-6 sm:p-8 bg-white dark:bg-slate-900">
         <h2 className="text-xl font-black">Tur panduan langkah demi langkah</h2>
         <p className="mt-2 max-w-2xl text-sm leading-7 text-muted-foreground">
           Tujuh langkah singkat yang menyorot menu aslinya satu per satu:
@@ -90,7 +90,7 @@ export default function GuidePage() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         {TOPICS.map((topic) => (
-          <Card key={topic.title} className="rounded-3xl p-5">
+          <Card key={topic.title} className="rounded-2xl p-5">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-500/15 dark:bg-emerald-950/50 dark:text-emerald-400">
               <topic.icon className="h-5 w-5" />
             </div>

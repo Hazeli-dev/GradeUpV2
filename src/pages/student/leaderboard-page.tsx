@@ -66,7 +66,7 @@ const PODIUM_STYLES = [
     label: "Juara 1",
     icon: Crown,
     iconClass: "text-amber-400",
-    card: "border-amber-300/70 bg-gradient-to-b from-amber-50 via-white to-white dark:border-amber-800/60 dark:from-amber-950/40 dark:via-slate-900 dark:to-slate-900",
+    card: "border-amber-300/70 dark:border-amber-800/60",
   },
   {
     ring: "ring-slate-300",
@@ -74,7 +74,7 @@ const PODIUM_STYLES = [
     label: "Juara 2",
     icon: Medal,
     iconClass: "text-slate-400",
-    card: "border-slate-300/70 bg-gradient-to-b from-slate-50 via-white to-white dark:border-slate-700 dark:from-slate-800/60 dark:via-slate-900 dark:to-slate-900",
+    card: "border-slate-300/70 dark:border-slate-700",
   },
   {
     ring: "ring-orange-300",
@@ -82,7 +82,7 @@ const PODIUM_STYLES = [
     label: "Juara 3",
     icon: Medal,
     iconClass: "text-orange-400",
-    card: "border-orange-300/70 bg-gradient-to-b from-orange-50 via-white to-white dark:border-orange-900/60 dark:from-orange-950/40 dark:via-slate-900 dark:to-slate-900",
+    card: "border-orange-300/70 dark:border-orange-900/60",
   },
 ] as const;
 
@@ -110,7 +110,7 @@ export default function LeaderboardPage() {
   if (!board) {
     return (
       <div className="mx-auto flex min-h-[55vh] w-full max-w-xl items-center justify-center px-4">
-        <Card className="card-premium w-full rounded-3xl">
+        <Card className="card-premium w-full rounded-2xl">
           <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
               <AlertCircle className="h-7 w-7" />
@@ -144,7 +144,7 @@ export default function LeaderboardPage() {
   return (
     <div className="mx-auto w-full max-w-[1600px] space-y-6 px-1 pb-12 sm:px-2 sm:space-y-8">
       {/* Judul + musim */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-600 p-6 text-white shadow-lg sm:p-8">
+      <div className="relative overflow-hidden rounded-2xl p-6 text-white shadow-lg sm:p-8 bg-teal-700">
         <span
           aria-hidden="true"
           className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-amber-300/25 blur-3xl"
@@ -186,7 +186,7 @@ export default function LeaderboardPage() {
       </div>
 
       {board.entries.length === 0 ? (
-        <Card className="card-premium rounded-3xl">
+        <Card className="card-premium rounded-2xl">
           <CardContent className="flex flex-col items-center gap-3 p-10 text-center">
             <Trophy className="h-10 w-10 text-amber-400" />
             <h2 className={cn("font-bold", headingText)}>
@@ -210,7 +210,7 @@ export default function LeaderboardPage() {
                 <Card
                   key={entry.rank}
                   className={cn(
-                    "relative overflow-hidden rounded-3xl border shadow-sm",
+                    "relative overflow-hidden rounded-2xl border shadow-sm",
                     style.card,
                     entry.isMe &&
                       "outline outline-2 outline-emerald-500"
@@ -266,7 +266,7 @@ export default function LeaderboardPage() {
           </div>
 
           {/* Daftar peringkat */}
-          <Card className="card-premium overflow-hidden rounded-3xl">
+          <Card className="card-premium overflow-hidden rounded-2xl">
             <CardContent className="p-0">
               <ol className="divide-y divide-emerald-100/80 dark:divide-slate-800">
                 {board.entries.map((entry) => (
@@ -326,7 +326,7 @@ export default function LeaderboardPage() {
           </Card>
 
           {board.me && !meInList && (
-            <Card className="rounded-3xl border border-emerald-300/70 bg-emerald-50/80 shadow-sm dark:border-emerald-800/60 dark:bg-emerald-950/30">
+            <Card className="rounded-2xl border border-emerald-300/70 bg-emerald-50/80 shadow-sm dark:border-emerald-800/60 dark:bg-emerald-950/30">
               <CardContent className="flex items-center justify-between gap-3 p-5">
                 <div>
                   <p

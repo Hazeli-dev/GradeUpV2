@@ -121,11 +121,11 @@ function GoldSeal() {
       </div>
       <div className="relative -mt-3 flex gap-1">
         <div
-          className="h-14 w-7 bg-gradient-to-b from-[#e8b10e] to-[#9a6b00]"
+          className="h-14 w-7 bg-[#c9930a]"
           style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%)", transform: "rotate(14deg)" }}
         />
         <div
-          className="h-14 w-7 bg-gradient-to-b from-[#d99a06] to-[#7d5600]"
+          className="h-14 w-7 bg-[#b57f06]"
           style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%)", transform: "rotate(-14deg)" }}
         />
       </div>

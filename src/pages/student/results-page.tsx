@@ -119,7 +119,7 @@ const GLASS =
 
 // Tombol utama emerald.
 const BTN_PRIMARY =
-  "bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-700/20 hover:from-emerald-600 hover:to-teal-700 hover:text-white focus-visible:ring-2 focus-visible:ring-emerald-500/50";
+  "text-white shadow-md shadow-emerald-700/20 hover:text-white focus-visible:ring-2 focus-visible:ring-emerald-500/50 bg-teal-700";
 
 // Animasi ringan. Dimatikan otomatis jika prefers-reduced-motion aktif.
 const PAGE_STYLES = `
@@ -657,7 +657,7 @@ export default function ResultsPage() {
         </div>
 
         {/* INTRODUCTION */}
-        <Card className="relative overflow-hidden rounded-3xl border-emerald-400/20 bg-white dark:bg-slate-900 p-5 text-slate-950 dark:text-white  dark:border-emerald-400/20 dark:from-emerald-700 dark:via-emerald-900 dark:to-teal-950 sm:p-6">
+        <Card className="relative overflow-hidden rounded-2xl border-emerald-400/20 bg-white dark:bg-slate-900 p-5 text-slate-950 dark:text-white  dark:border-emerald-400/20 sm:p-6">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
@@ -667,7 +667,7 @@ export default function ResultsPage() {
             <div className="absolute -bottom-24 left-1/3 h-52 w-52 rounded-full bg-teal-300/20" />
             <div className="absolute -right-10 bottom-2 h-32 w-32 rounded-full border border-emerald-900/10 dark:border-white/10" />
             <div className="absolute -right-24 -bottom-6 h-52 w-52 rounded-full border border-emerald-900/10 dark:border-white/10" />
-            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+            <div className="absolute inset-x-0 top-0 h-px" />
           </div>
 
           <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -696,7 +696,7 @@ export default function ResultsPage() {
         </Card>
 
                 {/* ULANGI SOAL YANG SALAH */}
-        <Card className="relative overflow-hidden rounded-3xl border-amber-400/30 bg-gradient-to-br from-amber-50 to-emerald-50 p-5 dark:from-amber-950/40 dark:to-emerald-950/40 sm:p-6">
+        <Card className="relative overflow-hidden rounded-2xl border-amber-400/30 p-5 sm:p-6 bg-white dark:bg-slate-900">
           <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
@@ -818,7 +818,7 @@ export default function ResultsPage() {
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px"
           />
 
           <div className="relative flex flex-col gap-3 border-b border-emerald-900/10 p-5 dark:border-emerald-400/10 sm:flex-row sm:items-center sm:justify-between">
@@ -1041,7 +1041,7 @@ export default function ResultsPage() {
         </Card>
 
         {/* LEARNING GUIDANCE */}
-        <div className="relative overflow-hidden rounded-2xl border border-blue-500/20 bg-gradient-to-r from-blue-500/[0.08] via-sky-500/[0.04] to-emerald-500/[0.07] p-4 sm:p-5">
+        <div className="relative overflow-hidden rounded-2xl border border-blue-500/20 p-4 sm:p-5">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-blue-400/15 blur-3xl"
@@ -1080,7 +1080,7 @@ export default function ResultsPage() {
         }}
       >
         {selectedResult && (
-          <DialogContent className="max-h-[90vh] overflow-y-auto border-emerald-900/10 bg-gradient-to-b from-white to-emerald-50/70 dark:border-emerald-400/10 dark:from-slate-900 dark:to-[#0a1f1b] sm:max-w-3xl">
+          <DialogContent className="max-h-[90vh] overflow-y-auto border-emerald-900/10 dark:border-emerald-400/10 sm:max-w-3xl">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-lg font-black">
                 <Award className="h-5 w-5 text-emerald-600" />
@@ -1093,7 +1093,7 @@ export default function ResultsPage() {
             </DialogHeader>
 
             {/* SCORE SUMMARY */}
-            <div className="relative grid grid-cols-3 gap-2 overflow-hidden rounded-xl border border-emerald-500/20 bg-gradient-to-br from-emerald-500/10 via-white/50 to-teal-500/10 p-3 text-center dark:via-slate-900/40 sm:gap-3 sm:p-4">
+            <div className="relative grid grid-cols-3 gap-2 overflow-hidden rounded-xl border border-emerald-500/20 p-3 text-center sm:gap-3 sm:p-4">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-emerald-400/15 blur-2xl"

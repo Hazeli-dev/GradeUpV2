@@ -196,7 +196,7 @@ export function EducationOnboardingBanner() {
     <div
       role="status"
       data-gradeup-education-onboarding="true"
-      className="border-b border-emerald-200 bg-gradient-to-r from-emerald-100 via-[#fdf6e3] to-emerald-100 px-4 py-4 shadow-sm dark:border-emerald-900 dark:from-emerald-950 dark:via-emerald-900/70 dark:to-emerald-950"
+      className="border-b border-emerald-200 px-4 py-4 shadow-sm dark:border-emerald-900"
     >
       <div className="mx-auto flex max-w-4xl flex-col items-center gap-3 text-center">
         <p className="flex items-center gap-2 text-base font-black text-teal-950 dark:text-emerald-50">

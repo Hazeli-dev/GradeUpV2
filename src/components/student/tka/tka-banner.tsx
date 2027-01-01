@@ -72,11 +72,11 @@ export function TkaBanner() {
   if (!visible) return null;
 
   return (
-    <Card className="relative overflow-hidden rounded-3xl border border-emerald-300/60 bg-gradient-to-r from-emerald-100/90 via-white to-amber-50/80 shadow-[0_14px_40px_-26px_rgba(15,118,110,0.45)] dark:border-emerald-800/50 dark:from-emerald-950/60 dark:via-slate-900/85 dark:to-slate-900/85">
-      <span aria-hidden="true" className="pointer-events-none absolute inset-y-4 left-0 w-1.5 rounded-r-full bg-gradient-to-b from-teal-600 to-emerald-400" />
+    <Card className="relative overflow-hidden rounded-2xl border border-emerald-300/60 shadow-[0_14px_40px_-26px_rgba(15,118,110,0.45)] dark:border-emerald-800/50 bg-white dark:bg-slate-900">
+      <span aria-hidden="true" className="pointer-events-none absolute inset-y-4 left-0 w-1.5 rounded-r-full" />
       <CardContent className="relative flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-700 to-emerald-500 text-white shadow-md shadow-teal-700/25 dark:from-emerald-500 dark:to-teal-400 dark:text-slate-950">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white shadow-md shadow-teal-700/25 dark:text-slate-950 bg-teal-700">
             <GraduationCap className="h-6 w-6" />
           </div>
           <div className="min-w-0">

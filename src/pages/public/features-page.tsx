@@ -168,7 +168,7 @@ export default function FeaturesPage() {
       <FeaturesStyles />
 
       {/* HERO */}
-      <section className="relative isolate overflow-hidden border-b border-emerald-300/40 bg-gradient-to-br from-[#c9ecd8] via-[#e6f5ec] to-[#b9e4cc] dark:border-emerald-900/30 dark:from-[#0b2418] dark:via-[#0e2b1c] dark:to-[#0a2a20]">
+      <section className="relative isolate overflow-hidden border-b border-emerald-300/40 dark:border-emerald-900/30 bg-[#f5f7f4] dark:bg-[#0c1a16]">
         <DecorLayer>
           <GridPattern />
           <div className="gu-drift absolute -right-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-emerald-400/55 blur-[100px] dark:bg-emerald-500/25" />
@@ -176,7 +176,7 @@ export default function FeaturesPage() {
           <div className="absolute left-1/2 top-1/3 h-72 w-[36rem] -translate-x-1/2 rounded-full bg-emerald-300/40 blur-[110px] dark:bg-emerald-600/15" />
           <div className="absolute right-[7%] top-20 h-72 w-72 rounded-full border border-emerald-400/45 dark:border-emerald-400/10" />
           <div className="absolute right-[11%] top-28 h-48 w-48 rounded-full border border-teal-400/45 dark:border-teal-400/10" />
-          <div className="absolute -left-10 bottom-24 h-40 w-40 rotate-12 rounded-[2rem] border border-teal-400/45 bg-gradient-to-br from-white/70 to-emerald-200/30 dark:border-teal-400/20 dark:from-white/5" />
+          <div className="absolute -left-10 bottom-24 h-40 w-40 rotate-12 rounded-2xl border border-teal-400/45 dark:border-teal-400/20 bg-white dark:bg-slate-900" />
           <div className="absolute bottom-16 right-[30%] h-14 w-14 -rotate-12 rounded-2xl bg-emerald-500/25 dark:bg-emerald-400/10" />
         </DecorLayer>
 
@@ -249,14 +249,14 @@ export default function FeaturesPage() {
       {/* DAFTAR FITUR */}
       <section
         id="daftar-fitur"
-        className="relative isolate scroll-mt-24 overflow-hidden bg-gradient-to-b from-[#b9e4cc] via-[#eaf6ef] to-[#d3eddf] dark:from-[#0a2a20] dark:via-[#0b1c13] dark:to-[#0c2418]"
+        className="relative isolate scroll-mt-24 overflow-hidden bg-[#f5f7f4] dark:bg-[#0c1a16]"
       >
         <DecorLayer>
           <GridPattern dots />
           <div className="gu-drift absolute -right-40 top-20 h-[26rem] w-[26rem] rounded-full bg-teal-300/55 blur-3xl dark:bg-teal-600/20" />
           <div className="gu-drift-rev absolute -left-40 bottom-10 h-[24rem] w-[24rem] rounded-full bg-emerald-300/55 blur-3xl dark:bg-emerald-600/20" />
           <div className="absolute right-[8%] top-10 h-40 w-40 rotate-12 rounded-[2.5rem] border border-emerald-400/45 dark:border-emerald-500/10" />
-          <div className="absolute bottom-16 left-[6%] h-24 w-24 -rotate-12 rounded-3xl border border-teal-400/45 bg-gradient-to-br from-white/70 to-emerald-200/30 dark:border-teal-500/20 dark:from-white/5" />
+          <div className="absolute bottom-16 left-[6%] h-24 w-24 -rotate-12 rounded-2xl border border-teal-400/45 dark:border-teal-500/20 bg-white dark:bg-slate-900" />
         </DecorLayer>
 
         <div className="container py-20 sm:py-24">
@@ -307,7 +307,7 @@ export default function FeaturesPage() {
       </section>
 
       {/* DETAIL FITUR */}
-      <section className="relative isolate overflow-hidden border-y border-emerald-300/40 bg-gradient-to-b from-[#d3eddf] via-[#c3e8d3] to-[#d8f0e2] py-20 dark:border-emerald-900/30 dark:from-[#0c2418] dark:via-[#0e2a1b] dark:to-[#0b2016] sm:py-24">
+      <section className="relative isolate overflow-hidden border-y border-emerald-300/40 py-20 dark:border-emerald-900/30 sm:py-24 bg-[#f5f7f4] dark:bg-[#0c1a16]">
         <DecorLayer>
           <GridPattern />
           <div className="gu-drift absolute left-1/2 -top-32 h-[30rem] w-[44rem] -translate-x-1/2 rounded-full bg-emerald-400/50 blur-[110px] dark:bg-emerald-500/20" />
@@ -332,7 +332,7 @@ export default function FeaturesPage() {
               >
                 <div
                   className={cn(
-                    "grid items-center gap-8 overflow-hidden rounded-3xl border border-emerald-200/70 bg-card/90 p-6 shadow-[0_16px_44px_-26px_rgba(15,118,110,0.4)] ring-1 ring-emerald-900/[0.04] backdrop-blur-sm transition-all duration-300 hover:shadow-[0_28px_64px_-28px_rgba(15,118,110,0.5)] dark:border-emerald-900/40 dark:ring-white/5 sm:p-9 lg:grid-cols-2 lg:gap-12 lg:p-10",
+                    "grid items-center gap-8 overflow-hidden rounded-2xl border border-emerald-200/70 bg-card/90 p-6 shadow-[0_16px_44px_-26px_rgba(15,118,110,0.4)] ring-1 ring-emerald-900/[0.04] backdrop-blur-sm transition-all duration-300 hover:shadow-[0_28px_64px_-28px_rgba(15,118,110,0.5)] dark:border-emerald-900/40 dark:ring-white/5 sm:p-9 lg:grid-cols-2 lg:gap-12 lg:p-10",
                     index % 2 === 1 &&
                       "lg:[&>*:first-child]:order-2"
                   )}
@@ -405,7 +405,7 @@ export default function FeaturesPage() {
                   </div>
 
                   {/* VISUAL FITUR */}
-                  <div className="relative isolate flex min-h-64 items-center justify-center overflow-hidden rounded-2xl border border-emerald-200/70 bg-gradient-to-br from-emerald-100 via-teal-50 to-emerald-200/70 p-8 dark:border-emerald-900/40 dark:from-emerald-950 dark:via-slate-900 dark:to-teal-950 sm:min-h-80">
+                  <div className="relative isolate flex min-h-64 items-center justify-center overflow-hidden rounded-2xl border border-emerald-200/70 p-8 dark:border-emerald-900/40 sm:min-h-80 bg-white dark:bg-slate-900">
                     <DecorLayer>
                       <GridPattern dots />
                       <div className="absolute -right-10 -top-10 h-44 w-44 rounded-full bg-emerald-400/40 blur-3xl dark:bg-emerald-500/15" />
@@ -422,7 +422,7 @@ export default function FeaturesPage() {
                       className="absolute h-36 w-36 rounded-full border border-primary/25 sm:h-48 sm:w-48"
                     />
 
-                    <div className="relative flex h-36 w-36 items-center justify-center rounded-[2rem] border bg-background/80 text-primary shadow-xl backdrop-blur-sm transition-transform duration-500 hover:scale-105 motion-reduce:transition-none motion-reduce:hover:scale-100 sm:h-44 sm:w-44">
+                    <div className="relative flex h-36 w-36 items-center justify-center rounded-2xl border bg-background/80 text-primary shadow-xl backdrop-blur-sm transition-transform duration-500 hover:scale-105 motion-reduce:transition-none motion-reduce:hover:scale-100 sm:h-44 sm:w-44">
                       <feature.icon className="h-16 w-16 sm:h-20 sm:w-20" />
                     </div>
 
@@ -447,13 +447,13 @@ export default function FeaturesPage() {
       </section>
 
       {/* PENGALAMAN BELAJAR */}
-      <section className="relative isolate overflow-hidden bg-gradient-to-b from-[#d8f0e2] via-[#eaf6ef] to-[#d3eddf] dark:from-[#0b2016] dark:via-[#0b1c13] dark:to-[#0d2116]">
+      <section className="relative isolate overflow-hidden bg-[#f5f7f4] dark:bg-[#0c1a16]">
         <DecorLayer>
           <GridPattern dots />
           <div className="gu-drift absolute -left-32 top-10 h-96 w-96 rounded-full bg-emerald-300/60 blur-3xl dark:bg-emerald-600/20" />
           <div className="gu-drift-rev absolute -right-32 bottom-10 h-96 w-96 rounded-full bg-teal-300/60 blur-3xl dark:bg-teal-600/20" />
           <div className="absolute right-[6%] top-12 h-40 w-40 rounded-full border border-emerald-400/45 dark:border-emerald-500/10" />
-          <div className="absolute bottom-16 left-[5%] h-24 w-24 rotate-12 rounded-3xl border border-teal-400/45 dark:border-teal-500/10" />
+          <div className="absolute bottom-16 left-[5%] h-24 w-24 rotate-12 rounded-2xl border border-teal-400/45 dark:border-teal-500/10" />
         </DecorLayer>
 
         <div className="container py-20 sm:py-24">
@@ -484,7 +484,7 @@ export default function FeaturesPage() {
               </div>
             </div>
 
-            <div className="relative overflow-hidden rounded-3xl border border-emerald-200/70 bg-card/90 p-7 shadow-[0_24px_64px_-30px_rgba(15,118,110,0.45)] ring-1 ring-emerald-900/[0.04] backdrop-blur-sm dark:border-emerald-900/40 dark:ring-white/5 sm:p-10">
+            <div className="relative overflow-hidden rounded-2xl border border-emerald-200/70 bg-card/90 p-7 shadow-[0_24px_64px_-30px_rgba(15,118,110,0.45)] ring-1 ring-emerald-900/[0.04] backdrop-blur-sm dark:border-emerald-900/40 dark:ring-white/5 sm:p-10">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-emerald-400/30 blur-3xl dark:bg-emerald-500/15"
@@ -534,14 +534,14 @@ export default function FeaturesPage() {
       </section>
 
       {/* CTA */}
-      <section className="relative isolate overflow-hidden bg-gradient-to-b from-[#d3eddf] to-[#b9e4cc] pb-20 dark:from-[#0d2116] dark:to-[#0a1d14] sm:pb-24">
+      <section className="relative isolate overflow-hidden pb-20 sm:pb-24 bg-[#f5f7f4] dark:bg-[#0c1a16]">
         <DecorLayer>
-          <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-emerald-400/45 to-transparent dark:from-emerald-800/30" />
+          <div className="absolute inset-x-0 bottom-0 h-2/3" />
           <div className="absolute bottom-0 left-1/2 h-72 w-2/3 -translate-x-1/2 rounded-full bg-emerald-400/55 blur-[100px] dark:bg-emerald-500/20" />
         </DecorLayer>
 
         <div className="container">
-          <div className="relative isolate overflow-hidden rounded-3xl border border-emerald-300/20 bg-gradient-to-br from-[#0f3324] via-[#174b34] to-[#1e6842] px-6 py-14 text-center text-white shadow-[0_40px_100px_-40px_rgba(6,78,59,0.65)] ring-1 ring-inset ring-white/10 sm:px-12 sm:py-16">
+          <div className="relative isolate overflow-hidden rounded-2xl border border-emerald-300/20 px-6 py-14 text-center text-white shadow-[0_40px_100px_-40px_rgba(6,78,59,0.65)] ring-1 ring-inset ring-white/10 sm:px-12 sm:py-16 bg-teal-700">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_20%_0%,rgba(52,211,153,0.24),transparent_50%),radial-gradient(circle_at_95%_100%,rgba(20,184,166,0.22),transparent_45%)]"
@@ -551,7 +551,7 @@ export default function FeaturesPage() {
 
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-10 top-0 -z-10 h-px bg-gradient-to-r from-transparent via-emerald-200/60 to-transparent"
+              className="pointer-events-none absolute inset-x-10 top-0 -z-10 h-px"
             />
 
             <div
@@ -571,7 +571,7 @@ export default function FeaturesPage() {
 
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-10 right-[8%] -z-10 hidden h-20 w-20 rotate-12 rounded-3xl border border-white/10 bg-white/5 sm:block"
+              className="pointer-events-none absolute bottom-10 right-[8%] -z-10 hidden h-20 w-20 rotate-12 rounded-2xl border border-white/10 bg-white/5 sm:block"
             />
 
             <div className="relative mx-auto max-w-2xl">

@@ -205,7 +205,7 @@ export default function PublicCoursesPage() {
   );
 
   return (
-    <section className="relative isolate overflow-hidden bg-gradient-to-b from-[#c9ecd8] via-[#e6f5ec] to-[#d3eddf] dark:from-[#0b2418] dark:via-[#0d2a1b] dark:to-[#0c2418]">
+    <section className="relative isolate overflow-hidden bg-[#f5f7f4] dark:bg-[#0c1a16]">
       <CatalogStyles />
 
       <DecorLayer>
@@ -216,11 +216,11 @@ export default function PublicCoursesPage() {
         <div className="absolute -bottom-32 right-1/4 h-96 w-96 rounded-full bg-emerald-300/55 blur-3xl dark:bg-emerald-700/20" />
         <div className="absolute right-[7%] top-16 h-64 w-64 rounded-full border border-emerald-400/45 dark:border-emerald-400/10" />
         <div className="absolute right-[11%] top-24 h-40 w-40 rounded-full border border-teal-400/45 dark:border-teal-400/10" />
-        <div className="absolute -left-10 top-48 h-36 w-36 rotate-12 rounded-[2rem] border border-teal-400/45 bg-gradient-to-br from-white/70 to-emerald-200/30 dark:border-teal-400/20 dark:from-white/5" />
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent dark:via-emerald-500/30" />
+        <div className="absolute -left-10 top-48 h-36 w-36 rotate-12 rounded-2xl border border-teal-400/45 dark:border-teal-400/20 bg-white dark:bg-slate-900" />
+        <div className="absolute inset-x-0 top-0 h-px" />
       </DecorLayer>
 
-      <div className="container py-14 sm:py-20">
+      <div className="container py-10 sm:py-12">
         <div className="gu-reveal">
           <SectionHeading eyebrow="Katalog Materi" title="Jelajahi materi belajar" description="Cari materi berdasarkan kategori dan jenjang. Masuk untuk mulai belajar." />
         </div>

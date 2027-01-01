@@ -162,7 +162,7 @@ const INSET =
 
 // Header card dengan tint emerald lembut.
 const CARD_HEADER =
-  "border-b border-emerald-900/10 bg-gradient-to-r from-emerald-500/[0.08] via-transparent to-transparent dark:border-emerald-400/10";
+  "border-b border-emerald-900/10 dark:border-emerald-400/10";
 
 // Kotak ikon pada header card.
 const ICON_BOX =
@@ -170,7 +170,7 @@ const ICON_BOX =
 
 // Tombol utama emerald.
 const BTN_PRIMARY =
-  "bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-700/20 transition-all hover:from-emerald-600 hover:to-teal-700 hover:text-white focus-visible:ring-2 focus-visible:ring-emerald-500/50 motion-reduce:transition-none";
+  "text-white shadow-md shadow-emerald-700/20 transition-all hover:text-white focus-visible:ring-2 focus-visible:ring-emerald-500/50 motion-reduce:transition-none bg-teal-700";
 
 // Tombol sekunder.
 const BTN_OUTLINE =
@@ -1213,7 +1213,7 @@ export default function StudentSettingsPage() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
       >
-        <div className="absolute inset-0 bg-gradient-to-b from-emerald-50/80 via-transparent to-teal-50/60 dark:from-emerald-950/30 dark:via-transparent dark:to-teal-950/20" />
+        <div className="absolute inset-0" />
 
         <div className="absolute inset-0 opacity-60 [background-image:linear-gradient(to_right,rgba(5,150,105,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(5,150,105,0.07)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,black,transparent)] dark:opacity-40" />
 
@@ -1325,7 +1325,7 @@ export default function StudentSettingsPage() {
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent"
+                className="pointer-events-none absolute inset-x-0 top-0 h-px"
               />
 
               <CardHeader className={cn("relative", CARD_HEADER)}>
@@ -1464,7 +1464,7 @@ export default function StudentSettingsPage() {
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent"
+                className="pointer-events-none absolute inset-x-0 top-0 h-px"
               />
 
               <CardHeader className={cn("relative", CARD_HEADER)}>
@@ -1699,7 +1699,7 @@ export default function StudentSettingsPage() {
             {/* =========================================== */}
 
             <Card className={cn("relative overflow-hidden", GLASS)}>
-              <div className="relative overflow-hidden bg-gradient-to-br from-emerald-500/20 via-teal-500/10 to-transparent">
+              <div className="relative overflow-hidden">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(rgba(5,150,105,0.25)_1px,transparent_1px)] [background-size:20px_20px] [mask-image:linear-gradient(to_bottom_left,black,transparent_65%)]"
@@ -1710,7 +1710,7 @@ export default function StudentSettingsPage() {
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-px"
                 />
 
                 <CardHeader className="relative">
@@ -1769,7 +1769,7 @@ export default function StudentSettingsPage() {
                     <div className="h-14 animate-pulse rounded-lg bg-muted motion-reduce:animate-none" />
                   ) : referralCode ? (
                     <div className="flex flex-col gap-2 sm:flex-row">
-                      <div className="relative flex min-h-12 flex-1 items-center justify-center overflow-hidden rounded-lg border border-dashed border-emerald-500/40 bg-gradient-to-br from-emerald-500/[0.08] to-teal-500/[0.06] px-4">
+                      <div className="relative flex min-h-12 flex-1 items-center justify-center overflow-hidden rounded-lg border border-dashed border-emerald-500/40 px-4">
                         <span className="break-all font-mono text-xl font-bold tracking-[0.2em] text-emerald-700 dark:text-emerald-300">
                           {referralCode}
                         </span>

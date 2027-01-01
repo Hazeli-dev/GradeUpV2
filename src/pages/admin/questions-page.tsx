@@ -788,7 +788,7 @@ export default function AdminQuestionsPage() {
       </DecorLayer>
 
       {/* HEADER */}
-      <div className="gu-reveal relative overflow-hidden rounded-3xl border border-emerald-200/70 bg-gradient-to-br from-emerald-100/80 via-white/70 to-teal-100/70 p-5 shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-emerald-900/40 dark:from-emerald-950/60 dark:via-slate-900/60 dark:to-teal-950/50 sm:p-6">
+      <div className="gu-reveal relative overflow-hidden rounded-2xl border border-emerald-200/70 p-5 shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-emerald-900/40 sm:p-6 bg-white dark:bg-slate-900">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-hidden"
@@ -796,7 +796,7 @@ export default function AdminQuestionsPage() {
           <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-emerald-400/30 opacity-50 dark:bg-emerald-500/15" />
           <div className="absolute -bottom-24 left-1/3 h-52 w-52 rounded-full bg-teal-400/20 opacity-50 dark:bg-teal-500/10" />
           <div className="absolute -right-10 top-6 h-40 w-40 rounded-full border border-emerald-400/30 dark:border-emerald-400/10" />
-          <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent dark:via-emerald-500/30" />
+          <div className="absolute inset-x-6 top-0 h-px" />
         </div>
 
         <div className="relative">
@@ -1182,7 +1182,7 @@ export default function AdminQuestionsPage() {
             </Table>
 
             {totalCount > 0 && (
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-emerald-100 bg-gradient-to-r from-emerald-50/70 via-transparent to-teal-50/60 p-4 dark:border-emerald-900/30 dark:from-emerald-950/25 dark:to-teal-950/20">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-emerald-100 p-4 dark:border-emerald-900/30">
                 <p className="text-sm text-muted-foreground">
                   Menampilkan{" "}
                   <strong className="text-foreground">
@@ -1239,7 +1239,7 @@ export default function AdminQuestionsPage() {
             <>
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-500"
+                className="pointer-events-none absolute inset-x-0 top-0 h-1"
               />
 
               <DialogHeader>

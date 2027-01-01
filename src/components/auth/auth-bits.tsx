@@ -10,10 +10,10 @@ export function AuthHeading({
   description?: ReactNode;
 }) {
   return (
-    <div className="mb-8 space-y-2">
-      <h1 className="text-3xl font-extrabold tracking-tight">{title}</h1>
+    <div className="mb-6 space-y-1.5">
+      <h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>
       {description && (
-        <p className="text-muted-foreground">{description}</p>
+        <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
       )}
     </div>
   );

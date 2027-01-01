@@ -60,10 +60,10 @@ const panelSurface =
   "border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,61,41,0.05)] transition-colors duration-300 dark:border-slate-700/70 dark:bg-slate-900";
 
 const heroPanel =
-  "relative isolate overflow-hidden rounded-3xl border border-emerald-200/60 bg-gradient-to-br from-white via-emerald-50/80 to-teal-50/70 shadow-[0_1px_2px_rgba(15,61,41,0.05)] ring-1 ring-inset ring-white/60 transition-colors duration-300 dark:border-emerald-900/40 dark:from-slate-900 dark:via-emerald-950/40 dark:to-slate-900 dark:ring-white/5";
+  "relative isolate overflow-hidden rounded-2xl border border-emerald-200/60 shadow-[0_1px_2px_rgba(15,61,41,0.05)] ring-1 ring-inset ring-white/60 transition-colors duration-300 dark:border-emerald-900/40 dark:ring-white/5 bg-white dark:bg-slate-900";
 
 const dialogSurface =
-  "border-emerald-200/60 bg-gradient-to-b from-white to-emerald-50/40 dark:border-emerald-900/50 dark:from-slate-900 dark:to-slate-900";
+  "border-emerald-200/60 dark:border-emerald-900/50";
 
 const insetPanel =
   "rounded-2xl border border-emerald-200/60 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20";
@@ -71,7 +71,7 @@ const insetPanel =
 const statCard = `${panelSurface} group rounded-2xl transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300/80 hover:shadow-[0_1px_2px_rgba(15,61,41,0.05)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:hover:border-emerald-700/70`;
 
 const dashedEmpty =
-  "rounded-3xl border border-dashed border-emerald-300/70 bg-white/60 px-4 py-10 dark:border-emerald-800/60 dark:bg-slate-900/50";
+  "rounded-2xl border border-dashed border-emerald-300/70 bg-white/60 px-4 py-10 dark:border-emerald-800/60 dark:bg-slate-900/50";
 
 const patternLine =
   "[--gu-line:rgba(15,118,110,0.12)] dark:[--gu-line:rgba(52,211,153,0.10)]";
@@ -120,7 +120,7 @@ function AdminDecor() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 -z-10 !mt-0 overflow-hidden rounded-[2rem]"
+      className="pointer-events-none absolute inset-0 -z-10 !mt-0 overflow-hidden rounded-2xl"
     >
       <div
         className={`gu-grid absolute inset-0 opacity-70 ${patternLine}`}
@@ -129,7 +129,7 @@ function AdminDecor() {
       <div className="gu-drift-rev absolute -left-36 top-1/3 h-[24rem] w-[24rem] rounded-full bg-teal-300/25 opacity-50 dark:bg-teal-500/10" />
       <div className="absolute -bottom-32 right-1/4 h-[22rem] w-[22rem] rounded-full bg-emerald-200/30 opacity-50 dark:bg-emerald-600/10" />
       <div className="absolute right-[6%] top-24 h-56 w-56 rounded-full border border-emerald-300/30 dark:border-emerald-400/10" />
-      <div className="absolute -left-8 bottom-32 h-32 w-32 rotate-12 rounded-[2rem] border border-teal-300/30 bg-gradient-to-br from-white/40 to-transparent dark:border-teal-400/10 dark:from-white/5" />
+      <div className="absolute -left-8 bottom-32 h-32 w-32 rotate-12 rounded-2xl border border-teal-300/30 dark:border-teal-400/10 bg-white dark:bg-slate-900" />
     </div>
   );
 }
@@ -144,7 +144,7 @@ function PanelGlow() {
       <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-emerald-300/35 opacity-50 dark:bg-emerald-500/15" />
       <div className="absolute -bottom-24 left-1/4 h-48 w-48 rounded-full bg-teal-300/30 opacity-50 dark:bg-teal-500/10" />
       <div className="absolute -right-10 -top-14 h-44 w-44 rounded-full border border-emerald-300/40 dark:border-emerald-400/10" />
-      <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent dark:via-emerald-500/30" />
+      <div className="absolute inset-x-8 top-0 h-px" />
     </div>
   );
 }
@@ -1040,7 +1040,7 @@ export default function AdminCategoriesPage() {
           <Card
             className={cn(
               panelSurface,
-              "overflow-hidden rounded-3xl ring-1 ring-emerald-900/[0.04] dark:ring-white/5"
+              "overflow-hidden rounded-2xl ring-1 ring-emerald-900/[0.04] dark:ring-white/5"
             )}
           >
             {/* TABLE HEADER */}
@@ -1318,7 +1318,7 @@ export default function AdminCategoriesPage() {
         <DialogContent
           className={cn(
             dialogSurface,
-            "max-h-[92vh] overflow-y-auto rounded-3xl sm:max-w-3xl"
+            "max-h-[92vh] overflow-y-auto rounded-2xl sm:max-w-3xl"
           )}
         >
           <DialogHeader>
@@ -1341,7 +1341,7 @@ export default function AdminCategoriesPage() {
 
           <div className="space-y-4 py-3">
             {/* UPLOAD AREA */}
-            <div className="rounded-2xl border border-dashed border-emerald-300/70 bg-gradient-to-br from-emerald-50/80 via-white to-teal-50/70 p-5 text-center transition-colors duration-300 hover:border-emerald-400 dark:border-emerald-800/60 dark:from-emerald-950/30 dark:via-slate-900 dark:to-teal-950/20">
+            <div className="rounded-2xl border border-dashed border-emerald-300/70 p-5 text-center transition-colors duration-300 hover:border-emerald-400 dark:border-emerald-800/60">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-950">
                 <Upload className="h-7 w-7 text-teal-700 dark:text-emerald-300" />
               </div>
@@ -1601,7 +1601,7 @@ export default function AdminCategoriesPage() {
         <DialogContent
           className={cn(
             dialogSurface,
-            "max-h-[92vh] overflow-y-auto rounded-3xl sm:max-w-xl"
+            "max-h-[92vh] overflow-y-auto rounded-2xl sm:max-w-xl"
           )}
         >
           {draft && (
@@ -1784,7 +1784,7 @@ export default function AdminCategoriesPage() {
                 <section className="space-y-2">
                   <Label>Pratinjau Kategori</Label>
 
-                  <div className="relative isolate flex items-center gap-3 overflow-hidden rounded-2xl border border-emerald-200/60 bg-gradient-to-br from-white via-emerald-50/60 to-teal-50/50 p-4 dark:border-emerald-900/40 dark:from-slate-900 dark:via-emerald-950/30 dark:to-slate-900">
+                  <div className="relative isolate flex items-center gap-3 overflow-hidden rounded-2xl border border-emerald-200/60 p-4 dark:border-emerald-900/40 bg-white dark:bg-slate-900">
                     <div
                       aria-hidden="true"
                       className="pointer-events-none absolute -right-8 -top-10 -z-10 h-28 w-28 rounded-full bg-emerald-300/30 blur-2xl dark:bg-emerald-500/10"

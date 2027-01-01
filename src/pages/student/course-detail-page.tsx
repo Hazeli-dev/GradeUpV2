@@ -547,7 +547,7 @@ useEffect(() => {
               </div>
             )}
 
-            <div className="absolute inset-0 hidden bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-slate-950/10 lg:block" />
+            <div className="absolute inset-0 hidden lg:block" />
 
             <div className="absolute left-5 top-5 hidden flex-wrap gap-2 sm:left-7 sm:top-7 lg:flex">
               <Badge className="border border-white/20 bg-white/95 text-teal-800 shadow-sm hover:bg-white">
@@ -974,7 +974,7 @@ useEffect(() => {
 
         <aside className="space-y-4 2xl:sticky 2xl:top-24">
           <Card className="card-premium">
-            <div className="border-b border-emerald-100 bg-gradient-to-b from-emerald-50 to-white p-5 dark:border-emerald-900/50 dark:from-emerald-950/50 dark:to-slate-900">
+            <div className="border-b border-emerald-100 p-5 dark:border-emerald-900/50">
               <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <GraduationCap className="h-5 w-5" />
               </div>
@@ -1065,7 +1065,7 @@ useEffect(() => {
           <Card className="card-premium">
             <CardContent className="p-5">
               <div className="mb-3 flex items-center gap-2">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-600/20">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-md shadow-emerald-600/20 bg-teal-700">
                   <Sparkles className="h-4 w-4" />
                 </div>
 

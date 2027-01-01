@@ -72,7 +72,7 @@ function PageDecor() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
     >
-      <div className="absolute inset-0 bg-gradient-to-b from-emerald-50/80 via-transparent to-teal-50/60 dark:from-emerald-950/30 dark:via-transparent dark:to-teal-950/20" />
+      <div className="absolute inset-0" />
     </div>
   );
 }
@@ -394,10 +394,10 @@ export default function ResultDetailPage() {
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
             >
-              <div className="absolute inset-0 bg-gradient-to-b from-emerald-500/[0.12] via-transparent to-transparent" />
+              <div className="absolute inset-0" />
               <div className="absolute inset-0 opacity-50 [background-image:radial-gradient(rgba(5,150,105,0.22)_1px,transparent_1px)] [background-size:20px_20px] [mask-image:linear-gradient(to_bottom,black,transparent_55%)]" />
               <div className="absolute -right-12 -top-16 h-44 w-44 rounded-full bg-emerald-100/70 dark:bg-emerald-500/10" />
-              <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent" />
+              <div className="absolute inset-x-6 top-0 h-px" />
             </div>
 
             <CardContent className="relative flex flex-col items-center p-6 pt-6 text-center">

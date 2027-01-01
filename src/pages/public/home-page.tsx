@@ -134,7 +134,7 @@ function HomeStyles() {
 
 function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <span className="gu-period-pill gap-2 px-3.5 py-2 text-[10px] uppercase tracking-[0.16em] sm:text-[11px]">
+    <span className="gu-eyebrow">
       <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
       {children}
     </span>
@@ -199,7 +199,7 @@ function EmptyState({
 }) {
   return (
     <div
-      className={`col-span-full rounded-3xl px-6 py-16 text-center ${cardSurface}`}
+      className={`col-span-full rounded-2xl px-6 py-16 text-center ${cardSurface}`}
     >
       <div className="gu-icon-chip mx-auto h-14 w-14">
         <Icon className="h-7 w-7" />
@@ -409,7 +409,7 @@ export default function HomePage() {
               className={`mt-7 text-[2.65rem] font-black leading-[1.08] tracking-[-0.055em] sm:text-6xl lg:text-[4.25rem] ${headingText}`}
             >
               Naik Level
-              <span className="mt-1 block bg-gradient-to-r from-teal-700 to-emerald-500 bg-clip-text text-transparent dark:from-teal-300 dark:to-emerald-300">
+              <span className="mt-1 block text-teal-800 dark:text-emerald-300">
                 Lebih Cepat
               </span>
               <span className="block">Dengan GradeUp</span>
@@ -461,7 +461,7 @@ export default function HomePage() {
                   <Target className="h-6 w-6" />
                 </span>
                 <div className="min-w-0">
-                  <p className="gu-period-pill text-[10px] uppercase tracking-[0.14em]">
+                  <p className="gu-eyebrow">
                     Persiapan TKA SD, SMP & SMA
                   </p>
                   <h2 className="mt-1 text-lg font-black leading-snug tracking-tight text-slate-950 dark:text-white sm:text-xl">
@@ -563,13 +563,13 @@ export default function HomePage() {
                       </div>
                     </div>
 
-                    <span className="gu-period-pill hidden text-[9px] tracking-wide sm:inline-flex">
+                    <span className="hidden text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400 sm:inline-flex">
                       YOUR LEARNING SPACE
                     </span>
                   </div>
 
                   <div className="relative mt-10 max-w-sm">
-                    <p className="gu-period-pill text-[10px] uppercase tracking-[0.14em]">
+                    <p className="gu-eyebrow">
                       Explore your potential
                     </p>
                     <h2 className="mt-4 text-[2rem] font-extrabold leading-[1.15] tracking-tight text-slate-950 dark:text-white sm:text-[2.5rem]">
@@ -702,7 +702,7 @@ export default function HomePage() {
                 pill: "Akun gratis",
               },
             ].map((stat) => (
-              <div key={stat.label} className="gu-ops-card flex items-center gap-4 p-5 sm:p-6">
+              <div key={stat.label} className="gu-ops-card flex items-center gap-4 bg-white p-4 dark:bg-slate-900 sm:p-5">
                 <span className="gu-icon-chip h-12 w-12">
                   <stat.icon className="h-6 w-6" />
                 </span>
@@ -711,7 +711,7 @@ export default function HomePage() {
                   <p className="mt-1.5 text-sm font-semibold text-slate-600 dark:text-slate-300">
                     {stat.label}
                   </p>
-                  <span className="gu-period-pill mt-2">{stat.pill}</span>
+                  <span className="mt-1 block text-xs font-semibold text-teal-700 dark:text-emerald-300">{stat.pill}</span>
                 </div>
               </div>
             ))}
@@ -904,7 +904,7 @@ export default function HomePage() {
                     key={course.id}
                     className={`group overflow-hidden transition-transform duration-300 hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${cardSurface}`}
                   >
-                    <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-emerald-100 to-teal-50 dark:from-emerald-950 dark:to-slate-800">
+                    <div className="relative aspect-[16/10] overflow-hidden">
                       {isImage ? (
                         <img
                           // Kartu beranda: turunan WebP 640 + srcset,
@@ -1251,13 +1251,13 @@ export default function HomePage() {
 
       {/* FINAL CTA */}
       <section
-        className={`relative isolate overflow-hidden page-bg-fresh pb-20 sm:pb-28 ${smooth}`}
+        className={`relative isolate overflow-hidden page-bg-fresh pb-12 sm:pb-16 ${smooth}`}
       >
 
         <div className="container">
-          <div className="gu-ops-hero relative px-6 py-14 text-center sm:px-12 sm:py-16">
+          <div className="gu-ops-hero relative px-6 py-10 text-center sm:px-10 sm:py-12">
 
-            <span className="gu-period-pill gap-2 px-4 py-2 text-xs">
+            <span className="gu-eyebrow justify-center">
               <Sparkles className="h-4 w-4" />
               Mulai perjalananmu bersama GradeUp
             </span>

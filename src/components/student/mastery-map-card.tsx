@@ -82,7 +82,7 @@ export function MasteryMapCard() {
   }, [load]);
 
   return (
-    <Card className="relative overflow-hidden rounded-3xl border-emerald-400/20 bg-gradient-to-br from-emerald-50 to-teal-50 p-5 dark:from-emerald-950/40 dark:to-teal-950/40 sm:p-6">
+    <Card className="relative overflow-hidden rounded-2xl border-emerald-400/20 p-5 sm:p-6 bg-white dark:bg-slate-900">
       <div className="relative">
         <div className="flex items-start gap-3">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">

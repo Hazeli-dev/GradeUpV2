@@ -161,7 +161,7 @@ const StudentAvatar = ({
       )}
     >
       {src && <AvatarImage src={src} alt={getStudentName(profile)} />}
-      <AvatarFallback className="bg-gradient-to-br from-emerald-400 to-teal-500 font-bold text-white">
+      <AvatarFallback className="font-bold text-white bg-teal-700">
         {getStudentInitial(profile)}
       </AvatarFallback>
     </Avatar>
@@ -787,7 +787,7 @@ export default function ChatManagementPage() {
       </DecorLayer>
 
       {/* HEADER */}
-      <div className="gu-reveal relative overflow-hidden rounded-3xl border border-emerald-200/70 bg-gradient-to-br from-emerald-100/80 via-white/70 to-teal-100/70 p-5 shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-emerald-900/40 dark:from-emerald-950/60 dark:via-slate-900/60 dark:to-teal-950/50 sm:p-6">
+      <div className="gu-reveal relative overflow-hidden rounded-2xl border border-emerald-200/70 p-5 shadow-[0_1px_2px_rgba(15,61,41,0.05)] dark:border-emerald-900/40 sm:p-6 bg-white dark:bg-slate-900">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-hidden"
@@ -795,12 +795,12 @@ export default function ChatManagementPage() {
           <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-emerald-400/30 opacity-50 dark:bg-emerald-500/15" />
           <div className="absolute -bottom-24 left-1/3 h-52 w-52 rounded-full bg-teal-400/20 opacity-50 dark:bg-teal-500/10" />
           <div className="absolute -right-10 top-6 h-40 w-40 rounded-full border border-emerald-400/30 dark:border-emerald-400/10" />
-          <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent dark:via-emerald-500/30" />
+          <div className="absolute inset-x-6 top-0 h-px" />
         </div>
 
         <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-700/25">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-lg shadow-emerald-700/25 bg-teal-700">
               <MessageCircle className="h-5 w-5" />
             </div>
 
@@ -928,7 +928,7 @@ export default function ChatManagementPage() {
       {/* KOTAK MASUK */}
       {activeTab === "inbox" && (
         <div className={`grid min-h-[650px] overflow-hidden rounded-2xl lg:grid-cols-[340px_minmax(0,1fr)] ${panelSurface}`}>
-          <section className="flex min-h-[300px] flex-col border-b border-emerald-100 bg-gradient-to-b from-emerald-50/50 to-transparent dark:border-emerald-900/30 dark:from-emerald-950/20 lg:border-b-0 lg:border-r">
+          <section className="flex min-h-[300px] flex-col border-b border-emerald-100 dark:border-emerald-900/30 lg:border-b-0 lg:border-r">
             <div className="space-y-3 border-b border-emerald-100 p-4 dark:border-emerald-900/30">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -1070,7 +1070,7 @@ export default function ChatManagementPage() {
                     aria-hidden="true"
                     className="pointer-events-none absolute -inset-6 rounded-full bg-emerald-400/25 blur-2xl dark:bg-emerald-500/10"
                   />
-                  <div className="relative flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-700/25">
+                  <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl text-white shadow-lg shadow-emerald-700/25 bg-teal-700">
                     <MessageCircle className="h-8 w-8" />
                   </div>
                 </div>
@@ -1137,7 +1137,7 @@ export default function ChatManagementPage() {
                 </div>
 
                 {/* KARTU IDENTITAS SISWA */}
-                <div className="relative overflow-hidden border-b border-emerald-100 bg-gradient-to-br from-emerald-50/80 via-transparent to-teal-50/60 p-4 dark:border-emerald-900/30 dark:from-emerald-950/30 dark:to-teal-950/20">
+                <div className="relative overflow-hidden border-b border-emerald-100 p-4 dark:border-emerald-900/30">
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-emerald-300/30 opacity-50 dark:bg-emerald-600/10"
@@ -1288,7 +1288,7 @@ export default function ChatManagementPage() {
                 </div>
 
                 {/* RIWAYAT PESAN */}
-                <div className="gu-chat-bg flex-1 space-y-4 overflow-y-auto bg-gradient-to-b from-emerald-50/50 to-teal-50/30 p-4 [--gu-dot:rgba(5,150,105,0.14)] dark:from-emerald-950/20 dark:to-slate-900/20 dark:[--gu-dot:rgba(110,231,183,0.08)]">
+                <div className="gu-chat-bg flex-1 space-y-4 overflow-y-auto p-4 [--gu-dot:rgba(5,150,105,0.14)] dark:[--gu-dot:rgba(110,231,183,0.08)]">
                   {messagesLoading && messages.length === 0 ? (
                     <div className="flex justify-center py-10">
                       <Loader2 className="h-6 w-6 animate-spin text-emerald-600" />
@@ -1341,7 +1341,7 @@ export default function ChatManagementPage() {
                             className={cn(
                               "max-w-[85%] rounded-2xl px-4 py-3 sm:max-w-[75%]",
                               isAdmin
-                                ? "rounded-br-md bg-gradient-to-br from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-700/20"
+                                ? "rounded-br-md text-white shadow-md shadow-emerald-700/20 bg-teal-700"
                                 : "rounded-bl-md border border-emerald-200/70 bg-card text-foreground shadow-sm dark:border-emerald-900/40"
                             )}
                           >
@@ -1423,7 +1423,7 @@ export default function ChatManagementPage() {
                     <button
                       type="submit"
                       disabled={!reply.trim() || sending}
-                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-700/25 transition hover:from-emerald-600 hover:to-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-white shadow-lg shadow-emerald-700/25 transition disabled:cursor-not-allowed disabled:opacity-50 bg-teal-700"
                       aria-label="Kirim balasan"
                     >
                       {sending ? (
@@ -1461,7 +1461,7 @@ export default function ChatManagementPage() {
             <button
               type="button"
               onClick={openNewFaq}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-700/25 transition hover:from-emerald-600 hover:to-teal-700"
+              className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-700/25 transition bg-teal-700"
             >
               <Plus className="h-4 w-4" />
               Tambah FAQ
@@ -1591,7 +1591,7 @@ export default function ChatManagementPage() {
           <div className="relative my-auto w-full max-w-xl overflow-hidden rounded-2xl border border-emerald-200/70 bg-card shadow-2xl dark:border-emerald-900/50">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-500"
+              className="pointer-events-none absolute inset-x-0 top-0 h-1"
             />
 
             <div className="flex items-center justify-between border-b border-emerald-100 p-5 dark:border-emerald-900/30">
@@ -1692,7 +1692,7 @@ export default function ChatManagementPage() {
                 type="button"
                 onClick={() => void saveFaq()}
                 disabled={faqSaving}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-700/25 transition hover:from-emerald-600 hover:to-teal-700 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-700/25 transition disabled:opacity-50 bg-teal-700"
               >
                 {faqSaving && (
                   <Loader2 className="h-4 w-4 animate-spin" />

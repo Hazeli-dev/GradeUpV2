@@ -234,7 +234,7 @@ export default function FaqPage() {
 
       {/* HERO PUSAT BANTUAN */}
       <section
-        className={`relative isolate overflow-hidden border-b border-emerald-100/70 bg-gradient-to-br from-[#c9ecd8] via-[#e6f5ec] to-[#d3eddf] dark:border-emerald-900/30 dark:from-[#0b2418] dark:via-[#0e2b1c] dark:to-[#0c2418] ${smooth}`}
+        className={`relative isolate overflow-hidden border-b border-emerald-100/70 dark:border-emerald-900/30 bg-[#f5f7f4] dark:bg-[#0c1a16] ${smooth}`}
       >
         <DecorLayer>
           <div className="gu-drift absolute -left-40 -top-40 h-[480px] w-[480px] rounded-full bg-emerald-400/55 blur-[100px] dark:bg-emerald-500/25" />
@@ -243,13 +243,13 @@ export default function FaqPage() {
           <GridPattern />
           <div className="absolute right-[6%] top-16 h-72 w-72 rounded-full border border-emerald-400/45 dark:border-emerald-400/10" />
           <div className="absolute right-[10%] top-24 h-48 w-48 rounded-full border border-teal-400/45 dark:border-teal-400/10" />
-          <div className="absolute -left-10 bottom-24 h-40 w-40 rotate-12 rounded-[2rem] border border-teal-400/45 bg-gradient-to-br from-white/70 to-emerald-200/30 dark:border-teal-400/20 dark:from-white/8" />
-          <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-emerald-300/60 to-transparent dark:via-emerald-700/50" />
+          <div className="absolute -left-10 bottom-24 h-40 w-40 rotate-12 rounded-2xl border border-teal-400/45 dark:border-teal-400/20 bg-white dark:bg-slate-900" />
+          <div className="absolute inset-x-0 bottom-0 h-px" />
         </DecorLayer>
 
-        <div className="container relative py-16 sm:py-20 lg:py-24">
+        <div className="container relative py-10 sm:py-12">
           <div className="gu-reveal mx-auto max-w-3xl text-center">
-            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-700 to-emerald-500 text-white shadow-lg shadow-teal-700/25 ring-1 ring-inset ring-white/30 dark:from-emerald-500 dark:to-teal-400 dark:text-slate-950">
+            <div className="gu-icon-chip mx-auto mb-4 h-12 w-12">
               <CircleHelp className="h-7 w-7" />
             </div>
 
@@ -287,7 +287,7 @@ export default function FaqPage() {
 
       {/* KATEGORI FAQ */}
       <section
-        className={`relative isolate overflow-hidden bg-gradient-to-b from-[#d3eddf] via-[#c3e8d3] to-[#d8f0e2] dark:from-[#0c2418] dark:via-[#0e2a1b] dark:to-[#0b2016] ${smooth}`}
+        className={`relative isolate overflow-hidden bg-[#f5f7f4] dark:bg-[#0c1a16] ${smooth}`}
       >
         <DecorLayer>
           <GridPattern dots />
@@ -295,21 +295,21 @@ export default function FaqPage() {
           <div className="gu-drift-rev absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-teal-300/60 blur-3xl dark:bg-teal-600/20" />
           <div className="absolute -left-32 bottom-20 h-80 w-80 rounded-full bg-emerald-300/55 blur-3xl dark:bg-emerald-700/20" />
           <div className="absolute -right-16 top-24 h-64 w-64 rounded-full border border-emerald-400/45 dark:border-emerald-500/10" />
-          <div className="absolute bottom-24 left-[5%] h-24 w-24 rotate-12 rounded-3xl border border-teal-300/45 bg-gradient-to-br from-white/40 to-transparent dark:border-teal-500/10 dark:from-white/5" />
+          <div className="absolute bottom-24 left-[5%] h-24 w-24 rotate-12 rounded-2xl border border-teal-300/45 dark:border-teal-500/10 bg-white dark:bg-slate-900" />
         </DecorLayer>
 
-        <div className="container max-w-5xl py-14 sm:py-20">
+        <div className="container max-w-5xl py-10 sm:py-12">
           <div className="mb-8 grid gap-4 sm:grid-cols-3">
-            {helpHighlights.map((item) => (
+            {helpHighlights.map((item, itemIndex) => (
               <div
                 key={item.title}
-                className={`group relative overflow-hidden rounded-3xl p-5 shadow-[0_10px_30px_-20px_rgba(15,118,110,0.25)] transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300/80 hover:bg-white hover:shadow-[0_24px_60px_-28px_rgba(15,118,110,0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:hover:border-emerald-700/70 dark:hover:bg-slate-900 ${cardSurface}`}
+                className={`group relative overflow-hidden rounded-2xl p-4 shadow-[0_10px_30px_-20px_rgba(15,118,110,0.25)] transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300/80 hover:bg-white hover:shadow-[0_24px_60px_-28px_rgba(15,118,110,0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:hover:border-emerald-700/70 dark:hover:bg-slate-900 ${cardSurface}`}
               >
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute -bottom-16 -right-16 h-40 w-40 rounded-full bg-emerald-400/0 blur-3xl transition-colors duration-500 group-hover:bg-emerald-400/20 dark:group-hover:bg-emerald-500/15"
                 />
-                <div className="relative mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-teal-700 transition-all duration-300 group-hover:bg-teal-700 group-hover:text-white dark:bg-emerald-950 dark:text-emerald-300 dark:group-hover:bg-emerald-500 dark:group-hover:text-slate-950">
+                <div className={`gu-icon-chip relative mb-3 ${["gu-chip-emerald","gu-chip-blue","gu-chip-gold"][itemIndex % 3]}`}>
                   <item.icon className="h-5 w-5" />
                 </div>
                 <h3 className={`relative font-bold ${headingText}`}>
@@ -368,9 +368,9 @@ export default function FaqPage() {
                 className="mt-7 focus-visible:outline-none"
               >
                 <div
-                  className={`mb-5 flex items-start gap-3 rounded-3xl p-4 shadow-[0_10px_30px_-20px_rgba(15,118,110,0.25)] sm:p-5 ${cardSurface}`}
+                  className={`mb-4 flex items-start gap-3 rounded-2xl p-4 shadow-[0_10px_30px_-20px_rgba(15,118,110,0.25)] sm:p-5 ${cardSurface}`}
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-teal-700 dark:bg-emerald-950 dark:text-emerald-300">
+                  <div className="gu-icon-chip shrink-0">
                     <group.icon className="h-5 w-5" />
                   </div>
                   <div>
@@ -392,12 +392,12 @@ export default function FaqPage() {
 
                 {group.items.length > 0 ? (
                   <div
-                    className={`rounded-3xl p-4 shadow-[0_20px_60px_-35px_rgba(15,118,110,0.4)] ring-1 ring-emerald-900/[0.04] dark:ring-white/5 sm:p-6 ${cardSurface}`}
+                    className={`rounded-2xl p-4 shadow-[0_1px_2px_rgba(15,42,36,0.04)] ring-1 ring-[#e2eae3] dark:ring-white/5 sm:p-5 ${cardSurface}`}
                   >
                     <FaqAccordion items={group.items} />
                   </div>
                 ) : (
-                  <div className="rounded-3xl border border-dashed border-teal-300/70 bg-white/60 p-6 text-center backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/60 sm:p-10">
+                  <div className="rounded-2xl border border-dashed border-teal-300/70 bg-white/60 p-6 text-center backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/60 sm:p-10">
                     <EmptyState
                       title={
                         normalizedQuery
@@ -417,7 +417,7 @@ export default function FaqPage() {
           </Tabs>
 
           {normalizedQuery && totalMatches === 0 && (
-            <div className="mt-8 rounded-3xl border border-dashed border-teal-300/70 bg-white/60 p-6 text-center backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/60">
+            <div className="mt-8 rounded-2xl border border-dashed border-teal-300/70 bg-white/60 p-6 text-center backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/60">
               <Search className="mx-auto mb-3 h-8 w-8 text-teal-600 dark:text-emerald-400" />
               <h3 className={`font-bold ${headingText}`}>
                 Belum menemukan jawaban?
@@ -440,15 +440,15 @@ export default function FaqPage() {
 
       {/* CTA BANTUAN */}
       <section
-        className={`relative isolate overflow-hidden bg-gradient-to-b from-[#d8f0e2] to-[#b9e4cc] pb-16 pt-4 dark:from-[#0b2016] dark:to-[#0a1d14] sm:pb-24 ${smooth}`}
+        className={`relative isolate overflow-hidden pb-16 pt-4 sm:pb-24 bg-[#f5f7f4] dark:bg-[#0c1a16] ${smooth}`}
       >
         <DecorLayer>
-          <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-emerald-400/45 to-transparent dark:from-emerald-800/30" />
+          <div className="absolute inset-x-0 bottom-0 h-2/3" />
           <div className="absolute bottom-0 left-1/2 h-72 w-2/3 -translate-x-1/2 rounded-full bg-emerald-400/55 blur-[100px] dark:bg-emerald-500/20" />
         </DecorLayer>
 
         <div className="container max-w-5xl">
-          <div className="relative isolate overflow-hidden rounded-[2rem] border border-emerald-300/45 bg-gradient-to-br from-[#0f3324] via-[#174b34] to-[#1e6842] p-7 text-white shadow-[0_40px_100px_-40px_rgba(6,78,59,0.65)] ring-1 ring-inset ring-white/10 sm:p-10 lg:p-12">
+          <div className="relative isolate overflow-hidden rounded-2xl border border-emerald-300/45 p-6 text-white sm:p-8 shadow-[0_40px_100px_-40px_rgba(6,78,59,0.65)] ring-1 ring-inset ring-white/10 sm:p-10 lg:p-12 bg-teal-700">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_20%_0%,rgba(52,211,153,0.24),transparent_50%),radial-gradient(circle_at_95%_100%,rgba(20,184,166,0.22),transparent_45%)]"
@@ -456,7 +456,7 @@ export default function FaqPage() {
             <GridPattern inverse className="-z-10" />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-10 top-0 -z-10 h-px bg-gradient-to-r from-transparent via-emerald-200/60 to-transparent"
+              className="pointer-events-none absolute inset-x-10 top-0 -z-10 h-px"
             />
             <div
               aria-hidden="true"
@@ -476,7 +476,7 @@ export default function FaqPage() {
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-10 right-[8%] -z-10 hidden h-20 w-20 rotate-12 rounded-3xl border border-white/10 bg-white/5 sm:block"
+              className="pointer-events-none absolute bottom-10 right-[8%] -z-10 hidden h-20 w-20 rotate-12 rounded-2xl border border-white/10 bg-white/5 sm:block"
             />
 
             <div className="relative grid gap-7 md:grid-cols-[1fr_auto] md:items-center">

@@ -238,7 +238,7 @@ export default function RetryWrongPage() {
       </div>
 
       {empty ? (
-        <Card className="rounded-3xl p-6">
+        <Card className="rounded-2xl p-6">
           <EmptyState
             title={
               !payload?.has_attempts
@@ -265,7 +265,7 @@ export default function RetryWrongPage() {
           </div>
         </Card>
       ) : finished ? (
-        <Card className="rounded-3xl border-emerald-400/30 bg-gradient-to-br from-emerald-50 to-teal-50 p-6 text-center dark:from-emerald-950/50 dark:to-teal-950/40 sm:p-8">
+        <Card className="rounded-2xl border-emerald-400/30 p-6 text-center sm:p-8 bg-white dark:bg-slate-900">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-600 text-white">
             <Target className="h-7 w-7" />
           </div>
@@ -294,7 +294,7 @@ export default function RetryWrongPage() {
           </div>
         </Card>
       ) : allMastered ? (
-        <Card className="rounded-3xl p-6">
+        <Card className="rounded-2xl p-6">
           <EmptyState
             title="Semua soal salah di sesi ini sudah tuntas"
             description="Kamu sudah menjawab benar soal-soal ini saat mengulang. Muat sesi berikutnya untuk soal salah lainnya, atau ulangi lagi untuk memastikan."
@@ -310,7 +310,7 @@ export default function RetryWrongPage() {
           </div>
         </Card>
       ) : current ? (
-        <Card key={current.question_id} className="rounded-3xl p-5 sm:p-7">
+        <Card key={current.question_id} className="rounded-2xl p-5 sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="outline">
