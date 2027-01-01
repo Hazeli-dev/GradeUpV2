@@ -11,11 +11,11 @@ const Card = React.forwardRef<
     className={cn(
       [
         "rounded-[1.25rem]",
-        "border border-emerald-900/[0.08] dark:border-white/10",
+        "border border-emerald-900/[0.16] dark:border-white/15",
         "bg-card text-card-foreground",
-        "shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_32px_-24px_rgba(15,118,110,0.35)]",
+        "shadow-[0_1px_2px_rgba(15,42,36,0.07),0_6px_16px_-6px_rgba(15,60,50,0.16),0_20px_40px_-24px_rgba(15,118,110,0.38)]",
         "transition-all duration-200 ease-out",
-        "dark:shadow-[0_2px_10px_rgba(0,0,0,0.12)]",
+        "dark:shadow-[0_1px_2px_rgba(0,0,0,0.35),0_10px_28px_-12px_rgba(0,0,0,0.55)]",
       ].join(" "),
       className
     )}
@@ -91,7 +91,7 @@ const CardFooter = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "flex items-center p-5 pt-0 sm:p-6 sm:pt-0",
+      "flex items-center border-t border-emerald-900/[0.08] p-5 pt-4 dark:border-white/10 sm:p-6 sm:pt-4",
       className
     )}
     {...props}

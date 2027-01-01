@@ -147,10 +147,10 @@
   /* Bahasa visual operasional GradeUp: permukaan terang, kartu lega,
      ikon lembut, angka besar, satu aksen hijau. */
   .gu-ops-card {
-    @apply rounded-[1.25rem] border border-emerald-900/[0.08] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_32px_-24px_rgba(15,118,110,0.35)] dark:border-white/10 dark:bg-slate-900;
+    @apply rounded-[1.25rem] border border-emerald-900/[0.14] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.06),0_4px_12px_-4px_rgba(15,60,50,0.12),0_16px_36px_-20px_rgba(15,118,110,0.35)] dark:border-white/10 dark:bg-slate-900;
   }
   .gu-icon-chip {
-    @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-teal-700 dark:bg-emerald-500/10 dark:text-emerald-300;
+    @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-100/80 text-teal-800 ring-1 ring-inset ring-emerald-900/10 dark:bg-emerald-500/15 dark:text-emerald-200 dark:ring-white/10;
   }
   .gu-metric-value {
     @apply text-[1.7rem] font-extrabold leading-none tracking-tight text-slate-950 tabular-nums dark:text-white;
@@ -166,7 +166,7 @@
   }
 
   .page-bg-fresh {
-    background: linear-gradient(180deg, #fbfdfc 0%, #f4f8f6 100%);
+    background: linear-gradient(180deg, #eef5f0 0%, #e6efe9 100%);
   }
 
   .dark .page-bg-fresh {
@@ -1958,7 +1958,7 @@ textarea:focus-visible {
 
 :root {
   /* Main surfaces */
-  --background: 210 30% 98%;
+  --background: 152 26% 94%;
   --foreground: 222 35% 15%;
 
   --card: 0 0% 100%;
@@ -1981,7 +1981,7 @@ textarea:focus-visible {
   --soft: 158 45% 94%;
 
   /* Secondary surfaces */
-  --muted: 210 25% 96%;
+  --muted: 152 20% 92%;
   --muted-foreground: 215 16% 43%;
 
   /* Feedback */
@@ -1989,8 +1989,8 @@ textarea:focus-visible {
   --destructive-foreground: 0 0% 100%;
 
   /* Borders and focus */
-  --border: 214 25% 91%;
-  --input: 214 25% 91%;
+  --border: 152 18% 84%;
+  --input: 152 16% 82%;
   --ring: 174 65% 29%;
 
   --radius: 0.75rem;
@@ -2261,4 +2261,67 @@ body {
   font-size: 0.72em;
   line-height: 0;
   vertical-align: sub;
+}
+
+
+/* =========================================
+   KARTU WIDGET — kedalaman terbaca (1 Jan 2027)
+   Pemilik: kartu polosan, tidak terlihat seperti
+   card/widget. Kartu putih di atas latar sage,
+   border jelas lembut, bayangan berlapis halus.
+   CSS saja, tanpa blur berat.
+   ========================================= */
+:root {
+  --gu-page: #e9f1ec;
+  --gu-card-border: rgba(6, 60, 48, 0.16);
+  --gu-card-shadow:
+    0 1px 2px rgba(15, 42, 36, 0.07),
+    0 6px 16px -6px rgba(15, 60, 50, 0.16),
+    0 20px 40px -24px rgba(15, 118, 110, 0.38);
+  --gu-card-shadow-hover:
+    0 2px 4px rgba(15, 42, 36, 0.08),
+    0 12px 24px -8px rgba(15, 60, 50, 0.20),
+    0 28px 48px -24px rgba(15, 118, 110, 0.45);
+}
+.dark {
+  --gu-card-border: rgba(255, 255, 255, 0.16);
+  --gu-card-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 10px 28px -12px rgba(0, 0, 0, 0.55);
+  --gu-card-shadow-hover:
+    0 2px 4px rgba(0, 0, 0, 0.4),
+    0 16px 36px -12px rgba(0, 0, 0, 0.65);
+}
+body { background-color: var(--gu-page); }
+.dark body { background-color: hsl(var(--background)); }
+
+.gu-ops-card,
+.gu-ops-hero,
+.card-premium,
+.gu-fresh-surface {
+  border: 1px solid var(--gu-card-border);
+  border-radius: 1.25rem;
+  box-shadow: var(--gu-card-shadow);
+}
+.gu-ops-row {
+  border: 1px solid var(--gu-card-border);
+  box-shadow: 0 1px 2px rgba(15, 42, 36, 0.05), 0 4px 12px -6px rgba(15, 60, 50, 0.12);
+}
+.dark .gu-ops-row { box-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+.gu-period-pill {
+  border: 1px solid rgba(15, 118, 110, 0.22);
+  background: #e6f4ee;
+}
+.dark .gu-period-pill { border-color: rgba(110, 231, 183, 0.28); background: rgba(16, 185, 129, 0.14); }
+.gu-metric-value { font-size: 1.85rem; }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .gu-ops-card { transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease; }
+  a.gu-ops-card:hover,
+  button.gu-ops-card:hover,
+  .group.gu-ops-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(15, 118, 110, 0.35);
+    box-shadow: var(--gu-card-shadow-hover);
+  }
 }
