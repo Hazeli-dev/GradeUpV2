@@ -2690,3 +2690,12 @@ h1, h2 { letter-spacing: -0.02em; }
 .gu-ops-card table td { padding-top: .625rem; padding-bottom: .625rem; }
 /* Fokus keyboard konsisten satu aksen */
 :focus-visible { outline-color: rgba(15,118,110,.55); }
+
+/* Beranda lama (ciri khas pemilik): kecualikan dari sistem bersih
+   dasbor — gradasi seksi & dekorasi aslinya kembali, teks putih
+   seksi Premium/CTA di atas latar hijau gelap terbaca. */
+.gu-home-lama div[aria-hidden="true"].pointer-events-none.absolute.inset-0 { display: block; }
+.gu-home-lama section[class*="bg-gradient-to-br"] { background-image: linear-gradient(to bottom right, var(--tw-gradient-stops)) !important; background-color: transparent; }
+.gu-home-lama section[class*="bg-gradient-to-b"] { background-image: linear-gradient(to bottom, var(--tw-gradient-stops)) !important; background-color: transparent; }
+.gu-home-lama section[class*="bg-gradient-to-r"] { background-image: linear-gradient(to right, var(--tw-gradient-stops)) !important; background-color: transparent; }
+.dark .gu-home-lama section[class*="bg-gradient-to-"] { background-color: transparent; }

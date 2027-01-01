@@ -472,7 +472,7 @@ export default function HomePage() {
   }, [retryTick]);
 
   return (
-    <>
+    <div className="gu-home-lama">
       <HomeStyles />
 
       {/* HERO */}
@@ -1468,6 +1468,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }
