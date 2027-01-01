@@ -62,26 +62,9 @@ interface ResultData {
 // DESIGN TOKENS (tampilan saja, tidak terkait logika)
 // =====================================================
 
-// Permukaan kaca lembut untuk card dan panel.
-const GLASS =
-  "border border-emerald-900/10 bg-white/75 backdrop-blur-md shadow-[0_10px_35px_-15px_rgba(6,78,59,0.25)] dark:border-emerald-400/10 dark:bg-slate-900/60 dark:shadow-[0_10px_35px_-15px_rgba(0,0,0,0.55)]";
+// Permukaan ops bersama batch1-2: kartu terang lega, satu aksen hijau.
+const GLASS = "gu-ops-card";
 
-// Animasi ringan. Dimatikan otomatis jika prefers-reduced-motion aktif.
-const PAGE_STYLES = `
-@keyframes gu-float {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(0, -14px, 0); }
-}
-@keyframes gu-drift {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(16px, 12px, 0) scale(1.05); }
-}
-.gu-float { animation: gu-float 10s ease-in-out infinite; }
-.gu-drift { animation: gu-drift 18s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) {
-  .gu-float, .gu-drift { animation: none !important; }
-}
-`;
 
 function PageDecor() {
   return (
@@ -90,12 +73,6 @@ function PageDecor() {
       className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
     >
       <div className="absolute inset-0 bg-gradient-to-b from-emerald-50/80 via-transparent to-teal-50/60 dark:from-emerald-950/30 dark:via-transparent dark:to-teal-950/20" />
-
-      <div className="absolute inset-0 opacity-60 [background-image:linear-gradient(to_right,rgba(5,150,105,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(5,150,105,0.07)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,black,transparent)] dark:opacity-40" />
-
-      <div className="gu-drift absolute -left-28 top-40 h-[24rem] w-[24rem] rounded-full bg-emerald-400/20 blur-3xl dark:bg-emerald-500/12" />
-      <div className="gu-float absolute -right-24 top-[32rem] h-[22rem] w-[22rem] rounded-full bg-teal-400/20 blur-3xl dark:bg-teal-500/12" />
-      <div className="absolute -left-20 bottom-24 h-[20rem] w-[20rem] rounded-full bg-lime-300/15 blur-3xl dark:bg-emerald-600/10" />
     </div>
   );
 }
@@ -394,13 +371,12 @@ export default function ResultDetailPage() {
 
   return (
     <div className="relative isolate">
-      <style>{PAGE_STYLES}</style>
       <PageDecor />
 
       <div className="relative space-y-6 pb-8">
         <Link
           to="/dashboard/results"
-          className="inline-flex items-center gap-1.5 rounded-full border border-emerald-900/10 bg-white/60 px-3 py-1.5 text-sm font-semibold text-muted-foreground backdrop-blur-md transition-colors hover:bg-emerald-500/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 dark:border-emerald-400/10 dark:bg-slate-900/50 motion-reduce:transition-none"
+          className="inline-flex items-center gap-1.5 rounded-full border border-emerald-900/10 bg-white px-4 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-emerald-50 dark:border-white/10 dark:bg-slate-900 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 dark:border-emerald-400/10 dark:bg-slate-900/50 motion-reduce:transition-none"
         >
           <ArrowLeft className="h-4 w-4" />
           Kembali ke Hasil Belajar
@@ -420,7 +396,7 @@ export default function ResultDetailPage() {
             >
               <div className="absolute inset-0 bg-gradient-to-b from-emerald-500/[0.12] via-transparent to-transparent" />
               <div className="absolute inset-0 opacity-50 [background-image:radial-gradient(rgba(5,150,105,0.22)_1px,transparent_1px)] [background-size:20px_20px] [mask-image:linear-gradient(to_bottom,black,transparent_55%)]" />
-              <div className="gu-drift absolute -right-12 -top-16 h-44 w-44 rounded-full bg-emerald-400/25 blur-3xl" />
+              <div className="absolute -right-12 -top-16 h-44 w-44 rounded-full bg-emerald-100/70 dark:bg-emerald-500/10" />
               <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent" />
             </div>
 
@@ -428,7 +404,7 @@ export default function ResultDetailPage() {
               <div className="relative h-48 w-48">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-4 rounded-full bg-emerald-400/10 blur-2xl"
+                  className="pointer-events-none absolute inset-4 rounded-full bg-emerald-50 dark:bg-emerald-500/10"
                 />
 
                 <ResponsiveContainer width="100%" height="100%">
@@ -457,7 +433,7 @@ export default function ResultDetailPage() {
                 </ResponsiveContainer>
 
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-4xl font-extrabold">
+                  <span className="gu-metric-value text-5xl">
                     {result.score}
                   </span>
                   <span className="text-xs text-muted-foreground">
@@ -483,23 +459,23 @@ export default function ResultDetailPage() {
               </div>
 
               <dl className="mt-6 grid w-full grid-cols-3 gap-2 text-center">
-                <div className="rounded-xl border border-emerald-500/15 bg-emerald-50 p-3 dark:bg-emerald-500/10">
+                <div className="rounded-2xl border border-emerald-500/15 bg-emerald-50 p-4 dark:bg-emerald-500/10">
                   <dt className="text-xs text-muted-foreground">Benar</dt>
-                  <dd className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
+                  <dd className="gu-metric-value mt-1 text-2xl text-emerald-600 dark:text-emerald-300">
                     {result.correct}
                   </dd>
                 </div>
 
-                <div className="rounded-xl border border-red-500/15 bg-red-50 p-3 dark:bg-red-500/10">
+                <div className="rounded-2xl border border-red-500/15 bg-red-50 p-4 dark:bg-red-500/10">
                   <dt className="text-xs text-muted-foreground">Salah</dt>
-                  <dd className="text-lg font-extrabold text-red-500">
+                  <dd className="gu-metric-value mt-1 text-2xl text-red-500 dark:text-red-300">
                     {result.incorrect}
                   </dd>
                 </div>
 
-                <div className="rounded-xl border border-border/60 bg-muted p-3">
+                <div className="rounded-2xl border border-emerald-900/[0.07] bg-slate-50 p-4 dark:border-white/10 dark:bg-slate-800/60">
                   <dt className="text-xs text-muted-foreground">Kosong</dt>
-                  <dd className="text-lg font-extrabold">
+                  <dd className="gu-metric-value mt-1 text-2xl">
                     {result.unanswered}
                   </dd>
                 </div>
@@ -515,13 +491,13 @@ export default function ResultDetailPage() {
           {/* DETAIL JAWABAN DAN PEMBAHASAN */}
           <div className="space-y-4 lg:col-span-2">
             {result.answersExpired ? (
-              <Card className="relative overflow-hidden border-blue-200 bg-blue-50/70 backdrop-blur-md dark:border-blue-900 dark:bg-blue-950/20">
+              <Card className="gu-ops-card relative overflow-hidden bg-emerald-50/60 dark:bg-emerald-950/20">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-1/2 top-0 h-36 w-64 -translate-x-1/2 rounded-full bg-blue-400/15 blur-3xl"
+                  className="pointer-events-none absolute left-1/2 top-0 h-36 w-64 -translate-x-1/2 rounded-full bg-emerald-100/70 dark:bg-emerald-500/10"
                 />
                 <CardContent className="relative flex flex-col items-center px-6 py-12 text-center">
-                  <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-blue-600 ring-1 ring-blue-500/20 dark:bg-blue-900/50 dark:text-blue-300">
+                  <div className="gu-icon-chip mb-4 h-14 w-14">
                     <Info className="h-7 w-7" />
                   </div>
 
@@ -542,7 +518,7 @@ export default function ResultDetailPage() {
               </Card>
             ) : (
               <Tabs defaultValue="review" className="w-full">
-                <TabsList className={cn("backdrop-blur-md", GLASS)}>
+                <TabsList className="rounded-full p-1">
                   <TabsTrigger value="review">
                     Tinjauan Jawaban
                   </TabsTrigger>
@@ -583,17 +559,17 @@ export default function ResultDetailPage() {
                           className={cn(
                             "absolute inset-y-0 left-0 w-1",
                             status === "correct"
-                              ? "bg-gradient-to-b from-emerald-400 to-teal-500"
+                              ? "bg-emerald-500"
                               : status === "wrong"
-                              ? "bg-gradient-to-b from-red-400 to-rose-500"
-                              : "bg-gradient-to-b from-slate-300 to-slate-400 dark:from-slate-600 dark:to-slate-700"
+                              ? "bg-red-500"
+                              : "bg-slate-300 dark:bg-slate-600"
                           )}
                         />
 
                         <CardHeader className="flex-row items-start gap-3 space-y-0 pl-6">
                           <span
                             className={cn(
-                              "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-extrabold",
+                              "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-extrabold",
                               status === "correct"
                                 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
                                 : status === "wrong"
@@ -626,7 +602,7 @@ export default function ResultDetailPage() {
                               <div
                                 key={optionIndex}
                                 className={cn(
-                                  "flex items-center gap-3 rounded-xl border border-emerald-900/10 bg-white/50 px-3.5 py-2.5 text-sm dark:border-emerald-400/10 dark:bg-slate-950/30",
+                                  "flex items-center gap-3 rounded-2xl border border-emerald-900/10 bg-white px-4 py-3 text-sm dark:border-white/10 dark:bg-slate-900",
                                   isCorrect &&
                                     "border-emerald-400/60 bg-emerald-50 dark:bg-emerald-500/10",
                                   isChosen &&
@@ -679,11 +655,11 @@ export default function ResultDetailPage() {
                     >
                       <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-emerald-400/10 blur-2xl"
+                        className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-emerald-50 dark:bg-emerald-500/10"
                       />
 
                       <CardHeader className="relative flex-row items-start gap-3 space-y-0 pb-3">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-sm font-extrabold text-emerald-600 ring-1 ring-emerald-500/20 dark:text-emerald-400">
+                        <span className="gu-icon-chip h-9 w-9 text-sm font-extrabold">
                           {index + 1}
                         </span>
 
@@ -729,10 +705,10 @@ export default function ResultDetailPage() {
                           })}
                         </div>
 
-                        <div className="relative space-y-2 overflow-hidden rounded-xl border border-emerald-500/30 bg-gradient-to-br from-emerald-50 to-teal-50/60 p-4 dark:from-emerald-950/40 dark:to-teal-950/20">
+                        <div className="relative space-y-2 overflow-hidden rounded-[1.25rem] border border-emerald-500/30 bg-emerald-50/80 p-5 dark:bg-emerald-950/40">
                           <div
                             aria-hidden="true"
-                            className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-emerald-400/20 blur-2xl"
+                            className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-emerald-100/60 dark:bg-emerald-500/10"
                           />
 
                           <p className="relative flex items-center gap-1.5 text-sm font-bold text-emerald-700 dark:text-emerald-400">
@@ -748,7 +724,7 @@ export default function ResultDetailPage() {
                           <div className="relative pt-1">
                             <Badge
                               variant="default"
-                              className="bg-emerald-600 font-semibold text-white hover:bg-emerald-700"
+                              className="rounded-full bg-emerald-600 font-semibold text-white hover:bg-emerald-700"
                             >
                               Kunci Jawaban:{" "}
                               {String.fromCharCode(

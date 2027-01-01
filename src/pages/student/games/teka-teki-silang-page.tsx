@@ -1067,9 +1067,9 @@ function ElapsedTimer({ secondsRef }: { secondsRef: { current: number } }) {
   }, [secondsRef]);
 
   return (
-    <div className="flex items-center gap-2 rounded-2xl border border-emerald-900/10 bg-white/90 px-4 py-2.5 shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80">
+    <div className="gu-ops-card flex items-center gap-2 rounded-full px-4 py-2.5">
       <Timer size={17} className="text-teal-600 dark:text-teal-400" />
-      <span className="text-lg font-black tabular-nums text-slate-900 dark:text-white">
+      <span className="gu-metric-value text-lg">
         {formatTime(seconds)}
       </span>
     </div>
@@ -1462,26 +1462,26 @@ export default function TekaTekiSilangPage() {
       {/* ============ LAYAR MULAI ============ */}
       {phase === "menu" && (
         <div className="space-y-6">
-          <div className="relative overflow-hidden rounded-3xl border border-emerald-300/20 bg-gradient-to-br from-[#0b2418] via-[#0f3d29] to-[#14533a] p-6 text-white shadow-[0_30px_80px_-40px_rgba(6,78,59,0.7)] md:p-8">
+          <div className="gu-ops-hero relative overflow-hidden p-6 text-slate-950 dark:text-white md:p-8">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_0%,rgba(52,211,153,0.22),transparent_55%)]"
+              className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-emerald-100/70 dark:bg-emerald-500/10"
             />
             <div className="relative">
               <div className="flex items-center gap-3">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/20 bg-white/15 text-amber-300">
+                <span className="gu-icon-chip h-12 w-12 text-amber-500">
                   <Grid3x3 size={26} />
                 </span>
                 <div>
                   <h1 className="text-2xl font-extrabold tracking-tight md:text-3xl">
                     Teka-Teki Silang
                   </h1>
-                  <p className="text-sm text-emerald-100/80">
+                  <p className="text-sm font-medium text-teal-700 dark:text-emerald-300">
                     Isi kotak-kotak dari petunjuknya!
                   </p>
                 </div>
               </div>
-              <p className="mt-4 max-w-xl text-sm leading-7 text-emerald-50/85">
+              <p className="mt-4 max-w-xl text-sm leading-7 text-slate-600 dark:text-slate-300">
                 Pilih satu tema, baca petunjuknya, lalu ketik huruf demi huruf
                 sampai semua kata terisi. Ada tombol Periksa untuk memeriksa
                 hurufmu dan Bantuan untuk membuka satu huruf yang benar.
@@ -1495,7 +1495,7 @@ export default function TekaTekiSilangPage() {
               return (
                 <div
                   key={item.id}
-                  className="flex flex-col rounded-3xl border border-emerald-900/10 bg-white/90 p-5 shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80"
+                  className="gu-ops-card flex flex-col p-5"
                 >
                   <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 ring-1 ring-inset ring-emerald-500/20 dark:bg-emerald-950/40 dark:text-emerald-300">
                     <Grid3x3 size={13} />
@@ -1516,7 +1516,7 @@ export default function TekaTekiSilangPage() {
                   <button
                     type="button"
                     onClick={() => startPuzzle(item.id)}
-                    className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-bold text-white shadow-md shadow-teal-700/20 transition-all hover:bg-teal-800 active:scale-[0.98] dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                    className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-emerald-600 px-6 py-3 text-sm font-bold text-white transition-all hover:bg-emerald-700 active:scale-[0.98] dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
                   >
                     <Play size={16} fill="currentColor" />
                     Mulai
@@ -1571,7 +1571,7 @@ export default function TekaTekiSilangPage() {
           <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6">
             <div className="space-y-5">
               {/* Grid */}
-              <div className="rounded-3xl border border-emerald-900/10 bg-white/90 p-2 shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80 sm:p-4 md:p-5">
+              <div className="gu-ops-card p-2.5 sm:p-4 md:p-5">
                 <div className="overflow-x-auto pb-1">
                   <div
                     className="mx-auto grid w-full max-w-[540px] gap-[3px]"
@@ -1625,7 +1625,7 @@ export default function TekaTekiSilangPage() {
                   <button
                     type="button"
                     onClick={checkAnswers}
-                    className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-teal-700/20 transition-all hover:bg-teal-800 active:scale-[0.98] dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                    className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-6 py-2.5 text-sm font-bold text-white transition-all hover:bg-emerald-700 active:scale-[0.98] dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
                   >
                     <CheckCircle2 size={16} />
                     Periksa
@@ -1634,7 +1634,7 @@ export default function TekaTekiSilangPage() {
                     type="button"
                     onClick={useHint}
                     disabled={hintsLeft <= 0}
-                    className="inline-flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-50 px-5 py-2.5 text-sm font-bold text-amber-700 transition-all hover:bg-amber-100 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-950/60"
+                    className="inline-flex items-center gap-2 rounded-full border border-amber-500/40 bg-amber-50 px-6 py-2.5 text-sm font-bold text-amber-700 transition-all hover:bg-amber-100 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-950/60"
                   >
                     <Lightbulb size={16} />
                     Bantuan ({hintsLeft} tersisa)
@@ -1658,7 +1658,7 @@ export default function TekaTekiSilangPage() {
                         key={letter}
                         type="button"
                         onClick={() => typeLetter(letter)}
-                        className="h-11 flex-1 rounded-lg border border-slate-200 bg-white text-sm font-extrabold text-slate-800 shadow-sm transition-all hover:border-emerald-400 hover:bg-emerald-50 active:scale-95 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-emerald-500 dark:hover:bg-emerald-950/40"
+                        className="h-11 flex-1 rounded-xl border border-emerald-900/10 bg-white dark:border-white/10 dark:bg-slate-900 text-sm font-extrabold text-slate-800 shadow-sm transition-all hover:border-emerald-400 hover:bg-emerald-50 active:scale-95 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-emerald-500 dark:hover:bg-emerald-950/40"
                       >
                         {letter}
                       </button>
@@ -1668,7 +1668,7 @@ export default function TekaTekiSilangPage() {
                         type="button"
                         onClick={eraseLetter}
                         aria-label="Hapus huruf"
-                        className="flex h-11 flex-[1.6] items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white text-sm font-extrabold text-slate-800 shadow-sm transition-all hover:border-rose-400 hover:bg-rose-50 active:scale-95 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-rose-500 dark:hover:bg-rose-950/40"
+                        className="flex h-11 flex-[1.6] items-center justify-center gap-1 rounded-xl border border-emerald-900/10 bg-white dark:border-white/10 dark:bg-slate-900 text-sm font-extrabold text-slate-800 shadow-sm transition-all hover:border-rose-400 hover:bg-rose-50 active:scale-95 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-rose-500 dark:hover:bg-rose-950/40"
                       >
                         <Eraser size={16} />
                         Hapus
@@ -1689,7 +1689,7 @@ export default function TekaTekiSilangPage() {
               ).map(({ title, list }) => (
                 <div
                   key={title}
-                  className="rounded-3xl border border-emerald-900/10 bg-white/90 p-5 shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80"
+                  className="gu-ops-card p-5"
                 >
                   <h2 className="text-base font-bold text-slate-900 dark:text-white">
                     {title}
@@ -1707,7 +1707,7 @@ export default function TekaTekiSilangPage() {
                           <button
                             type="button"
                             onClick={() => selectWord(w)}
-                            className={`flex w-full items-start gap-2 rounded-xl px-3 py-2 text-left text-sm leading-6 transition-colors ${
+                            className={`flex w-full items-start gap-2 rounded-2xl px-3.5 py-2.5 text-left text-sm leading-6 transition-colors ${
                               active
                                 ? "bg-emerald-50 font-semibold text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-100"
                                 : "text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800"
@@ -1738,7 +1738,7 @@ export default function TekaTekiSilangPage() {
       {/* ============ LAYAR SELESAI ============ */}
       {phase === "finished" && (
         <div className="space-y-6">
-          <div className="rounded-3xl border border-emerald-900/10 bg-white/90 p-6 text-center shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80 md:p-8">
+          <div className="gu-ops-card p-6 text-center md:p-8">
             <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-amber-50 text-amber-500 ring-1 ring-inset ring-amber-500/20 dark:bg-amber-950/40">
               <Trophy size={32} />
             </span>
@@ -1753,7 +1753,7 @@ export default function TekaTekiSilangPage() {
                 <Trophy size={13} /> Waktu terbaik baru!
               </p>
             )}
-            <p className="mt-4 text-5xl font-black tabular-nums text-teal-700 dark:text-emerald-400">
+            <p className="mt-4 gu-metric-value text-5xl text-teal-700 dark:text-emerald-300">
               {formatTime(finalSeconds)}
             </p>
             <p className="mt-1 text-xs font-bold uppercase tracking-wider text-slate-400">
@@ -1767,7 +1767,7 @@ export default function TekaTekiSilangPage() {
 
             <div className="mt-6 grid grid-cols-3 gap-3">
               <div className="rounded-2xl bg-emerald-50/80 p-3 dark:bg-emerald-950/40">
-                <p className="text-2xl font-black text-emerald-700 dark:text-emerald-300">
+                <p className="gu-metric-value text-2xl text-emerald-700 dark:text-emerald-300">
                   {words.length}
                 </p>
                 <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
@@ -1775,7 +1775,7 @@ export default function TekaTekiSilangPage() {
                 </p>
               </div>
               <div className="rounded-2xl bg-amber-50/80 p-3 dark:bg-amber-950/30">
-                <p className="text-2xl font-black text-amber-600 dark:text-amber-300">
+                <p className="gu-metric-value text-2xl text-amber-600 dark:text-amber-300">
                   {MAX_HINTS - hintsLeft}
                 </p>
                 <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
@@ -1783,7 +1783,7 @@ export default function TekaTekiSilangPage() {
                 </p>
               </div>
               <div className="rounded-2xl bg-teal-50/80 p-3 dark:bg-teal-950/40">
-                <p className="text-2xl font-black tabular-nums text-teal-700 dark:text-teal-300">
+                <p className="gu-metric-value text-2xl text-teal-700 dark:text-teal-300">
                   {formatTime(bestTimes[puzzleId] ?? 0)}
                 </p>
                 <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
@@ -1796,7 +1796,7 @@ export default function TekaTekiSilangPage() {
               <button
                 type="button"
                 onClick={() => startPuzzle(puzzleId)}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-700 px-6 py-3 text-sm font-bold text-white shadow-md shadow-teal-700/20 transition-all hover:bg-teal-800 active:scale-[0.98] dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-600 px-7 py-3 text-sm font-bold text-white transition-all hover:bg-emerald-700 active:scale-[0.98] dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
               >
                 <RotateCcw size={16} />
                 Main Lagi
@@ -1804,14 +1804,14 @@ export default function TekaTekiSilangPage() {
               <button
                 type="button"
                 onClick={() => setPhase("menu")}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-6 py-3 text-sm font-bold text-slate-700 transition-all hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-emerald-900/10 px-7 py-3 text-sm font-bold text-slate-700 transition-all hover:bg-emerald-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-emerald-950/40 active:scale-[0.98] dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 <Grid3x3 size={16} />
                 Pilih Teka-Teki Lain
               </button>
               <Link
                 to="/dashboard/games"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-6 py-3 text-sm font-bold text-slate-700 transition-all hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-emerald-900/10 px-7 py-3 text-sm font-bold text-slate-700 transition-all hover:bg-emerald-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-emerald-950/40 active:scale-[0.98] dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 <ArrowLeft size={16} />
                 Kembali ke Games

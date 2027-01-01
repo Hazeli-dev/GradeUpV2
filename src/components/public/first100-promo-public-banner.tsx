@@ -177,8 +177,8 @@ export function First100PromoPublicBanner({
         visible ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
       } ${className}`}
     >
-      <div className="flex flex-col items-center gap-3 rounded-2xl border border-emerald-300/70 bg-gradient-to-r from-emerald-100/90 via-[#fdf6e3]/90 to-emerald-100/90 px-5 py-4 text-center shadow-[0_18px_45px_-25px_rgba(6,78,59,0.55)] dark:border-emerald-800/60 dark:from-emerald-950/70 dark:via-emerald-900/50 dark:to-emerald-950/70 sm:flex-row sm:text-left">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-teal-700 text-white shadow-lg shadow-teal-700/25 dark:bg-emerald-400 dark:text-[#123b29]">
+      <div className="gu-ops-card flex flex-col items-center gap-3 px-5 py-4 text-center sm:flex-row sm:text-left">
+        <span className="gu-icon-chip">
           {isReferral ? (
             <Users className="h-5 w-5" />
           ) : (
@@ -219,7 +219,7 @@ export function First100PromoPublicBanner({
                 ? "/dashboard/settings"
                 : "/register"
             }
-            className="inline-flex h-10 shrink-0 items-center rounded-xl bg-teal-700 px-5 text-sm font-bold text-white shadow-lg shadow-teal-700/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-teal-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+            className="inline-flex h-10 shrink-0 items-center rounded-full bg-teal-700 px-5 text-sm font-bold text-white shadow-lg shadow-teal-700/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-teal-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
           >
             {isReferral && banner.loggedIn
               ? "Ambil Tautan Referral"

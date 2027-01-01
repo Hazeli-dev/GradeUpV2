@@ -692,13 +692,13 @@ export default function DetektifSainsGame() {
     <div className="space-y-6">
       {!selectedCategory ? (
         <>
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 p-6 text-white shadow-lg md:p-8">
-            <div className="absolute -right-10 -top-10 h-48 w-48 rounded-full bg-white/10" />
-            <div className="absolute -bottom-16 right-24 h-48 w-48 rounded-full bg-white/10" />
+          <div className="gu-ops-hero relative overflow-hidden p-6 text-slate-950 dark:text-white md:p-8">
+            <div className="absolute -right-10 -top-10 h-48 w-48 rounded-full bg-emerald-100/70 dark:bg-emerald-500/10" />
+            <div className="absolute -bottom-16 right-24 h-48 w-48 rounded-full bg-teal-50 dark:bg-emerald-500/10" />
 
             <div className="relative z-10 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
               <div className="max-w-2xl">
-                <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm">
+                <div className="gu-period-pill mb-3 gap-2 px-3 py-1 text-sm">
                   <Sparkles size={15} />
                   GradeUp Games
                 </div>
@@ -707,25 +707,25 @@ export default function DetektifSainsGame() {
                   Detektif Sains IPA
                 </h2>
 
-                <p className="mt-3 text-sm leading-relaxed text-emerald-50 md:text-base">
+                <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300 md:text-base">
                   Jadilah detektif sains! Pecahkan petunjuk, tebak istilah
                   ilmiah, dan kuasai kosakata IPA melalui permainan seru.
                 </p>
 
                 <div className="mt-5 flex flex-wrap gap-3 text-sm">
-                  <span className="rounded-full bg-white/15 px-3 py-1.5">
+                  <span className="gu-period-pill px-3 py-1.5 text-xs">
                     📚 {totalWords} Kosakata
                   </span>
-                  <span className="rounded-full bg-white/15 px-3 py-1.5">
+                  <span className="gu-period-pill px-3 py-1.5 text-xs">
                     🧪 {categories.length} Modul
                   </span>
-                  <span className="rounded-full bg-white/15 px-3 py-1.5">
+                  <span className="gu-period-pill px-3 py-1.5 text-xs">
                     🎁 Gratis
                   </span>
                 </div>
               </div>
 
-              <div className="hidden h-32 w-32 shrink-0 items-center justify-center rounded-3xl bg-white/15 md:flex">
+              <div className="gu-icon-chip hidden h-32 w-32 shrink-0 items-center justify-center rounded-[1.25rem] md:flex">
                 <Microscope size={76} strokeWidth={1.5} />
               </div>
             </div>
@@ -750,10 +750,10 @@ export default function DetektifSainsGame() {
               <button
                 key={category.id}
                 onClick={() => startGame(category)}
-                className="group rounded-2xl border border-gray-200 bg-white p-5 text-left transition hover:-translate-y-1 hover:border-emerald-400 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900 dark:hover:border-emerald-500"
+                className="gu-ops-card group p-5 text-left transition hover:-translate-y-1 hover:border-emerald-300 dark:hover:border-emerald-500"
               >
                 <div className="flex items-start justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-2xl dark:bg-emerald-950/50">
+                  <div className="gu-icon-chip h-12 w-12 text-2xl">
                     {category.icon}
                   </div>
                   <span className="text-xs font-medium text-gray-400">
@@ -781,7 +781,7 @@ export default function DetektifSainsGame() {
           </div>
         </>
       ) : finished ? (
-        <div className="mx-auto max-w-xl rounded-3xl border border-gray-200 bg-white p-7 text-center shadow-sm dark:border-gray-800 dark:bg-gray-900 md:p-10">
+        <div className="gu-ops-card mx-auto max-w-xl p-7 text-center md:p-10">
           <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-amber-50 text-amber-500 dark:bg-amber-950/40">
             <Trophy size={42} />
           </div>
@@ -795,11 +795,11 @@ export default function DetektifSainsGame() {
 
           <div className="mt-7 grid grid-cols-2 gap-3">
             <div className="rounded-2xl bg-emerald-50 p-4 dark:bg-emerald-950/30">
-              <p className="text-3xl font-extrabold text-emerald-600">{score}</p>
+              <p className="gu-metric-value text-3xl text-emerald-600 dark:text-emerald-300">{score}</p>
               <p className="mt-1 text-xs text-gray-500">Total skor</p>
             </div>
-            <div className="rounded-2xl bg-blue-50 p-4 dark:bg-blue-950/30">
-              <p className="text-3xl font-extrabold text-blue-600">
+            <div className="rounded-2xl bg-teal-50 p-4 dark:bg-teal-950/30">
+              <p className="gu-metric-value text-3xl text-teal-700 dark:text-teal-300">
                 {correctCount}/{questions.length}
               </p>
               <p className="mt-1 text-xs text-gray-500">Jawaban benar</p>
@@ -809,13 +809,13 @@ export default function DetektifSainsGame() {
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <button
               onClick={playAgain}
-              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 font-semibold text-white hover:bg-emerald-700"
+              className="flex flex-1 items-center justify-center gap-2 rounded-full bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700"
             >
               <RotateCcw size={17} /> Main Lagi
             </button>
             <button
               onClick={backToMenu}
-              className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-gray-200 px-5 py-3 font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+              className="flex flex-1 items-center justify-center gap-2 rounded-full border border-emerald-900/10 px-6 py-3 font-semibold text-slate-700 hover:bg-emerald-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-emerald-950/40 dark:hover:bg-gray-800"
             >
               <ArrowLeft size={17} /> Pilih Modul
             </button>
@@ -830,12 +830,12 @@ export default function DetektifSainsGame() {
             >
               <ArrowLeft size={17} /> Kembali ke modul
             </button>
-            <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-sm font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
+            <span className="gu-period-pill px-3 py-1.5 text-sm">
               {selectedCategory.icon} {selectedCategory.title}
             </span>
           </div>
 
-          <div className="rounded-3xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 md:p-7">
+          <div className="gu-ops-card p-5 md:p-7">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">
@@ -848,19 +848,19 @@ export default function DetektifSainsGame() {
                   </span>
                 </h2>
               </div>
-              <div className="rounded-xl bg-amber-50 px-3 py-2 text-sm font-bold text-amber-600 dark:bg-amber-950/30">
+              <div className="rounded-full bg-amber-50 px-3.5 py-2 text-sm font-bold text-amber-700 dark:bg-amber-950/30">
                 ⭐ {score} poin
               </div>
             </div>
 
             <div className="mt-5 h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all"
+                className="h-full rounded-full bg-emerald-500 transition-all"
                 style={{ width: `${progress}%` }}
               />
             </div>
 
-            <div className="mt-8 rounded-2xl bg-gradient-to-br from-emerald-50 to-cyan-50 p-6 text-center dark:from-emerald-950/30 dark:to-cyan-950/20 md:p-8">
+            <div className="mt-8 rounded-[1.25rem] bg-emerald-50/80 p-6 text-center dark:bg-emerald-950/30 md:p-8">
               <div className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
                 🔍 TEMUKAN ISTILAH ILMIAH
               </div>
@@ -873,7 +873,7 @@ export default function DetektifSainsGame() {
                 {currentQuestion.word.split("").map((letter, index) => (
                   <span
                     key={`${index}-${letter}`}
-                    className={`flex h-9 min-w-8 items-center justify-center rounded-lg border px-1 text-sm font-extrabold sm:h-11 sm:min-w-9 sm:text-base ${
+                    className={`flex h-10 min-w-9 items-center justify-center rounded-xl border px-1 text-sm font-extrabold sm:h-11 sm:min-w-9 sm:text-base ${
                       letter === " "
                         ? "border-transparent bg-transparent"
                         : "border-emerald-200 bg-white text-emerald-700 dark:border-emerald-800 dark:bg-gray-900 dark:text-emerald-400"
@@ -896,7 +896,7 @@ export default function DetektifSainsGame() {
             </div>
 
             {showHint && !answered && (
-              <div className="mt-4 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300">
+              <div className="mt-4 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300">
                 <Lightbulb size={19} className="mt-0.5 shrink-0" />
                 <p>
                   Petunjuk tambahan: kata ini termasuk dalam kategori{" "}
@@ -921,13 +921,13 @@ export default function DetektifSainsGame() {
                 }}
                 disabled={answered}
                 placeholder="Ketik istilah ilmiah di sini..."
-                className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 disabled:bg-gray-50 dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:disabled:bg-gray-800"
+                className="w-full rounded-2xl border border-emerald-900/10 bg-white px-4 py-3.5 dark:border-white/10 dark:bg-slate-900 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 disabled:bg-gray-50 dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:disabled:bg-gray-800"
               />
             </div>
 
             {feedback && (
               <div
-                className={`mt-4 flex items-start gap-3 rounded-xl p-4 text-sm ${
+                className={`mt-4 flex items-start gap-3 rounded-2xl p-4 text-sm ${
                   feedback === "correct"
                     ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400"
                     : "bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-rose-400"
@@ -957,14 +957,14 @@ export default function DetektifSainsGame() {
                   <button
                     onClick={() => setShowHint(true)}
                     disabled={showHint}
-                    className="flex items-center justify-center gap-2 rounded-xl border border-amber-300 px-4 py-3 font-semibold text-amber-700 hover:bg-amber-50 disabled:opacity-50 dark:border-amber-900 dark:text-amber-400"
+                    className="flex items-center justify-center gap-2 rounded-full border border-amber-300 px-5 py-3 font-semibold text-amber-700 hover:bg-amber-50 disabled:opacity-50 dark:border-amber-900 dark:text-amber-400"
                   >
                     <Lightbulb size={17} /> Gunakan Petunjuk
                   </button>
                   <button
                     onClick={checkAnswer}
                     disabled={!answer.trim()}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex flex-1 items-center justify-center gap-2 rounded-full bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Periksa Jawaban <CheckCircle2 size={17} />
                   </button>
@@ -972,7 +972,7 @@ export default function DetektifSainsGame() {
               ) : (
                 <button
                   onClick={nextQuestion}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 font-semibold text-white hover:bg-emerald-700"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-full bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700"
                 >
                   {questionIndex + 1 >= questions.length
                     ? "Lihat Hasil"
