@@ -431,9 +431,9 @@ export default function AdminTransactionsPage() {
 
         <div className="absolute inset-0 opacity-60 [background-image:linear-gradient(to_right,rgba(5,150,105,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(5,150,105,0.07)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,black,transparent)] dark:opacity-40" />
 
-        <div className="gu-drift absolute -left-28 top-72 h-[24rem] w-[24rem] rounded-full bg-emerald-400/20 blur-3xl dark:bg-emerald-500/12" />
-        <div className="gu-float absolute -right-24 top-[34rem] h-[22rem] w-[22rem] rounded-full bg-teal-400/20 blur-3xl dark:bg-teal-500/12" />
-        <div className="absolute -left-20 bottom-20 h-[20rem] w-[20rem] rounded-full bg-lime-300/15 blur-3xl dark:bg-emerald-600/10" />
+        <div className="gu-drift absolute -left-28 top-72 h-[24rem] w-[24rem] rounded-full bg-emerald-400/20 opacity-50 dark:bg-emerald-500/12" />
+        <div className="gu-float absolute -right-24 top-[34rem] h-[22rem] w-[22rem] rounded-full bg-teal-400/20 opacity-50 dark:bg-teal-500/12" />
+        <div className="absolute -left-20 bottom-20 h-[20rem] w-[20rem] rounded-full bg-lime-300/15 opacity-50 dark:bg-emerald-600/10" />
       </div>
 
       <div className="relative space-y-7 pb-8">
@@ -485,7 +485,7 @@ export default function AdminTransactionsPage() {
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-emerald-400/10 blur-3xl"
+            className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-emerald-400/10 opacity-50"
           />
 
           <div className="relative flex flex-col gap-4 border-b border-emerald-900/10 bg-gradient-to-r from-emerald-500/[0.07] via-transparent to-transparent p-5 dark:border-emerald-400/10 lg:flex-row lg:items-center lg:justify-between">

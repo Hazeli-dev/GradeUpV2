@@ -707,8 +707,8 @@ export default function AdminAnnouncementsPage() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
         >
-          <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-emerald-300/50 blur-3xl dark:bg-emerald-500/15" />
-          <div className="absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-teal-300/50 blur-3xl dark:bg-teal-600/15" />
+          <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-emerald-300/50 opacity-50 dark:bg-emerald-500/15" />
+          <div className="absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-teal-300/50 opacity-50 dark:bg-teal-600/15" />
           <div className="absolute inset-0 bg-[radial-gradient(rgba(5,150,105,0.3)_1.2px,transparent_1.5px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_70%_80%_at_85%_20%,#000,transparent_75%)] dark:bg-[radial-gradient(rgba(110,231,183,0.2)_1.2px,transparent_1.5px)]" />
           <div className="absolute -right-10 -top-14 h-52 w-52 rounded-full border border-emerald-400/40 dark:border-emerald-400/10" />
           <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent" />
@@ -921,7 +921,7 @@ export default function AdminAnnouncementsPage() {
           <ErrorState message={error} onRetry={fetchData} />
         ) : items.length === 0 ? (
           <div className={emptyBox}>
-            <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-teal-400/20 blur-3xl dark:bg-teal-500/10" />
+            <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-teal-400/20 opacity-50 dark:bg-teal-500/10" />
             <div className="relative">
               <EmptyState
                 title="Belum ada pengumuman"
@@ -940,7 +940,7 @@ export default function AdminAnnouncementsPage() {
           </div>
         ) : filteredItems.length === 0 ? (
           <div className={emptyBox}>
-            <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-teal-400/20 blur-3xl dark:bg-teal-500/10" />
+            <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-teal-400/20 opacity-50 dark:bg-teal-500/10" />
             <div className="relative">
               <EmptyState
                 title="Pengumuman tidak ditemukan"

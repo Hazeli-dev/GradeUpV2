@@ -125,9 +125,9 @@ function AdminDecor() {
       <div
         className={`gu-grid absolute inset-0 opacity-70 ${patternLine}`}
       />
-      <div className="gu-drift absolute -right-32 -top-24 h-[26rem] w-[26rem] rounded-full bg-emerald-300/30 blur-3xl dark:bg-emerald-500/10" />
-      <div className="gu-drift-rev absolute -left-36 top-1/3 h-[24rem] w-[24rem] rounded-full bg-teal-300/25 blur-3xl dark:bg-teal-500/10" />
-      <div className="absolute -bottom-32 right-1/4 h-[22rem] w-[22rem] rounded-full bg-emerald-200/30 blur-3xl dark:bg-emerald-600/10" />
+      <div className="gu-drift absolute -right-32 -top-24 h-[26rem] w-[26rem] rounded-full bg-emerald-300/30 opacity-50 dark:bg-emerald-500/10" />
+      <div className="gu-drift-rev absolute -left-36 top-1/3 h-[24rem] w-[24rem] rounded-full bg-teal-300/25 opacity-50 dark:bg-teal-500/10" />
+      <div className="absolute -bottom-32 right-1/4 h-[22rem] w-[22rem] rounded-full bg-emerald-200/30 opacity-50 dark:bg-emerald-600/10" />
       <div className="absolute right-[6%] top-24 h-56 w-56 rounded-full border border-emerald-300/30 dark:border-emerald-400/10" />
       <div className="absolute -left-8 bottom-32 h-32 w-32 rotate-12 rounded-[2rem] border border-teal-300/30 bg-gradient-to-br from-white/40 to-transparent dark:border-teal-400/10 dark:from-white/5" />
     </div>
@@ -141,8 +141,8 @@ function PanelGlow() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
     >
-      <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-emerald-300/35 blur-3xl dark:bg-emerald-500/15" />
-      <div className="absolute -bottom-24 left-1/4 h-48 w-48 rounded-full bg-teal-300/30 blur-3xl dark:bg-teal-500/10" />
+      <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-emerald-300/35 opacity-50 dark:bg-emerald-500/15" />
+      <div className="absolute -bottom-24 left-1/4 h-48 w-48 rounded-full bg-teal-300/30 opacity-50 dark:bg-teal-500/10" />
       <div className="absolute -right-10 -top-14 h-44 w-44 rounded-full border border-emerald-300/40 dark:border-emerald-400/10" />
       <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent dark:via-emerald-500/30" />
     </div>
@@ -814,11 +814,11 @@ export default function AdminCategoriesPage() {
         <CardContent className="relative flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-emerald-300/30 blur-3xl dark:bg-emerald-500/10"
+            className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-emerald-300/30 opacity-50 dark:bg-emerald-500/10"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-20 left-1/3 h-40 w-40 rounded-full bg-teal-300/25 blur-3xl dark:bg-teal-500/10"
+            className="pointer-events-none absolute -bottom-20 left-1/3 h-40 w-40 rounded-full bg-teal-300/25 opacity-50 dark:bg-teal-500/10"
           />
           <div
             aria-hidden="true"

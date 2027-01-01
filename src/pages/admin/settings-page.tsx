@@ -920,7 +920,7 @@ export default function AdminSettingsPage() {
             <CardAccent via="via-emerald-400/70" />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-emerald-300/30 blur-3xl dark:bg-emerald-500/10"
+              className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-emerald-300/30 opacity-50 dark:bg-emerald-500/10"
             />
 
             <CardHeader className="relative">

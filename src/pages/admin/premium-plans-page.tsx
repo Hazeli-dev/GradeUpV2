@@ -507,8 +507,8 @@ export default function AdminPremiumPlansPage() {
 
       <DecorLayer>
         <div className={`gu-grid absolute inset-0 ${patternLine}`} />
-        <div className="gu-drift absolute -right-24 -top-24 h-80 w-80 rounded-full bg-emerald-300/30 blur-3xl dark:bg-emerald-600/10" />
-        <div className="gu-drift-rev absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-teal-300/25 blur-3xl dark:bg-teal-600/10" />
+        <div className="gu-drift absolute -right-24 -top-24 h-80 w-80 rounded-full bg-emerald-300/30 opacity-50 dark:bg-emerald-600/10" />
+        <div className="gu-drift-rev absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-teal-300/25 opacity-50 dark:bg-teal-600/10" />
       </DecorLayer>
 
       {/* HEADER */}
@@ -517,8 +517,8 @@ export default function AdminPremiumPlansPage() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-hidden"
         >
-          <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-emerald-400/30 blur-3xl dark:bg-emerald-500/15" />
-          <div className="absolute -bottom-24 left-1/3 h-52 w-52 rounded-full bg-teal-400/20 blur-3xl dark:bg-teal-500/10" />
+          <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-emerald-400/30 opacity-50 dark:bg-emerald-500/15" />
+          <div className="absolute -bottom-24 left-1/3 h-52 w-52 rounded-full bg-teal-400/20 opacity-50 dark:bg-teal-500/10" />
           <div className="absolute -right-10 top-6 h-40 w-40 rounded-full border border-emerald-400/30 dark:border-emerald-400/10" />
           <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent dark:via-emerald-500/30" />
         </div>
@@ -558,8 +558,8 @@ export default function AdminPremiumPlansPage() {
       {/* PAGE INTRO */}
       <Card className={`overflow-hidden ${panelSurface}`}>
         <CardContent className="relative flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-          <div className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-emerald-400/20 blur-3xl dark:bg-emerald-500/10" />
-          <div className="pointer-events-none absolute -bottom-20 left-1/4 h-40 w-40 rounded-full bg-teal-400/15 blur-3xl dark:bg-teal-500/10" />
+          <div className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-emerald-400/20 opacity-50 dark:bg-emerald-500/10" />
+          <div className="pointer-events-none absolute -bottom-20 left-1/4 h-40 w-40 rounded-full bg-teal-400/15 opacity-50 dark:bg-teal-500/10" />
 
           <div className="relative flex min-w-0 items-start gap-4">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-700/25">
@@ -604,7 +604,7 @@ export default function AdminPremiumPlansPage() {
         <Card className={`group relative overflow-hidden transition-all duration-300 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${panelSurface}`}>
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-12 -right-12 h-32 w-32 rounded-full bg-emerald-400/20 blur-3xl dark:bg-emerald-500/10"
+            className="pointer-events-none absolute -bottom-12 -right-12 h-32 w-32 rounded-full bg-emerald-400/20 opacity-50 dark:bg-emerald-500/10"
           />
           <CardContent className="relative flex items-center gap-3 p-4">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -622,7 +622,7 @@ export default function AdminPremiumPlansPage() {
         <Card className={`group relative overflow-hidden transition-all duration-300 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${panelSurface}`}>
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-12 -right-12 h-32 w-32 rounded-full bg-emerald-400/25 blur-3xl dark:bg-emerald-500/10"
+            className="pointer-events-none absolute -bottom-12 -right-12 h-32 w-32 rounded-full bg-emerald-400/25 opacity-50 dark:bg-emerald-500/10"
           />
           <CardContent className="relative flex items-center gap-3 p-4">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600">
@@ -640,7 +640,7 @@ export default function AdminPremiumPlansPage() {
         <Card className={`group relative overflow-hidden transition-all duration-300 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${panelSurface}`}>
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-12 -right-12 h-32 w-32 rounded-full bg-amber-400/20 blur-3xl dark:bg-amber-500/10"
+            className="pointer-events-none absolute -bottom-12 -right-12 h-32 w-32 rounded-full bg-amber-400/20 opacity-50 dark:bg-amber-500/10"
           />
           <CardContent className="relative flex items-center gap-3 p-4">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600">
@@ -658,7 +658,7 @@ export default function AdminPremiumPlansPage() {
         <Card className={`group relative overflow-hidden transition-all duration-300 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${panelSurface}`}>
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-12 -right-12 h-32 w-32 rounded-full bg-blue-400/20 blur-3xl dark:bg-blue-500/10"
+            className="pointer-events-none absolute -bottom-12 -right-12 h-32 w-32 rounded-full bg-blue-400/20 opacity-50 dark:bg-blue-500/10"
           />
           <CardContent className="relative flex items-center gap-3 p-4">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600">

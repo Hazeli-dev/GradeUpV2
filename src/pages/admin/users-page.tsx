@@ -865,7 +865,7 @@ export function AdminUsersPage() {
   return (
     <div className="min-h-full space-y-6 p-4 md:space-y-8 md:p-6">
       {/* Header */}
-      <section className="relative isolate overflow-hidden rounded-3xl border border-emerald-300/30 bg-gradient-to-br from-[#0f3324] via-[#174b34] to-[#0b2e22] p-5 shadow-[0_1px_2px_rgba(15,61,41,0.05)] ring-1 ring-inset ring-white/10 md:p-7">
+      <section className="relative isolate overflow-hidden rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-5 shadow-[0_1px_2px_rgba(15,61,41,0.05)]  md:p-7">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_15%_0%,rgba(52,211,153,0.25),transparent_50%),radial-gradient(circle_at_100%_100%,rgba(20,184,166,0.22),transparent_45%)]"
@@ -880,7 +880,7 @@ export function AdminUsersPage() {
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-20 left-1/3 -z-10 h-48 w-48 rounded-full bg-emerald-400/10 blur-3xl"
+          className="pointer-events-none absolute -bottom-20 left-1/3 -z-10 h-48 w-48 rounded-full bg-emerald-400/10 opacity-50"
         />
         <div
           aria-hidden="true"
@@ -890,22 +890,22 @@ export function AdminUsersPage() {
         <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
           <div>
             <div className="mb-3 flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-400 text-[#123b29] shadow-md shadow-emerald-950/30">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
                 <Users className="h-5 w-5" />
               </div>
               <Badge
                 variant="outline"
-                className="border-emerald-200/20 bg-white/10 text-emerald-100"
+                className="border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
               >
                 ADMINISTRATION
               </Badge>
             </div>
 
-            <h1 className="text-2xl font-extrabold tracking-[-0.035em] text-white md:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white md:text-3xl">
               Manajemen Pengguna
             </h1>
 
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-300">
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
               Kelola akun, pantau status keanggotaan dan siswa yang
               belum pernah belajar, atur role, dan kelola akses
               Premium seluruh pengguna GradeUp.
@@ -917,7 +917,7 @@ export function AdminUsersPage() {
             variant="outline"
             onClick={() => void handleExportCsv()}
             disabled={loading || saving || exporting}
-            className="gap-2 rounded-xl border-emerald-300/40 bg-white/10 font-bold text-white transition-colors duration-300 hover:border-emerald-200/60 hover:bg-white/20 hover:text-white"
+            className="gap-2 rounded-2xl font-semibold"
           >
             {exporting ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -930,7 +930,7 @@ export function AdminUsersPage() {
             variant="outline"
             onClick={() => void fetchUsers()}
             disabled={loading || saving}
-            className="gap-2 rounded-xl border-emerald-300/40 bg-white/10 font-bold text-white transition-colors duration-300 hover:border-emerald-200/60 hover:bg-white/20 hover:text-white"
+            className="gap-2 rounded-2xl font-semibold"
           >
             <RefreshCw
               className={`h-4 w-4 ${

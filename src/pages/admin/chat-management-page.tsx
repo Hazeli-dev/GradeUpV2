@@ -782,8 +782,8 @@ export default function ChatManagementPage() {
 
       <DecorLayer>
         <div className={`gu-grid absolute inset-0 ${patternLine}`} />
-        <div className="gu-drift absolute -right-24 -top-24 h-80 w-80 rounded-full bg-emerald-300/30 blur-3xl dark:bg-emerald-600/10" />
-        <div className="gu-drift-rev absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-teal-300/25 blur-3xl dark:bg-teal-600/10" />
+        <div className="gu-drift absolute -right-24 -top-24 h-80 w-80 rounded-full bg-emerald-300/30 opacity-50 dark:bg-emerald-600/10" />
+        <div className="gu-drift-rev absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-teal-300/25 opacity-50 dark:bg-teal-600/10" />
       </DecorLayer>
 
       {/* HEADER */}
@@ -792,8 +792,8 @@ export default function ChatManagementPage() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-hidden"
         >
-          <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-emerald-400/30 blur-3xl dark:bg-emerald-500/15" />
-          <div className="absolute -bottom-24 left-1/3 h-52 w-52 rounded-full bg-teal-400/20 blur-3xl dark:bg-teal-500/10" />
+          <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-emerald-400/30 opacity-50 dark:bg-emerald-500/15" />
+          <div className="absolute -bottom-24 left-1/3 h-52 w-52 rounded-full bg-teal-400/20 opacity-50 dark:bg-teal-500/10" />
           <div className="absolute -right-10 top-6 h-40 w-40 rounded-full border border-emerald-400/30 dark:border-emerald-400/10" />
           <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent dark:via-emerald-500/30" />
         </div>
@@ -833,7 +833,7 @@ export default function ChatManagementPage() {
         <div className={`group relative overflow-hidden rounded-2xl p-4 transition-all duration-300 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${panelSurface}`}>
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-12 -right-12 h-32 w-32 rounded-full bg-emerald-400/20 blur-3xl dark:bg-emerald-500/10"
+            className="pointer-events-none absolute -bottom-12 -right-12 h-32 w-32 rounded-full bg-emerald-400/20 opacity-50 dark:bg-emerald-500/10"
           />
           <div className="relative flex items-center justify-between">
             <p className="text-sm text-muted-foreground">
@@ -851,7 +851,7 @@ export default function ChatManagementPage() {
         <div className={`group relative overflow-hidden rounded-2xl p-4 transition-all duration-300 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${panelSurface}`}>
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-12 -right-12 h-32 w-32 rounded-full bg-amber-400/20 blur-3xl dark:bg-amber-500/10"
+            className="pointer-events-none absolute -bottom-12 -right-12 h-32 w-32 rounded-full bg-amber-400/20 opacity-50 dark:bg-amber-500/10"
           />
           <div className="relative flex items-center justify-between">
             <p className="text-sm text-muted-foreground">
@@ -869,7 +869,7 @@ export default function ChatManagementPage() {
         <div className={`group relative overflow-hidden rounded-2xl p-4 transition-all duration-300 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${panelSurface}`}>
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-12 -right-12 h-32 w-32 rounded-full bg-blue-400/20 blur-3xl dark:bg-blue-500/10"
+            className="pointer-events-none absolute -bottom-12 -right-12 h-32 w-32 rounded-full bg-blue-400/20 opacity-50 dark:bg-blue-500/10"
           />
           <div className="relative flex items-center justify-between">
             <p className="text-sm text-muted-foreground">
@@ -1140,7 +1140,7 @@ export default function ChatManagementPage() {
                 <div className="relative overflow-hidden border-b border-emerald-100 bg-gradient-to-br from-emerald-50/80 via-transparent to-teal-50/60 p-4 dark:border-emerald-900/30 dark:from-emerald-950/30 dark:to-teal-950/20">
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-emerald-300/30 blur-3xl dark:bg-emerald-600/10"
+                    className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-emerald-300/30 opacity-50 dark:bg-emerald-600/10"
                   />
 
                   <div className="relative mb-3 flex items-center justify-between gap-2">
@@ -1493,7 +1493,7 @@ export default function ChatManagementPage() {
                 >
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-14 -right-14 h-40 w-40 rounded-full bg-emerald-400/0 blur-3xl transition-colors duration-500 group-hover:bg-emerald-400/20 dark:group-hover:bg-emerald-500/10"
+                    className="pointer-events-none absolute -bottom-14 -right-14 h-40 w-40 rounded-full bg-emerald-400/0 opacity-50 transition-colors duration-500 group-hover:bg-emerald-400/20 dark:group-hover:bg-emerald-500/10"
                   />
 
                   <div className="relative flex flex-col justify-between gap-3 sm:flex-row">
