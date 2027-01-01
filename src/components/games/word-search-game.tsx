@@ -365,7 +365,7 @@ function PlayTimer({
   }, [running, secondsRef]);
 
   return (
-    <p className="mt-2 text-xl font-bold tabular-nums sm:text-2xl">
+    <p className="gu-metric-value mt-2">
       {formatTime(seconds)}
     </p>
   );
@@ -565,14 +565,14 @@ export default function WordSearchGame() {
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5 overflow-hidden">
       {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="gu-ops-hero flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-sm font-semibold text-primary">
+          <div className="gu-period-pill">
             <Gamepad2 size={18} />
             GRADEUP GAMES
           </div>
 
-          <h2 className="mt-1 text-xl font-bold sm:text-2xl">
+          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-3xl">
             Cari Kata HOTS
           </h2>
 
@@ -584,7 +584,7 @@ export default function WordSearchGame() {
         <button
           type="button"
           onClick={() => startGame()}
-          className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition hover:bg-muted sm:w-auto"
+          className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full border border-emerald-900/10 bg-white px-5 py-2.5 text-sm font-semibold transition hover:bg-emerald-50 dark:border-white/10 dark:bg-slate-900 dark:hover:bg-emerald-950/40 sm:w-auto"
         >
           <RotateCcw size={16} />
           Main Ulang
@@ -593,13 +593,13 @@ export default function WordSearchGame() {
 
       {/* Statistik */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <div className="min-w-0 rounded-xl border bg-card p-3 sm:p-4">
+        <div className="gu-ops-card min-w-0 p-4 sm:p-5">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Target size={15} />
             Kata ditemukan
           </div>
 
-          <p className="mt-2 text-xl font-bold tabular-nums sm:text-2xl">
+          <p className="gu-metric-value mt-2">
             {foundWords.length}
             <span className="text-sm font-medium text-muted-foreground">
               {" "}/ {puzzle.words.length}
@@ -607,7 +607,7 @@ export default function WordSearchGame() {
           </p>
         </div>
 
-        <div className="min-w-0 rounded-xl border bg-card p-3 sm:p-4">
+        <div className="gu-ops-card min-w-0 p-4 sm:p-5">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Clock3 size={15} />
             Waktu bermain
@@ -620,20 +620,20 @@ export default function WordSearchGame() {
           />
         </div>
 
-        <div className="col-span-2 min-w-0 rounded-xl border bg-card p-3 sm:col-span-1 sm:p-4">
+        <div className="gu-ops-card col-span-2 min-w-0 p-4 sm:col-span-1 sm:p-5">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Sparkles size={15} />
             Progres permainan
           </div>
 
-          <p className="mt-2 text-xl font-bold sm:text-2xl">
+          <p className="gu-metric-value mt-2">
             {Math.round(progress)}%
           </p>
         </div>
       </div>
 
       {/* Progress */}
-      <div className="rounded-xl border bg-card p-4">
+      <div className="gu-ops-card p-4 sm:p-5">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-sm">
           <span className="font-semibold">Progres pencarian</span>
           <span className="text-muted-foreground">
@@ -652,7 +652,7 @@ export default function WordSearchGame() {
       {/* Area permainan */}
       <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
         {/* Grid huruf */}
-        <div className="min-w-0 rounded-2xl border bg-card p-2.5 sm:p-5">
+        <div className="gu-ops-card min-w-0 p-3 sm:p-6">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-4">
             <div>
               <h3 className="font-bold">Kotak Huruf</h3>
@@ -661,7 +661,7 @@ export default function WordSearchGame() {
               </p>
             </div>
 
-            <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+            <span className="gu-period-pill px-3 py-1 text-xs">
               12 × 12
             </span>
           </div>
@@ -717,7 +717,7 @@ export default function WordSearchGame() {
 
           <div
             aria-live="polite"
-            className="mt-4 rounded-lg bg-muted px-3 py-3 text-center text-xs text-muted-foreground sm:text-sm"
+            className="mt-4 rounded-2xl bg-emerald-50/70 px-4 py-3 dark:bg-emerald-950/30 text-center text-xs text-muted-foreground sm:text-sm"
           >
             {message}
           </div>
@@ -731,7 +731,7 @@ export default function WordSearchGame() {
 
         {/* Panel samping */}
         <aside className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
-          <div className="min-w-0 rounded-2xl border bg-card p-4">
+          <div className="gu-ops-card min-w-0 p-4 sm:p-5">
             <div className="mb-3 flex items-center justify-between">
               <h3 className="font-bold">Daftar Kata</h3>
               <span className="text-xs text-muted-foreground">
@@ -746,7 +746,7 @@ export default function WordSearchGame() {
                 return (
                   <div
                     key={word}
-                    className={`flex min-w-0 items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-semibold sm:px-3 sm:text-sm ${
+                    className={`flex min-w-0 items-center gap-2 rounded-full px-3 py-2 text-xs font-semibold sm:px-3.5 sm:text-sm ${
                       found
                         ? "bg-emerald-500/10 text-emerald-700 line-through dark:text-emerald-300"
                         : "bg-muted text-foreground"
@@ -768,13 +768,13 @@ export default function WordSearchGame() {
             </div>
           </div>
 
-          <div className="min-w-0 rounded-2xl border bg-card p-4">
+          <div className="gu-ops-card min-w-0 p-4 sm:p-5">
             <h3 className="mb-3 font-bold">Pilihan Tema</h3>
 
             <select
               value={theme}
               onChange={(event) => startGame(event.target.value)}
-              className="min-h-11 w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary"
+              className="min-h-11 w-full rounded-full border border-emerald-900/10 bg-white px-4 py-2 dark:border-white/10 dark:bg-slate-900 text-sm outline-none focus:ring-2 focus:ring-primary"
             >
               {Object.keys(THEMES).map((item) => (
                 <option key={item} value={item}>
@@ -786,7 +786,7 @@ export default function WordSearchGame() {
             <button
               type="button"
               onClick={() => startGame()}
-              className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+              className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
             >
               <Shuffle size={16} />
               Acak Permainan
@@ -799,7 +799,7 @@ export default function WordSearchGame() {
       {isComplete && (
         <div
           role="status"
-          className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-5 text-center sm:p-6"
+          className="gu-ops-card border-emerald-500/30 bg-emerald-50 p-5 dark:bg-emerald-950/30 text-center sm:p-6"
         >
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500 text-white">
             <Sparkles size={28} />
@@ -817,7 +817,7 @@ export default function WordSearchGame() {
           <button
             type="button"
             onClick={() => startGame()}
-            className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700"
+            className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-emerald-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700"
           >
             <RotateCcw size={16} />
             Main Lagi

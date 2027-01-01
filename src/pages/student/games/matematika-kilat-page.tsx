@@ -320,28 +320,28 @@ function RoundStatsTimer({
     <>
       {/* Statistik ronde */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="rounded-2xl border border-emerald-900/10 bg-white/90 p-3 text-center shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80">
+        <div className="gu-ops-card p-3.5 text-center sm:p-4">
           <p className="flex items-center justify-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
             <Trophy size={13} className="text-amber-500" /> Skor
           </p>
-          <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+          <p className="gu-metric-value mt-1 text-2xl">
             {score}
           </p>
         </div>
-        <div className="rounded-2xl border border-emerald-900/10 bg-white/90 p-3 text-center shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80">
+        <div className="gu-ops-card p-3.5 text-center sm:p-4">
           <p className="flex items-center justify-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
             <Flame size={13} className="text-orange-500" /> Streak
           </p>
-          <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+          <p className="gu-metric-value mt-1 text-2xl">
             {streak}×
           </p>
         </div>
-        <div className="rounded-2xl border border-emerald-900/10 bg-white/90 p-3 text-center shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80">
+        <div className="gu-ops-card p-3.5 text-center sm:p-4">
           <p className="flex items-center justify-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
             <Timer size={13} className="text-teal-600 dark:text-teal-400" />
             Waktu
           </p>
-          <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+          <p className="gu-metric-value mt-1 text-2xl">
             {Math.ceil(timeLeft)} dtk
           </p>
         </div>
@@ -490,26 +490,26 @@ export default function MatematikaKilatPage() {
       {/* ============ LAYAR MULAI ============ */}
       {phase === "menu" && (
         <div className="space-y-6">
-          <div className="relative overflow-hidden rounded-3xl border border-emerald-300/20 bg-gradient-to-br from-[#0b2418] via-[#0f3d29] to-[#14533a] p-6 text-white shadow-[0_30px_80px_-40px_rgba(6,78,59,0.7)] md:p-8">
+          <div className="gu-ops-hero relative overflow-hidden p-6 text-slate-950 dark:text-white md:p-8">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_0%,rgba(52,211,153,0.22),transparent_55%)]"
+              className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-emerald-100/70 dark:bg-emerald-500/10"
             />
             <div className="relative">
               <div className="flex items-center gap-3">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/20 bg-white/15 text-amber-300">
+                <span className="gu-icon-chip h-12 w-12 text-amber-500">
                   <Zap size={26} />
                 </span>
                 <div>
                   <h1 className="text-2xl font-extrabold tracking-tight md:text-3xl">
                     Matematika Kilat
                   </h1>
-                  <p className="text-sm text-emerald-100/80">
+                  <p className="text-sm font-medium text-teal-700 dark:text-emerald-300">
                     Hitung cepat, kumpulkan poin!
                   </p>
                 </div>
               </div>
-              <p className="mt-4 max-w-xl text-sm leading-7 text-emerald-50/85">
+              <p className="mt-4 max-w-xl text-sm leading-7 text-slate-600 dark:text-slate-300">
                 Jawab soal hitung secepat mungkin dalam 60 detik. Jawaban
                 benar bernilai +10 poin, dan 3 jawaban benar beruntun memberi
                 bonus +5 poin setiap kali. Jawaban salah memutus streak, tapi
@@ -518,7 +518,7 @@ export default function MatematikaKilatPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-emerald-900/10 bg-white/90 p-5 shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80 md:p-6">
+          <div className="gu-ops-card p-5 md:p-6">
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
               Pilih Level
             </h2>
@@ -531,7 +531,7 @@ export default function MatematikaKilatPage() {
                     type="button"
                     onClick={() => setLevel(item.level)}
                     aria-pressed={active}
-                    className={`rounded-2xl border-2 p-4 text-left transition-all active:scale-[0.98] ${
+                    className={`rounded-[1.25rem] border-2 p-4 text-left transition-all active:scale-[0.98] sm:p-5 ${
                       active
                         ? "border-emerald-500 bg-emerald-50 shadow-md dark:border-emerald-400 dark:bg-emerald-950/50"
                         : "border-slate-200 bg-white hover:border-emerald-300 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-emerald-600"
@@ -562,7 +562,7 @@ export default function MatematikaKilatPage() {
             <button
               type="button"
               onClick={() => startRound(level)}
-              className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-6 py-3.5 text-base font-bold text-white shadow-md shadow-teal-700/20 transition-all hover:bg-teal-800 active:scale-[0.98] dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 sm:w-auto"
+              className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-7 py-3.5 text-base font-bold text-white transition-all hover:bg-emerald-700 active:scale-[0.98] dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 sm:w-auto"
             >
               <Play size={18} fill="currentColor" />
               Mulai Main
@@ -581,7 +581,7 @@ export default function MatematikaKilatPage() {
           />
 
           {/* Soal */}
-          <div className="rounded-3xl border border-emerald-900/10 bg-white/90 p-5 text-center shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80 md:p-8">
+          <div className="gu-ops-card p-5 text-center md:p-8">
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Soal {questionNumber} • {levelInfo.title}
               {streak >= 3 && (
@@ -618,7 +618,7 @@ export default function MatematikaKilatPage() {
                     type="button"
                     onClick={() => chooseOption(option)}
                     disabled={feedback !== null}
-                    className={`min-h-20 rounded-2xl border-2 px-4 py-4 text-2xl font-extrabold text-slate-900 transition-all active:scale-[0.97] dark:text-white md:min-h-24 md:text-3xl ${buttonClass}`}
+                    className={`min-h-20 rounded-[1.25rem] border-2 px-4 py-4 text-2xl font-extrabold text-slate-900 transition-all active:scale-[0.97] dark:text-white md:min-h-24 md:text-3xl ${buttonClass}`}
                   >
                     {option}
                   </button>
@@ -652,7 +652,7 @@ export default function MatematikaKilatPage() {
       {/* ============ LAYAR SELESAI ============ */}
       {phase === "finished" && (
         <div className="space-y-6">
-          <div className="rounded-3xl border border-emerald-900/10 bg-white/90 p-6 text-center shadow-sm dark:border-emerald-400/10 dark:bg-slate-900/80 md:p-8">
+          <div className="gu-ops-card p-6 text-center md:p-8">
             <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-amber-50 text-amber-500 ring-1 ring-inset ring-amber-500/20 dark:bg-amber-950/40">
               <Trophy size={32} />
             </span>
@@ -667,7 +667,7 @@ export default function MatematikaKilatPage() {
                 <Zap size={13} /> Skor terbaik baru!
               </p>
             )}
-            <p className="mt-4 text-5xl font-black text-teal-700 dark:text-emerald-400">
+            <p className="mt-4 gu-metric-value text-5xl text-teal-700 dark:text-emerald-300">
               {score}
             </p>
             <p className="mt-1 text-xs font-bold uppercase tracking-wider text-slate-400">
@@ -681,7 +681,7 @@ export default function MatematikaKilatPage() {
 
             <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div className="rounded-2xl bg-emerald-50/80 p-3 dark:bg-emerald-950/40">
-                <p className="text-2xl font-black text-emerald-700 dark:text-emerald-300">
+                <p className="gu-metric-value text-2xl text-emerald-700 dark:text-emerald-300">
                   {correctCount}
                 </p>
                 <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
@@ -689,7 +689,7 @@ export default function MatematikaKilatPage() {
                 </p>
               </div>
               <div className="rounded-2xl bg-rose-50/80 p-3 dark:bg-rose-950/30">
-                <p className="text-2xl font-black text-rose-600 dark:text-rose-300">
+                <p className="gu-metric-value text-2xl text-rose-600 dark:text-rose-300">
                   {wrongCount}
                 </p>
                 <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
@@ -697,7 +697,7 @@ export default function MatematikaKilatPage() {
                 </p>
               </div>
               <div className="rounded-2xl bg-orange-50/80 p-3 dark:bg-orange-950/30">
-                <p className="text-2xl font-black text-orange-600 dark:text-orange-300">
+                <p className="gu-metric-value text-2xl text-orange-600 dark:text-orange-300">
                   {bestStreak}×
                 </p>
                 <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
@@ -705,7 +705,7 @@ export default function MatematikaKilatPage() {
                 </p>
               </div>
               <div className="rounded-2xl bg-amber-50/80 p-3 dark:bg-amber-950/30">
-                <p className="text-2xl font-black text-amber-600 dark:text-amber-300">
+                <p className="gu-metric-value text-2xl text-amber-600 dark:text-amber-300">
                   {bestScores[level] ?? 0}
                 </p>
                 <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
@@ -718,14 +718,14 @@ export default function MatematikaKilatPage() {
               <button
                 type="button"
                 onClick={() => startRound(level)}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-700 px-6 py-3 text-sm font-bold text-white shadow-md shadow-teal-700/20 transition-all hover:bg-teal-800 active:scale-[0.98] dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-600 px-7 py-3 text-sm font-bold text-white transition-all hover:bg-emerald-700 active:scale-[0.98] dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
               >
                 <RotateCcw size={16} />
                 Main Lagi
               </button>
               <Link
                 to="/dashboard/games"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-6 py-3 text-sm font-bold text-slate-700 transition-all hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-emerald-900/10 px-7 py-3 text-sm font-bold text-slate-700 transition-all hover:bg-emerald-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-emerald-950/40 active:scale-[0.98] dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 <ArrowLeft size={16} />
                 Kembali ke Games

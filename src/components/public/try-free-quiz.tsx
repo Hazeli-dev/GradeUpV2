@@ -171,7 +171,7 @@ export function TryFreeQuiz() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl rounded-[2rem] border border-emerald-200/80 bg-white/90 p-6 shadow-[0_30px_70px_-35px_rgba(6,78,59,0.5)] backdrop-blur dark:border-emerald-900/50 dark:bg-slate-950/70 sm:p-8">
+    <div className="gu-ops-card mx-auto max-w-3xl p-6 sm:p-8">
       {!group && (
         <div className="text-center">
           <p className="text-sm font-semibold text-teal-700 dark:text-emerald-300">
@@ -245,7 +245,7 @@ export function TryFreeQuiz() {
               <button
                 type="button"
                 onClick={next}
-                className="mt-4 inline-flex h-10 items-center rounded-xl bg-teal-700 px-5 font-bold text-white transition hover:bg-teal-800"
+                className="mt-4 inline-flex h-10 items-center rounded-full bg-teal-700 px-5 font-bold text-white transition hover:bg-teal-800"
               >
                 {index + 1 >= questions.length ? "Lihat Hasil" : "Soal Berikutnya"}
                 <ArrowRight className="ml-2 h-4 w-4" />
@@ -276,14 +276,14 @@ export function TryFreeQuiz() {
             <button
               type="button"
               onClick={retry}
-              className="inline-flex h-11 items-center rounded-xl border border-teal-700 px-5 font-bold text-teal-800 transition hover:bg-emerald-50 dark:border-emerald-400 dark:text-emerald-200 dark:hover:bg-emerald-950"
+              className="inline-flex h-11 items-center rounded-full border border-teal-700 px-5 font-bold text-teal-800 transition hover:bg-emerald-50 dark:border-emerald-400 dark:text-emerald-200 dark:hover:bg-emerald-950"
             >
               <RotateCcw className="mr-2 h-4 w-4" />
               Coba Lagi
             </button>
             <Link
               to={loggedIn ? "/dashboard" : "/register"}
-              className="inline-flex h-11 items-center rounded-xl bg-teal-700 px-6 font-bold text-white shadow-lg shadow-teal-700/25 transition hover:-translate-y-0.5 hover:bg-teal-800"
+              className="inline-flex h-11 items-center rounded-full bg-teal-700 px-6 font-bold text-white shadow-lg shadow-teal-700/25 transition hover:-translate-y-0.5 hover:bg-teal-800"
             >
               {loggedIn ? "Ke Dashboard" : "Daftar Gratis"}
               <ArrowRight className="ml-2 h-4 w-4" />

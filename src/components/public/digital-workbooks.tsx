@@ -159,11 +159,11 @@ export function DigitalWorkbooks() {
   return (
     <section
       aria-labelledby="buku-latihan-digital"
-      className="relative isolate overflow-hidden bg-gradient-to-b from-[#cfeae3] via-[#fdf6e3] to-[#cfeae3] transition-colors duration-300 ease-in-out dark:from-[#0b1f19] dark:via-[#12241a] dark:to-[#0b1f19]"
+      className="page-bg-fresh transition-colors duration-300 ease-in-out"
     >
       <div className="container py-20 sm:py-28">
         <div className="mx-auto max-w-2xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-teal-200/80 bg-teal-50 px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.16em] text-teal-800 transition-colors duration-300 dark:border-teal-800/70 dark:bg-teal-950/60 dark:text-teal-200 sm:text-[11px]">
+          <span className="gu-period-pill gap-2 px-3.5 py-2 text-[10px] uppercase tracking-[0.16em] sm:text-[11px]">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             Buku Latihan Digital
           </span>
@@ -193,7 +193,7 @@ export function DigitalWorkbooks() {
         <div className="mt-8 text-center">
           <Link
             to="/buku"
-            className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-6 py-3 text-sm font-bold text-white transition-colors duration-300 hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 dark:focus-visible:ring-emerald-400"
+            className="inline-flex items-center gap-2 rounded-full bg-teal-700 px-6 py-3 text-sm font-bold text-white transition-colors duration-300 hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 dark:focus-visible:ring-emerald-400"
           >
             Lihat semua buku
             <ArrowRight className="h-4 w-4" />
