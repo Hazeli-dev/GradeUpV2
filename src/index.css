@@ -2325,3 +2325,106 @@ body { background-color: var(--gu-page); }
     box-shadow: var(--gu-card-shadow-hover);
   }
 }
+
+/* =========================================
+   LATAR BERDESAIN — pastel elegan (1 Jan 2027)
+   Pemilik: belakang kartu dikasih warna-warna
+   yang elegan. Gradasi mint/biru langit/
+   lavender/krem/peach sangat tipis + blob
+   lengkung + bintik halus di belakang kartu.
+   CSS saja, tanpa gambar/blur berat.
+   ========================================= */
+body,
+.page-bg-fresh {
+  background-color: #e9f1ec;
+  background-image:
+    radial-gradient(ellipse 55% 38% at 8% -4%, rgba(110, 231, 183, 0.34), transparent 68%),
+    radial-gradient(ellipse 50% 36% at 96% 2%, rgba(125, 211, 252, 0.30), transparent 68%),
+    radial-gradient(ellipse 46% 34% at 88% 58%, rgba(196, 181, 253, 0.26), transparent 70%),
+    radial-gradient(ellipse 48% 36% at 4% 82%, rgba(253, 224, 171, 0.30), transparent 70%),
+    radial-gradient(ellipse 42% 30% at 58% 108%, rgba(254, 205, 211, 0.22), transparent 70%),
+    radial-gradient(rgba(15, 118, 110, 0.055) 1px, transparent 1.4px),
+    linear-gradient(160deg, #e6f2ea 0%, #eef3ec 34%, #f3f1e7 62%, #e9f0f2 100%);
+  background-size: auto, auto, auto, auto, auto, 26px 26px, auto;
+}
+.dark body,
+.dark .page-bg-fresh {
+  background-color: #0b1f1a;
+  background-image:
+    radial-gradient(ellipse 55% 38% at 8% -4%, rgba(16, 185, 129, 0.16), transparent 68%),
+    radial-gradient(ellipse 50% 36% at 96% 2%, rgba(56, 189, 248, 0.12), transparent 68%),
+    radial-gradient(ellipse 46% 34% at 88% 58%, rgba(167, 139, 250, 0.12), transparent 70%),
+    radial-gradient(ellipse 48% 36% at 4% 82%, rgba(245, 158, 11, 0.08), transparent 70%),
+    linear-gradient(160deg, #0d2420 0%, #0b1f1a 55%, #0c1d24 100%);
+}
+
+/* Hero: gradasi lembut + lengkung warna di sudut */
+.gu-ops-hero,
+.gu-fresh-section {
+  background-image:
+    radial-gradient(ellipse 42% 90% at 100% 0%, rgba(125, 211, 252, 0.28), transparent 66%),
+    radial-gradient(ellipse 38% 80% at 0% 110%, rgba(196, 181, 253, 0.24), transparent 68%),
+    radial-gradient(ellipse 34% 70% at 62% -30%, rgba(253, 224, 171, 0.26), transparent 70%),
+    linear-gradient(135deg, #ffffff 0%, #f2faf4 52%, #eef6f3 100%);
+}
+.dark .gu-ops-hero,
+.dark .gu-fresh-section {
+  background-image:
+    radial-gradient(ellipse 42% 90% at 100% 0%, rgba(56, 189, 248, 0.14), transparent 66%),
+    radial-gradient(ellipse 38% 80% at 0% 110%, rgba(167, 139, 250, 0.12), transparent 68%),
+    linear-gradient(135deg, #12261f 0%, #0f201b 100%);
+}
+
+/* Aksen tipis di tepi atas kartu, bergilir warna pastel */
+.gu-ops-card,
+.card-premium {
+  background-image: linear-gradient(90deg, rgba(16, 185, 129, 0.55), rgba(45, 212, 191, 0.25));
+  background-size: 100% 3px;
+  background-repeat: no-repeat;
+}
+div.grid > *:nth-child(4n + 2) .gu-ops-card,
+div.grid > *:nth-child(4n + 2).gu-ops-card {
+  background-image: linear-gradient(90deg, rgba(56, 189, 248, 0.55), rgba(125, 211, 252, 0.25));
+}
+div.grid > *:nth-child(4n + 3) .gu-ops-card,
+div.grid > *:nth-child(4n + 3).gu-ops-card {
+  background-image: linear-gradient(90deg, rgba(167, 139, 250, 0.55), rgba(196, 181, 253, 0.25));
+}
+div.grid > *:nth-child(4n + 4) .gu-ops-card,
+div.grid > *:nth-child(4n + 4).gu-ops-card {
+  background-image: linear-gradient(90deg, rgba(245, 158, 11, 0.5), rgba(253, 224, 171, 0.3));
+}
+
+/* Chip ikon berwarna beda per kartu dalam grid */
+.gu-icon-chip {
+  background-image: linear-gradient(140deg, #d1fae5, #a7f3d0);
+}
+div.grid > *:nth-child(4n + 2) .gu-icon-chip {
+  background-image: linear-gradient(140deg, #e0f2fe, #bae6fd);
+  color: #075985;
+}
+div.grid > *:nth-child(4n + 3) .gu-icon-chip {
+  background-image: linear-gradient(140deg, #ede9fe, #ddd6fe);
+  color: #5b21b6;
+}
+div.grid > *:nth-child(4n + 4) .gu-icon-chip {
+  background-image: linear-gradient(140deg, #fef3c7, #fde68a);
+  color: #92400e;
+}
+.dark .gu-icon-chip { background-image: none; }
+.dark div.grid > *:nth-child(4n + 2) .gu-icon-chip { color: #7dd3fc; }
+.dark div.grid > *:nth-child(4n + 3) .gu-icon-chip { color: #c4b5fd; }
+.dark div.grid > *:nth-child(4n + 4) .gu-icon-chip { color: #fcd34d; }
+
+/* Jenjang/tab terpilih lebih tegas */
+.gu-ops-card[aria-pressed="true"],
+.gu-ops-card[aria-selected="true"],
+button[aria-pressed="true"].gu-ops-row {
+  border-color: rgba(13, 148, 136, 0.55);
+  background-color: #e3f4ec;
+  box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.28), var(--gu-card-shadow);
+}
+.dark .gu-ops-card[aria-pressed="true"],
+.dark .gu-ops-card[aria-selected="true"] {
+  background-color: rgba(16, 185, 129, 0.16);
+}
