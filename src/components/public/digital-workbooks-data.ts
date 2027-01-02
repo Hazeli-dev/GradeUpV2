@@ -1415,6 +1415,7 @@ export const digitalWorkbooks: DigitalWorkbook[] = [
       "Bundle lengkap persiapan SKD CPNS dari fondasi, drill, sampai simulasi: 990 soal TWK, TIU, dan TKP lengkap dengan pembahasan.",
     cover: "buku-bundle-cpns-skd-level-1-3.webp",
     price: 89000,
+    normalPrice: 199000,
     url: "https://lynk.id/gradeupstudio/3mekn0ok468x",
     premiumBonus: true,
   },
