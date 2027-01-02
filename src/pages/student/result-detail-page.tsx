@@ -394,14 +394,11 @@ export default function ResultDetailPage() {
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
             >
-              <div className="absolute inset-0" />
-              <div className="absolute inset-0 opacity-50 [background-image:radial-gradient(rgba(5,150,105,0.22)_1px,transparent_1px)] [background-size:20px_20px] [mask-image:linear-gradient(to_bottom,black,transparent_55%)]" />
-              <div className="absolute -right-12 -top-16 h-44 w-44 rounded-full bg-emerald-100/70 dark:bg-emerald-500/10" />
-              <div className="absolute inset-x-6 top-0 h-px" />
+              <div className="absolute inset-x-0 top-0 h-1 bg-emerald-500" />
             </div>
 
             <CardContent className="relative flex flex-col items-center p-6 pt-6 text-center">
-              <div className="relative h-48 w-48">
+              <div className="relative h-56 w-56">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-4 rounded-full bg-emerald-50 dark:bg-emerald-500/10"
@@ -412,8 +409,8 @@ export default function ResultDetailPage() {
                     <Pie
                       data={pieData}
                       dataKey="value"
-                      innerRadius={62}
-                      outerRadius={84}
+                      innerRadius={76}
+                      outerRadius={102}
                       paddingAngle={3}
                       cornerRadius={6}
                       stroke="hsl(var(--card))"
@@ -433,16 +430,19 @@ export default function ResultDetailPage() {
                 </ResponsiveContainer>
 
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="gu-metric-value text-5xl">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+                    Skor
+                  </span>
+                  <span className="gu-metric-value text-6xl tabular-nums leading-none">
                     {result.score}
                   </span>
-                  <span className="text-xs text-muted-foreground">
+                  <span className="mt-1 text-xs font-semibold text-muted-foreground">
                     dari 100
                   </span>
                 </div>
               </div>
 
-              <h1 className="mt-4 text-lg font-extrabold leading-snug">
+              <h1 className="mt-5 text-xl font-extrabold leading-snug">
                 {result.examTitle}
               </h1>
 
@@ -452,36 +452,51 @@ export default function ResultDetailPage() {
 
               <div className="mt-3">
                 {result.passed ? (
-                  <Badge variant="success">Lulus</Badge>
+                  <Badge variant="success" className="px-4 py-1.5 text-sm font-bold">Lulus</Badge>
                 ) : (
-                  <Badge variant="danger">Belum lulus</Badge>
+                  <Badge variant="danger" className="px-4 py-1.5 text-sm font-bold">Belum lulus</Badge>
                 )}
               </div>
 
               <dl className="mt-6 grid w-full grid-cols-3 gap-2 text-center">
                 <div className="rounded-2xl border border-emerald-500/15 bg-emerald-50 p-4 dark:bg-emerald-500/10">
-                  <dt className="text-xs text-muted-foreground">Benar</dt>
-                  <dd className="gu-metric-value mt-1 text-2xl text-emerald-600 dark:text-emerald-300">
+                  <dt className="flex items-center justify-center gap-1 text-xs font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-300"><CheckCircle2 className="h-3.5 w-3.5" />Benar</dt>
+                  <dd className="gu-metric-value mt-1.5 text-3xl tabular-nums text-emerald-600 dark:text-emerald-300">
                     {result.correct}
                   </dd>
                 </div>
 
                 <div className="rounded-2xl border border-red-500/15 bg-red-50 p-4 dark:bg-red-500/10">
-                  <dt className="text-xs text-muted-foreground">Salah</dt>
-                  <dd className="gu-metric-value mt-1 text-2xl text-red-500 dark:text-red-300">
+                  <dt className="flex items-center justify-center gap-1 text-xs font-bold uppercase tracking-wide text-red-600 dark:text-red-300"><XCircle className="h-3.5 w-3.5" />Salah</dt>
+                  <dd className="gu-metric-value mt-1.5 text-3xl tabular-nums text-red-500 dark:text-red-300">
                     {result.incorrect}
                   </dd>
                 </div>
 
                 <div className="rounded-2xl border border-emerald-900/[0.07] bg-slate-50 p-4 dark:border-white/10 dark:bg-slate-800/60">
-                  <dt className="text-xs text-muted-foreground">Kosong</dt>
-                  <dd className="gu-metric-value mt-1 text-2xl">
+                  <dt className="flex items-center justify-center gap-1 text-xs font-bold uppercase tracking-wide text-muted-foreground"><MinusCircle className="h-3.5 w-3.5" />Kosong</dt>
+                  <dd className="gu-metric-value mt-1.5 text-3xl tabular-nums">
                     {result.unanswered}
                   </dd>
                 </div>
               </dl>
 
-              <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/[0.08] px-3 py-1.5 text-xs text-muted-foreground">
+              <div aria-hidden="true" className="mt-4 flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                <div className="bg-emerald-500" style={{ width: `${(result.correct / Math.max(1, result.correct + result.incorrect + result.unanswered)) * 100}%` }} />
+                <div className="bg-red-400" style={{ width: `${(result.incorrect / Math.max(1, result.correct + result.incorrect + result.unanswered)) * 100}%` }} />
+                <div className="bg-slate-300 dark:bg-slate-600" style={{ width: `${(result.unanswered / Math.max(1, result.correct + result.incorrect + result.unanswered)) * 100}%` }} />
+              </div>
+
+              <div className="mt-6 grid w-full gap-2.5">
+                <Link to="/dashboard/exams" className="inline-flex min-h-12 items-center justify-center rounded-full bg-emerald-600 px-6 text-base font-extrabold text-white shadow-sm transition-colors hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 motion-reduce:transition-none">
+                  Latihan Paket Berikutnya
+                </Link>
+                <Link to="/dashboard/results" className="inline-flex min-h-11 items-center justify-center rounded-full border border-emerald-900/10 bg-white px-6 text-sm font-bold text-foreground transition-colors hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 dark:border-white/10 dark:bg-slate-900 dark:hover:bg-slate-800 motion-reduce:transition-none">
+                  Lihat Hasil Belajar
+                </Link>
+              </div>
+
+              <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/[0.08] px-3 py-1.5 text-xs font-semibold text-muted-foreground">
                 <Clock className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                 Waktu terpakai {result.durationUsed} menit
               </p>
@@ -492,10 +507,6 @@ export default function ResultDetailPage() {
           <div className="space-y-4 lg:col-span-2">
             {result.answersExpired ? (
               <Card className="gu-ops-card relative overflow-hidden bg-emerald-50/60 dark:bg-emerald-950/20">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-1/2 top-0 h-36 w-64 -translate-x-1/2 rounded-full bg-emerald-100/70 dark:bg-emerald-500/10"
-                />
                 <CardContent className="relative flex flex-col items-center px-6 py-12 text-center">
                   <div className="gu-icon-chip mb-4 h-14 w-14">
                     <Info className="h-7 w-7" />
@@ -518,12 +529,12 @@ export default function ResultDetailPage() {
               </Card>
             ) : (
               <Tabs defaultValue="review" className="w-full">
-                <TabsList className="rounded-full p-1">
-                  <TabsTrigger value="review">
+                <TabsList className="grid h-auto w-full grid-cols-2 rounded-full border border-emerald-900/10 bg-white p-1.5 shadow-sm dark:border-white/10 dark:bg-slate-900">
+                  <TabsTrigger value="review" className="rounded-full py-2.5 text-sm font-bold data-[state=active]:bg-emerald-600 data-[state=active]:text-white data-[state=active]:shadow-sm">
                     Tinjauan Jawaban
                   </TabsTrigger>
 
-                  <TabsTrigger value="discussion">
+                  <TabsTrigger value="discussion" className="rounded-full py-2.5 text-sm font-bold data-[state=active]:bg-emerald-600 data-[state=active]:text-white data-[state=active]:shadow-sm">
                     <MessageSquareText className="mr-1 inline h-4 w-4" />
                     Pembahasan
                   </TabsTrigger>
@@ -579,8 +590,11 @@ export default function ResultDetailPage() {
                           >
                             {index + 1}
                           </span>
+                          <span className={cn("order-last ml-auto shrink-0 rounded-full px-3 py-1 text-xs font-extrabold", status === "correct" ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300" : status === "wrong" ? "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300" : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300")}>
+                            {status === "correct" ? "Benar" : status === "wrong" ? "Salah" : "Kosong"}
+                          </span>
 
-                          <CardTitle className="text-sm leading-relaxed">
+                          <CardTitle className="flex-1 text-base font-semibold leading-relaxed">
                             <QuestionText text={question.text} />
                           </CardTitle>
                         </CardHeader>
@@ -610,18 +624,22 @@ export default function ResultDetailPage() {
                                     "border-red-400/60 bg-red-50 dark:bg-red-500/10"
                                 )}
                               >
-                                <span className="font-bold text-muted-foreground">
-                                  {String.fromCharCode(65 + optionIndex)}.
+                                <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold", isCorrect ? "bg-emerald-600 text-white" : isChosen ? "bg-red-500 text-white" : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300")}>
+                                  {String.fromCharCode(65 + optionIndex)}
                                 </span>
 
                                 <QuestionText text={option} inline className="flex-1" />
 
                                 {isCorrect && (
-                                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                                  <span className="inline-flex shrink-0 items-center gap-1 text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
+                                    <CheckCircle2 className="h-4 w-4" /> Kunci
+                                  </span>
                                 )}
 
                                 {isChosen && !isCorrect && (
-                                  <XCircle className="h-4 w-4 text-red-500" />
+                                  <span className="inline-flex shrink-0 items-center gap-1 text-xs font-extrabold text-red-600 dark:text-red-300">
+                                    <XCircle className="h-4 w-4" /> Jawabanmu
+                                  </span>
                                 )}
                               </div>
                             );
@@ -653,11 +671,6 @@ export default function ResultDetailPage() {
                         GLASS
                       )}
                     >
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-emerald-50 dark:bg-emerald-500/10"
-                      />
-
                       <CardHeader className="relative flex-row items-start gap-3 space-y-0 pb-3">
                         <span className="gu-icon-chip h-9 w-9 text-sm font-extrabold">
                           {index + 1}
@@ -685,7 +698,7 @@ export default function ResultDetailPage() {
                               <div
                                 key={optionIndex}
                                 className={cn(
-                                  "flex items-center gap-2.5 rounded-lg border px-3.5 py-2.5 text-xs transition-colors motion-reduce:transition-none",
+                                  "flex items-center gap-2.5 rounded-2xl border px-4 py-3 text-sm transition-colors motion-reduce:transition-none",
                                   isCorrect
                                     ? "border-emerald-500/60 bg-emerald-500/10 font-semibold text-emerald-700 dark:text-emerald-300"
                                     : "border-emerald-900/10 bg-white/40 text-muted-foreground dark:border-emerald-400/10 dark:bg-slate-950/30"
@@ -706,19 +719,14 @@ export default function ResultDetailPage() {
                         </div>
 
                         <div className="relative space-y-2 overflow-hidden rounded-[1.25rem] border border-emerald-500/30 bg-emerald-50/80 p-5 dark:bg-emerald-950/40">
-                          <div
-                            aria-hidden="true"
-                            className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-emerald-100/60 dark:bg-emerald-500/10"
-                          />
-
                           <p className="relative flex items-center gap-1.5 text-sm font-bold text-emerald-700 dark:text-emerald-400">
                             <MessageSquareText className="h-4 w-4" />
-                            Pembahasan:
+                            Pembahasan
                           </p>
 
                           <QuestionText
                             text={question.explanation}
-                            className="relative text-sm font-normal leading-relaxed text-foreground"
+                            className="relative text-[15px] font-normal leading-[1.8] text-foreground"
                           />
 
                           <div className="relative pt-1">

@@ -302,6 +302,57 @@ export function PricingCards() {
       Boolean(plan.promo_label?.trim())
   );
 
+  // Fitur yang sama di SEMUA paket Premium ditampilkan sekali
+  // saja di strip bersama di atas kartu, bukan diulang identik
+  // di tiap kartu. Kartu hanya menonjolkan beda nyatanya:
+  // lama aktif, harga setara per bulan, dan hemat dibanding
+  // membayar paket bulanan — semuanya dihitung dari data paket
+  // yang sama dengan yang dipakai checkout, jadi tetap jujur
+  // bila admin mengubah harga/durasi. Fitur khusus satu paket
+  // (bila admin mengisinya berbeda) tetap tampil di kartunya.
+  const resolvedFeatures = plans.map((plan) => {
+    const planFeatures = Array.isArray(plan.features)
+      ? plan.features.filter(
+          (feature): feature is string =>
+            typeof feature === "string" && feature.trim().length > 0
+        )
+      : [];
+    // Bila admin belum mengisi daftar fitur paket, pakai fitur
+    // Premium yang memang terbuka, bukan kartu kosong.
+    return planFeatures.length > 0
+      ? planFeatures
+      : premiumPlanFeatures(catalogCounts);
+  });
+  const sharedFeatures =
+    resolvedFeatures.length > 0
+      ? resolvedFeatures[0].filter((feature) =>
+          resolvedFeatures.every((list) => list.includes(feature))
+        )
+      : [];
+  // Harga acuan "per bulan" adalah paket berdurasi terpendek
+  // (bulanan); hemat paket lain dihitung terhadap acuan ini.
+  const baselinePlan = plans.reduce<PremiumPlan | null>(
+    (shortest, plan) =>
+      plan.duration_months > 0 &&
+      (shortest === null ||
+        plan.duration_months < shortest.duration_months)
+        ? plan
+        : shortest,
+    null
+  );
+  const baselinePerMonth =
+    baselinePlan && baselinePlan.duration_months > 0
+      ? Number(baselinePlan.price) / baselinePlan.duration_months
+      : null;
+  const cheapestPerMonth =
+    plans.length > 0
+      ? Math.min(
+          ...plans
+            .filter((plan) => plan.duration_months > 0)
+            .map((plan) => Number(plan.price) / plan.duration_months)
+        )
+      : null;
+
   return (
     <div className="mx-auto max-w-6xl">
       {/* Status Premium siswa yang sedang login */}
@@ -434,13 +485,46 @@ export function PricingCards() {
           </Button>
         </div>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+        <>
+          {/* Fitur bersama semua paket Premium: sekali saja di
+              sini, kartu di bawah hanya membandingkan durasi
+              dan harga per bulannya. */}
+          {plans.length > 0 && sharedFeatures.length > 0 && (
+            <div className="mb-6 rounded-[1.25rem] border border-emerald-900/10 bg-emerald-50/70 px-5 py-5 dark:border-white/10 dark:bg-emerald-950/30 sm:px-7">
+              <p className="flex items-start gap-2.5 text-sm leading-relaxed sm:text-[15px]">
+                <Crown
+                  className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-300"
+                  aria-hidden="true"
+                />
+                <span>
+                  <strong>Semua paket Premium membuka akses yang sama.</strong>{" "}
+                  Yang berbeda hanya lama aktif dan harga per bulannya —
+                  makin panjang paketnya, makin murah per bulannya.
+                </span>
+              </p>
+              <ul className="mt-4 grid gap-x-8 gap-y-2.5 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                {sharedFeatures.map((feature) => (
+                  <li key={feature} className="flex items-start gap-2.5">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white">
+                      <Check className="h-3 w-3" strokeWidth={3.5} />
+                    </span>
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="grid items-stretch gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {/* Paket gratis (disembunyikan untuk siswa Premium aktif) */}
           {freePlan && isPremium !== true && (
-            <div className="gu-ops-card relative flex flex-col p-7">
-              <h3 className="text-lg font-bold">
-                {freePlan.name}
-              </h3>
+            <div className="gu-ops-card relative flex flex-col p-7 transition-transform duration-200 hover:-translate-y-1">
+              <div className="flex items-start justify-between gap-3">
+                <h3 className="text-lg font-bold">{freePlan.name}</h3>
+                <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200">
+                  Tanpa bayar
+                </span>
+              </div>
 
               <p className="mt-1 text-sm text-muted-foreground">
                 {freePlan.description}
@@ -485,22 +569,13 @@ export function PricingCards() {
             </div>
           )}
 
-          {/* Paket Premium */}
-          {plans.map((plan) => {
-            const planFeatures = Array.isArray(plan.features)
-              ? plan.features.filter(
-                  (feature): feature is string =>
-                    typeof feature === "string" &&
-                    feature.trim().length > 0
-                )
-              : [];
-            // Bila admin belum mengisi daftar fitur paket, tampilkan
-            // fitur Premium yang memang terbuka, bukan kartu kosong.
-            const features =
-              planFeatures.length > 0
-                ? planFeatures
-                : premiumPlanFeatures(catalogCounts);
-
+          {/* Paket Premium: yang ditonjolkan beda nyatanya
+              (durasi, setara per bulan, hemat vs bulanan).
+              Fitur bersama sudah tampil sekali di strip atas. */}
+          {plans.map((plan, planIndex) => {
+            const uniqueFeatures = resolvedFeatures[planIndex].filter(
+              (feature) => !sharedFeatures.includes(feature)
+            );
             const hemat = discountPercent(
               plan.price,
               plan.compare_at_price
@@ -508,31 +583,91 @@ export function PricingCards() {
             const promoLabel = plan.promo_label?.trim() || null;
             const isPopular = plan.code === "quarterly";
             const isSelected = selectedPlanId === plan.id;
+            const price = Number(plan.price);
+            const perMonth =
+              plan.duration_months > 0
+                ? price / plan.duration_months
+                : price;
+            const isBaseline = baselinePlan?.id === plan.id;
+            const hematVsBulanan =
+              baselinePerMonth !== null && !isBaseline
+                ? baselinePerMonth * plan.duration_months - price
+                : 0;
+            const hematVsBulananPersen =
+              baselinePerMonth !== null &&
+              baselinePerMonth * plan.duration_months > 0
+                ? Math.round(
+                    (hematVsBulanan /
+                      (baselinePerMonth * plan.duration_months)) *
+                      100
+                  )
+                : 0;
+            const isCheapestPerMonth =
+              cheapestPerMonth !== null &&
+              Math.abs(perMonth - cheapestPerMonth) < 0.5;
+            const framing = isBaseline
+              ? "Komitmen terpendek, cocok untuk coba dulu."
+              : isPopular
+                ? "Pilihan tengah: jauh lebih hemat, tidak terlalu panjang."
+                : plan.duration_months === 12
+                  ? isCheapestPerMonth
+                    ? "Setahun penuh sekali bayar, per bulannya paling murah."
+                    : "Setahun penuh sekali bayar."
+                  : plan.duration_months === 6
+                    ? "Setengah tahun belajar tanpa bayar lagi di tengah jalan."
+                    : "Sekali bayar untuk seluruh masa aktifnya.";
 
             return (
               <div
                 key={plan.id}
                 className={cn(
-                  "gu-ops-card relative flex flex-col p-7",
-                  isPopular && "border-primary shadow-glow",
-                  isSelected && "ring-2 ring-primary"
+                  "relative flex flex-col p-7",
+                  isPopular
+                    ? // Populer beda berani: kartu hijau tua penuh,
+                      // sedikit lebih besar, tanpa gu-ops-card agar
+                      // aturan global kartu putih tidak menimpanya.
+                      // Aman di beranda lama maupun halaman harga:
+                      // murni kelas lokal komponen ini.
+                      "z-10 rounded-[1.25rem] border-2 border-emerald-400/60 bg-gradient-to-b from-emerald-800 via-emerald-900 to-emerald-950 text-white shadow-[0_24px_50px_-20px_rgba(6,78,59,0.65)] xl:scale-[1.04]"
+                    : "gu-ops-card transition-transform duration-200 hover:-translate-y-1",
+                  isSelected &&
+                    (isPopular
+                      ? "ring-2 ring-amber-300"
+                      : "ring-2 ring-primary")
                 )}
               >
                 {isPopular && (
                   <Badge
                     variant="solid"
-                    className="absolute -top-3 left-1/2 -translate-x-1/2 bg-emerald-700 px-3.5 py-1 text-[11px] font-extrabold tracking-wider text-white shadow-md"
+                    className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap bg-amber-400 px-4 py-1.5 text-[11px] font-extrabold tracking-wider text-emerald-950 shadow-lg"
                   >
-                    <Crown className="mr-1 h-3 w-3" />
-                    POPULER
+                    <Crown className="mr-1 h-3.5 w-3.5" />
+                    PALING POPULER
                   </Badge>
                 )}
 
-                <h3 className="text-lg font-bold">
-                  {plan.name}
-                </h3>
+                <div className="flex items-start justify-between gap-3">
+                  <h3 className="text-lg font-bold">{plan.name}</h3>
+                  <span
+                    className={cn(
+                      "shrink-0 rounded-full px-2.5 py-1 text-[11px] font-extrabold tabular-nums",
+                      isPopular
+                        ? "bg-white/15 text-emerald-100"
+                        : "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200"
+                    )}
+                  >
+                    {plan.duration_months} bulan
+                  </span>
+                </div>
 
-                <p className="mt-1 min-h-10 text-sm text-muted-foreground">
+                <p
+                  className={cn(
+                    "mt-1 min-h-10 text-sm",
+                    isPopular
+                      ? "text-emerald-100/85"
+                      : "text-muted-foreground"
+                  )}
+                >
                   {plan.description}
                 </p>
 
@@ -540,12 +675,24 @@ export function PricingCards() {
                   <div className="mt-5 flex min-h-6 flex-wrap items-center gap-2">
                     {hemat !== null && (
                       <>
-                        <span className="text-sm font-medium text-muted-foreground line-through">
+                        <span
+                          className={cn(
+                            "text-sm font-medium line-through",
+                            isPopular
+                              ? "text-emerald-100/70"
+                              : "text-muted-foreground"
+                          )}
+                        >
                           {formatRupiah(Number(plan.compare_at_price))}
                         </span>
                         <Badge
                           variant="solid"
-                          className="bg-emerald-600 px-2 py-0.5 text-[11px] font-bold text-white"
+                          className={cn(
+                            "px-2 py-0.5 text-[11px] font-bold",
+                            isPopular
+                              ? "bg-amber-400 text-emerald-950"
+                              : "bg-emerald-600 text-white"
+                          )}
                         >
                           Hemat {hemat}%
                         </Badge>
@@ -554,7 +701,12 @@ export function PricingCards() {
                     {promoLabel && (
                       <Badge
                         variant="outline"
-                        className="border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
+                        className={cn(
+                          "px-2 py-0.5 text-[11px] font-bold",
+                          isPopular
+                            ? "border-amber-300/60 bg-white/10 text-amber-200"
+                            : "border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
+                        )}
                       >
                         {promoLabel}
                       </Badge>
@@ -564,57 +716,140 @@ export function PricingCards() {
 
                 <p
                   className={cn(
-                    "flex items-baseline gap-1",
+                    "flex flex-wrap items-baseline gap-x-1.5",
                     hasAnyPromo ? "mt-1" : "mt-6"
                   )}
                 >
-                  <span className="text-4xl font-extrabold tracking-tight tabular-nums">
-                    {formatRupiah(Number(plan.price))}
+                  <span
+                    className={cn(
+                      "font-extrabold tracking-tight tabular-nums",
+                      isPopular ? "text-5xl" : "text-4xl"
+                    )}
+                  >
+                    {formatRupiah(price)}
                   </span>
-
-                  <span className="text-sm font-medium text-muted-foreground">
-                    / {plan.duration_months} bulan
+                  <span
+                    className={cn(
+                      "text-sm font-medium",
+                      isPopular
+                        ? "text-emerald-100/85"
+                        : "text-muted-foreground"
+                    )}
+                  >
+                    / {plan.duration_months} bulan, sekali bayar
                   </span>
                 </p>
-                {plan.duration_months > 1 && (
-                  <p className="mt-1 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
-                    Setara {formatRupiah(Math.round(Number(plan.price) / plan.duration_months))} per bulan
-                  </p>
-                )}
+                <p
+                  className={cn(
+                    "mt-1.5 text-[15px] font-bold tabular-nums",
+                    isPopular
+                      ? "text-amber-300"
+                      : "text-emerald-700 dark:text-emerald-300"
+                  )}
+                >
+                  Setara {formatRupiah(Math.round(perMonth))} per bulan
+                  {isCheapestPerMonth && !isBaseline
+                    ? " — termurah"
+                    : ""}
+                </p>
 
-                <ul className="mt-6 flex-1 space-y-3 text-sm">
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-soft text-primary dark:text-accent">
-                      <Check
-                        className="h-3 w-3"
-                        strokeWidth={3.5}
-                      />
-                    </span>
-
-                    Akses Premium selama {plan.duration_months} bulan
-                  </li>
-
-                  {features.map((feature) => (
-                    <li
-                      key={feature}
-                      className="flex items-start gap-2.5"
+                {/* Beda nyata paket ini dibanding paket lain */}
+                <div
+                  className={cn(
+                    "mt-6 flex-1 space-y-3 border-t pt-5 text-sm",
+                    isPopular
+                      ? "border-white/15"
+                      : "border-border/70"
+                  )}
+                >
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span
+                      className={
+                        isPopular
+                          ? "text-emerald-100/85"
+                          : "text-muted-foreground"
+                      }
                     >
-                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-soft text-primary dark:text-accent">
-                        <Check
-                          className="h-3 w-3"
-                          strokeWidth={3.5}
-                        />
-                      </span>
-
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
+                      Masa aktif Premium
+                    </span>
+                    <span className="font-bold tabular-nums">
+                      {plan.duration_months} bulan
+                    </span>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span
+                      className={
+                        isPopular
+                          ? "text-emerald-100/85"
+                          : "text-muted-foreground"
+                      }
+                    >
+                      Dibanding bayar bulanan
+                    </span>
+                    <span className="text-right font-bold tabular-nums">
+                      {isBaseline ? (
+                        "Harga acuan"
+                      ) : hematVsBulanan > 0 ? (
+                        <span
+                          className={
+                            isPopular
+                              ? "text-amber-300"
+                              : "text-emerald-700 dark:text-emerald-300"
+                          }
+                        >
+                          Hemat {formatRupiah(Math.round(hematVsBulanan))}{" "}
+                          ({hematVsBulananPersen}%)
+                        </span>
+                      ) : (
+                        "Sama saja"
+                      )}
+                    </span>
+                  </div>
+                  <p
+                    className={cn(
+                      "pt-1 leading-relaxed",
+                      isPopular
+                        ? "text-emerald-50"
+                        : "text-foreground/85"
+                    )}
+                  >
+                    {framing}
+                  </p>
+                  {uniqueFeatures.length > 0 && (
+                    <ul className="space-y-2.5 pt-1">
+                      {uniqueFeatures.map((feature) => (
+                        <li
+                          key={feature}
+                          className="flex items-start gap-2.5"
+                        >
+                          <span
+                            className={cn(
+                              "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full",
+                              isPopular
+                                ? "bg-white/15 text-emerald-200"
+                                : "bg-soft text-primary dark:text-accent"
+                            )}
+                          >
+                            <Check
+                              className="h-3 w-3"
+                              strokeWidth={3.5}
+                            />
+                          </span>
+                          {feature}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
 
                 <Button
-                  variant={isPopular ? "default" : "outline"}
+                  variant="outline"
                   size="lg"
-                  className="mt-8 w-full"
+                  className={cn(
+                    "mt-8 w-full",
+                    isPopular &&
+                      "border-transparent bg-white text-base font-extrabold text-emerald-900 shadow-lg hover:bg-amber-300 hover:text-emerald-950"
+                  )}
                   onClick={() => handleChoosePlan(plan)}
                 >
                   {isSelected
@@ -624,17 +859,21 @@ export function PricingCards() {
                       : "Pilih Paket"}
                 </Button>
 
-                {isCheapPlanAmount(
-                  Math.round(Number(plan.price))
-                ) && (
-                  <p className="mt-3 text-center text-xs font-medium text-primary">
+                {isCheapPlanAmount(Math.round(price)) && (
+                  <p
+                    className={cn(
+                      "mt-3 text-center text-xs font-medium",
+                      isPopular ? "text-emerald-100/85" : "text-primary"
+                    )}
+                  >
                     {CHEAP_PLAN_METHOD_NOTICE}
                   </p>
                 )}
               </div>
             );
           })}
-        </div>
+          </div>
+        </>
       )}
 
       {/* Perbandingan fitur Gratis vs Premium */}

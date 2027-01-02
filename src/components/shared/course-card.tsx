@@ -45,6 +45,9 @@ interface CourseCardProps {
   showProgress?: boolean;
   onClick?: () => void;
   className?: string;
+  /** "catalog": hierarki bersih satu aksen hijau untuk katalog publik;
+   * default tidak berubah (dasbor/permukaan lain). */
+  variant?: "default" | "catalog";
   isFavorite?: boolean;
   favoriteLoading?: boolean;
   onToggleFavorite?: () => void;
@@ -73,9 +76,12 @@ function getLessonCount(course: CourseCardData): number | undefined {
 export function CourseThumbnail({
   course,
   className,
+  hideCategoryBadge = false,
 }: {
   course: CourseCardData;
   className?: string;
+  /** Katalog: kategori cukup sekali (di badan kartu), bukan badge di gambar. */
+  hideCategoryBadge?: boolean;
 }) {
   // Tahap gambar: 0 = turunan WebP ringan, 1 = JPG asli (fallback
   // bila turunan belum ada/gagal), 2 = placeholder. Tahap terikat
@@ -144,17 +150,20 @@ export function CourseThumbnail({
 
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-black/10" />
 
-      <div className="absolute bottom-4 left-4 right-4 z-10">
-        <Badge className="max-w-full whitespace-normal break-words rounded-2xl border border-emerald-900/20 bg-white px-3 py-1 text-left text-[10px] font-bold leading-snug text-emerald-900 shadow-sm hover:bg-white dark:bg-white dark:text-emerald-900 dark:hover:bg-white">
-          {course.category?.trim() || "Materi Pembelajaran"}
-        </Badge>
-      </div>
+      {!hideCategoryBadge && (
+        <div className="absolute bottom-4 left-4 right-4 z-10">
+          <Badge className="max-w-full whitespace-normal break-words rounded-2xl border border-emerald-900/20 bg-white px-3 py-1 text-left text-[10px] font-bold leading-snug text-emerald-900 shadow-sm hover:bg-white dark:bg-white dark:text-emerald-900 dark:hover:bg-white">
+            {course.category?.trim() || "Materi Pembelajaran"}
+          </Badge>
+        </div>
+      )}
     </div>
   );
 }
 
 export const CourseCard = memo(function CourseCard({
   course,
+  variant = "default",
   showProgress = false,
   onClick,
   className,
@@ -178,6 +187,7 @@ export const CourseCard = memo(function CourseCard({
   const students = course.students;
   const level = course.level?.trim() || "Umum";
 
+  const catalog = variant === "catalog";
   const description =
     course.description ||
     "Pelajari materi ini untuk meningkatkan pemahaman dan kemampuan Anda.";
@@ -185,8 +195,10 @@ export const CourseCard = memo(function CourseCard({
   return (
     <article
       className={cn(
-        "group card-premium flex w-full flex-col",
-        "transition-all duration-300 hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-[0_18px_36px_-24px_rgba(15,118,110,0.45)] motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+        "group card-premium relative flex w-full flex-col",
+        catalog
+          ? "overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
+          : "transition-all duration-300 hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-[0_18px_36px_-24px_rgba(15,118,110,0.45)] motion-reduce:transition-none motion-reduce:hover:translate-y-0",
         className
       )}
     >
@@ -240,16 +252,16 @@ export const CourseCard = memo(function CourseCard({
         )}
       >
         <div className="relative w-full">
-          <CourseThumbnail course={course} />
+          <CourseThumbnail course={course} hideCategoryBadge={catalog} />
 
           <div className="absolute right-3 top-3 z-10">
             {course.premium ? (
-              <Badge className="gap-1 border border-amber-600/40 bg-amber-400 px-2.5 py-1 text-[10px] font-bold text-amber-950 shadow-sm hover:bg-amber-400 dark:bg-amber-400 dark:text-amber-950 dark:hover:bg-amber-400">
+              <Badge className={catalog ? "gap-1 rounded-full border border-emerald-700 bg-emerald-700 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white shadow-sm hover:bg-emerald-700 dark:border-emerald-600 dark:bg-emerald-600 dark:text-white dark:hover:bg-emerald-600" : "gap-1 border border-amber-600/40 bg-amber-400 px-2.5 py-1 text-[10px] font-bold text-amber-950 shadow-sm hover:bg-amber-400 dark:bg-amber-400 dark:text-amber-950 dark:hover:bg-amber-400"}>
                 <Lock className="h-3 w-3" />
                 Premium
               </Badge>
             ) : (
-              <Badge className="gap-1 border border-emerald-900/20 bg-white px-2.5 py-1 text-[10px] font-bold text-emerald-800 shadow-sm hover:bg-white dark:bg-white dark:text-emerald-800 dark:hover:bg-white">
+              <Badge className={catalog ? "gap-1 rounded-full border border-emerald-700 bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-800 shadow-sm hover:bg-white dark:border-emerald-500 dark:bg-slate-950 dark:text-emerald-300 dark:hover:bg-slate-950" : "gap-1 border border-emerald-900/20 bg-white px-2.5 py-1 text-[10px] font-bold text-emerald-800 shadow-sm hover:bg-white dark:bg-white dark:text-emerald-800 dark:hover:bg-white"}>
                 <CheckCircle2 className="h-3 w-3" />
                 Gratis
               </Badge>
@@ -268,12 +280,24 @@ export const CourseCard = memo(function CourseCard({
 
         <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <Badge
-              variant="muted"
-              className="max-w-full whitespace-normal break-words rounded-2xl text-left text-[10px] font-semibold leading-snug"
-            >
-              {level}
-            </Badge>
+            {catalog ? (
+              <p className="min-w-0 truncate text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+                {level}
+                {course.category?.trim() ? (
+                  <span className="font-semibold normal-case tracking-normal text-slate-400 dark:text-slate-500">
+                    {" · "}
+                    {course.category.trim()}
+                  </span>
+                ) : null}
+              </p>
+            ) : (
+              <Badge
+                variant="muted"
+                className="max-w-full whitespace-normal break-words rounded-2xl text-left text-[10px] font-semibold leading-snug"
+              >
+                {level}
+              </Badge>
+            )}
 
             {hasProgress && isCompleted && (
               <span className="flex shrink-0 items-center gap-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
@@ -289,7 +313,7 @@ export const CourseCard = memo(function CourseCard({
                 kartu sejajar; judul utuh tetap di atribut title. */}
             <h3
               title={course.title}
-              className="break-words text-[1.05rem] font-extrabold leading-snug tracking-tight text-foreground transition-colors group-hover:text-primary sm:line-clamp-2 sm:min-h-[2.9rem]"
+              className={catalog ? "break-words text-lg font-extrabold leading-snug tracking-tight text-slate-950 transition-colors group-hover:text-emerald-800 dark:text-white dark:group-hover:text-emerald-300 sm:line-clamp-2 sm:min-h-[3.1rem]" : "break-words text-[1.05rem] font-extrabold leading-snug tracking-tight text-foreground transition-colors group-hover:text-primary sm:line-clamp-2 sm:min-h-[2.9rem]"}
             >
               {course.title}
             </h3>
@@ -306,7 +330,7 @@ export const CourseCard = memo(function CourseCard({
             <div className="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-border/70 pt-3">
               {lessonCount !== undefined && (
                 <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <div className={catalog ? "flex shrink-0 items-center text-emerald-700 dark:text-emerald-400" : "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"}>
                     <Play className="h-3.5 w-3.5" />
                   </div>
                   <span className="truncate">{lessonCount} Pelajaran</span>
@@ -315,7 +339,7 @@ export const CourseCard = memo(function CourseCard({
 
               {typeof duration === "number" && duration > 0 && (
                 <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400">
+                  <div className={catalog ? "flex shrink-0 items-center text-emerald-700 dark:text-emerald-400" : "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400"}>
                     <Clock className="h-3.5 w-3.5" />
                   </div>
                   <span className="truncate">{formatDuration(duration)}</span>
@@ -324,8 +348,8 @@ export const CourseCard = memo(function CourseCard({
 
               {typeof rating === "number" && rating > 0 && (
                 <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-500">
-                    <Star className="h-3.5 w-3.5 fill-current" />
+                  <div className={catalog ? "flex shrink-0 items-center text-emerald-700 dark:text-emerald-400" : "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-500"}>
+                    <Star className={catalog ? "h-3.5 w-3.5" : "h-3.5 w-3.5 fill-current"} />
                   </div>
                   <span className="truncate font-semibold text-foreground">
                     {rating.toFixed(1)}
@@ -335,7 +359,7 @@ export const CourseCard = memo(function CourseCard({
 
               {typeof students === "number" && students > 0 && (
                 <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                  <div className={catalog ? "flex shrink-0 items-center text-emerald-700 dark:text-emerald-400" : "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"}>
                     <Users className="h-3.5 w-3.5" />
                   </div>
                   <span className="truncate">
@@ -378,7 +402,7 @@ export const CourseCard = memo(function CourseCard({
           )}
 
           <div className="mt-auto flex items-center justify-between border-t border-border/70 pt-3">
-            <span className="text-xs font-bold text-primary">
+            <span className={catalog ? "text-sm font-bold text-emerald-700 dark:text-emerald-400" : "text-xs font-bold text-primary"}>
               {hasProgress && progress > 0 && !isCompleted
                 ? "Lanjutkan Belajar"
                 : isCompleted
@@ -386,7 +410,7 @@ export const CourseCard = memo(function CourseCard({
                   : "Mulai Belajar"}
             </span>
 
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary transition-all duration-300 group-hover:translate-x-1 group-hover:bg-primary group-hover:text-primary-foreground">
+            <div className={catalog ? "flex h-8 w-8 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 transition-colors duration-200 group-hover:bg-emerald-700 group-hover:text-white dark:bg-emerald-950 dark:text-emerald-300 dark:group-hover:bg-emerald-600" : "flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary transition-all duration-300 group-hover:translate-x-1 group-hover:bg-primary group-hover:text-primary-foreground"}>
               <ArrowUpRight className="h-4 w-4" />
             </div>
           </div>

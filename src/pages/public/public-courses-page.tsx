@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import type { ReactNode } from "react";
-import { SectionHeading } from "@/components/shared/page-header";
 import { SearchInput } from "@/components/shared/search-input";
 import {
   EMPTY_OPTION_VALUE,
@@ -21,69 +19,6 @@ import {
   type CatalogCourse,
 } from "@/services/catalog.service";
 import { LEVELS } from "@/constants";
-
-/* ------------------------------------------------------------------ */
-/* Dekorasi visual (murni tampilan, tidak interaktif)                  */
-/* ------------------------------------------------------------------ */
-
-const patternLine =
-  "[--gu-line:rgba(15,118,110,0.16)] dark:[--gu-line:rgba(52,211,153,0.13)]";
-const patternDot =
-  "[--gu-dot:rgba(5,150,105,0.42)] dark:[--gu-dot:rgba(110,231,183,0.28)]";
-
-function CatalogStyles() {
-  return (
-    <style>{`
-      @keyframes gu-drift {
-        0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-        50% { transform: translate3d(22px, -16px, 0) scale(1.07); }
-      }
-      @keyframes gu-drift-rev {
-        0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-        50% { transform: translate3d(-20px, 14px, 0) scale(1.06); }
-      }
-      @keyframes gu-reveal {
-        from { opacity: 0; transform: translate3d(0, 16px, 0); }
-        to { opacity: 1; transform: translate3d(0, 0, 0); }
-      }
-      .gu-drift { animation: gu-drift 20s ease-in-out infinite; }
-      .gu-drift-rev { animation: gu-drift-rev 24s ease-in-out infinite; }
-      .gu-reveal { animation: gu-reveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
-
-      .gu-grid {
-        background-image:
-          linear-gradient(to right, var(--gu-line) 1px, transparent 1px),
-          linear-gradient(to bottom, var(--gu-line) 1px, transparent 1px);
-        background-size: 44px 44px;
-        -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 30%, #000 25%, transparent 100%);
-        mask-image: radial-gradient(ellipse 75% 65% at 50% 30%, #000 25%, transparent 100%);
-      }
-      .gu-dots {
-        background-image: radial-gradient(var(--gu-dot) 1.2px, transparent 1.5px);
-        background-size: 24px 24px;
-        -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 60%, #000 20%, transparent 100%);
-        mask-image: radial-gradient(ellipse 70% 60% at 50% 60%, #000 20%, transparent 100%);
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .gu-drift, .gu-drift-rev, .gu-reveal {
-          animation: none !important;
-        }
-      }
-    `}</style>
-  );
-}
-
-function DecorLayer({ children }: { children: ReactNode }) {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-    >
-      {children}
-    </div>
-  );
-}
 
 export default function PublicCoursesPage() {
   const { requireLogin } = useGuestGate();
@@ -205,26 +140,20 @@ export default function PublicCoursesPage() {
   );
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#f5f7f4] dark:bg-[#0c1a16]">
-      <CatalogStyles />
-
-      <DecorLayer>
-        <div className={`gu-grid absolute inset-0 ${patternLine}`} />
-        <div className={`gu-dots absolute inset-x-0 bottom-0 h-2/3 ${patternDot}`} />
-        <div className="gu-drift absolute -right-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-emerald-400/55 blur-[100px] dark:bg-emerald-500/25" />
-        <div className="gu-drift-rev absolute -left-32 top-1/3 h-[26rem] w-[26rem] rounded-full bg-teal-400/50 blur-[100px] dark:bg-teal-500/25" />
-        <div className="absolute -bottom-32 right-1/4 h-96 w-96 rounded-full bg-emerald-300/55 blur-3xl dark:bg-emerald-700/20" />
-        <div className="absolute right-[7%] top-16 h-64 w-64 rounded-full border border-emerald-400/45 dark:border-emerald-400/10" />
-        <div className="absolute right-[11%] top-24 h-40 w-40 rounded-full border border-teal-400/45 dark:border-teal-400/10" />
-        <div className="absolute -left-10 top-48 h-36 w-36 rotate-12 rounded-2xl border border-teal-400/45 dark:border-teal-400/20 bg-white dark:bg-slate-900" />
-        <div className="absolute inset-x-0 top-0 h-px" />
-      </DecorLayer>
-
-      <div className="container py-10 sm:py-12">
-        <div className="gu-reveal">
-          <SectionHeading eyebrow="Katalog Materi" title="Jelajahi materi belajar" description="Cari materi berdasarkan kategori dan jenjang. Masuk untuk mulai belajar." />
+    <section className="bg-[#f6f8f7] dark:bg-[#0b1512]">
+      <div className="container py-10 sm:py-14">
+        <div className="max-w-3xl">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-400">
+            Katalog Materi
+          </p>
+          <h1 className="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-slate-950 dark:text-white sm:text-4xl">
+            Jelajahi materi belajar
+          </h1>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
+            Cari materi berdasarkan kategori dan jenjang. Masuk untuk mulai belajar.
+          </p>
         </div>
-        <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-emerald-200/70 bg-card/70 p-3 shadow-[0_16px_44px_-26px_rgba(15,118,110,0.4)] backdrop-blur-md dark:border-emerald-900/40 sm:flex-row">
+        <div className="mt-8 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:flex-row">
           <SearchInput value={q} onChange={setQ} placeholder="Cari materi..." className="flex-1" />
           <FilterSelect value={category} onChange={setCategory} options={categoryOptions} allLabel="Semua kategori" />
           <FilterSelect value={level} onChange={setLevel} options={[...LEVELS]} allLabel="Semua jenjang" />
@@ -253,16 +182,16 @@ export default function PublicCoursesPage() {
             <EmptyState title={searching ? `Tidak ditemukan untuk "${q.trim()}". Coba kata lain.` : access === "gratis" ? "Belum ada materi gratis untuk filter ini. Ada 16 kursus gratis bertanda Gratis di katalog — coba longgarkan filter jenjang/kategori untuk melihatnya." : "Materi tidak ditemukan"} action={<Button variant="outline" onClick={() => { setQ(""); setCategory("all"); setLevel("all"); changeAccess("semua"); }}>Reset filter</Button>} />
           ) : (
             <>
-              <p className="mb-4 text-sm font-medium text-muted-foreground">
+              <p aria-live="polite" className="mb-4 text-sm text-slate-600 dark:text-slate-300">
                 {searching && searchResult
                   ? searchResult.total > filtered.length
                     ? `Menampilkan ${filtered.length} dari ${searchResult.total} materi. Persempit kata kunci atau filter untuk hasil lain.`
                     : `${searchResult.total} materi ditemukan`
                   : `${filtered.length} materi ditemukan`}
               </p>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {filtered.slice(0, visibleCount).map((c) => (
-                  <CourseCard key={c.id} course={c} onClick={() => requireLogin(`mempelajari materi "${c.title}"`, `/dashboard/courses/${c.id}`)} />
+                  <CourseCard key={c.id} course={c} variant="catalog" onClick={() => requireLogin(`mempelajari materi "${c.title}"`, `/dashboard/courses/${c.id}`)} />
                 ))}
               </div>
               {visibleCount < filtered.length && (

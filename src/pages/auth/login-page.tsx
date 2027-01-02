@@ -96,17 +96,6 @@ export function LoginPage() {
 
   return (
     <div className="gu-ops-card flex w-full flex-col space-y-5 bg-white p-6 dark:bg-slate-900 sm:p-7">
-      {/* DEKORASI BACKGROUND (tidak interaktif) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-      >
-        <div className="absolute -right-20 -top-20 h-60 w-60 rounded-full bg-emerald-400/30 blur-3xl dark:bg-emerald-500/15" />
-        <div className="absolute -bottom-24 -left-20 h-64 w-64 rounded-full bg-teal-300/35 blur-3xl dark:bg-teal-600/15" />
-        <div className="absolute inset-0 bg-[radial-gradient(rgba(5,150,105,0.2)_1px,transparent_1.5px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_80%_55%_at_50%_0%,#000_20%,transparent_100%)] [-webkit-mask-image:radial-gradient(ellipse_80%_55%_at_50%_0%,#000_20%,transparent_100%)] dark:bg-[radial-gradient(rgba(110,231,183,0.16)_1px,transparent_1.5px)]" />
-        <div className="absolute inset-x-8 top-0 h-px" />
-        <div className="absolute -right-10 top-10 h-32 w-32 rounded-full border border-emerald-400/40 dark:border-emerald-400/10" />
-      </div>
 
       <div className="flex flex-col space-y-4 text-left">
         <div className="gu-icon-chip h-11 w-11">
@@ -249,6 +238,46 @@ export function LoginPage() {
           <Link to="/register" className={linkText}>
             Daftar gratis
           </Link>
+        </p>
+      </div>
+
+      {/* BUKTI NYATA GRADEUP */}
+      <div className="rounded-2xl border border-[#e2eae3] bg-[#f5f7f4] p-4 dark:border-slate-700/70 dark:bg-slate-800/60">
+        <dl className="grid grid-cols-3 divide-x divide-slate-200 text-center dark:divide-slate-700">
+          <div className="px-1">
+            <dd className="text-xl font-extrabold tracking-tight text-teal-800 dark:text-emerald-300">
+              217
+            </dd>
+            <dt className={`mt-0.5 text-[11px] font-semibold ${mutedText}`}>
+              Kursus SD–SMA
+            </dt>
+          </div>
+          <div className="px-1">
+            <dd className="text-xl font-extrabold tracking-tight text-teal-800 dark:text-emerald-300">
+              1.305
+            </dd>
+            <dt className={`mt-0.5 text-[11px] font-semibold ${mutedText}`}>
+              Paket ujian
+            </dt>
+          </div>
+          <div className="px-1">
+            <dd className="text-xl font-extrabold tracking-tight text-teal-800 dark:text-emerald-300">
+              16
+            </dd>
+            <dt className={`mt-0.5 text-[11px] font-semibold ${mutedText}`}>
+              Kursus gratis
+            </dt>
+          </div>
+        </dl>
+        <p className="mt-3 border-t border-slate-200 pt-3 text-center text-xs leading-5 text-slate-600 dark:border-slate-700 dark:text-slate-300">
+          <strong className="font-bold text-teal-800 dark:text-emerald-300">
+            Premium gratis 7 hari
+          </strong>{" "}
+          tanpa referral, atau{" "}
+          <strong className="font-bold text-teal-800 dark:text-emerald-300">
+            14 hari
+          </strong>{" "}
+          lewat referral teman — sampai 21 Januari 2027.
         </p>
       </div>
     </div>
