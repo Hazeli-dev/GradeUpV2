@@ -495,7 +495,7 @@ export default function HomePage() {
           <div className="gu-reveal relative z-10 text-center lg:text-left">
             <SectionLabel>
               <Sparkles className="h-3.5 w-3.5 text-emerald-500" />
-              Platform belajar digital
+              Platform belajar digital SD–SMA
             </SectionLabel>
 
             <h1
@@ -511,8 +511,9 @@ export default function HomePage() {
             <p
               className={`mx-auto mt-6 max-w-xl text-[15px] leading-8 sm:text-lg sm:leading-9 lg:mx-0 ${mutedText}`}
             >
-              Belajar bukan sekadar menyelesaikan soal. Bangun pemahaman, latih
-              kemampuan, dan kenali perkembangan belajarmu bersama GradeUp.
+              Materi terstruktur SD, SMP & SMA, latihan per topik, paket
+              ujian dengan pembahasan, dan persiapan TKA — dalam satu ruang
+              belajar yang mencatat perkembanganmu.
             </p>
 
             <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
@@ -634,6 +635,22 @@ export default function HomePage() {
                 </span>
               ))}
             </div>
+            <dl className="mx-auto mt-9 grid max-w-xl grid-cols-3 divide-x divide-emerald-900/10 rounded-2xl border border-emerald-900/10 bg-white/70 px-2 py-4 text-center shadow-sm backdrop-blur dark:divide-white/10 dark:border-white/10 dark:bg-slate-900/70 lg:mx-0">
+              {[
+                { value: catalogCounts?.courses ?? 217, label: "Kursus" },
+                { value: 1305, label: "Paket ujian" },
+                { value: catalogCounts?.freeCourses ?? 16, label: "Kursus gratis" },
+              ].map((stat) => (
+                <div key={stat.label} className="px-2">
+                  <dd className="text-2xl font-black tabular-nums tracking-tight text-teal-900 dark:text-emerald-300 sm:text-3xl">
+                    {stat.value.toLocaleString("id-ID")}
+                  </dd>
+                  <dt className="mt-1 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                    {stat.label}
+                  </dt>
+                </div>
+              ))}
+            </dl>
           </div>
 
           {/* HERO VISUAL */}
@@ -664,26 +681,26 @@ export default function HomePage() {
                           GRADEUP
                         </p>
                         <p className="mt-0.5 text-[9px] font-semibold tracking-[0.17em] text-emerald-100/70">
-                          LEARNING EXPERIENCE
+                          RUANG BELAJAR SD–SMA
                         </p>
                       </div>
                     </div>
 
                     <span className="hidden rounded-full border border-emerald-200/20 bg-white/10 px-3 py-1.5 text-[9px] font-bold tracking-wide text-emerald-100 sm:inline-flex">
-                      YOUR LEARNING SPACE
+                      SD • SMP • SMA
                     </span>
                   </div>
 
                   <div className="relative mt-10 max-w-sm">
                     <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-300">
-                      Explore your potential
+                      Materi • Latihan • Evaluasi
                     </p>
                     <h2 className="mt-3 text-[2rem] font-extrabold leading-[1.15] tracking-tight sm:text-[2.5rem]">
-                      Setiap proses belajar punya arti.
+                      Belajar terarah, hasil terlihat.
                     </h2>
                     <p className="mt-4 text-sm leading-7 text-slate-300">
-                      Temukan pengalaman belajar yang lebih terarah dalam satu
-                      ruang digital.
+                      217 kursus dan 1.305 paket ujian dengan pembahasan,
+                      plus persiapan TKA untuk tiap jenjang.
                     </p>
                   </div>
 
@@ -824,21 +841,21 @@ export default function HomePage() {
             {
               icon: BookOpen,
               title: "Materi Terstruktur",
-              description: "Belajar sesuai kebutuhan",
+              description: "217 kursus SD, SMP & SMA per fase",
               color:
                 "bg-emerald-50 text-teal-700 dark:bg-emerald-950 dark:text-emerald-300",
             },
             {
               icon: ClipboardList,
               title: "Latihan dan Ujian",
-              description: "Asah pemahaman secara aktif",
+              description: "1.305 paket ujian + pembahasan",
               color:
                 "bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300",
             },
             {
               icon: ChartNoAxesCombined,
               title: "Evaluasi Belajar",
-              description: "Kenali perkembangan diri",
+              description: "XP, streak, dan laporan orang tua",
               color:
                 "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
             },
@@ -877,7 +894,7 @@ export default function HomePage() {
           <div className="absolute bottom-16 left-[6%] h-24 w-24 -rotate-12 rounded-3xl border border-teal-300/45 bg-gradient-to-br from-white/40 to-transparent dark:border-teal-500/10 dark:from-white/5" />
         </DecorLayer>
 
-        <div className="container py-20 sm:py-28">
+        <div className="container py-16 sm:py-20">
           <div className="grid items-end gap-7 lg:grid-cols-[1fr_auto]">
             <SectionTitle
               eyebrow="Kenapa GradeUp?"
@@ -1111,7 +1128,7 @@ export default function HomePage() {
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-teal-300/50 to-transparent dark:via-teal-700/30" />
         </DecorLayer>
 
-        <div className="container py-20 sm:py-28">
+        <div className="container py-16 sm:py-20">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <SectionTitle
               eyebrow="Latihan dan Evaluasi"
@@ -1339,7 +1356,7 @@ export default function HomePage() {
           <div className="absolute bottom-16 left-[5%] h-24 w-24 rotate-12 rounded-3xl border border-teal-300/45 dark:border-teal-500/10" />
         </DecorLayer>
 
-        <div className="container py-20 sm:py-28">
+        <div className="container py-16 sm:py-20">
           <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
             <div>
               <SectionTitle
@@ -1462,7 +1479,7 @@ export default function HomePage() {
                 variant="outline"
                 className="h-12 rounded-xl border-white/30 bg-white/5 px-7 font-bold text-white transition-all duration-300 hover:border-white/50 hover:bg-white/10 hover:text-white"
               >
-                <Link to="/about">Kenali GradeUp</Link>
+                <Link to="/courses">Lihat Materi Gratis</Link>
               </Button>
             </div>
           </div>
