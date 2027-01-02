@@ -51,21 +51,33 @@ export function DigitalWorkbookCard({
   compact?: boolean;
 }) {
   const paid = book.price > 0;
+  // Compact (/buku): satu aksen hijau — Gratis solid, Seikhlasnya outline.
+  // Non-compact (beranda) tidak diubah.
   const badge = !paid
-    ? { label: "Gratis", className: "bg-emerald-500 text-white" }
+    ? {
+        label: "Gratis",
+        className: compact
+          ? "bg-emerald-700 text-white"
+          : "bg-emerald-500 text-white",
+      }
     : book.priceLabel
-      ? { label: "Bayar Seikhlasnya", className: "bg-amber-400 text-amber-950" }
+      ? {
+          label: "Bayar Seikhlasnya",
+          className: compact
+            ? "border border-emerald-700 bg-white text-emerald-800 dark:border-emerald-500 dark:bg-slate-950 dark:text-emerald-300"
+            : "bg-amber-400 text-amber-950",
+        }
       : null;
   const TitleTag = headingLevel === 2 ? "h2" : "h3";
 
   return (
-    <article className={`gu-ops-card group flex flex-col overflow-hidden`}>
+    <article className={`gu-ops-card group flex flex-col overflow-hidden ${compact ? "rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-slate-800 dark:bg-slate-900" : ""}`}>
       {/* Sampul tampil UTUH: object-contain + bantalan di dalam
           bingkai, tidak pernah dipotong tepi bingkai (teks sisi
           sampul seperti "PANCASILA" tidak terpotong). Badge tidak
           melayang di atas sampul agar tidak menimpa teks sampul —
           badge tampil di area teks kartu di bawah sampul. */}
-      <div className={`aspect-square bg-emerald-50 dark:bg-slate-800 ${compact ? "p-2.5" : "p-4"}`}>
+      <div className={`aspect-square ${compact ? "border-b border-slate-100 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/60" : "bg-emerald-50 p-4 dark:bg-slate-800"}`}>
         <img
           src={`/buku/${book.cover}`}
           alt={`Sampul buku ${book.title}`}
@@ -85,11 +97,11 @@ export function DigitalWorkbookCard({
             {badge.label}
           </span>
         )}
-        <p className={`${compact ? "line-clamp-2 text-[9px] tracking-[0.1em]" : "text-[11px] tracking-[0.14em]"} font-bold uppercase text-teal-700 dark:text-emerald-300`}>
+        <p className={`${compact ? "line-clamp-2 text-[10px] tracking-[0.1em] text-slate-500 dark:text-slate-400" : "text-[11px] tracking-[0.14em] text-teal-700 dark:text-emerald-300"} font-bold uppercase`}>
           {book.detail}
         </p>
 
-        <TitleTag className={`${compact ? "mt-1.5 line-clamp-3 min-h-[3.75rem] text-sm" : "mt-2 text-lg"} font-bold leading-snug text-slate-950 dark:text-white`}>
+        <TitleTag className={`${compact ? "mt-1.5 line-clamp-3 min-h-[3.9rem] text-[15px] font-extrabold" : "mt-2 text-lg font-bold"} leading-snug text-slate-950 dark:text-white`}>
           {book.title}
         </TitleTag>
 
@@ -98,7 +110,7 @@ export function DigitalWorkbookCard({
         </p>
 
         {paid && book.premiumBonus === true && (
-          <p className={`${compact ? "mt-3 px-2 py-1 text-[9px]" : "mt-4 px-3 py-1.5 text-[11px]"} inline-flex w-fit items-center gap-1.5 rounded-full bg-emerald-50 font-bold text-teal-800 dark:bg-emerald-950 dark:text-emerald-200`}>
+          <p className={`${compact ? "mt-3 border border-emerald-200 px-2 py-1 text-[10px] text-emerald-800 dark:border-emerald-800 dark:text-emerald-200" : "mt-4 px-3 py-1.5 text-[11px] text-teal-800 dark:text-emerald-200"} inline-flex w-fit items-center gap-1.5 rounded-full bg-emerald-50 font-bold dark:bg-emerald-950`}>
             <Gift className="h-3.5 w-3.5" />
             {compact ? "Bonus Premium 1 bulan" : "Bonus Premium GradeUp 1 bulan gratis"}
           </p>
@@ -106,7 +118,7 @@ export function DigitalWorkbookCard({
 
         <div className={`mt-auto ${compact ? "pt-4" : "pt-6"}`}>
           <div className={`flex flex-wrap items-baseline gap-x-2.5 gap-y-1 border-t border-slate-100 ${compact ? "pt-3" : "pt-4"} dark:border-slate-800`}>
-            <span className={`${compact ? (book.priceLabel ? "text-base" : "text-lg") : "text-2xl"} font-black tracking-tight text-teal-800 dark:text-emerald-300`}>
+            <span className={`${compact ? "text-xl text-slate-950 dark:text-white" : "text-2xl text-teal-800 dark:text-emerald-300"} font-black tabular-nums tracking-tight`}>
               {book.priceLabel ?? formatPrice(book.price)}
             </span>
             {book.normalPrice && (
@@ -120,7 +132,7 @@ export function DigitalWorkbookCard({
             href={book.url}
             target="_blank"
             rel="noopener noreferrer"
-            className={`${compact ? "mt-3 h-9 px-3 text-xs" : "mt-4 h-11 px-5 text-sm"} inline-flex w-full items-center justify-center rounded-full bg-teal-700 font-bold text-white transition-colors duration-300 hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 dark:focus-visible:ring-emerald-400`}
+            className={`${compact ? "mt-3 h-10 bg-emerald-700 px-3 text-[13px] hover:bg-emerald-800 focus-visible:ring-emerald-600 dark:bg-emerald-600 dark:text-white dark:hover:bg-emerald-500" : "mt-4 h-11 bg-teal-700 px-5 text-sm hover:bg-teal-800 focus-visible:ring-teal-600 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"} inline-flex w-full items-center justify-center rounded-full font-bold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-emerald-400`}
           >
             {paid ? (compact ? "Beli" : "Beli di Lynk.id") : compact ? "Ambil Gratis" : "Ambil Gratis di Lynk.id"}
             <ExternalLink className="ml-2 h-4 w-4" />

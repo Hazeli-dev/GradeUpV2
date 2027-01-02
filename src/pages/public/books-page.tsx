@@ -168,19 +168,19 @@ export default function BooksPage() {
         : showcaseBooks;
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#f7faf8] transition-colors duration-300 ease-in-out dark:bg-[#0b1f19]">
-      <div className="container py-10 sm:py-12">
-        <div className="mx-auto max-w-2xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-teal-200/80 bg-teal-50 px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.16em] text-teal-800 transition-colors duration-300 dark:border-teal-800/70 dark:bg-teal-950/60 dark:text-teal-200 sm:text-[11px]">
-            <BookOpen className="h-3.5 w-3.5" />
+    <section className="bg-[#f6f8f7] dark:bg-[#0b1512]">
+      <div className="container py-10 sm:py-14">
+        <div className="max-w-3xl">
+          <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-400">
+            <BookOpen className="h-4 w-4" aria-hidden="true" />
             Buku Latihan Digital
-          </span>
+          </p>
 
-          <h1 className="mt-5 text-[1.85rem] font-extrabold leading-[1.2] tracking-[-0.035em] text-slate-950 dark:text-white sm:text-4xl lg:text-[2.65rem]">
-            Buku latihan pilihan GradeUp Studio.
+          <h1 className="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-slate-950 dark:text-white sm:text-4xl">
+            Buku latihan pilihan GradeUp Studio
           </h1>
 
-          <p className="mt-4 text-sm leading-7 text-slate-600 dark:text-slate-300 sm:text-base sm:leading-8">
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
             Buku-buku yang paling dicari dari workbook digital kami —
             merata
             dari TK, SD, SMP, SMA, sampai CPNS dan BUMN, yang bisa
@@ -191,7 +191,7 @@ export default function BooksPage() {
         </div>
 
         <div
-          className="mt-10 flex flex-wrap justify-center gap-2"
+          className="mt-8 flex flex-wrap gap-2"
           role="group"
           aria-label="Filter kelompok buku"
         >
@@ -205,8 +205,8 @@ export default function BooksPage() {
                 onClick={() => setGroup(filter.id)}
                 className={
                   active
-                    ? "rounded-full bg-teal-700 px-4 py-2 text-xs font-bold text-white transition-colors dark:bg-emerald-500 dark:text-slate-950 sm:text-sm"
-                    : "rounded-full border border-teal-200 bg-white/80 px-4 py-2 text-xs font-bold text-teal-900 transition-colors hover:border-teal-400 hover:bg-teal-50 dark:border-teal-800 dark:bg-slate-900/70 dark:text-teal-100 dark:hover:bg-teal-950 sm:text-sm"
+                    ? "min-h-10 rounded-full bg-emerald-700 px-4 py-2 text-xs font-bold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 dark:bg-emerald-600 dark:focus-visible:ring-emerald-400 sm:text-sm"
+                    : "min-h-10 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition-colors hover:border-emerald-600 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-emerald-500 dark:hover:text-emerald-300 dark:focus-visible:ring-emerald-400 sm:text-sm"
                 }
               >
                 {filter.label}
@@ -216,14 +216,14 @@ export default function BooksPage() {
         </div>
 
         {group !== "semua" && (
-          <p className="mt-4 text-center text-sm text-slate-600 dark:text-slate-300">
+          <p aria-live="polite" className="mt-4 text-sm text-slate-600 dark:text-slate-300">
             Menampilkan buku{" "}
             {FILTERS.find((f) => f.id === group)?.label}, berurutan per
             kelas.
           </p>
         )}
 
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {visibleBooks.map((book) => (
             <DigitalWorkbookCard
               key={book.url}
@@ -240,7 +240,7 @@ export default function BooksPage() {
               type="button"
               onClick={() => setShowAll(true)}
               aria-expanded={showAll}
-              className="inline-flex items-center gap-2 rounded-full bg-teal-700 px-6 py-3 text-sm font-bold text-white transition-colors duration-300 hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 dark:focus-visible:ring-emerald-400"
+              className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 dark:bg-emerald-600 dark:hover:bg-emerald-500 dark:focus-visible:ring-emerald-400"
             >
               Lihat Semua Koleksi
               <ChevronDown className="h-4 w-4" />
@@ -258,7 +258,7 @@ export default function BooksPage() {
             href={STORE_CATALOG_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition-colors duration-300 hover:border-teal-300 hover:bg-teal-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-teal-700 dark:hover:bg-slate-800 dark:focus-visible:ring-emerald-400"
+            className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition-colors duration-300 hover:border-emerald-600 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-emerald-500 dark:hover:text-emerald-300 dark:focus-visible:ring-emerald-400"
           >
             Lihat semua buku di toko
             <ArrowRight className="h-4 w-4" />

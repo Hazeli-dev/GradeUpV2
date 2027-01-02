@@ -10,7 +10,6 @@ import {
   CreditCard,
   MessageCircle,
   Search,
-  ShieldCheck,
   UserRound,
 } from "lucide-react";
 
@@ -47,18 +46,24 @@ const groups = [
 const helpHighlights = [
   {
     icon: BookOpen,
-    title: "Panduan penggunaan",
-    description: "Temukan informasi untuk memulai pengalaman belajar di GradeUp.",
+    value: "217 kursus",
+    title: "16 di antaranya gratis",
+    description:
+      "Materi SD sampai SMA yang bisa langsung dipelajari, mulai dari kursus gratisnya.",
   },
   {
-    icon: ShieldCheck,
-    title: "Informasi akun",
-    description: "Pelajari cara mengelola akun dan menjaga keamanan akses.",
+    icon: ClipboardList,
+    value: "1.305 paket ujian",
+    title: "Latihan sampai tryout",
+    description:
+      "Paket ujian untuk mengukur kesiapan, termasuk persiapan TKA SD, SMP, dan SMA.",
   },
   {
     icon: CheckCircle2,
-    title: "Solusi kendala",
-    description: "Cari jawaban atas pertanyaan umum seputar fitur dan layanan.",
+    value: "Premium gratis 7–14 hari",
+    title: "Sampai 21 Januari 2027",
+    description:
+      "7 hari tanpa referral, atau 14 hari lewat referral teman.",
   },
 ];
 
@@ -243,7 +248,6 @@ export default function FaqPage() {
           <GridPattern />
           <div className="absolute right-[6%] top-16 h-72 w-72 rounded-full border border-emerald-400/45 dark:border-emerald-400/10" />
           <div className="absolute right-[10%] top-24 h-48 w-48 rounded-full border border-teal-400/45 dark:border-teal-400/10" />
-          <div className="absolute -left-10 bottom-24 h-40 w-40 rotate-12 rounded-2xl border border-teal-400/45 dark:border-teal-400/20 bg-white dark:bg-slate-900" />
           <div className="absolute inset-x-0 bottom-0 h-px" />
         </DecorLayer>
 
@@ -295,7 +299,6 @@ export default function FaqPage() {
           <div className="gu-drift-rev absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-teal-300/60 blur-3xl dark:bg-teal-600/20" />
           <div className="absolute -left-32 bottom-20 h-80 w-80 rounded-full bg-emerald-300/55 blur-3xl dark:bg-emerald-700/20" />
           <div className="absolute -right-16 top-24 h-64 w-64 rounded-full border border-emerald-400/45 dark:border-emerald-500/10" />
-          <div className="absolute bottom-24 left-[5%] h-24 w-24 rotate-12 rounded-2xl border border-teal-300/45 dark:border-teal-500/10 bg-white dark:bg-slate-900" />
         </DecorLayer>
 
         <div className="container max-w-5xl py-10 sm:py-12">
@@ -312,7 +315,10 @@ export default function FaqPage() {
                 <div className={`gu-icon-chip relative mb-3 ${["gu-chip-emerald","gu-chip-blue","gu-chip-gold"][itemIndex % 3]}`}>
                   <item.icon className="h-5 w-5" />
                 </div>
-                <h3 className={`relative font-bold ${headingText}`}>
+                <p className="relative text-xl font-extrabold tracking-tight text-teal-800 dark:text-emerald-300">
+                  {item.value}
+                </p>
+                <h3 className={`relative mt-1 font-bold ${headingText}`}>
                   {item.title}
                 </h3>
                 <p
