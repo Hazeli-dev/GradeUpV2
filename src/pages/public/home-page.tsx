@@ -491,7 +491,7 @@ export default function HomePage() {
           <div className="absolute bottom-0 left-1/2 h-px w-3/4 -translate-x-1/2 bg-gradient-to-r from-transparent via-emerald-300/60 to-transparent dark:via-emerald-700/50" />
         </DecorLayer>
 
-        <div className="container grid items-center gap-14 pb-20 pt-16 sm:pb-24 sm:pt-20 lg:min-h-[670px] lg:grid-cols-[1fr_0.95fr] lg:gap-12 lg:py-24">
+        <div className="container grid items-center gap-10 pb-14 pt-12 sm:pb-16 sm:pt-14 lg:grid-cols-[1fr_1.05fr] lg:gap-10 lg:py-16">
           <div className="gu-reveal relative z-10 text-center lg:text-left">
             <SectionLabel>
               <Sparkles className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-300" />
@@ -541,6 +541,26 @@ export default function HomePage() {
                 Coba 3 Soal Tanpa Daftar
               </Button>
             </div>
+
+
+            {/* Angka nyata katalog (live dari database; cadangan angka
+                terverifikasi 217/1.305/16 bila belum termuat). */}
+            <dl className="mx-auto mt-9 grid max-w-xl grid-cols-3 divide-x divide-emerald-900/10 text-left lg:mx-0">
+              {[
+                { value: catalogCounts?.courses ?? 217, label: "Kursus", note: "SD, SMP & SMA", icon: GraduationCap },
+                { value: catalogCounts?.exams ?? 1305, label: "Paket Ujian", note: "Latihan & tryout", icon: ClipboardList },
+                { value: catalogCounts?.freeCourses ?? 16, label: "Kursus Gratis", note: "Tanpa kartu kredit", icon: Sparkles },
+              ].map((stat) => (
+                <div key={stat.label} className="px-4 first:pl-0 sm:px-5 sm:first:pl-0">
+                  <dd className="flex items-center gap-1.5 text-3xl font-black tracking-tight text-[#0a2e21] dark:text-white sm:text-4xl">
+                    {stat.value.toLocaleString("id-ID")}
+                    <stat.icon className="h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-300" />
+                  </dd>
+                  <dt className="mt-1 text-sm font-bold text-[#0a2e21] dark:text-emerald-50">{stat.label}</dt>
+                  <p className="mt-0.5 text-xs leading-5 text-[#5c7264] dark:text-emerald-100/65">{stat.note}</p>
+                </div>
+              ))}
+            </dl>
 
             {/* PROMOSI PERSIAPAN TKA — kartu statis ringan (tanpa gambar,
                 animasi, atau permintaan jaringan) agar hero tetap cepat
@@ -644,108 +664,82 @@ export default function HomePage() {
             />
 
             <div className="relative rounded-[2rem] border border-white/80 bg-white/70 p-2.5 shadow-[0_40px_100px_-40px_rgba(6,78,59,0.45),0_0_0_1px_rgba(16,185,129,0.08)] ring-1 ring-inset ring-white/60 backdrop-blur-2xl transition-colors duration-300 dark:border-emerald-900/40 dark:bg-[#0e2b1e]/70 dark:shadow-[0_40px_100px_-40px_rgba(16,185,129,0.25)] dark:ring-white/5 sm:p-3.5">
-              <div className="overflow-hidden rounded-[1.5rem] bg-[#123b29] text-white">
-                <div className="relative overflow-hidden px-6 pb-8 pt-6 sm:px-8 sm:pt-8">
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_0%,rgba(52,211,153,0.22),transparent_55%),radial-gradient(circle_at_0%_100%,rgba(22,163,74,0.14),transparent_50%)]"
-                  />
-                  <div className="absolute -right-16 -top-20 h-64 w-64 rounded-full border border-emerald-300/45" />
-                  <div className="absolute -right-6 -top-10 h-44 w-44 rounded-full border border-emerald-300/45" />
-                  <div className="absolute bottom-0 right-0 h-40 w-40 rounded-full bg-emerald-400/10 blur-3xl" />
-
-                  <div className="relative flex items-center justify-between gap-3">
+              <div className="overflow-hidden rounded-[1.5rem] bg-white text-[#0a2e21] dark:bg-[#0e2b1e] dark:text-white">
+                <div className="border-b border-emerald-900/[0.07] px-6 pb-5 pt-6 dark:border-emerald-100/10 sm:px-7">
+                  <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-400 text-[#123b29]">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0a5c40] text-white">
                         <GraduationCap className="h-6 w-6" />
                       </div>
                       <div>
-                        <p className="text-sm font-extrabold tracking-wide">
-                          GRADEUP
-                        </p>
-                        <p className="mt-0.5 text-[9px] font-semibold tracking-[0.17em] text-emerald-100/70">
-                          LEARNING EXPERIENCE
+                        <p className="text-base font-extrabold tracking-tight">Ruang belajarmu</p>
+                        <p className="mt-0.5 text-xs text-[#5c7264] dark:text-emerald-100/65">
+                          Pilih cara untuk terus berkembang
                         </p>
                       </div>
                     </div>
-
-                    <span className="hidden rounded-full border border-emerald-200/20 bg-white/10 px-3 py-1.5 text-[9px] font-bold tracking-wide text-emerald-100 sm:inline-flex">
-                      YOUR LEARNING SPACE
+                    <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-200">
+                      Contoh tampilan
                     </span>
                   </div>
 
-                  <div className="relative mt-10 max-w-sm">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-300">
-                      Explore your potential
-                    </p>
-                    <h2 className="mt-3 text-[2rem] font-extrabold leading-[1.15] tracking-tight sm:text-[2.5rem]">
-                      Setiap proses belajar punya arti.
-                    </h2>
-                    <p className="mt-4 text-sm leading-7 text-emerald-100/80">
-                      Temukan pengalaman belajar yang lebih terarah dalam satu
-                      ruang digital.
-                    </p>
+                  <div className="mt-6 grid grid-cols-3 gap-3">
+                    {[
+                      { label: "Total XP", value: "2.450", note: "XP terkumpul" },
+                      { label: "Streak Belajar", value: "12 hari", note: "Berturut-turut" },
+                      { label: "Peringkat", value: "#12", note: "Musim ini" },
+                    ].map((stat) => (
+                      <div key={stat.label} className="rounded-2xl border border-emerald-100 bg-[#f3faf5] p-3.5 dark:border-emerald-100/15 dark:bg-[#123526] sm:p-4">
+                        <p className="text-[11px] font-bold uppercase tracking-wide text-[#5c7264] dark:text-emerald-100/65">{stat.label}</p>
+                        <p className="mt-1.5 text-xl font-black tracking-tight text-[#0a5c40] dark:text-emerald-300 sm:text-2xl">{stat.value}</p>
+                        <p className="mt-0.5 text-[11px] text-[#5c7264] dark:text-emerald-100/65">{stat.note}</p>
+                      </div>
+                    ))}
                   </div>
 
-                  <div className="relative mt-8 flex items-center gap-2">
-                    <span className="h-1.5 w-9 rounded-full bg-emerald-400" />
-                    <span className="h-1.5 w-3 rounded-full bg-white/25" />
-                    <span className="h-1.5 w-3 rounded-full bg-white/25" />
+                  <div className="mt-5 space-y-3.5">
+                    <p className="text-sm font-extrabold">Progres Belajar</p>
+                    {[
+                      { label: "Matematika", pct: 75 },
+                      { label: "Bahasa Indonesia", pct: 60 },
+                      { label: "Bahasa Inggris", pct: 45 },
+                    ].map((row) => (
+                      <div key={row.label} className="flex items-center gap-3">
+                        <span className="w-32 shrink-0 truncate text-xs font-semibold text-[#42594a] dark:text-emerald-100/80">{row.label}</span>
+                        <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-emerald-100 dark:bg-emerald-900/60">
+                          <span className="block h-full rounded-full bg-gradient-to-r from-[#0a5c40] to-emerald-500" style={{ width: `${row.pct}%` }} />
+                        </span>
+                        <span className="w-10 shrink-0 text-right text-xs font-bold text-[#0a5c40] dark:text-emerald-300">{row.pct}%</span>
+                      </div>
+                    ))}
+                    <p className="text-[11px] leading-5 text-[#5c7264] dark:text-emerald-100/65">
+                      Angka di panel ini contoh tampilan dasbor siswa, bukan data siswa tertentu.
+                    </p>
                   </div>
                 </div>
 
-                <div className="space-y-3 bg-[#f3faf5] p-4 dark:bg-[#123526] sm:p-5">
-                  <div className="flex items-center justify-between px-1">
-                    <div>
-                      <p className="text-sm font-extrabold text-[#0a2e21] dark:text-white">
-                        Ruang belajarmu
-                      </p>
-                      <p className="mt-1 text-xs leading-5 text-[#5c7264] dark:text-emerald-100/65">
-                        Pilih cara untuk terus berkembang
-                      </p>
+                <div className="grid grid-cols-2 gap-3 bg-[#f3faf5] p-4 dark:bg-[#123526] sm:p-5">
+                  <div className="rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm dark:border-emerald-100/15 dark:bg-[#0e2b1e]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0a5c40] text-white">
+                      <BookMarked className="h-5 w-5" />
                     </div>
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-emerald-800 shadow-sm dark:bg-[#1a4530] dark:text-emerald-300">
-                      <Sparkles className="h-4 w-4" />
-                    </div>
+                    <h3 className="mt-3 text-sm font-bold">Materi Belajar</h3>
+                    <p className="mt-1 text-[11px] leading-5 text-[#5c7264] dark:text-emerald-100/65">Pahami materi secara bertahap.</p>
                   </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm dark:border-emerald-100/15 dark:bg-[#0e2b1e]">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                        <BookMarked className="h-5 w-5" />
-                      </div>
-                      <h3 className="mt-4 text-sm font-bold text-[#0a2e21] dark:text-white">
-                        Materi Belajar
-                      </h3>
-                      <p className="mt-1 text-[11px] leading-5 text-[#5c7264] dark:text-emerald-100/65">
-                        Pahami materi secara bertahap.
-                      </p>
+                  <div className="rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm dark:border-emerald-100/15 dark:bg-[#0e2b1e]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0a5c40] text-white">
+                      <Target className="h-5 w-5" />
                     </div>
-
-                    <div className="rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm dark:border-emerald-100/15 dark:bg-[#0e2b1e]">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                        <Target className="h-5 w-5" />
-                      </div>
-                      <h3 className="mt-4 text-sm font-bold text-[#0a2e21] dark:text-white">
-                        Latihan Ujian
-                      </h3>
-                      <p className="mt-1 text-[11px] leading-5 text-[#5c7264] dark:text-emerald-100/65">
-                        Uji pemahaman dan kemampuanmu.
-                      </p>
-                    </div>
+                    <h3 className="mt-3 text-sm font-bold">Latihan Ujian</h3>
+                    <p className="mt-1 text-[11px] leading-5 text-[#5c7264] dark:text-emerald-100/65">Uji pemahaman dan kemampuanmu.</p>
                   </div>
-
-                  <div className="flex items-center gap-3 rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm dark:border-emerald-100/15 dark:bg-[#0e2b1e]">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                  <div className="col-span-2 flex items-center gap-3 rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm dark:border-emerald-100/15 dark:bg-[#0e2b1e]">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0a5c40] text-white">
                       <Award className="h-5 w-5" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-[#0a2e21] dark:text-white">
-                        Kenali perkembanganmu
-                      </p>
-                      <p className="mt-1 text-xs leading-5 text-[#5c7264] dark:text-emerald-100/65">
-                        Jadikan setiap latihan sebagai langkah kemajuan.
-                      </p>
+                      <p className="text-sm font-bold">Kenali perkembanganmu</p>
+                      <p className="mt-0.5 text-xs leading-5 text-[#5c7264] dark:text-emerald-100/65">Jadikan setiap latihan sebagai langkah kemajuan.</p>
                     </div>
                     <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
                   </div>
@@ -819,33 +813,33 @@ export default function HomePage() {
           <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-emerald-300/40 to-transparent dark:via-emerald-700/30" />
         </DecorLayer>
 
-        <div className="container grid gap-6 py-8 sm:grid-cols-3 sm:gap-8">
+        <div className="container grid gap-4 py-10 sm:grid-cols-3 sm:gap-5">
           {[
             {
               icon: BookOpen,
               title: "Materi Terstruktur",
               description: "Belajar sesuai kebutuhan",
               color:
-                "bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
+                "bg-[#0a5c40] text-white dark:bg-emerald-500 dark:text-[#07271b]",
             },
             {
               icon: ClipboardList,
               title: "Latihan dan Ujian",
               description: "Asah pemahaman secara aktif",
               color:
-                "bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
+                "bg-[#0a5c40] text-white dark:bg-emerald-500 dark:text-[#07271b]",
             },
             {
               icon: ChartNoAxesCombined,
               title: "Evaluasi Belajar",
               description: "Kenali perkembangan diri",
               color:
-                "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
+                "bg-[#0a5c40] text-white dark:bg-emerald-500 dark:text-[#07271b]",
             },
           ].map((item) => (
             <div
               key={item.title}
-              className="flex items-center justify-center gap-3 rounded-2xl border border-emerald-900/5 bg-white px-5 py-4 shadow-lg shadow-black/20 dark:bg-[#0e2b1e] sm:justify-start"
+              className="flex items-center justify-center gap-4 rounded-3xl border border-white/40 bg-white px-6 py-5 shadow-[0_24px_50px_-24px_rgba(0,0,0,0.55)] dark:border-emerald-100/15 dark:bg-[#0e2b1e] sm:justify-start"
             >
               <div
                 className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${item.color}`}
@@ -877,7 +871,7 @@ export default function HomePage() {
           <div className="absolute bottom-16 left-[6%] h-24 w-24 -rotate-12 rounded-3xl border border-emerald-300/45 bg-gradient-to-br from-white/40 to-transparent dark:border-emerald-500/10 dark:from-white/5" />
         </DecorLayer>
 
-        <div className="container py-16 sm:py-20">
+        <div className="container py-12 sm:py-16">
           <div className="grid items-end gap-7 lg:grid-cols-[1fr_auto]">
             <SectionTitle
               eyebrow="Kenapa GradeUp?"
@@ -897,11 +891,11 @@ export default function HomePage() {
             </Button>
           </div>
 
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {features.map((feature, index) => (
               <article
                 key={feature.title}
-                className={`group relative overflow-hidden rounded-3xl p-7 shadow-[0_10px_30px_-20px_rgba(10,92,64,0.25)] transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300/80 hover:bg-white hover:shadow-[0_24px_60px_-28px_rgba(10,92,64,0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:hover:border-emerald-700/70 dark:hover:bg-[#0e2b1e] ${cardSurface}`}
+                className={`group relative overflow-hidden rounded-3xl p-6 shadow-[0_18px_40px_-24px_rgba(10,92,64,0.45)] sm:p-7 transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300/80 hover:bg-white hover:shadow-[0_24px_60px_-28px_rgba(10,92,64,0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:hover:border-emerald-700/70 dark:hover:bg-[#0e2b1e] ${cardSurface}`}
               >
                 <span
                   aria-hidden="true"
@@ -911,11 +905,11 @@ export default function HomePage() {
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/0 to-transparent transition-colors duration-500 group-hover:via-emerald-400/70"
                 />
-                <span className="absolute right-6 top-5 text-5xl font-black tracking-tighter text-emerald-50 transition-colors duration-300 group-hover:text-emerald-50 dark:text-emerald-100/10 dark:group-hover:text-emerald-950/50">
+                <span className="absolute right-6 top-5 text-4xl font-black tracking-tighter text-emerald-100 transition-colors duration-300 group-hover:text-emerald-200 dark:text-emerald-100/15 dark:group-hover:text-emerald-100/25">
                   {String(index + 1).padStart(2, "0")}
                 </span>
 
-                <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-800 transition-all duration-300 group-hover:bg-emerald-700 group-hover:text-white dark:bg-emerald-950 dark:text-emerald-300 dark:group-hover:bg-emerald-500 dark:group-hover:text-[#0a2e21]">
+                <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0a5c40] text-white shadow-lg shadow-emerald-900/25 transition-all duration-300 group-hover:bg-emerald-600 dark:bg-emerald-500 dark:text-[#07271b] dark:group-hover:bg-emerald-400">
                   <feature.icon className="h-6 w-6" />
                 </div>
 
@@ -943,7 +937,7 @@ export default function HomePage() {
 
       {/* COURSES */}
       <section
-        className={`relative isolate overflow-hidden border-y border-emerald-300/40 bg-gradient-to-b from-[#c2e0cd] via-[#a9d3ba] to-[#d8ecdd] py-20 dark:border-emerald-900/30 dark:from-[#0c2418] dark:via-[#0e2a1b] dark:to-[#0b2016] sm:py-28 ${smooth}`}
+        className={`relative isolate overflow-hidden border-y border-emerald-300/40 bg-gradient-to-b from-[#c2e0cd] via-[#a9d3ba] to-[#d8ecdd] py-14 dark:border-emerald-900/30 dark:from-[#0c2418] dark:via-[#0e2a1b] dark:to-[#0b2016] sm:py-16 ${smooth}`}
       >
         <DecorLayer>
           <GridPattern dots />
@@ -973,7 +967,7 @@ export default function HomePage() {
             </Button>
           </div>
 
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {loadingCourses ? (
               <LoadingState />
             ) : coursesError ? (
@@ -1111,7 +1105,7 @@ export default function HomePage() {
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-300/50 to-transparent dark:via-emerald-700/30" />
         </DecorLayer>
 
-        <div className="container py-16 sm:py-20">
+        <div className="container py-12 sm:py-16">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <SectionTitle
               eyebrow="Latihan dan Evaluasi"
@@ -1131,7 +1125,7 @@ export default function HomePage() {
             </Button>
           </div>
 
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {loadingExams ? (
               <LoadingState />
             ) : featuredExams.length === 0 ? (
@@ -1275,7 +1269,7 @@ export default function HomePage() {
 
       {/* PREMIUM */}
       <section
-        className={`relative isolate overflow-hidden bg-gradient-to-br from-[#07271b] via-[#0d5138] to-[#07271b] py-20 dark:from-[#071a10] dark:via-[#0c2a1b] dark:to-[#08201a] sm:py-28 ${smooth}`}
+        className={`relative isolate overflow-hidden bg-gradient-to-br from-[#07271b] via-[#0d5138] to-[#07271b] py-20 dark:from-[#071a10] dark:via-[#0c2a1b] dark:to-[#08201a] sm:py-16 ${smooth}`}
       >
         <DecorLayer>
           <GridPattern inverse />
@@ -1339,7 +1333,7 @@ export default function HomePage() {
           <div className="absolute bottom-16 left-[5%] h-24 w-24 rotate-12 rounded-3xl border border-emerald-300/45 dark:border-emerald-500/10" />
         </DecorLayer>
 
-        <div className="container py-16 sm:py-20">
+        <div className="container py-12 sm:py-16">
           <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
             <div>
               <SectionTitle
