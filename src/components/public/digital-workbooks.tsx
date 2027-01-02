@@ -65,7 +65,7 @@ export function DigitalWorkbookCard({
           label: "Bayar Seikhlasnya",
           className: compact
             ? "border border-emerald-700 bg-white text-emerald-800 dark:border-emerald-500 dark:bg-slate-950 dark:text-emerald-300"
-            : "bg-amber-400 text-amber-950",
+            : "bg-[#0a5c40] text-white",
         }
       : null;
   const TitleTag = headingLevel === 2 ? "h2" : "h3";

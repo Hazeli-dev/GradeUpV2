@@ -239,7 +239,7 @@ export function TryFreeQuiz() {
             })}
           </div>
           {picked !== null && (
-            <div className={`mt-5 rounded-2xl px-5 py-4 text-sm leading-6 ${picked === current.answer ? "bg-emerald-50 text-emerald-950 dark:bg-emerald-950 dark:text-emerald-100" : "bg-amber-50 text-amber-950 dark:bg-amber-950/60 dark:text-amber-100"}`}>
+            <div className={`mt-5 rounded-2xl px-5 py-4 text-sm leading-6 ${picked === current.answer ? "bg-emerald-50 text-emerald-950 dark:bg-emerald-950 dark:text-emerald-100" : "bg-[#e8f3ea] text-[#0a2e21] dark:bg-[#123526] dark:text-emerald-100"}`}>
               <p className="font-black">{picked === current.answer ? "Benar! 🎉" : "Belum tepat, tidak apa-apa."}</p>
               <QuestionText text={current.explanation} className="mt-1" />
               <button

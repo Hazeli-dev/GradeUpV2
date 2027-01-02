@@ -494,7 +494,7 @@ export default function HomePage() {
         <div className="container grid items-center gap-14 pb-20 pt-16 sm:pb-24 sm:pt-20 lg:min-h-[670px] lg:grid-cols-[1fr_0.95fr] lg:gap-12 lg:py-24">
           <div className="gu-reveal relative z-10 text-center lg:text-left">
             <SectionLabel>
-              <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+              <Sparkles className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-300" />
               Platform belajar digital
             </SectionLabel>
 
@@ -548,13 +548,13 @@ export default function HomePage() {
                 (@/data/premium-comparison) sesuai isi portal TKA
                 SD, SMP & SMA yang live; yang gratis hanya 1 latihan
                 + tryout ANCHOR per mapel-jenjang, sisanya Premium. */}
-            <div className="mx-auto mt-8 max-w-xl rounded-3xl border border-amber-300/80 bg-gradient-to-br from-white via-[#fbf3df] to-[#f3e5c6] p-5 text-left shadow-[0_24px_55px_-28px_rgba(146,64,14,0.55)] dark:border-amber-700/50 dark:from-[#0e2b1e] dark:via-amber-950/60 dark:to-[#0e2b1e] sm:p-6 lg:mx-0">
+            <div className="mx-auto mt-8 max-w-xl rounded-3xl border border-emerald-300/80 bg-gradient-to-br from-white via-[#e8f3ea] to-[#c9e6d4] p-5 text-left shadow-[0_24px_55px_-28px_rgba(7,39,27,0.5)] dark:border-emerald-700/50 dark:from-[#0e2b1e] dark:via-[#123526] dark:to-[#0e2b1e] sm:p-6 lg:mx-0">
               <div className="flex items-start gap-3.5">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#d9930d] text-white shadow-lg shadow-[#d9930d]/30">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0a5c40] text-white shadow-lg shadow-emerald-900/30">
                   <Target className="h-6 w-6" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-black uppercase tracking-[0.18em] text-amber-700 dark:text-amber-300">
+                  <p className="text-[10px] font-black uppercase tracking-[0.18em] text-emerald-800 dark:text-emerald-300">
                     Persiapan TKA SD, SMP & SMA
                   </p>
                   <h2 className="mt-1 text-lg font-black leading-snug tracking-tight text-[#0a2e21] dark:text-white sm:text-xl">
@@ -570,7 +570,7 @@ export default function HomePage() {
               </p>
 
               <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
-                <div className="rounded-2xl border border-amber-200/80 bg-white/80 px-4 py-3 dark:border-amber-800/50 dark:bg-[#0e2b1e]/70">
+                <div className="rounded-2xl border border-emerald-200/80 bg-white/80 px-4 py-3 dark:border-emerald-800/50 dark:bg-[#0e2b1e]/70">
                   <p className="flex items-center gap-2 text-base font-black text-emerald-800 dark:text-emerald-300">
                     <Layers3 className="h-4 w-4 shrink-0" />
 {TKA_TOTALS.latihan.toLocaleString("id-ID")} set latihan
@@ -579,7 +579,7 @@ export default function HomePage() {
                     Latihan per topik untuk ketiga jenjang.
                   </p>
                 </div>
-                <div className="rounded-2xl border border-amber-200/80 bg-white/80 px-4 py-3 dark:border-amber-800/50 dark:bg-[#0e2b1e]/70">
+                <div className="rounded-2xl border border-emerald-200/80 bg-white/80 px-4 py-3 dark:border-emerald-800/50 dark:bg-[#0e2b1e]/70">
                   <p className="flex items-center gap-2 text-base font-black text-emerald-800 dark:text-emerald-300">
                     <ClipboardList className="h-4 w-4 shrink-0" />
 {TKA_TOTALS.tryout.toLocaleString("id-ID")} tryout
@@ -604,7 +604,7 @@ export default function HomePage() {
               <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
                 <Link
                   to={loggedIn ? "/dashboard/tka" : "/register"}
-                  className="inline-flex h-11 items-center rounded-xl bg-[#d9930d] px-6 text-sm font-black text-[#0a2e21] shadow-lg shadow-[#d9930d]/30 transition-colors duration-300 hover:bg-[#c9850a]"
+                  className="inline-flex h-11 items-center rounded-xl bg-[#0a5c40] px-6 text-sm font-black text-white shadow-lg shadow-emerald-900/30 transition-colors duration-300 hover:bg-[#07452f]"
                 >
                   {loggedIn ? "Buka Portal TKA" : "Daftar & Coba TKA Gratis"}
                   <ArrowRight className="ml-2 h-4 w-4" />
@@ -736,7 +736,7 @@ export default function HomePage() {
                   </div>
 
                   <div className="flex items-center gap-3 rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm dark:border-emerald-100/15 dark:bg-[#0e2b1e]">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950 dark:text-amber-300">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
                       <Award className="h-5 w-5" />
                     </div>
                     <div className="min-w-0">
@@ -770,7 +770,7 @@ export default function HomePage() {
             </div>
 
             <div className="gu-float-slow absolute -bottom-9 -right-3 hidden items-center gap-3 rounded-2xl border border-emerald-100 bg-white/90 px-4 py-3 shadow-xl shadow-emerald-900/10 backdrop-blur dark:border-emerald-100/15 dark:bg-[#0e2b1e]/90 sm:flex">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950 dark:text-amber-300">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
                 <Star className="h-5 w-5" />
               </div>
               <div>
@@ -789,7 +789,7 @@ export default function HomePage() {
       {/* COBA SOAL GRATIS */}
       <section
         id="coba-soal-gratis"
-        className={`relative isolate scroll-mt-24 overflow-hidden bg-gradient-to-b from-[#f6ead0] via-[#fbf3df] to-[#efdcb6] dark:from-[#0d2116] dark:via-[#0b1c13] dark:to-[#0d2116] ${smooth}`}
+        className={`relative isolate scroll-mt-24 overflow-hidden bg-gradient-to-b from-[#eef7f1] via-[#e2f0e6] to-[#cfe7d8] dark:from-[#0d2116] dark:via-[#0b1c13] dark:to-[#0d2116] ${smooth}`}
       >
         <div className="container py-14 sm:py-16">
           <div className="mx-auto max-w-2xl text-center">
@@ -1100,7 +1100,7 @@ export default function HomePage() {
 
       {/* EXAMS */}
       <section
-        className={`relative isolate overflow-hidden bg-gradient-to-b from-[#fbf3df] via-[#fdf9ec] to-[#f3e5c6] dark:from-[#0b2016] dark:via-[#0c2220] dark:to-[#0b1f19] ${smooth}`}
+        className={`relative isolate overflow-hidden bg-gradient-to-b from-[#f4faf6] via-[#e8f3ea] to-[#d8ecdd] dark:from-[#0b2016] dark:via-[#0c2220] dark:to-[#0b1f19] ${smooth}`}
       >
         <DecorLayer>
           <GridPattern />
@@ -1242,7 +1242,7 @@ export default function HomePage() {
                     )}
 
                     {exam.premium && (
-                      <p className="mt-3 flex items-center gap-2 text-xs font-bold text-amber-600 dark:text-amber-400">
+                      <p className="mt-3 flex items-center gap-2 text-xs font-bold text-emerald-800 dark:text-emerald-300">
                         <Star className="h-3.5 w-3.5 fill-current" />
                         Paket Premium
                       </p>
@@ -1285,7 +1285,7 @@ export default function HomePage() {
           <div className="absolute -right-24 top-28 h-80 w-80 rounded-full border border-emerald-300/45" />
           <div className="absolute -right-8 top-44 h-48 w-48 rounded-full border border-emerald-300/45" />
           <div className="absolute -left-16 top-32 h-44 w-44 rotate-12 rounded-[2.5rem] border border-emerald-300/45 bg-gradient-to-br from-white/10 to-transparent" />
-          <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#f3e5c6] to-transparent dark:from-[#0b1f19]" />
+          <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#d8ecdd] to-transparent dark:from-[#0b1f19]" />
           <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent to-white dark:to-[#0d2116]" />
         </DecorLayer>
 
@@ -1385,7 +1385,7 @@ export default function HomePage() {
 
       {/* FINAL CTA */}
       <section
-        className={`relative isolate overflow-hidden bg-gradient-to-b from-[#f6ead0] to-[#efdcb6] pb-20 dark:from-[#0d2116] dark:to-[#0a1d14] sm:pb-28 ${smooth}`}
+        className={`relative isolate overflow-hidden bg-gradient-to-b from-[#e8f3ea] to-[#c9e6d4] pb-20 dark:from-[#0d2116] dark:to-[#0a1d14] sm:pb-28 ${smooth}`}
       >
         <DecorLayer>
           <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-emerald-400/45 to-transparent dark:from-emerald-800/30" />
@@ -1401,7 +1401,7 @@ export default function HomePage() {
             <GridPattern inverse className="-z-10" />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-10 top-0 -z-10 h-px bg-gradient-to-r from-transparent via-amber-300/80 to-transparent"
+              className="pointer-events-none absolute inset-x-10 top-0 -z-10 h-px bg-gradient-to-r from-transparent via-emerald-300/80 to-transparent"
             />
             <div
               className="gu-drift pointer-events-none absolute left-1/2 top-0 -z-10 h-40 w-2/3 -translate-x-1/2 rounded-full bg-emerald-300/15 blur-3xl"
