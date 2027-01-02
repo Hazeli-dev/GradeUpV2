@@ -495,7 +495,7 @@ export default function HomePage() {
           <div className="gu-reveal relative z-10 text-center lg:text-left">
             <SectionLabel>
               <Sparkles className="h-3.5 w-3.5 text-emerald-500" />
-              Platform belajar digital SD–SMA
+              Platform belajar digital
             </SectionLabel>
 
             <h1
@@ -511,9 +511,8 @@ export default function HomePage() {
             <p
               className={`mx-auto mt-6 max-w-xl text-[15px] leading-8 sm:text-lg sm:leading-9 lg:mx-0 ${mutedText}`}
             >
-              Materi terstruktur SD, SMP & SMA, latihan per topik, paket
-              ujian dengan pembahasan, dan persiapan TKA — dalam satu ruang
-              belajar yang mencatat perkembanganmu.
+              Belajar bukan sekadar menyelesaikan soal. Bangun pemahaman, latih
+              kemampuan, dan kenali perkembangan belajarmu bersama GradeUp.
             </p>
 
             <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
@@ -629,28 +628,12 @@ export default function HomePage() {
                 "Coba 3 soal tanpa daftar",
                 "TKA: 1 latihan + tryout ANCHOR gratis per mapel",
               ].map((item) => (
-                <span key={item} className="flex items-center gap-2">
+                <span key={item} className="flex items-center gap-2 rounded-full border border-emerald-900/10 bg-white/70 px-3.5 py-2 shadow-sm dark:border-white/10 dark:bg-slate-900/70">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                   {item}
                 </span>
               ))}
             </div>
-            <dl className="mx-auto mt-9 grid max-w-xl grid-cols-3 divide-x divide-emerald-900/10 rounded-2xl border border-emerald-900/10 bg-white/70 px-2 py-4 text-center shadow-sm backdrop-blur dark:divide-white/10 dark:border-white/10 dark:bg-slate-900/70 lg:mx-0">
-              {[
-                { value: catalogCounts?.courses ?? 217, label: "Kursus" },
-                { value: 1305, label: "Paket ujian" },
-                { value: catalogCounts?.freeCourses ?? 16, label: "Kursus gratis" },
-              ].map((stat) => (
-                <div key={stat.label} className="px-2">
-                  <dd className="text-2xl font-black tabular-nums tracking-tight text-teal-900 dark:text-emerald-300 sm:text-3xl">
-                    {stat.value.toLocaleString("id-ID")}
-                  </dd>
-                  <dt className="mt-1 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                    {stat.label}
-                  </dt>
-                </div>
-              ))}
-            </dl>
           </div>
 
           {/* HERO VISUAL */}
@@ -681,26 +664,26 @@ export default function HomePage() {
                           GRADEUP
                         </p>
                         <p className="mt-0.5 text-[9px] font-semibold tracking-[0.17em] text-emerald-100/70">
-                          RUANG BELAJAR SD–SMA
+                          LEARNING EXPERIENCE
                         </p>
                       </div>
                     </div>
 
                     <span className="hidden rounded-full border border-emerald-200/20 bg-white/10 px-3 py-1.5 text-[9px] font-bold tracking-wide text-emerald-100 sm:inline-flex">
-                      SD • SMP • SMA
+                      YOUR LEARNING SPACE
                     </span>
                   </div>
 
                   <div className="relative mt-10 max-w-sm">
                     <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-300">
-                      Materi • Latihan • Evaluasi
+                      Explore your potential
                     </p>
                     <h2 className="mt-3 text-[2rem] font-extrabold leading-[1.15] tracking-tight sm:text-[2.5rem]">
-                      Belajar terarah, hasil terlihat.
+                      Setiap proses belajar punya arti.
                     </h2>
                     <p className="mt-4 text-sm leading-7 text-slate-300">
-                      217 kursus dan 1.305 paket ujian dengan pembahasan,
-                      plus persiapan TKA untuk tiap jenjang.
+                      Temukan pengalaman belajar yang lebih terarah dalam satu
+                      ruang digital.
                     </p>
                   </div>
 
@@ -841,28 +824,28 @@ export default function HomePage() {
             {
               icon: BookOpen,
               title: "Materi Terstruktur",
-              description: "217 kursus SD, SMP & SMA per fase",
+              description: "Belajar sesuai kebutuhan",
               color:
                 "bg-emerald-50 text-teal-700 dark:bg-emerald-950 dark:text-emerald-300",
             },
             {
               icon: ClipboardList,
               title: "Latihan dan Ujian",
-              description: "1.305 paket ujian + pembahasan",
+              description: "Asah pemahaman secara aktif",
               color:
                 "bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300",
             },
             {
               icon: ChartNoAxesCombined,
               title: "Evaluasi Belajar",
-              description: "XP, streak, dan laporan orang tua",
+              description: "Kenali perkembangan diri",
               color:
                 "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
             },
           ].map((item) => (
             <div
               key={item.title}
-              className="flex items-center justify-center gap-3 sm:justify-start"
+              className="flex items-center justify-center gap-3 rounded-2xl border border-emerald-900/5 bg-white/70 px-5 py-4 shadow-sm dark:border-white/5 dark:bg-slate-900/60 sm:justify-start"
             >
               <div
                 className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${item.color}`}
@@ -1479,7 +1462,7 @@ export default function HomePage() {
                 variant="outline"
                 className="h-12 rounded-xl border-white/30 bg-white/5 px-7 font-bold text-white transition-all duration-300 hover:border-white/50 hover:bg-white/10 hover:text-white"
               >
-                <Link to="/courses">Lihat Materi Gratis</Link>
+                <Link to="/about">Kenali GradeUp</Link>
               </Button>
             </div>
           </div>
