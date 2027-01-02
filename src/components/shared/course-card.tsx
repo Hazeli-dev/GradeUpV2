@@ -1,6 +1,5 @@
 
 import {
-  BookOpen,
   Clock,
   Lock,
   Play,
@@ -104,7 +103,7 @@ export function CourseThumbnail({
   return (
     <div
       className={cn(
-        "relative h-44 overflow-hidden bg-brand-deep dark:bg-brand-deep-dark sm:h-48",
+        "relative h-36 overflow-hidden bg-brand-deep dark:bg-brand-deep-dark sm:h-40",
         className
       )}
     >
@@ -136,21 +135,14 @@ export function CourseThumbnail({
 
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 pb-8 pt-2 text-center">
             <GraduationCap className="h-10 w-10 shrink-0 text-white/35 sm:h-14 sm:w-14" />
-            <p
-              title={course.title}
-              className="line-clamp-3 break-words text-base font-extrabold leading-snug tracking-tight text-white sm:text-lg"
-            >
-              {course.title}
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-white/70">
+              {course.category?.trim() || "Materi Pembelajaran"}
             </p>
           </div>
         </>
       )}
 
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-black/10" />
-
-      <div className="absolute right-4 top-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/25 bg-white/15 text-white shadow-lg backdrop-blur-md">
-        <BookOpen className="h-6 w-6" />
-      </div>
 
       <div className="absolute bottom-4 left-4 right-4 z-10">
         <Badge className="max-w-full whitespace-normal break-words rounded-2xl border border-emerald-900/20 bg-white px-3 py-1 text-left text-[10px] font-bold leading-snug text-emerald-900 shadow-sm hover:bg-white dark:bg-white dark:text-emerald-900 dark:hover:bg-white">
@@ -274,7 +266,7 @@ export const CourseCard = memo(function CourseCard({
           )}
         </div>
 
-        <div className="flex flex-1 flex-col gap-4 p-5 sm:p-6">
+        <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <Badge
               variant="muted"

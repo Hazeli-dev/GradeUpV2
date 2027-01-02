@@ -521,7 +521,7 @@ export function PricingCards() {
                 {isPopular && (
                   <Badge
                     variant="solid"
-                    className="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-gradient px-3 py-1 text-[11px] tracking-wider"
+                    className="absolute -top-3 left-1/2 -translate-x-1/2 bg-emerald-700 px-3.5 py-1 text-[11px] font-extrabold tracking-wider text-white shadow-md"
                   >
                     <Crown className="mr-1 h-3 w-3" />
                     POPULER
@@ -576,6 +576,11 @@ export function PricingCards() {
                     / {plan.duration_months} bulan
                   </span>
                 </p>
+                {plan.duration_months > 1 && (
+                  <p className="mt-1 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
+                    Setara {formatRupiah(Math.round(Number(plan.price) / plan.duration_months))} per bulan
+                  </p>
+                )}
 
                 <ul className="mt-6 flex-1 space-y-3 text-sm">
                   <li className="flex items-start gap-2.5">

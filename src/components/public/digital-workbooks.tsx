@@ -55,9 +55,7 @@ export function DigitalWorkbookCard({
     ? { label: "Gratis", className: "bg-emerald-500 text-white" }
     : book.priceLabel
       ? { label: "Bayar Seikhlasnya", className: "bg-amber-400 text-amber-950" }
-      : book.normalPrice
-        ? { label: "Harga Promo", className: "bg-amber-400 text-amber-950" }
-        : null;
+      : null;
   const TitleTag = headingLevel === 2 ? "h2" : "h3";
 
   return (

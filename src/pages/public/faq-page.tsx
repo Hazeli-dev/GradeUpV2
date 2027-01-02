@@ -272,11 +272,11 @@ export default function FaqPage() {
                 className={`mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs ${mutedText}`}
               >
                 <span className="flex items-center gap-1.5">
-                  <Search className="h-3.5 w-3.5 text-teal-600 dark:text-emerald-400" />
+                  <Search className="h-3.5 w-3.5 text-teal-800 dark:text-emerald-300" />
                   Pencarian berdasarkan pertanyaan dan jawaban
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <BookOpen className="h-3.5 w-3.5 text-teal-600 dark:text-emerald-400" />
+                  <BookOpen className="h-3.5 w-3.5 text-teal-800 dark:text-emerald-300" />
                   {totalQuestions} pertanyaan tersedia
                 </span>
               </div>
@@ -418,7 +418,7 @@ export default function FaqPage() {
 
           {normalizedQuery && totalMatches === 0 && (
             <div className="mt-8 rounded-2xl border border-dashed border-teal-300/70 bg-white/60 p-6 text-center backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/60">
-              <Search className="mx-auto mb-3 h-8 w-8 text-teal-600 dark:text-emerald-400" />
+              <Search className="mx-auto mb-3 h-8 w-8 text-teal-800 dark:text-emerald-300" />
               <h3 className={`font-bold ${headingText}`}>
                 Belum menemukan jawaban?
               </h3>
