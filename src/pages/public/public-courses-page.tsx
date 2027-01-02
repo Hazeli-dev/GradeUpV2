@@ -224,7 +224,7 @@ export default function PublicCoursesPage() {
         <div className="gu-reveal">
           <SectionHeading eyebrow="Katalog Materi" title="Jelajahi materi belajar" description="Cari materi berdasarkan kategori dan jenjang. Masuk untuk mulai belajar." />
         </div>
-        <div className="mt-10 flex flex-col gap-3 rounded-2xl border border-emerald-200/70 bg-card/70 p-3 shadow-[0_16px_44px_-26px_rgba(15,118,110,0.4)] backdrop-blur-md dark:border-emerald-900/40 sm:flex-row">
+        <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-emerald-200/70 bg-card/70 p-3 shadow-[0_16px_44px_-26px_rgba(15,118,110,0.4)] backdrop-blur-md dark:border-emerald-900/40 sm:flex-row">
           <SearchInput value={q} onChange={setQ} placeholder="Cari materi..." className="flex-1" />
           <FilterSelect value={category} onChange={setCategory} options={categoryOptions} allLabel="Semua kategori" />
           <FilterSelect value={level} onChange={setLevel} options={[...LEVELS]} allLabel="Semua jenjang" />
@@ -260,7 +260,7 @@ export default function PublicCoursesPage() {
                     : `${searchResult.total} materi ditemukan`
                   : `${filtered.length} materi ditemukan`}
               </p>
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {filtered.slice(0, visibleCount).map((c) => (
                   <CourseCard key={c.id} course={c} onClick={() => requireLogin(`mempelajari materi "${c.title}"`, `/dashboard/courses/${c.id}`)} />
                 ))}

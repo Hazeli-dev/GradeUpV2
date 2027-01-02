@@ -2699,3 +2699,9 @@ h1, h2 { letter-spacing: -0.02em; }
 .gu-home-lama section[class*="bg-gradient-to-b"] { background-image: linear-gradient(to bottom, var(--tw-gradient-stops)) !important; background-color: transparent; }
 .gu-home-lama section[class*="bg-gradient-to-r"] { background-image: linear-gradient(to right, var(--tw-gradient-stops)) !important; background-color: transparent; }
 .dark .gu-home-lama section[class*="bg-gradient-to-"] { background-color: transparent; }
+
+/* Audit skor 2 Jan 2027: poles permukaan kerja/publik, beranda lama dikecualikan */
+.gu-ops-card, .card-premium { border-radius: 1rem; }
+main section:not(.gu-home-lama section) { scroll-margin-top: 5rem; }
+a:focus-visible, button:focus-visible { outline: 2px solid #047857; outline-offset: 2px; }
+.dark a:focus-visible, .dark button:focus-visible { outline-color: #6ee7b7; }
